@@ -1,0 +1,87 @@
+# Lamma — Estimation rules (source of truth for the engine)
+
+> Status: **DRAFT — to be confirmed by the product owner in LAM-53.** Every number marked ⚙️ lives in one
+> `RuleConfig` object in `packages/engine/src/config.ts`, so house rules change in one place. The engine
+> cites these section numbers in comments, and every section has tests.
+
+## 1. Table
+
+- 4 seats, every player plays **for themself** (no partners). Seats are numbered 0–3 clockwise.
+- One standard 52-card deck. Rank high→low: A K Q J 10 9 8 7 6 5 4 3 2.
+- Suit order (used to break equal calls): **Sans (no trump) > ♠ > ♥ > ♦ > ♣**.
+- A match is ⚙️ **18 rounds**. The dealer rotates clockwise each round; the player after the dealer acts first.
+
+## 2. Deal (fairness)
+
+1. Server builds the 52 cards and shuffles with Fisher–Yates using `crypto.randomInt`.
+2. Server publishes `commitment = sha256(deckOrder || salt)` to all seats **before** bidding.
+3. Cards are dealt 13 each. Each seat receives only its own hand.
+4. When the round ends the server reveals `deckOrder` and `salt`; clients can recompute the hash.
+
+## 3. Call phase (the "call" / bidding)
+
+1. Starting after the dealer, each player in turn either **passes** or **calls** a number of tricks + a trump
+   (a suit or Sans). Minimum call ⚙️ **4**, maximum 13.
+2. A call must beat the current highest: a higher number, or the same number with a higher suit (§1 order).
+3. **Dash Call** ⚙️ (enabled): on their first turn, before calling, a player may declare a *Dash Call* — they
+   promise to take **0 tricks** for the whole round. They then take no further part in the call phase.
+   At most ⚙️ 2 Dash Calls per round.
+4. Bidding goes round until three players have passed after the last call (passing is final for the round).
+5. The highest caller is the **Caller**; their trump is the round's trump. The Caller leads the first trick.
+6. If all four pass (no call), the cards are **redealt** by the next dealer; the round number does not advance.
+
+## 4. Estimation phase
+
+1. Starting after the Caller, each other player (except Dash Callers, whose estimate is fixed at 0) states
+   how many tricks they will take, from 0 up to the Caller's number.
+2. Estimating the **same number** as the Caller is a **With**.
+3. Estimating **0** is a **Dash**.
+4. **Risk rule:** the last player to estimate may **not** choose a number that makes the sum of all
+   estimates equal **13**. (The server simply refuses it; the UI disables that button.)
+5. If the total is > 13 the round is **Over**, if < 13 it is **Under** — shown on the table, used in scoring.
+
+## 5. Play
+
+1. The Caller leads the first trick; the winner of each trick leads the next.
+2. Players **must follow the led suit** if they can; otherwise any card may be played.
+3. The trick is won by the highest trump played, or, if none, the highest card of the led suit. In a Sans
+   round there is no trump.
+4. 13 tricks per round. A turn has a ⚙️ **30 s** timer; on timeout the seat's bot plays the move for them
+   (and keeps playing while the player is disconnected).
+
+## 6. Scoring (per player, per round) ⚙️
+
+Let `e` = estimate (or call for the Caller), `t` = tricks taken.
+
+| Case                                    | Points                         |
+| --------------------------------------- | ------------------------------ |
+| Made it exactly (`t == e`, `e > 0`)     | `+ (10 + e)`                   |
+| Missed (`t != e`)                       | `− |t − e|`                    |
+| Caller bonus (Caller made it)           | `+ 10` extra                   |
+| Caller penalty (Caller missed)          | `− 10` extra                   |
+| With bonus / penalty                    | `+ 10` / `− 10` extra          |
+| Dash made (`e == 0`, `t == 0`)          | `+ 33` in an Under round, `+ 23` in an Over round |
+| Dash missed                             | `− 10` per trick taken, capped at `− 33` |
+| Dash Call made / missed                 | `+ 50` / `− 50`                |
+| Only winner (only one player made it)   | `+ 10` extra                   |
+| Only loser (only one player missed)     | `− 10` extra                   |
+| Call of 8+ made / missed                | points of the Caller rows are **doubled** |
+
+## 7. End of match
+
+- After the last round the highest total wins; ties share the place.
+- A **rematch** keeps the same seats and starts a new match.
+
+## 8. Bots
+
+- A bot plays from its **own seat view only** (its hand, public state, played cards).
+- It must always return a legal action; it uses simple card counting (high cards, trump length, voids) to
+  call/estimate and tries to land exactly on its number while it plays.
+- Bot names are clearly marked ("Bot 1 🤖") and their moves take 0.6–1.2 s so humans can follow.
+
+## Open questions for the product owner (answer in LAM-53)
+
+1. 18 rounds, or 13? Are the last rounds special in your group (e.g. fixed trump / "speed" rounds)?
+2. Minimum call 4? Is Dash Call allowed, and how many per round?
+3. Scoring table §6 — which numbers does your group use (Dash, With, only-winner, big calls)?
+4. On "all pass": redeal, or does the dealer have to call?
