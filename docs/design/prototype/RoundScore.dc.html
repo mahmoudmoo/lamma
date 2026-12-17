@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Lamma · Round score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F1E8; font-family: 'IBM Plex Sans Arabic', sans-serif; color: #1B1F1D; display: flex; flex-direction: column; padding: 20px 20px 24px">
+<p style="margin: 0; font-size: 13px; color: #5B635F">دور ٣ من ١٨ · الطرنيب ♠ · أوفر +١</p>
+<h1 style="margin: 4px 0 0; font-size: 24px; font-weight: 700">نتيجة الدور</h1>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ rows }}" as="p" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 16px; padding: 12px 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 38px; height: 38px; border-radius: 19px; background: {{ p.bg }}; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{ p.i }}</span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-size: 15px; font-weight: 700">{{ p.name }}</p><p style="margin: 0; font-size: 13px; color: #5B635F">{{ p.line }}</p></div>
+<span style="font-size: 22px; font-weight: 700; color: {{ p.color }}" dir="ltr">{{ p.pts }}</span>
+</div>
+<p style="margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #EEE8DC; font-size: 12px; line-height: 1.6; color: #4E5652">{{ p.why }}</p>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: 14px; border-radius: 16px; background: #E5F0EB; border: 1px solid #B9D6CA; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+<div style="flex: 1"><p style="margin: 0; font-size: 14px; font-weight: 700; color: #0B4635">التوزيع اتأكد إنه سليم</p><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #3F4743">ترتيب الورق اتقفل بعلامة قبل الكول، واتكشف دلوقتي وطابق.</p></div>
+<button style="height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #0F5A43; background: transparent; font-family: inherit; font-size: 12px; font-weight: 700; color: #0F5A43">التفاصيل</button>
+</div>
+<a style="margin-top: auto; height: 52px; border-radius: 14px; background: #0F5A43; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center" href="Results.dc.html">الدور الجاي · بيبدأ بعد ٥</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const g = '#0F7A4F', r = '#A12A22';
+const rows = [
+{ i: 'م', bg: '#E2A33B', name: 'إنت', line: 'كول ٥ ♠ · أخدت ٥', pts: '+25', color: g, why: 'جِبت رقمك ١٠ + ٥ · بونص صاحب الكول +١٠' },
+{ i: 'س', bg: '#C9B6E4', name: 'سارة', line: 'ويذ ٥ · أخدت ٤', pts: '−11', color: r, why: 'نقصت لمّة −١ · عقوبة الويذ −١٠' },
+{ i: 'أ', bg: '#7FB8A4', name: 'أحمد', line: 'قال ٣ · أخد ٤', pts: '−1', color: r, why: 'زادت لمّة −١' },
+{ i: 'ب', bg: '#D9D2C3', name: 'بوت ١', line: 'داش · أخد ٠', pts: '+23', color: g, why: 'داش في دور أوفر +٢٣' }
+];
+return { rows };
+}
+}
+</script>
+</body>
+</html>

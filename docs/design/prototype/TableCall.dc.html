@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Lamma · Table, call phase</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0F5A43; font-family: 'IBM Plex Sans Arabic', sans-serif; color: #FFFFFF; overflow: hidden">
+<div style="position: absolute; top: 12px; right: 16px; left: 16px; display: flex; align-items: center; gap: 8px">
+<span style="height: 32px; padding: 0 12px; border-radius: 16px; background: #0B4635; font-size: 13px; font-weight: 600; display: flex; align-items: center">دور ٣ من ١٨</span>
+<span style="height: 32px; padding: 0 12px; border-radius: 16px; background: #0B4635; font-size: 13px; display: flex; align-items: center; color: #CFE3DA">لسه بنقول الكول</span>
+<button aria-label="جدول النقط" style="margin-right: auto; width: 44px; height: 44px; border-radius: 22px; border: none; background: #0B4635; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+</div>
+<div style="position: absolute; top: 66px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: #7FB8A4; border: 3px solid #E2A33B; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #1B1F1D">أ</div>
+<span style="font-size: 13px; font-weight: 600">أحمد</span><span style="height: 24px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; color: #1B1F1D; font-size: 12px; font-weight: 700; display: flex; align-items: center">باس</span></div>
+<div style="position: absolute; top: 210px; right: 10px; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: #C9B6E4; border: 3px solid #0B4635; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #1B1F1D">س</div>
+<span style="font-size: 13px; font-weight: 600">سارة</span><span style="height: 24px; padding: 0 10px; border-radius: 12px; background: #E2A33B; color: #1B1F1D; font-size: 12px; font-weight: 700; display: flex; align-items: center">٤ <span style="color: #8E1D17">♥&#xFE0E;</span></span></div>
+<div style="position: absolute; top: 210px; left: 10px; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: #D9D2C3; border: 3px solid #0B4635; display: flex; align-items: center; justify-content: center; color: #1B1F1D"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg></div>
+<span style="font-size: 13px; font-weight: 600">بوت ١</span><span style="height: 24px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; color: #1B1F1D; font-size: 12px; font-weight: 700; display: flex; align-items: center">باس</span></div>
+<div style="position: absolute; top: 230px; left: 50%; transform: translateX(-50%); width: 150px; padding: 12px; border-radius: 16px; background: #0B4635; text-align: center">
+<p style="margin: 0; font-size: 12px; color: #A9D1C1">أعلى كول لحد دلوقتي</p>
+<p style="margin: 2px 0 0; font-size: 22px; font-weight: 700">سارة · ٤ <span style="color: #FF8A80">♥&#xFE0E;</span></p></div>
+<div style="position: absolute; top: 352px; left: 0; right: 0; display: flex; justify-content: center; direction: ltr">
+<sc-for list="{{ hand }}" as="c" hint-placeholder-count="13">
+<div style="width: 50px; height: 74px; margin-left: -22px; border-radius: 7px; background: #FFFFFF; border: 1px solid #C9C2B2; box-shadow: -2px 2px 6px rgba(0,0,0,0.25); box-sizing: border-box; padding: 3px 5px; font-weight: 700; font-size: 15px; line-height: 1.05; color: {{ c.color }}">{{ c.r }}<br>{{ c.s }}</div>
+</sc-for>
+</div>
+<div style="position: absolute; top: 438px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font-size: 13px; color: #CFE3DA">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #E2A33B; color: #1B1F1D; font-weight: 700; display: flex; align-items: center; justify-content: center">م</span>دورك · فاضل <span style="font-weight: 700; color: #FFFFFF">٠:٢١</span></div>
+<div style="position: absolute; bottom: 0; left: 0; right: 0; background: #F5F1E8; color: #1B1F1D; border-radius: 24px 24px 0 0; padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 700">قول الكول بتاعك</h2><span style="font-size: 13px; color: #5B635F">لازم تعدّي ٤ ♥</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; padding: 6px">
+<button aria-label="أقل" style="width: 48px; height: 48px; border-radius: 12px; border: none; background: #EAE4D6; font-size: 24px; font-weight: 700; color: #1B1F1D">−</button>
+<div style="text-align: center"><p style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.1">٥</p><p style="margin: 0; font-size: 12px; color: #5B635F">لمّات</p></div>
+<button aria-label="أكتر" style="width: 48px; height: 48px; border-radius: 12px; border: none; background: #EAE4D6; font-size: 24px; font-weight: 700; color: #1B1F1D">+</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<button style="height: 48px; border-radius: 12px; border: 1px solid #D8D1C2; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1B1F1D">صن</button>
+<button aria-pressed="true" style="height: 48px; border-radius: 12px; border: 2px solid #0F5A43; background: #E5F0EB; font-size: 22px; color: #1B1F1D">♠</button>
+<button style="height: 48px; border-radius: 12px; border: 1px solid #D8D1C2; background: #FFFFFF; font-size: 22px; color: #C2332B">♥&#xFE0E;</button>
+<button style="height: 48px; border-radius: 12px; border: 1px solid #D8D1C2; background: #FFFFFF; font-size: 22px; color: #C2332B">♦&#xFE0E;</button>
+<button style="height: 48px; border-radius: 12px; border: 1px solid #D8D1C2; background: #FFFFFF; font-size: 22px; color: #1B1F1D">♣</button>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #D8D1C2; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #1B1F1D">باس</button>
+<button style="height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #D8D1C2; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #1B1F1D">داش كول</button>
+<button style="flex: 1; height: 52px; border-radius: 14px; border: none; background: #0F5A43; font-family: inherit; font-size: 16px; font-weight: 700; color: #FFFFFF">كول ٥ ♠</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const red = '#C2332B', blk = '#1B1F1D';
+const raw = [['A','♠'],['K','♠'],['10','♠'],['7','♠'],['4','♠'],['A','♥'],['J','♥'],['3','♥'],['Q','♣'],['9','♣'],['K','♦'],['8','♦'],['2','♦']];
+const hand = raw.map(([r, s]) => ({ r, s: s + '︎', color: (s === '♥' || s === '♦') ? red : blk }));
+return { hand };
+}
+}
+</script>
+</body>
+</html>
