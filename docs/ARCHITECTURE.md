@@ -398,3 +398,6 @@ Zod-validated; the seat always comes from the token's player.
 - A save that finds the snapshot at another version stops that runtime and reloads the match from
   storage instead of overwriting it.
 - Logs carry match ids, seats, move types and engine codes only: never a hand, the deck or a salt.
+- Load (not in CI): `pnpm --filter @lamma/api test:load` plays 20 bot-only matches at once against
+  the test database with no bot delay and prints moves per second and move latency (p50, p95, p99).
+  `LOAD_MATCHES` and `LOAD_ROUNDS` change the size.

@@ -191,7 +191,16 @@ describe('Match gateway (integration)', () => {
     await expect(join(client, 'nope')).resolves.toMatchObject({
       error: { code: 'VALIDATION_ERROR' },
     });
+    // A move for a match this player has no seat in.
+    client.socket.emit(MatchClientEvent.ACTION, {
+      matchId,
+      action: { type: 'PASS' },
+      clientSeq: 3,
+    });
+    await waitFor(() => client.errors.length > 0);
+    expect(client.errors[0]).toMatchObject({ clientSeq: 3, code: 'NOT_IN_MATCH' });
     expect(client.views).toEqual([]);
+    expect(client.events).toEqual([]);
   });
 
   it('four players each get only their own hand; a legal move reaches everyone', async () => {
@@ -209,6 +218,14 @@ describe('Match gateway (integration)', () => {
     for (const [seat, client] of clients.entries()) {
       expect(client.views.every((view) => view.seat === seat)).toBe(true);
       expect(JSON.stringify(client.views)).not.toContain('"hands"');
+    }
+    // The deal's commitment is out before anyone calls; its deck stays secret until the reveal.
+    const dealt = await db.prisma.round.findUniqueOrThrow({
+      where: { matchId_number: { matchId, number: 1 } },
+    });
+    expect(dealt.revealedDeck).toBeNull();
+    for (const client of clients) {
+      expect(last(client).view.commitment).toBe(dealt.commitment);
     }
 
     const turn = last(at(clients, 0)).view.round.turn ?? 0;
@@ -235,6 +252,13 @@ describe('Match gateway (integration)', () => {
     mover.socket.emit(MatchClientEvent.ACTION, { matchId, action: move, clientSeq: 1 });
     await waitFor(() => clients.every((client) => last(client).version === 1));
     expect(mover.errors).toHaveLength(1);
+    // Every message any client got: a view holds only its own seat's hand, an event none.
+    for (const [seat, client] of clients.entries()) {
+      for (const view of client.views) {
+        expect(view.view.round.hand.every((card) => at(hands, seat).includes(card))).toBe(true);
+      }
+      expect(JSON.stringify(client.events)).not.toMatch(/"hands?"|"deckOrder"|"salt"/);
+    }
     const snapshot = await db.prisma.gameSnapshot.findUniqueOrThrow({ where: { matchId } });
     expect(snapshot.version).toBe(1);
     expect(clients.every((client) => client.events.some((e) => e.version === 1))).toBe(true);
