@@ -2,11 +2,12 @@ import { IncomingMessage } from 'node:http';
 import { Socket } from 'node:net';
 
 import { IoAdapter } from '@nestjs/platform-socket.io';
-import { Server, type ServerOptions } from 'socket.io';
 
 import { LammaIoAdapter } from './lamma-io.adapter';
 
+import type { SocketMiddleware } from '../../auth/ws/socket-auth';
 import type { INestApplicationContext } from '@nestjs/common';
+import type { Namespace, Server, ServerOptions } from 'socket.io';
 
 interface CapturedOptions {
   path?: string;
@@ -23,10 +24,16 @@ function request(origin?: string): IncomingMessage {
 }
 
 describe('LammaIoAdapter', () => {
-  const server = Object.create(Server.prototype) as Server;
+  const authenticate: SocketMiddleware = jest.fn();
+  let server: Server;
+  let use: jest.Mock;
+  let on: jest.Mock;
   let captured: CapturedOptions;
 
   beforeEach(() => {
+    use = jest.fn();
+    on = jest.fn();
+    server = { use, on } as unknown as Server;
     jest
       .spyOn(IoAdapter.prototype, 'createIOServer')
       .mockImplementation((_port: number | undefined, options?: ServerOptions) => {
@@ -35,7 +42,7 @@ describe('LammaIoAdapter', () => {
       });
     const isAllowed = (origin: string | undefined): boolean =>
       origin === undefined || origin === 'https://lamma-app.vercel.app';
-    const adapter = new LammaIoAdapter({} as INestApplicationContext, isAllowed);
+    const adapter = new LammaIoAdapter({} as INestApplicationContext, isAllowed, authenticate);
 
     expect(adapter.createIOServer(0, { path: '/socket.io' } as ServerOptions)).toBe(server);
   });
@@ -67,5 +74,16 @@ describe('LammaIoAdapter', () => {
 
     expect(foreign).toHaveBeenCalledWith(null, false);
     expect(native).toHaveBeenCalledWith(null, true);
+  });
+
+  it('authenticates the handshake of the main namespace and of every later namespace', () => {
+    expect(use).toHaveBeenCalledWith(authenticate);
+    expect(on).toHaveBeenCalledWith('new_namespace', expect.any(Function));
+
+    const namespaceUse = jest.fn();
+    const [[, onNewNamespace]] = on.mock.calls as [[string, (namespace: Namespace) => void]];
+    onNewNamespace({ use: namespaceUse } as unknown as Namespace);
+
+    expect(namespaceUse).toHaveBeenCalledWith(authenticate);
   });
 });

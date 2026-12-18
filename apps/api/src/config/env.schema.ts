@@ -10,6 +10,8 @@ const BuildId = z
   .trim()
   .regex(/^[\w.+-]{1,64}$/, 'must be 1-64 letters, digits or . _ + -');
 
+const Port = z.coerce.number().int().min(1).max(65_535);
+
 /**
  * Every environment variable the API reads. Validated once at boot so a misconfigured deploy
  * crashes immediately instead of failing on first use. Feature issues add their variables here
@@ -18,7 +20,9 @@ const BuildId = z
 export const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
+    API_PORT: Port.default(4000),
+    // Render (like most PaaS) assigns the port through PORT; when set it wins over API_PORT.
+    PORT: Port.optional(),
     // Required, no default: an API that silently allowed no (or every) origin would either break
     // the Flutter web app or open it to cross-site reads (Standards §10).
     CORS_ORIGINS: z
@@ -45,8 +49,18 @@ export const EnvSchema = z
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
     // Global request budget per client IP and minute (in-memory: v1 runs a single API instance,
-    // Standards §9). Stricter per-route limits (auth, search, uploads) come with their features.
+    // Standards §9). Auth has its own budget below; search and upload limits come with their features.
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
+    // Threat: credential stuffing and password brute force. Per-IP budget of each auth route
+    // (register, login, refresh, logout) per minute (Standards §10: 5).
+    AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(5),
+    // HS256 signing key of access tokens. Required, no default: a guessable key lets anyone mint
+    // tokens for any user. 32+ random characters carry well over 128 bits of entropy.
+    JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    // Access-token lifetime. Short on purpose: a stolen access token works for at most this long.
+    JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(10).max(3600).default(900),
+    // Refresh-token lifetime; every refresh rotates the token and starts a new window.
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     // Build identifier reported by GET /health. The deploy workflow sets it to the deployed
     // commit SHA; Render's own deploys expose RENDER_GIT_COMMIT.
     APP_VERSION: BuildId.optional(),
@@ -54,8 +68,10 @@ export const EnvSchema = z
     // Set to "true" by the Render runtime, which sits exactly one proxy hop in front of the app.
     RENDER: z.string().optional(),
   })
-  .transform(({ APP_VERSION, RENDER_GIT_COMMIT, RENDER, ...env }) => ({
+  .transform(({ APP_VERSION, RENDER_GIT_COMMIT, RENDER, PORT, API_PORT, ...env }) => ({
     ...env,
+    // The port the API listens on: PORT when the platform sets it, else API_PORT.
+    API_PORT: PORT ?? API_PORT,
     // Trust exactly one proxy hop, and only on Render. Threat: trusting X-Forwarded-For anywhere
     // else would let a client pick a fresh "IP" per request and dodge the per-IP rate limits.
     TRUST_PROXY_HOPS: RENDER === 'true' ? 1 : 0,

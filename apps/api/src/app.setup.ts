@@ -1,6 +1,7 @@
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 
+import { SocketAuthenticator } from './auth/ws/socket-auth';
 import { createCorsOriginCheck } from './common/http/cors-origins';
 import { requestIdMiddleware } from './common/middleware/request-id';
 import { LammaIoAdapter } from './common/realtime/lamma-io.adapter';
@@ -41,8 +42,11 @@ export function configureApp(app: INestApplication): void {
     credentials: true,
   });
 
-  // Socket.IO for the realtime gateways, behind the same origin allow-list.
-  app.useWebSocketAdapter(new LammaIoAdapter(app, isAllowedOrigin));
+  // Socket.IO for the realtime gateways, behind the same origin allow-list and the same access
+  // tokens as REST (checked in every namespace's handshake).
+  app.useWebSocketAdapter(
+    new LammaIoAdapter(app, isAllowedOrigin, app.get(SocketAuthenticator).middleware),
+  );
 
   // SIGTERM (Render deploys, Ctrl+C) runs shutdown hooks, e.g. closing sockets and the DB pool.
   app.enableShutdownHooks();
