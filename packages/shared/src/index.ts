@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './chat';
 export * from './deck';
 export * from './errors';
 export * from './friends';
