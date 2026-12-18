@@ -1802,6 +1802,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This deal wasn\'t revealed.'**
   String get historyNotRevealed;
+
+  /// Button that opens the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatOpen;
+
+  /// Spoken label of the chat button's badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String chatUnread(int count);
+
+  /// Chat sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Table chat'**
+  String get chatTitle;
+
+  /// Chat with no messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hi!'**
+  String get chatEmpty;
+
+  /// Loads the previous page of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older messages'**
+  String get chatOlder;
+
+  /// Chat input placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message…'**
+  String get chatHint;
+
+  /// Send button of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurry up!'**
+  String get chatQuickHurry;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Good game'**
+  String get chatQuickGoodGame;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'My bad'**
+  String get chatQuickSorry;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get chatQuickNice;
+
+  /// Too many messages in a short time.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re sending fast. Wait a few seconds.'**
+  String get chatRateLimited;
+
+  /// Chat failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the chat.'**
+  String get chatLoadFailed;
+
+  /// After muting a player's chat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s chat is hidden. Long-press again to show it.'**
+  String chatMuted(String name);
+
+  /// After unmuting a player's chat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s chat shows again.'**
+  String chatUnmuted(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

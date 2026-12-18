@@ -1013,4 +1013,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyNotRevealed => 'This deal wasn\'t revealed.';
+
+  @override
+  String get chatOpen => 'Chat';
+
+  @override
+  String chatUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: '1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatTitle => 'Table chat';
+
+  @override
+  String get chatEmpty => 'No messages yet. Say hi!';
+
+  @override
+  String get chatOlder => 'Show older messages';
+
+  @override
+  String get chatHint => 'Write a message…';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatQuickHurry => 'Hurry up!';
+
+  @override
+  String get chatQuickGoodGame => 'Good game';
+
+  @override
+  String get chatQuickSorry => 'My bad';
+
+  @override
+  String get chatQuickNice => 'Nice!';
+
+  @override
+  String get chatRateLimited => 'You\'re sending fast. Wait a few seconds.';
+
+  @override
+  String get chatLoadFailed => 'Couldn\'t load the chat.';
+
+  @override
+  String chatMuted(String name) {
+    return '$name\'s chat is hidden. Long-press again to show it.';
+  }
+
+  @override
+  String chatUnmuted(String name) {
+    return '$name\'s chat shows again.';
+  }
 }

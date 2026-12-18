@@ -1462,5 +1462,80 @@
   "historyNotRevealed": "This deal wasn't revealed.",
   "@historyNotRevealed": {
     "description": "A round with no revealed deal to check."
+  },
+  "chatOpen": "Chat",
+  "@chatOpen": {
+    "description": "Button that opens the chat."
+  },
+  "chatUnread": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "@chatUnread": {
+    "description": "Spoken label of the chat button's badge.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatTitle": "Table chat",
+  "@chatTitle": {
+    "description": "Chat sheet title."
+  },
+  "chatEmpty": "No messages yet. Say hi!",
+  "@chatEmpty": {
+    "description": "Chat with no messages."
+  },
+  "chatOlder": "Show older messages",
+  "@chatOlder": {
+    "description": "Loads the previous page of the chat."
+  },
+  "chatHint": "Write a message…",
+  "@chatHint": {
+    "description": "Chat input placeholder."
+  },
+  "chatSend": "Send",
+  "@chatSend": {
+    "description": "Send button of the chat."
+  },
+  "chatQuickHurry": "Hurry up!",
+  "@chatQuickHurry": {
+    "description": "Quick phrase."
+  },
+  "chatQuickGoodGame": "Good game",
+  "@chatQuickGoodGame": {
+    "description": "Quick phrase."
+  },
+  "chatQuickSorry": "My bad",
+  "@chatQuickSorry": {
+    "description": "Quick phrase."
+  },
+  "chatQuickNice": "Nice!",
+  "@chatQuickNice": {
+    "description": "Quick phrase."
+  },
+  "chatRateLimited": "You're sending fast. Wait a few seconds.",
+  "@chatRateLimited": {
+    "description": "Too many messages in a short time."
+  },
+  "chatLoadFailed": "Couldn't load the chat.",
+  "@chatLoadFailed": {
+    "description": "Chat failed to load."
+  },
+  "chatMuted": "{name}'s chat is hidden. Long-press again to show it.",
+  "@chatMuted": {
+    "description": "After muting a player's chat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnmuted": "{name}'s chat shows again.",
+  "@chatUnmuted": {
+    "description": "After unmuting a player's chat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

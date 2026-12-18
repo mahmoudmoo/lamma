@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
+import 'package:lamma/features/chat/application/chat_controller.dart';
+import 'package:lamma/features/chat/data/chat_events.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
@@ -46,7 +48,7 @@ void main() {
     // The host's app, already signed in (the refresh token is in its keystore).
     final store = MemorySecureStore();
     await store.write(RefreshTokenStorage.key, host.session.refreshToken);
-    await TestApp.launch(tester, store: store);
+    final app = await TestApp.launch(tester, store: store);
     await pumpUntilFound(tester, find.byKey(const Key('home-name')));
 
     // Open a room.
@@ -120,5 +122,31 @@ void main() {
     // The host's table shows the first round with both bots and the friend around it.
     expect(find.text(l10n.tableRound(1, 18)), findsOneWidget);
     expect(find.text('Friend Player'), findsOneWidget);
+
+    // LAM-63: chat in the match. The friend's line flashes over their seat and counts as unread;
+    // the host answers from the chat sheet and the friend hears it live.
+    // The table's chat has loaded its history first, so the friend's line arrives live.
+    for (var i = 0; i < 100; i++) {
+      if (app.container.read(chatControllerProvider(invite.roomId)).hasValue) break;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final heard = friendRooms.client
+      .on(ChatEvents.message)
+      .firstWhere((message) => message.userId == host.me.id)..ignore();
+    decodeChatSendAck(
+      await friendRooms.client.request(ChatEvents.send, (
+        roomId: invite.roomId,
+        body: 'Good luck!',
+      )),
+    );
+    await pumpUntilFound(tester, find.text('Good luck!'));
+    await tester.tap(find.byKey(const Key('chat-open')));
+    await pumpUntilFound(tester, find.byKey(const Key('chat-sheet')));
+    await tester.enterText(find.byKey(const Key('chat-input')), 'Thanks, you too');
+    await tester.tap(find.byKey(const Key('chat-send')));
+    final reply = await heard.timeout(const Duration(seconds: 20));
+    expect(reply.body, 'Thanks, you too');
+    expect(reply.roomId, invite.roomId);
+    await pumpUntilFound(tester, find.text('Thanks, you too'));
   });
 }

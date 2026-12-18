@@ -43,6 +43,7 @@ class FakeRoomsServer {
     this.socket = socket;
     socket.onRequest = (event, data) {
       received.add((event, data));
+      if (event.startsWith('chat:')) return _chat(event, (data ?? const {}) as Map);
       try {
         final state = _handle(_me, event, (data ?? const {}) as Map);
         return {'ok': true, 'state': state == null ? null : lobbyJson(state.id)};
@@ -61,6 +62,75 @@ class FakeRoomsServer {
         if (!socket.disposed && identical(this.socket, socket)) socket.serverConnect();
       });
     }
+  }
+
+  // ---- Chat (LAM-63). ----
+
+  /// Every room's messages, oldest first, as the server sends them.
+  final chats = <String, List<Map<String, Object?>>>{};
+
+  /// When set, the next chat request is refused with this code, then it is cleared.
+  String? refuseChat;
+
+  final _chatSends = <DateTime>[];
+  var _chatCounter = 0;
+
+  /// [user] says [body] in [roomId]; the app hears it when it follows the room.
+  void sayAs(Me user, String roomId, String body) {
+    final message = _store(user.id, roomId, body);
+    if (_room(roomId).hasHuman(_me)) socket?.serverSends('chat:message', message);
+  }
+
+  /// Fills [roomId]'s chat with [count] messages from [user].
+  void seedChat(Me user, String roomId, int count) {
+    for (var i = 1; i <= count; i++) {
+      _store(user.id, roomId, 'Message $i');
+    }
+  }
+
+  Map<String, Object?> _store(String userId, String roomId, String body) {
+    final n = ++_chatCounter;
+    final message = <String, Object?>{
+      'id': 'msg-$n',
+      'roomId': roomId,
+      'userId': userId,
+      'body': body,
+      'createdAt': _epoch.add(Duration(seconds: n)).toIso8601String(),
+    };
+    chats.putIfAbsent(roomId, () => []).add(message);
+    return message;
+  }
+
+  Map<String, Object?> _chat(String event, Map<dynamic, dynamic> data) {
+    Map<String, Object?> refuse(String code) => {
+      'ok': false,
+      'error': {'code': code, 'message': code},
+    };
+    final refusal = refuseChat;
+    refuseChat = null;
+    if (refusal != null) return refuse(refusal);
+    final roomId = data['roomId'] as String;
+    final room = rooms[roomId];
+    if (room == null || room.status == RoomStatus.closed || !room.hasHuman(_me)) {
+      return refuse('NOT_FOUND');
+    }
+    final messages = chats[roomId] ?? const [];
+    if (event == 'chat:send') {
+      final now = clock.now();
+      _chatSends.removeWhere((at) => now.difference(at) >= const Duration(seconds: 10));
+      if (_chatSends.length >= 10) return refuse('RATE_LIMITED');
+      _chatSends.add(now);
+      final body = (data['body'] as String).trim();
+      if (body.isEmpty || body.length > 300) return refuse('VALIDATION_ERROR');
+      final message = _store(_me, roomId, body);
+      scheduleMicrotask(() => socket?.serverSends('chat:message', message));
+      return {'ok': true, 'message': message};
+    }
+    final before = data['before'] as String?;
+    final end = before == null ? messages.length : messages.indexWhere((m) => m['id'] == before);
+    if (end < 0) return refuse('NOT_FOUND');
+    final start = (end - 50).clamp(0, end);
+    return {'ok': true, 'messages': messages.sublist(start, end), 'hasMore': start > 0};
   }
 
   // ---- Other players (scripted). ----
