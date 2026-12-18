@@ -82,11 +82,15 @@ class FakeSocketFactory {
 
   final sockets = <FakeRealtimeSocket>[];
 
-  /// The newest socket of the main namespace (not the lobby's `/rooms` one).
-  FakeRealtimeSocket get last => sockets.lastWhere((socket) => socket.url.path != '/rooms');
+  /// The newest socket of the main namespace (not the lobby's `/rooms` or the table's `/match`).
+  FakeRealtimeSocket get last =>
+      sockets.lastWhere((socket) => socket.url.path != '/rooms' && socket.url.path != '/match');
 
   /// The newest `/rooms` socket.
   FakeRealtimeSocket get lastRooms => sockets.lastWhere((socket) => socket.url.path == '/rooms');
+
+  /// The newest `/match` socket.
+  FakeRealtimeSocket get lastMatch => sockets.lastWhere((socket) => socket.url.path == '/match');
 
   RealtimeSocket call(Uri url, Map<String, Object?> auth) {
     final socket = FakeRealtimeSocket(url, auth);

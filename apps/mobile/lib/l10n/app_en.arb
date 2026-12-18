@@ -48,16 +48,6 @@
   "@screenProfile": {
     "description": "Title of the profile screen."
   },
-  "screenMatch": "Match {id}",
-  "@screenMatch": {
-    "description": "Title of a match table.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "demo"
-      }
-    }
-  },
   "authContinueWithGoogle": "Continue with Google",
   "@authContinueWithGoogle": {
     "description": "Google button on the sign-in screen (disabled until LAM-48)."
@@ -847,5 +837,444 @@
   "roomErrorInviteGone": "This invite is no longer open.",
   "@roomErrorInviteGone": {
     "description": "Accepting an invitation that expired."
+  },
+  "tableRound": "Round {current} of {total}",
+  "@tableRound": {
+    "description": "Header chip: round number and match length.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tableRoundShort": "Round {current}/{total}",
+  "@tableRoundShort": {
+    "description": "Header chip once the trump is set (less room).",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tableCalling": "Still calling",
+  "@tableCalling": {
+    "description": "Header chip during the call phase."
+  },
+  "tableTrump": "Trump {suit}",
+  "@tableTrump": {
+    "description": "Header chip: the round trump (a suit sign or Sans).",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "tableSans": "Sans",
+  "@tableSans": {
+    "description": "No trump (GAME_RULES §1)."
+  },
+  "tableOver": "Over +{count}",
+  "@tableOver": {
+    "description": "Header chip: estimates total more than 13 by count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableUnder": "Under −{count}",
+  "@tableUnder": {
+    "description": "Header chip: estimates total less than 13 by count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableExact": "Exactly 13",
+  "@tableExact": {
+    "description": "Header chip: estimates total exactly 13."
+  },
+  "tableScores": "Score sheet",
+  "@tableScores": {
+    "description": "Label of the score sheet button (icon only)."
+  },
+  "tableLeave": "Leave match",
+  "@tableLeave": {
+    "description": "Label of the leave button (icon only)."
+  },
+  "tablePassed": "Pass",
+  "@tablePassed": {
+    "description": "Seat badge and button: passed in the call phase."
+  },
+  "tableDashCall": "Dash Call",
+  "@tableDashCall": {
+    "description": "Seat badge and button: promised 0 tricks for the round."
+  },
+  "tableBadgeCaller": "Call {call} · took {won}",
+  "@tableBadgeCaller": {
+    "description": "Seat badge of the Caller once playing.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeWith": "With {count} · took {won}",
+  "@tableBadgeWith": {
+    "description": "Seat badge: estimated the same as the Caller.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeSaid": "Said {count} · took {won}",
+  "@tableBadgeSaid": {
+    "description": "Seat badge: their estimate and tricks taken.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeDash": "Dash · {won}",
+  "@tableBadgeDash": {
+    "description": "Seat badge: estimated 0.",
+    "placeholders": {
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeDashCall": "Dash Call · {won}",
+  "@tableBadgeDashCall": {
+    "description": "Seat badge: Dash Called.",
+    "placeholders": {
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeWaiting": "…",
+  "@tableBadgeWaiting": {
+    "description": "Seat badge: has not estimated yet."
+  },
+  "tableAuto": "auto",
+  "@tableAuto": {
+    "description": "Seat badge: a bot plays for this player while they are away."
+  },
+  "tableBotName": "Bot {number}",
+  "@tableBotName": {
+    "description": "Name of a bot seat, numbered around the table.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tablePlayer": "Player",
+  "@tablePlayer": {
+    "description": "Name of a seat whose account is gone."
+  },
+  "tableYou": "You",
+  "@tableYou": {
+    "description": "The player themself."
+  },
+  "tableHighestCall": "Highest call so far",
+  "@tableHighestCall": {
+    "description": "Centre box in the call phase."
+  },
+  "tableNoCallYet": "No call yet",
+  "@tableNoCallYet": {
+    "description": "Centre box before anyone called."
+  },
+  "tableYourTurn": "Your turn · {time} left",
+  "@tableYourTurn": {
+    "description": "Under the hand: it is the player's move.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tableYourTurnFollow": "Your turn — play {suit} · {time}",
+  "@tableYourTurnFollow": {
+    "description": "Under the hand: must follow the led suit.",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tableTheirTurn": "{name}'s turn · {time}",
+  "@tableTheirTurn": {
+    "description": "Under the hand: whose move it is.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tableCallTitle": "Make your call",
+  "@tableCallTitle": {
+    "description": "Title of the call panel."
+  },
+  "tableMustBeat": "Must beat {call}",
+  "@tableMustBeat": {
+    "description": "Call panel hint: the highest call so far.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "tableMinCall": "At least {count}",
+  "@tableMinCall": {
+    "description": "Call panel hint before any call.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableTricks": "tricks",
+  "@tableTricks": {
+    "description": "Unit under the number of tricks."
+  },
+  "tableFewer": "Fewer",
+  "@tableFewer": {
+    "description": "Stepper button (icon only)."
+  },
+  "tableMore": "More",
+  "@tableMore": {
+    "description": "Stepper button (icon only)."
+  },
+  "tableCallButton": "Call {call}",
+  "@tableCallButton": {
+    "description": "Main button of the call panel.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "tableEstimateTitle": "Your estimate",
+  "@tableEstimateTitle": {
+    "description": "Title of the estimation panel."
+  },
+  "tableEstimateHint": "{name} called {call}",
+  "@tableEstimateHint": {
+    "description": "Estimation panel hint: the contract.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "tableWith": "With",
+  "@tableWith": {
+    "description": "Label under the estimate equal to the call."
+  },
+  "tableDash": "Dash",
+  "@tableDash": {
+    "description": "Label under the estimate 0."
+  },
+  "tableRiskRule": "The last estimate can't make the total exactly 13.",
+  "@tableRiskRule": {
+    "description": "Why one estimate is disabled (risk rule)."
+  },
+  "tableMoveRefused": "That move didn't go through. Try again.",
+  "@tableMoveRefused": {
+    "description": "A move the server refused or did not answer."
+  },
+  "tableRedeal": "Everyone passed. New deal coming.",
+  "@tableRedeal": {
+    "description": "Shown when all four passed."
+  },
+  "tableRoundResult": "Round result",
+  "@tableRoundResult": {
+    "description": "Title of the round score sheet."
+  },
+  "tableScoreExact": "Made it {points}",
+  "@tableScoreExact": {
+    "description": "Score row: took exactly the number.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreMissed": "Off by {count} {points}",
+  "@tableScoreMissed": {
+    "description": "Score row: missed by count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreCaller": "Caller {points}",
+  "@tableScoreCaller": {
+    "description": "Score row: Caller bonus or penalty.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreWith": "With {points}",
+  "@tableScoreWith": {
+    "description": "Score row: With bonus or penalty.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreDash": "Dash {points}",
+  "@tableScoreDash": {
+    "description": "Score row: Dash made or missed.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreDashCall": "Dash Call {points}",
+  "@tableScoreDashCall": {
+    "description": "Score row: Dash Call made or missed.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreOnlyWinner": "Only one who made it {points}",
+  "@tableScoreOnlyWinner": {
+    "description": "Score row: only winner bonus.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreOnlyLoser": "Only one who missed {points}",
+  "@tableScoreOnlyLoser": {
+    "description": "Score row: only loser penalty.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableDealVerified": "The deal checks out",
+  "@tableDealVerified": {
+    "description": "Deal check passed."
+  },
+  "tableDealVerifiedBody": "The card order was locked with a code before the call. It's revealed now and it matches.",
+  "@tableDealVerifiedBody": {
+    "description": "Explains the deal check."
+  },
+  "tableDealFailed": "This deal didn't match its code",
+  "@tableDealFailed": {
+    "description": "Deal check failed."
+  },
+  "tableDealDetails": "Details",
+  "@tableDealDetails": {
+    "description": "Button: show the deal check details."
+  },
+  "tableDealCode": "Code shown before the call",
+  "@tableDealCode": {
+    "description": "Details: label of the commitment."
+  },
+  "tableDealSalt": "Secret revealed after the round",
+  "@tableDealSalt": {
+    "description": "Details: label of the salt."
+  },
+  "tableNextRound": "Next round in {seconds}",
+  "@tableNextRound": {
+    "description": "Round score sheet footer.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "tableScoreboard": "Scores",
+  "@tableScoreboard": {
+    "description": "Title of the score sheet."
+  },
+  "tableScoreboardEmpty": "No round is scored yet.",
+  "@tableScoreboardEmpty": {
+    "description": "Score sheet before the first round ends."
+  },
+  "tableTotal": "Total",
+  "@tableTotal": {
+    "description": "Score sheet: totals row."
+  },
+  "tableRoundColumn": "Round",
+  "@tableRoundColumn": {
+    "description": "Score sheet: round column."
+  },
+  "tableMatchOver": "Match over",
+  "@tableMatchOver": {
+    "description": "Title once the last round is scored."
+  },
+  "tableLeaveTitle": "Leave the match?",
+  "@tableLeaveTitle": {
+    "description": "Leave confirmation title."
+  },
+  "tableLeaveBody": "A bot plays your seat until the end.",
+  "@tableLeaveBody": {
+    "description": "Leave confirmation body."
+  },
+  "tableLeaveConfirm": "Leave",
+  "@tableLeaveConfirm": {
+    "description": "Leave confirmation button."
+  },
+  "tableLoadFailed": "Couldn't open this match.",
+  "@tableLoadFailed": {
+    "description": "The match could not be loaded."
+  },
+  "tableEstimateButton": "Say {count}",
+  "@tableEstimateButton": {
+    "description": "Main button of the estimation panel.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tablePending": "Sending…",
+  "@tablePending": {
+    "description": "Shown while a move waits for its answer."
   }
 }

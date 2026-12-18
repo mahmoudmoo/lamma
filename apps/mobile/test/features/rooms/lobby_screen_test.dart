@@ -5,6 +5,7 @@ import 'package:lamma/app/router.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
@@ -171,7 +172,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LobbyScreen), findsNothing);
-        expect(find.text(l10n.screenMatch('match-2')), findsOneWidget);
+        // The table opens for match-2 (the fake server has no such match to show).
+        expect(tester.widget<TableScreen>(find.byType(TableScreen)).matchId, 'match-2');
         expect(backend.rooms.rooms[roomId]!.status, RoomStatus.playing);
       });
 

@@ -46,11 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenProfile => 'Profile';
 
   @override
-  String screenMatch(String id) {
-    return 'Match $id';
-  }
-
-  @override
   String get authContinueWithGoogle => 'Continue with Google';
 
   @override
@@ -638,4 +633,265 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomErrorInviteGone => 'This invite is no longer open.';
+
+  @override
+  String tableRound(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String tableRoundShort(int current, int total) {
+    return 'Round $current/$total';
+  }
+
+  @override
+  String get tableCalling => 'Still calling';
+
+  @override
+  String tableTrump(String suit) {
+    return 'Trump $suit';
+  }
+
+  @override
+  String get tableSans => 'Sans';
+
+  @override
+  String tableOver(int count) {
+    return 'Over +$count';
+  }
+
+  @override
+  String tableUnder(int count) {
+    return 'Under −$count';
+  }
+
+  @override
+  String get tableExact => 'Exactly 13';
+
+  @override
+  String get tableScores => 'Score sheet';
+
+  @override
+  String get tableLeave => 'Leave match';
+
+  @override
+  String get tablePassed => 'Pass';
+
+  @override
+  String get tableDashCall => 'Dash Call';
+
+  @override
+  String tableBadgeCaller(String call, int won) {
+    return 'Call $call · took $won';
+  }
+
+  @override
+  String tableBadgeWith(int count, int won) {
+    return 'With $count · took $won';
+  }
+
+  @override
+  String tableBadgeSaid(int count, int won) {
+    return 'Said $count · took $won';
+  }
+
+  @override
+  String tableBadgeDash(int won) {
+    return 'Dash · $won';
+  }
+
+  @override
+  String tableBadgeDashCall(int won) {
+    return 'Dash Call · $won';
+  }
+
+  @override
+  String get tableBadgeWaiting => '…';
+
+  @override
+  String get tableAuto => 'auto';
+
+  @override
+  String tableBotName(int number) {
+    return 'Bot $number';
+  }
+
+  @override
+  String get tablePlayer => 'Player';
+
+  @override
+  String get tableYou => 'You';
+
+  @override
+  String get tableHighestCall => 'Highest call so far';
+
+  @override
+  String get tableNoCallYet => 'No call yet';
+
+  @override
+  String tableYourTurn(String time) {
+    return 'Your turn · $time left';
+  }
+
+  @override
+  String tableYourTurnFollow(String suit, String time) {
+    return 'Your turn — play $suit · $time';
+  }
+
+  @override
+  String tableTheirTurn(String name, String time) {
+    return '$name\'s turn · $time';
+  }
+
+  @override
+  String get tableCallTitle => 'Make your call';
+
+  @override
+  String tableMustBeat(String call) {
+    return 'Must beat $call';
+  }
+
+  @override
+  String tableMinCall(int count) {
+    return 'At least $count';
+  }
+
+  @override
+  String get tableTricks => 'tricks';
+
+  @override
+  String get tableFewer => 'Fewer';
+
+  @override
+  String get tableMore => 'More';
+
+  @override
+  String tableCallButton(String call) {
+    return 'Call $call';
+  }
+
+  @override
+  String get tableEstimateTitle => 'Your estimate';
+
+  @override
+  String tableEstimateHint(String name, String call) {
+    return '$name called $call';
+  }
+
+  @override
+  String get tableWith => 'With';
+
+  @override
+  String get tableDash => 'Dash';
+
+  @override
+  String get tableRiskRule => 'The last estimate can\'t make the total exactly 13.';
+
+  @override
+  String get tableMoveRefused => 'That move didn\'t go through. Try again.';
+
+  @override
+  String get tableRedeal => 'Everyone passed. New deal coming.';
+
+  @override
+  String get tableRoundResult => 'Round result';
+
+  @override
+  String tableScoreExact(String points) {
+    return 'Made it $points';
+  }
+
+  @override
+  String tableScoreMissed(int count, String points) {
+    return 'Off by $count $points';
+  }
+
+  @override
+  String tableScoreCaller(String points) {
+    return 'Caller $points';
+  }
+
+  @override
+  String tableScoreWith(String points) {
+    return 'With $points';
+  }
+
+  @override
+  String tableScoreDash(String points) {
+    return 'Dash $points';
+  }
+
+  @override
+  String tableScoreDashCall(String points) {
+    return 'Dash Call $points';
+  }
+
+  @override
+  String tableScoreOnlyWinner(String points) {
+    return 'Only one who made it $points';
+  }
+
+  @override
+  String tableScoreOnlyLoser(String points) {
+    return 'Only one who missed $points';
+  }
+
+  @override
+  String get tableDealVerified => 'The deal checks out';
+
+  @override
+  String get tableDealVerifiedBody =>
+      'The card order was locked with a code before the call. It\'s revealed now and it matches.';
+
+  @override
+  String get tableDealFailed => 'This deal didn\'t match its code';
+
+  @override
+  String get tableDealDetails => 'Details';
+
+  @override
+  String get tableDealCode => 'Code shown before the call';
+
+  @override
+  String get tableDealSalt => 'Secret revealed after the round';
+
+  @override
+  String tableNextRound(int seconds) {
+    return 'Next round in $seconds';
+  }
+
+  @override
+  String get tableScoreboard => 'Scores';
+
+  @override
+  String get tableScoreboardEmpty => 'No round is scored yet.';
+
+  @override
+  String get tableTotal => 'Total';
+
+  @override
+  String get tableRoundColumn => 'Round';
+
+  @override
+  String get tableMatchOver => 'Match over';
+
+  @override
+  String get tableLeaveTitle => 'Leave the match?';
+
+  @override
+  String get tableLeaveBody => 'A bot plays your seat until the end.';
+
+  @override
+  String get tableLeaveConfirm => 'Leave';
+
+  @override
+  String get tableLoadFailed => 'Couldn\'t open this match.';
+
+  @override
+  String tableEstimateButton(int count) {
+    return 'Say $count';
+  }
+
+  @override
+  String get tablePending => 'Sending…';
 }

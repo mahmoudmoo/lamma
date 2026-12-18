@@ -14,11 +14,14 @@ import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/auth/domain/username_rules.dart';
 import 'package:lamma/features/friends/data/friends_api.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
+import 'package:lamma/features/match/data/match_api.dart';
+import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
+import 'fake_match.dart';
 import 'fake_rooms.dart';
 
 /// [SecureStore] in memory.
@@ -71,11 +74,15 @@ class FakeBackend {
   /// Rooms, lobbies and invitations (LAM-57), over REST and the `/rooms` socket.
   late final rooms = FakeRoomsServer(this);
 
+  /// Live matches (LAM-59): who plays them over REST, views and moves over the `/match` socket.
+  late final match = FakeMatchServer();
+
   /// Every socket the app opens; tests play the server's events through them. `/rooms` sockets
   /// are answered by [rooms].
   late final sockets = FakeSocketFactory(
     onCreate: (socket) {
       if (socket.url.path == roomsNamespace) rooms.attach(socket);
+      if (socket.url.path == matchNamespace) match.attach(socket);
     },
   );
 
@@ -87,6 +94,7 @@ class FakeBackend {
     accountApiProvider.overrideWithValue(accountApi),
     friendsApiProvider.overrideWithValue(friendsApi),
     roomsApiProvider.overrideWithValue(rooms.api),
+    matchApiProvider.overrideWithValue(match.api),
     realtimeSocketFactoryProvider.overrideWithValue(sockets.call),
     accessTokenReaderOverride,
   ];
