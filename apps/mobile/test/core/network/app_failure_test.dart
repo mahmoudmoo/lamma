@@ -1,0 +1,35 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lamma/core/network/app_failure.dart';
+
+void main() {
+  test('every API code maps from its wire value', () {
+    const wire = {
+      'BAD_REQUEST': AppErrorCode.badRequest,
+      'VALIDATION_ERROR': AppErrorCode.validationError,
+      'UNAUTHORIZED': AppErrorCode.unauthorized,
+      'FORBIDDEN': AppErrorCode.forbidden,
+      'NOT_FOUND': AppErrorCode.notFound,
+      'CONFLICT': AppErrorCode.conflict,
+      'RATE_LIMITED': AppErrorCode.rateLimited,
+      'INTERNAL_ERROR': AppErrorCode.internalError,
+    };
+    for (final MapEntry(key: value, value: code) in wire.entries) {
+      expect(AppErrorCode.fromWire(value), code);
+    }
+  });
+
+  test('unknown or missing wire values degrade to unknown, never to a client-side code', () {
+    expect(AppErrorCode.fromWire('NEW_CODE'), AppErrorCode.unknown);
+    expect(AppErrorCode.fromWire(null), AppErrorCode.unknown);
+  });
+
+  test('toString names the code, status and request id for logs', () {
+    const failure = AppFailure(
+      code: AppErrorCode.conflict,
+      statusCode: 409,
+      requestId: 'r1',
+      message: 'taken',
+    );
+    expect(failure.toString(), 'AppFailure(conflict, status: 409, requestId: r1, message: taken)');
+  });
+}
