@@ -38,6 +38,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@lamma/engine':
+        specifier: workspace:^
+        version: link:../../packages/engine
       '@lamma/shared':
         specifier: workspace:^
         version: link:../../packages/shared

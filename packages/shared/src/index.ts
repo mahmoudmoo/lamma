@@ -6,3 +6,4 @@ export * from './health';
 export * from './rooms';
 export * from './username';
 export * from './presence';
+export * from './match';

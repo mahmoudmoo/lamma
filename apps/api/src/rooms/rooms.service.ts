@@ -3,7 +3,9 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  type OnModuleInit,
 } from '@nestjs/common';
 
 import {
@@ -17,6 +19,7 @@ import {
 
 import { FriendsRepository, type PublicUserRecord } from '../friends/friends.repository';
 import { RoomStatus } from '../generated/prisma/client';
+import { MatchService } from '../match/match.service';
 import { PresenceService } from '../presence/presence.service';
 import { isEmptySeat, toLobbyState } from './lobby-state';
 import { RoomCodeGenerator } from './room-code';
@@ -96,14 +99,24 @@ interface MyRoom {
  * was rolled back.
  */
 @Injectable()
-export class RoomsService {
+export class RoomsService implements OnModuleInit {
+  private readonly logger = new Logger(RoomsService.name);
+
   constructor(
     private readonly rooms: RoomsRepository,
     private readonly friends: FriendsRepository,
     private readonly events: RoomsEvents,
     private readonly codes: RoomCodeGenerator,
     private readonly presence: PresenceService,
+    private readonly matches: MatchService,
   ) {}
+
+  /** GAME_RULES §7 — when a match ends its room is a lobby again; its members see it at once. */
+  onModuleInit(): void {
+    this.matches.onMatchEnded((roomId) => {
+      void this.broadcastLobby(roomId);
+    });
+  }
 
   /**
    * Opens a lobby with the caller as host in seat 0.
@@ -327,10 +340,11 @@ export class RoomsService {
       const matchId = await tx.createMatch(room.id);
       await tx.setStatus(room.id, RoomStatus.PLAYING);
       await tx.deleteInvites(room.id);
-      // TODO(LAM-59): hand the seated table to the match engine.
       return () => {
         this.events.matchStarting(room.id, matchId);
         this.presenceChanged(room.seats.flatMap((seat) => seat.userId ?? []));
+        // The match deals its first round and runs from here (LAM-59); it never throws.
+        void this.matches.start(matchId);
       };
     });
   }
@@ -354,7 +368,7 @@ export class RoomsService {
       if (nextHost === undefined) {
         await tx.setStatus(room.id, RoomStatus.CLOSED);
         await tx.deleteInvites(room.id);
-        return { roomId: room.id, state: null };
+        return { roomId: room.id, state: null, playing: !inLobby };
       }
       if (room.hostId === userId) {
         await tx.setHost(room.id, nextHost.userId);
@@ -367,8 +381,16 @@ export class RoomsService {
           });
         }
       }
-      return { roomId: room.id, state: toLobbyState(await reload(tx, room.id)) };
+      return {
+        roomId: room.id,
+        state: toLobbyState(await reload(tx, room.id)),
+        playing: !inLobby,
+      };
     });
+    if (outcome.playing) {
+      // A bot plays the seat to the end; with nobody left the match is abandoned.
+      void this.matches.playerLeft(outcome.roomId, userId);
+    }
     if (outcome.state === null) {
       // Everyone still listening, the leaver's own connections included, hears the close.
       this.events.closed(outcome.roomId);
@@ -377,6 +399,16 @@ export class RoomsService {
       this.events.state(outcome.state);
     }
     this.presenceChanged([userId]);
+  }
+
+  /** Sends a room's lobby to its members after a change made outside a lobby action. */
+  private async broadcastLobby(roomId: string): Promise<void> {
+    try {
+      const room = await this.rooms.findRoom(roomId);
+      if (room !== null) this.events.state(toLobbyState(room));
+    } catch (error) {
+      this.logger.error({ err: error, roomId }, 'Could not send the lobby');
+    }
   }
 
   /**
