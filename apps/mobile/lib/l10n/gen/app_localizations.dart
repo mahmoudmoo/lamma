@@ -1575,12 +1575,6 @@ abstract class AppLocalizations {
   /// **'Round'**
   String get tableRoundColumn;
 
-  /// Title once the last round is scored.
-  ///
-  /// In en, this message translates to:
-  /// **'Match over'**
-  String get tableMatchOver;
-
   /// Leave confirmation title.
   ///
   /// In en, this message translates to:
@@ -1616,6 +1610,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending…'**
   String get tablePending;
+
+  /// Banner while the host's rematch waits for players to be ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch · {time} left to press Ready'**
+  String lobbyRematch(String time);
+
+  /// Line above the winner on the results screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Match over · {count, plural, =1{1 round} other{{count} rounds}}'**
+  String resultsOver(int count);
+
+  /// Results title when the player alone came first.
+  ///
+  /// In en, this message translates to:
+  /// **'You won!'**
+  String get resultsYouWon;
+
+  /// Results title: who came first.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} won!'**
+  String resultsWon(String names);
+
+  /// Results title when several players share first place.
+  ///
+  /// In en, this message translates to:
+  /// **'Tie for first: {names}'**
+  String resultsTie(String names);
+
+  /// Joins the last two names in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String resultsAnd(String first, String second);
+
+  /// Name and final total under a podium avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {total}'**
+  String resultsNameTotal(String name, String total);
+
+  /// Stat card label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best round'**
+  String get resultsBestRound;
+
+  /// Stat card value: the round and its points.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} · {points}'**
+  String resultsBestRoundValue(int number, String points);
+
+  /// Stat card label: rounds where the player took what they said.
+  ///
+  /// In en, this message translates to:
+  /// **'Made your number'**
+  String get resultsMadeIt;
+
+  /// Stat card value.
+  ///
+  /// In en, this message translates to:
+  /// **'{made} of {total}'**
+  String resultsMadeItValue(int made, int total);
+
+  /// Host's button: play again with the same table.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch with the same group'**
+  String get resultsRematch;
+
+  /// Guest's button: go back to the room's lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the room'**
+  String get resultsBackToRoom;
+
+  /// Button to go home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get resultsHome;
+
+  /// Profile row that opens the match history.
+  ///
+  /// In en, this message translates to:
+  /// **'Match history'**
+  String get profileHistory;
+
+  /// Match history screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Match history'**
+  String get historyTitle;
+
+  /// Empty history title.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished matches yet'**
+  String get historyEmpty;
+
+  /// Empty history body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your matches show up here once they end.'**
+  String get historyEmptyBody;
+
+  /// History failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your matches.'**
+  String get historyLoadFailed;
+
+  /// Button that loads the next page of matches.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get historyLoadMore;
+
+  /// The player's place in a past match.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {place}'**
+  String historyPlace(int place);
+
+  /// Match detail screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Match details'**
+  String get historyMatchTitle;
+
+  /// Section title on the match detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Final standings'**
+  String get historyStandings;
+
+  /// Shown for an abandoned or live match.
+  ///
+  /// In en, this message translates to:
+  /// **'This match didn\'t reach its end.'**
+  String get historyUnfinished;
+
+  /// Section title on the match detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Round by round'**
+  String get historyRounds;
+
+  /// A round's title on the match detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number}'**
+  String historyRoundTitle(int number);
+
+  /// A round where nobody called.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone passed'**
+  String get historyAllPassed;
+
+  /// Column: the seat's number for the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Said'**
+  String get historySaid;
+
+  /// Column: tricks the seat took.
+  ///
+  /// In en, this message translates to:
+  /// **'Took'**
+  String get historyTook;
+
+  /// Column: points the seat got in the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get historyPoints;
+
+  /// Button that checks a round's deal against its code.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the deal'**
+  String get historyCheckDeal;
+
+  /// A round with no revealed deal to check.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal wasn\'t revealed.'**
+  String get historyNotRevealed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

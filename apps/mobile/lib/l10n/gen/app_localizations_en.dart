@@ -873,9 +873,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableRoundColumn => 'Round';
 
   @override
-  String get tableMatchOver => 'Match over';
-
-  @override
   String get tableLeaveTitle => 'Leave the match?';
 
   @override
@@ -894,4 +891,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tablePending => 'Sending…';
+
+  @override
+  String lobbyRematch(String time) {
+    return 'Rematch · $time left to press Ready';
+  }
+
+  @override
+  String resultsOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return 'Match over · $_temp0';
+  }
+
+  @override
+  String get resultsYouWon => 'You won!';
+
+  @override
+  String resultsWon(String names) {
+    return '$names won!';
+  }
+
+  @override
+  String resultsTie(String names) {
+    return 'Tie for first: $names';
+  }
+
+  @override
+  String resultsAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String resultsNameTotal(String name, String total) {
+    return '$name · $total';
+  }
+
+  @override
+  String get resultsBestRound => 'Your best round';
+
+  @override
+  String resultsBestRoundValue(int number, String points) {
+    return 'Round $number · $points';
+  }
+
+  @override
+  String get resultsMadeIt => 'Made your number';
+
+  @override
+  String resultsMadeItValue(int made, int total) {
+    return '$made of $total';
+  }
+
+  @override
+  String get resultsRematch => 'Rematch with the same group';
+
+  @override
+  String get resultsBackToRoom => 'Back to the room';
+
+  @override
+  String get resultsHome => 'Home';
+
+  @override
+  String get profileHistory => 'Match history';
+
+  @override
+  String get historyTitle => 'Match history';
+
+  @override
+  String get historyEmpty => 'No finished matches yet';
+
+  @override
+  String get historyEmptyBody => 'Your matches show up here once they end.';
+
+  @override
+  String get historyLoadFailed => 'Couldn\'t load your matches.';
+
+  @override
+  String get historyLoadMore => 'Show more';
+
+  @override
+  String historyPlace(int place) {
+    return 'Place $place';
+  }
+
+  @override
+  String get historyMatchTitle => 'Match details';
+
+  @override
+  String get historyStandings => 'Final standings';
+
+  @override
+  String get historyUnfinished => 'This match didn\'t reach its end.';
+
+  @override
+  String get historyRounds => 'Round by round';
+
+  @override
+  String historyRoundTitle(int number) {
+    return 'Round $number';
+  }
+
+  @override
+  String get historyAllPassed => 'Everyone passed';
+
+  @override
+  String get historySaid => 'Said';
+
+  @override
+  String get historyTook => 'Took';
+
+  @override
+  String get historyPoints => 'Points';
+
+  @override
+  String get historyCheckDeal => 'Check the deal';
+
+  @override
+  String get historyNotRevealed => 'This deal wasn\'t revealed.';
 }

@@ -128,6 +128,7 @@ export class HistoryService {
     }
     return {
       id: match.id,
+      roomId: match.roomId,
       startedAt: match.startedAt.toISOString(),
       endedAt: match.endedAt?.toISOString() ?? null,
       players: playersOf(match),

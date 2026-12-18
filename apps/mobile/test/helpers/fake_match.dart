@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:lamma/core/network/app_failure.dart';
-import 'package:lamma/features/match/data/match_api.dart';
+import 'package:lamma/features/history/data/history_api.dart';
+import 'package:lamma/features/history/domain/history_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
@@ -12,6 +13,24 @@ import '../core/realtime/fake_realtime_socket.dart';
 class FakeMatchServer {
   /// Who plays each match.
   final players = <String, List<MatchPlayer>>{};
+
+  /// The room each match is played in (`room-1` unless a test says otherwise).
+  final roomIds = <String, String>{};
+
+  /// Finished matches, newest first, served by `GET /matches` [pageSize] at a time.
+  final history = <MatchSummary>[];
+
+  /// Rows per history page in tests (the app asks for [HistoryApi.pageSize]).
+  int pageSize = 2;
+
+  /// Matches round by round (`GET /matches/:id`); a match with none is built from [players].
+  final details = <String, MatchDetail>{};
+
+  /// When set, the next history or match request fails with this, then it is cleared.
+  AppFailure? failNext;
+
+  /// History pages the app asked for, by cursor (null for the first).
+  final pagesAsked = <String?>[];
 
   /// The latest view of each match, sent again after every `match:join`.
   final views = <String, Map<String, Object?>>{};
@@ -27,11 +46,17 @@ class FakeMatchServer {
 
   FakeRealtimeSocket? socket;
 
-  late final api = _FakeMatchApi(this);
+  late final api = _FakeHistoryApi(this);
 
   /// Sets up [matchId] with its players and first view.
-  void open(String matchId, List<MatchPlayer> seats, Map<String, Object?> view) {
+  void open(
+    String matchId,
+    List<MatchPlayer> seats,
+    Map<String, Object?> view, {
+    String roomId = 'room-1',
+  }) {
     players[matchId] = seats;
+    roomIds[matchId] = roomId;
     views[matchId] = view;
   }
 
@@ -83,15 +108,45 @@ class FakeMatchServer {
   );
 }
 
-class _FakeMatchApi implements MatchApi {
-  _FakeMatchApi(this._server);
+class _FakeHistoryApi implements HistoryApi {
+  _FakeHistoryApi(this._server);
 
   final FakeMatchServer _server;
 
+  void _maybeFail() {
+    final failure = _server.failNext;
+    _server.failNext = null;
+    if (failure != null) throw failure;
+  }
+
   @override
-  Future<List<MatchPlayer>> players(String matchId) async {
+  Future<HistoryPage> page({String? cursor}) async {
+    _server.pagesAsked.add(cursor);
+    _maybeFail();
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = (start + _server.pageSize).clamp(0, _server.history.length);
+    return HistoryPage(
+      _server.history.sublist(start, end),
+      end < _server.history.length ? '$end' : null,
+    );
+  }
+
+  @override
+  Future<MatchDetail> match(String matchId) async {
+    _maybeFail();
+    final detail = _server.details[matchId];
+    if (detail != null) return detail;
     final players = _server.players[matchId];
     if (players == null) throw const AppFailure(code: AppErrorCode.notFound);
-    return players;
+    return MatchDetail(
+      id: matchId,
+      roomId: _server.roomIds[matchId] ?? 'room-1',
+      startedAt: DateTime.utc(2026, 12, 18, 20),
+      endedAt: null,
+      players: players,
+      standings: null,
+      mySeat: 0,
+      rounds: const [],
+    );
   }
 }

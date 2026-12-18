@@ -14,6 +14,12 @@ abstract final class AppRoutes {
   /// A room's lobby (invite friends, fill seats with bots).
   static String room(String id) => '/room/${Uri.encodeComponent(id)}';
 
+  /// The player's finished matches (LAM-62).
+  static const history = '/history';
+
+  /// One past match, round by round.
+  static String historyMatch(String id) => '/history/${Uri.encodeComponent(id)}';
+
   /// A match in progress (the card table).
   static String match(String id) => '/match/${Uri.encodeComponent(id)}';
 }

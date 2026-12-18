@@ -7,6 +7,7 @@ import type { HistoryRepository, MatchRow, RoundRow } from './history.repository
 const ME = '11111111-1111-4111-8111-111111111111';
 const YOU = '22222222-2222-4222-8222-222222222222';
 const M1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const ROOM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const M2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const STARTED = new Date('2026-12-18T16:00:00.000Z');
 const ENDED = new Date('2026-12-18T16:40:00.000Z');
@@ -27,6 +28,7 @@ const user = (id: string, username: string | null = 'ali') => ({
 function match(overrides: Partial<MatchRow> = {}): MatchRow {
   return {
     id: M1,
+    roomId: ROOM,
     startedAt: STARTED,
     endedAt: ENDED,
     finalScores: { totals: [31, 40, 31, -5], ranking: RANKING },
@@ -141,6 +143,7 @@ describe('HistoryService', () => {
 
     await expect(service.get(ME, M1)).resolves.toEqual({
       id: M1,
+      roomId: ROOM,
       startedAt: STARTED.toISOString(),
       endedAt: ENDED.toISOString(),
       players: expect.any(Array) as unknown,

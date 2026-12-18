@@ -870,9 +870,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tableRoundColumn => 'الدور';
 
   @override
-  String get tableMatchOver => 'الماتش خلص';
-
-  @override
   String get tableLeaveTitle => 'تسيب الماتش؟';
 
   @override
@@ -891,4 +888,128 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tablePending => 'بنبعت…';
+
+  @override
+  String lobbyRematch(String time) {
+    return 'ماتش تاني · فاضل $time على جاهز';
+  }
+
+  @override
+  String resultsOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دور',
+      few: '$count أدوار',
+      two: 'دورين',
+      one: 'دور واحد',
+    );
+    return 'خلص الماتش · $_temp0';
+  }
+
+  @override
+  String get resultsYouWon => 'كسبت!';
+
+  @override
+  String resultsWon(String names) {
+    return 'الفوز لـ $names!';
+  }
+
+  @override
+  String resultsTie(String names) {
+    return 'تعادل على المركز الأول: $names';
+  }
+
+  @override
+  String resultsAnd(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String resultsNameTotal(String name, String total) {
+    return '$name · $total';
+  }
+
+  @override
+  String get resultsBestRound => 'أحسن دور ليك';
+
+  @override
+  String resultsBestRoundValue(int number, String points) {
+    return 'دور $number · $points';
+  }
+
+  @override
+  String get resultsMadeIt => 'جِبت رقمك';
+
+  @override
+  String resultsMadeItValue(int made, int total) {
+    return '$made من $total';
+  }
+
+  @override
+  String get resultsRematch => 'ماتش تاني بنفس الشلة';
+
+  @override
+  String get resultsBackToRoom => 'ارجع للأوضة';
+
+  @override
+  String get resultsHome => 'الرئيسية';
+
+  @override
+  String get profileHistory => 'الماتشات اللي فاتت';
+
+  @override
+  String get historyTitle => 'الماتشات اللي فاتت';
+
+  @override
+  String get historyEmpty => 'لسه مفيش ماتشات خلصت';
+
+  @override
+  String get historyEmptyBody => 'ماتشاتك هتظهر هنا لما تخلص.';
+
+  @override
+  String get historyLoadFailed => 'مش قادر أجيب ماتشاتك.';
+
+  @override
+  String get historyLoadMore => 'هات أكتر';
+
+  @override
+  String historyPlace(int place) {
+    return 'المركز $place';
+  }
+
+  @override
+  String get historyMatchTitle => 'تفاصيل الماتش';
+
+  @override
+  String get historyStandings => 'الترتيب النهائي';
+
+  @override
+  String get historyUnfinished => 'الماتش ده مكملش لآخره.';
+
+  @override
+  String get historyRounds => 'دور بدور';
+
+  @override
+  String historyRoundTitle(int number) {
+    return 'دور $number';
+  }
+
+  @override
+  String get historyAllPassed => 'الكل باس';
+
+  @override
+  String get historySaid => 'قال';
+
+  @override
+  String get historyTook => 'خد';
+
+  @override
+  String get historyPoints => 'النقط';
+
+  @override
+  String get historyCheckDeal => 'اتأكد من التوزيع';
+
+  @override
+  String get historyNotRevealed => 'التوزيع ده متكشفش.';
 }

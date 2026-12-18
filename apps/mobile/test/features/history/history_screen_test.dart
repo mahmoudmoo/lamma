@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lamma/core/network/app_failure.dart';
+import 'package:lamma/features/history/domain/history_models.dart';
+import 'package:lamma/features/history/presentation/history_screen.dart';
+import 'package:lamma/features/history/presentation/match_detail_screen.dart';
+import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/domain/playing_card.dart';
+import 'package:lamma/l10n/gen/app_localizations.dart';
+
+import '../../helpers/fake_backend.dart';
+import '../friends/friends_test_helpers.dart';
+import '../match/match_fixtures.dart';
+
+const _salt = '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f';
+const _commitment = 'ae0500e5b5ab9dca0c49a0d5c15ab8102475090856a95317fed57a87f5ff94c7';
+
+MatchSummary summary(String id, {int place = 1, int total = 80, int day = 18}) => MatchSummary(
+  id: id,
+  endedAt: DateTime.utc(2026, 12, day, 20),
+  players: samplePlayers(),
+  standings: [
+    Standing(0, total, place),
+    const Standing(1, 30, 2),
+    const Standing(2, 20, 3),
+    const Standing(3, 10, 4),
+  ],
+  mySeat: 0,
+  myPlace: place,
+);
+
+HistoryRound round(
+  int number, {
+  int? caller = 3,
+  Bid? contract = const Bid(5, Trump.hearts),
+  bool revealed = true,
+  bool tampered = false,
+  bool scored = true,
+}) => HistoryRound(
+  number: number,
+  dealer: 0,
+  commitment: _commitment,
+  deckOrder: revealed ? [for (var i = 0; i < 52; i++) tampered ? 51 - i : i] : null,
+  salt: revealed ? _salt : null,
+  caller: caller,
+  contract: contract,
+  estimates: scored ? [3, null, 4, 5] : null,
+  tricks: scored ? [3, 1, 4, 5] : null,
+  scores: scored ? [13, -1, 14, 25] : null,
+);
+
+MatchDetail detail({List<Standing>? standings, List<HistoryRound> rounds = const []}) =>
+    MatchDetail(
+      id: 'm-1',
+      roomId: 'room-1',
+      startedAt: DateTime.utc(2026, 12, 18, 19),
+      endedAt: standings == null ? null : DateTime.utc(2026, 12, 18, 20),
+      players: samplePlayers(),
+      standings: standings,
+      mySeat: 0,
+      rounds: rounds,
+    );
+
+void main() {
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    group('History (${locale.languageCode})', () {
+      final l10n = lookupAppLocalizations(locale);
+      late FakeBackend backend;
+
+      setUp(() {
+        backend =
+            FakeBackend()..seed(
+              email: 'mahmoud@lamma.example',
+              password: 'pw',
+              username: 'mahmoud',
+              displayName: 'Mahmoud',
+            );
+      });
+
+      /// Signs in and opens the history from the profile.
+      Future<void> openHistory(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(412, 915) * 3;
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await pumpSignedIn(
+          tester,
+          backend: backend,
+          email: 'mahmoud@lamma.example',
+          locale: locale,
+        );
+        await tester.tap(find.byKey(const Key('nav-profile')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile-history')));
+        await tester.pumpAndSettle();
+        expect(find.byType(HistoryScreen), findsOneWidget);
+      }
+
+      testWidgets('lists finished matches and loads more on request', (tester) async {
+        backend.match.history.addAll([
+          summary('m-1'),
+          summary('m-2', place: 3, total: -4, day: 17),
+          summary('m-3', place: 2, day: 16),
+        ]);
+        await openHistory(tester);
+        expect(find.byKey(const ValueKey('history-m-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('history-m-3')), findsNothing);
+        expect(find.text(l10n.historyPlace(3)), findsOneWidget);
+        expect(find.text('-4'), findsOneWidget);
+        expect(find.text('Ahmed, Sara, ${l10n.tableBotName(1)}'), findsNothing);
+        final comma = locale.languageCode == 'ar' ? '، ' : ', ';
+        expect(find.text('${l10n.tableBotName(1)}${comma}Ahmed${comma}Sara'), findsNWidgets(2));
+
+        await tester.tap(find.byKey(const Key('history-more')));
+        await tester.pumpAndSettle();
+        expect(backend.match.pagesAsked, [null, '2']);
+        expect(find.byKey(const ValueKey('history-m-3')), findsOneWidget);
+        expect(find.byKey(const Key('history-more')), findsNothing);
+      });
+
+      testWidgets('a page that fails to load more can be tried again', (tester) async {
+        backend.match.history.addAll([summary('m-1'), summary('m-2'), summary('m-3')]);
+        await openHistory(tester);
+        backend.match.failNext = const AppFailure(code: AppErrorCode.network);
+        await tester.tap(find.byKey(const Key('history-more')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.historyLoadFailed), findsOneWidget);
+        expect(find.text(l10n.actionRetry), findsOneWidget);
+        await tester.tap(find.byKey(const Key('history-more')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('history-m-3')), findsOneWidget);
+      });
+
+      testWidgets('no matches yet', (tester) async {
+        await openHistory(tester);
+        expect(find.byKey(const Key('history-empty')), findsOneWidget);
+        expect(find.text(l10n.historyEmpty), findsOneWidget);
+      });
+
+      testWidgets('a failed load offers to try again', (tester) async {
+        backend.match
+          ..history.add(summary('m-1'))
+          ..failNext = const AppFailure(code: AppErrorCode.network);
+        await openHistory(tester);
+        expect(find.text(l10n.historyLoadFailed), findsOneWidget);
+        await tester.tap(find.byKey(const Key('history-retry')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('history-m-1')), findsOneWidget);
+      });
+
+      testWidgets('a match round by round, and each deal checked against its code', (tester) async {
+        backend.match
+          ..history.add(summary('m-1'))
+          ..details['m-1'] = detail(
+            standings: const [
+              Standing(3, 90, 1),
+              Standing(0, 40, 2),
+              Standing(2, 40, 2),
+              Standing(1, -5, 4),
+            ],
+            rounds: [
+              round(1),
+              round(2, tampered: true),
+              round(3, caller: null, contract: null),
+              round(4, revealed: false, scored: false, caller: null, contract: null),
+            ],
+          );
+        await openHistory(tester);
+        await tester.tap(find.byKey(const ValueKey('history-m-1')));
+        await tester.pumpAndSettle();
+        expect(find.byType(MatchDetailScreen), findsOneWidget);
+        expect(find.byKey(const ValueKey('detail-standing-3')), findsOneWidget);
+        expect(find.text('+25'), findsWidgets);
+        expect(find.text('–'), findsWidgets);
+
+        await tester.tap(find.byKey(const ValueKey('check-deal-1')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.tableDealVerified), findsOneWidget);
+
+        await tester.scrollUntilVisible(find.byKey(const ValueKey('check-deal-2')), 200);
+        await tester.tap(find.byKey(const ValueKey('check-deal-2')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.tableDealFailed), findsOneWidget);
+
+        await tester.scrollUntilVisible(find.text(l10n.historyAllPassed), 200);
+        expect(find.text(l10n.historyAllPassed), findsOneWidget);
+
+        await tester.scrollUntilVisible(find.text(l10n.historyNotRevealed), 200);
+        expect(find.byKey(const ValueKey('check-deal-4')), findsNothing);
+      });
+
+      testWidgets('a match that never reached its end', (tester) async {
+        backend.match
+          ..history.add(summary('m-1'))
+          ..details['m-1'] = detail();
+        await openHistory(tester);
+        await tester.tap(find.byKey(const ValueKey('history-m-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('match-unfinished')), findsOneWidget);
+      });
+
+      testWidgets('a match that fails to load can be tried again', (tester) async {
+        backend.match
+          ..history.add(summary('m-1'))
+          ..details['m-1'] = detail();
+        await openHistory(tester);
+        backend.match.failNext = const AppFailure(code: AppErrorCode.network);
+        await tester.tap(find.byKey(const ValueKey('history-m-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('history-failed')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('history-retry')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('match-detail')), findsOneWidget);
+      });
+    });
+  }
+}

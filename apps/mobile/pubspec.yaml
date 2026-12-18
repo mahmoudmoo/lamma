@@ -58,7 +58,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
-    # Lalezar: the logo wordmark only (prototype), never body text.
+    # Lalezar: the logo wordmark and the results title (prototype), never body text.
     - family: Lalezar
       fonts:
         - asset: assets/fonts/Lalezar-Regular.ttf

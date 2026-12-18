@@ -37,32 +37,46 @@ class SeatAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final player = table.playerAt(seat);
     final turn = table.view.status == MatchStatus.inRound && table.view.round.turn == seat;
-    final name = seatName(l10n, table, seat);
+    final avatar = PlayerAvatar(
+      player: table.playerAt(seat),
+      name: seatName(context.l10n, table, seat),
+      size: size,
+    );
+    if (!ring) return avatar;
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border:
-            ring
-                ? Border.all(color: turn ? LammaColors.gold : LammaColors.feltDark, width: 3)
-                : null,
+        border: Border.all(color: turn ? LammaColors.gold : LammaColors.feltDark, width: 3),
       ),
-      child:
-          player.isBot
-              ? Container(
-                width: size,
-                height: size,
-                decoration: const BoxDecoration(color: Color(0xFFD9D2C3), shape: BoxShape.circle),
-                child: Icon(Icons.smart_toy_outlined, size: size / 2, color: LammaColors.ink),
-              )
-              : Avatar(
-                userId: player.userId ?? 'seat-$seat',
-                name: name,
-                imageUrl: player.avatarUrl,
-                size: size,
-              ),
+      child: avatar,
+    );
+  }
+}
+
+/// A match player's picture: their avatar, or the robot for a bot.
+class PlayerAvatar extends StatelessWidget {
+  const PlayerAvatar({required this.player, required this.name, this.size = 52, super.key});
+
+  final MatchPlayer player;
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (player.isBot) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(color: Color(0xFFD9D2C3), shape: BoxShape.circle),
+        child: Icon(Icons.smart_toy_outlined, size: size / 2, color: LammaColors.ink),
+      );
+    }
+    return Avatar(
+      userId: player.userId ?? 'seat-${player.seat}',
+      name: name,
+      imageUrl: player.avatarUrl,
+      size: size,
     );
   }
 }

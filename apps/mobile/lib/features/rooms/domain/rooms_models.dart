@@ -126,6 +126,7 @@ class LobbyState {
     required this.status,
     required this.hostId,
     required this.seats,
+    this.rematchUntil,
   });
 
   factory LobbyState.fromJson(Object? json) {
@@ -139,6 +140,8 @@ class LobbyState {
       status: RoomStatus.parse(map['status'] as String),
       hostId: map['hostId'] as String,
       seats: List.unmodifiable(seats),
+      rematchUntil:
+          map['rematchUntil'] == null ? null : DateTime.parse(map['rematchUntil'] as String),
     );
   }
 
@@ -149,6 +152,9 @@ class LobbyState {
 
   /// Always [seatCount] seats, by seat number.
   final List<LobbySeat> seats;
+
+  /// While the host's rematch waits (LAM-62): players not ready by then give their seat to a bot.
+  final DateTime? rematchUntil;
 
   Iterable<HumanSeat> get players => seats.whereType<HumanSeat>();
 
@@ -180,10 +186,11 @@ class LobbyState {
       other.code == code &&
       other.status == status &&
       other.hostId == hostId &&
+      other.rematchUntil == rematchUntil &&
       listEquals(other.seats, seats);
 
   @override
-  int get hashCode => Object.hash(id, code, status, hostId, Object.hashAll(seats));
+  int get hashCode => Object.hash(id, code, status, hostId, rematchUntil, Object.hashAll(seats));
 }
 
 /// `POST /rooms` answer.

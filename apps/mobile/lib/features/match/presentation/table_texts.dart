@@ -51,10 +51,14 @@ Color suitColorFor(Suit suit, {bool onDark = false}) =>
 
 /// A seat's name at the table: the player's display name, "Bot 2" for the second bot, or
 /// "Player" for an account that is gone.
-String seatName(AppLocalizations l10n, TableState table, int seat) {
-  final player = table.playerAt(seat);
+String seatName(AppLocalizations l10n, TableState table, int seat) =>
+    playerName(l10n, table.players, seat);
+
+/// [seatName] for a list of the four seats, such as a past match's.
+String playerName(AppLocalizations l10n, List<MatchPlayer> players, int seat) {
+  final player = players.firstWhere((p) => p.seat == seat, orElse: () => MatchPlayer(seat: seat));
   if (player.isBot) {
-    final number = table.players.where((p) => p.isBot && p.seat <= seat).length;
+    final number = players.where((p) => p.isBot && p.seat <= seat).length;
     return l10n.tableBotName(number);
   }
   return player.displayName ?? l10n.tablePlayer;

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/l10n/locale_controller.dart';
@@ -65,6 +67,11 @@ class ProfileScreen extends ConsumerWidget {
                   label: l10n.profileUsernameRow,
                   value: l10n.profileUsernameChange,
                   onTap: () => unawaited(_changeUsername(context)),
+                ),
+                _ProfileRow(
+                  key: const Key('profile-history'),
+                  label: l10n.profileHistory,
+                  onTap: () => unawaited(context.push(AppRoutes.history)),
                 ),
                 _ProfileRow(
                   key: const Key('profile-language'),

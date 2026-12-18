@@ -14,6 +14,7 @@ Future<void> loadAppFonts() async {
 
   const weights = ['Regular', 'Medium', 'SemiBold', 'Bold'];
   await family('Inter', [for (final w in weights) 'assets/fonts/Inter-$w.ttf']);
+  await family('Lalezar', ['assets/fonts/Lalezar-Regular.ttf']);
   await family('IBMPlexSansArabic', [
     for (final w in weights) 'assets/fonts/IBMPlexSansArabic-$w.ttf',
   ]);

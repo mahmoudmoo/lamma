@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
+import 'package:lamma/features/history/data/history_api.dart';
 import 'package:lamma/features/match/application/match_connection.dart';
-import 'package:lamma/features/match/data/match_api.dart';
 import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 
@@ -14,6 +14,7 @@ class TableState {
   const TableState({
     required this.view,
     required this.players,
+    required this.roomId,
     this.pending,
     this.autoSeats = const {},
     this.refusals = 0,
@@ -23,6 +24,9 @@ class TableState {
 
   /// The four seats, in seat order.
   final List<MatchPlayer> players;
+
+  /// The room the match is played in: its lobby is where a rematch starts.
+  final String roomId;
 
   /// The move sent and not yet answered: the table shows it as chosen and takes no other.
   final MatchAction? pending;
@@ -45,6 +49,7 @@ class TableState {
   }) => TableState(
     view: view ?? this.view,
     players: players,
+    roomId: roomId,
     pending: clearPending ? null : (pending ?? this.pending),
     autoSeats: autoSeats ?? this.autoSeats,
     refusals: refusals ?? this.refusals,
@@ -98,10 +103,15 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
         unawaited(subscription.cancel());
       }
     });
-    final players = await ref.read(matchApiProvider).players(matchId);
+    final match = await ref.read(historyApiProvider).match(matchId);
     await _join();
     final view = await firstView.future.timeout(answerTimeout);
-    return TableState(view: view, players: players, autoSeats: {..._auto});
+    return TableState(
+      view: view,
+      players: match.players,
+      roomId: match.roomId,
+      autoSeats: {..._auto},
+    );
   }
 
   /// Sends [action] if it is one of this seat's legal moves and no other move waits for an answer.
