@@ -14,6 +14,7 @@ describe('validateEnv', () => {
       LOG_LEVEL: 'info',
       RATE_LIMIT_PER_MINUTE: 120,
       AUTH_RATE_LIMIT_PER_MINUTE: 5,
+      SEARCH_RATE_LIMIT_PER_MINUTE: 30,
       JWT_SECRET,
       JWT_ACCESS_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_DAYS: 30,
@@ -96,17 +97,22 @@ describe('validateEnv', () => {
     );
   });
 
-  it('parses the token lifetimes and the auth rate limit', () => {
+  it('parses the token lifetimes and the auth and search rate limits', () => {
     const env = validateEnv({
       ...minimal,
       JWT_ACCESS_TTL_SECONDS: '60',
       REFRESH_TOKEN_TTL_DAYS: '7',
       AUTH_RATE_LIMIT_PER_MINUTE: '10',
+      SEARCH_RATE_LIMIT_PER_MINUTE: '12',
     });
 
     expect(env.JWT_ACCESS_TTL_SECONDS).toBe(60);
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(7);
     expect(env.AUTH_RATE_LIMIT_PER_MINUTE).toBe(10);
+    expect(env.SEARCH_RATE_LIMIT_PER_MINUTE).toBe(12);
+    expect(() => validateEnv({ ...minimal, SEARCH_RATE_LIMIT_PER_MINUTE: '0' })).toThrow(
+      /SEARCH_RATE_LIMIT_PER_MINUTE/,
+    );
     expect(() => validateEnv({ ...minimal, JWT_ACCESS_TTL_SECONDS: '5' })).toThrow(
       /JWT_ACCESS_TTL_SECONDS/,
     );

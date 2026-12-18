@@ -49,11 +49,14 @@ export const EnvSchema = z
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
     // Global request budget per client IP and minute (in-memory: v1 runs a single API instance,
-    // Standards §9). Auth has its own budget below; search and upload limits come with their features.
+    // Standards §9). Auth and search have their own budgets below; upload limits come with their feature.
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
     // Threat: credential stuffing and password brute force. Per-IP budget of each auth route
     // (register, login, refresh, logout) per minute (Standards §10: 5).
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(5),
+    // Threat: scraping the player list through search. Username searches per signed-in player and
+    // minute (Standards §10: 30), counted per user id, not per IP.
+    SEARCH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(30),
     // HS256 signing key of access tokens. Required, no default: a guessable key lets anyone mint
     // tokens for any user. 32+ random characters carry well over 128 bits of entropy.
     JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
