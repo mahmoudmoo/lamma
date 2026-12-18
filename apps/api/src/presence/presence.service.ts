@@ -40,6 +40,8 @@ export class PresenceService implements OnModuleDestroy {
   private readonly graceTimers = new Map<string, NodeJS.Timeout>();
   /** The last status friends were told, for players who are not offline. */
   private readonly published = new Map<string, PresenceStatus>();
+  /** Set on shutdown: Nest closes the sockets after the module is destroyed. */
+  private closing = false;
 
   constructor(
     private readonly repository: PresenceRepository,
@@ -84,6 +86,10 @@ export class PresenceService implements OnModuleDestroy {
 
   /** A connection closed; after the grace period with no new one the player goes offline. */
   disconnected(userId: string): void {
+    if (this.closing) {
+      // The database goes away with the app, so a grace timer started now would query it after.
+      return;
+    }
     const left = (this.connections.get(userId) ?? 1) - 1;
     if (left > 0) {
       this.connections.set(userId, left);
@@ -124,6 +130,7 @@ export class PresenceService implements OnModuleDestroy {
   }
 
   onModuleDestroy(): void {
+    this.closing = true;
     for (const timer of this.graceTimers.values()) {
       clearTimeout(timer);
     }

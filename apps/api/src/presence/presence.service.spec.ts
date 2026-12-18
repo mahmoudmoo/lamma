@@ -276,4 +276,19 @@ describe('PresenceService', () => {
 
     expect(sent).toEqual([]);
   });
+
+  it('ignores connections that close while the app shuts down', async () => {
+    const { repository, sent, service } = setup();
+    await service.connected(socket().client, ME);
+    sent.length = 0;
+    repository.friendIdsOf.mockClear();
+
+    service.onModuleDestroy();
+    service.disconnected(ME);
+    await jest.advanceTimersByTimeAsync(GRACE * 2);
+
+    expect(jest.getTimerCount()).toBe(0);
+    expect(repository.friendIdsOf).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
+  });
 });
