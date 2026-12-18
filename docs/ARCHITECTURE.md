@@ -526,6 +526,24 @@ Contract: `packages/shared/src/voice.ts`. Code: `apps/api/src/voice/`.
   public made-up key for a server that doesn't exist, and removals only log. `livekit` needs
   `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`; the boot fails if one is missing.
 
+## Avatars (LAM-50)
+
+| Method | Path         | Body                                                        | Answer                                                                                                                                   |
+| ------ | ------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/me/avatar` | multipart, one `file` field: JPEG, PNG, WebP or GIF, ≤ 2 MB | 200 `{ avatarUrl }` · 400 no file · 401 · 413 `PAYLOAD_TOO_LARGE` · 415 `UNSUPPORTED_MEDIA_TYPE` · 429 `RATE_LIMITED` past 10/min/player |
+| DELETE | `/me/avatar` |                                                             | 204, also when there was no picture · 401                                                                                                |
+
+- The format comes from the file's first bytes; its name and Content-Type are ignored. sharp must
+  decode it as that same format, at most 4096 × 4096 pixels, or the answer is 415.
+- Every upload is re-encoded as a 256 × 256 WebP (centre crop, EXIF orientation applied, then all
+  metadata dropped) and stored at `avatars/<userId>/<random uuid>.webp`. A new key per upload means
+  a cached old picture is never served under the new URL.
+- The URL swap runs in one transaction that locks the user row, so two uploads at once each delete
+  only the file they really replaced. Deleting the old file is best effort and only logs a failure.
+  A URL the store doesn't own (a Google photo, later) is never deleted.
+- `STORAGE_PROVIDER` picks the store. `fake` (the default, used in CI) keeps files in memory;
+  `vercel-blob` needs `BLOB_READ_WRITE_TOKEN`, and the boot fails without it.
+
 ## Security review (LAM-67)
 
 The threat model, with the control and the test behind each threat, is in [SECURITY.md](SECURITY.md).

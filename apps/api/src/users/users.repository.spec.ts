@@ -100,4 +100,36 @@ describe('UsersRepository profile (unit)', () => {
     user.update.mockRejectedValueOnce(new Error('boom'));
     await expect(repository.updateProfile('u1', update)).rejects.toThrow('boom');
   });
+
+  describe('replaceAvatarUrl', () => {
+    function withTransaction(rows: { avatarUrl: string | null }[]) {
+      const tx = {
+        $queryRaw: jest.fn().mockResolvedValue(rows),
+        user: { update: jest.fn().mockResolvedValue({}) },
+      };
+      const prisma = {
+        $transaction: jest.fn((run: (client: typeof tx) => Promise<unknown>) => run(tx)),
+      };
+      return { tx, repository: new UsersRepository(prisma as unknown as PrismaService) };
+    }
+
+    it('locks the row, swaps the URL and returns the one it replaced', async () => {
+      const { tx, repository } = withTransaction([{ avatarUrl: 'https://old' }]);
+
+      await expect(repository.replaceAvatarUrl('u1', 'https://new')).resolves.toEqual({
+        previous: 'https://old',
+      });
+      expect(tx.user.update).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        data: { avatarUrl: 'https://new' },
+      });
+    });
+
+    it('returns null and writes nothing when the account is gone', async () => {
+      const { tx, repository } = withTransaction([]);
+
+      await expect(repository.replaceAvatarUrl('u1', null)).resolves.toBeNull();
+      expect(tx.user.update).not.toHaveBeenCalled();
+    });
+  });
 });
