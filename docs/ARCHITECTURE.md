@@ -265,8 +265,8 @@ leaves or is kicked. So only members ever hear a room's events.
 - Join takes the first empty seat, else replaces a bot; the joiner starts not ready. The host is
   always ready.
 - Start fills empty seats with `NORMAL` bots, opens a `Match`, sets the room `PLAYING`, drops open
-  invitations, then sends `room:state` followed by `match:starting`. Handing the table to the match
-  engine is LAM-59.
+  invitations, then sends `room:state` followed by `match:starting`, and hands the table to the
+  match runtime (see Live match below).
 - Leave in the lobby empties the seat; during a match a `NORMAL` bot takes the seat over. A leaving
   host passes the room to the player in the lowest seat (made ready in the lobby). When the last
   player leaves, the room is `CLOSED` and its members, the leaver included, hear `room:closed`.
@@ -339,3 +339,65 @@ and listens.
 - State is held in memory. That fits the single v1 instance (Standards §9); every client reconnects
   after a restart, which rebuilds it. Scaling out needs the Socket.IO Redis adapter and a shared
   store (ADR at that point).
+
+## Live match (LAM-59)
+
+The server is the only one who changes a match. `MatchService` keeps one `MatchRuntime` per live
+match; each runtime wraps the engine (`@lamma/engine`) and runs every move, a player's or a bot's,
+through one queue, so two moves never interleave. A move is checked by the engine, saved (the
+`GameSnapshot` at its next `version` and the `Round` rows, in one transaction) and only then sent
+out, so nobody sees a move the server could lose. Contract: `packages/shared/src/match.ts`.
+
+### Socket namespace `/match`
+
+The handshake checks the access token and `WsAuthGuard` re-checks it on every event. Payloads are
+Zod-validated; the seat always comes from the token's player.
+
+| Client → server | Payload                          | Answer                                                                                            |
+| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `match:join`    | `{ matchId }`                    | ack `{ ok, seat }` (or `MATCH_NOT_FOUND` / `NOT_IN_MATCH`), then `match:view`; also the reconnect |
+| `match:action`  | `{ matchId, action, clientSeq }` | nothing when played; `match:error` when refused                                                   |
+
+| Server → client | To                                | Payload                                                                                                                                                                                             |
+| --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `match:view`    | one player's own sockets          | `{ matchId, seat, version, deadline, legal, view }`: own hand, public state, legal moves                                                                                                            |
+| `match:event`   | every player of the match         | `{ matchId, version, event }`: engine events (`ROUND_STARTED` with the commitment, `CARD_PLAYED`, `DECK_REVEALED` with `deckOrder` and `salt`, `MATCH_ENDED`, …) and `AUTO_PLAYED { seat, reason }` |
+| `match:error`   | the socket whose move was refused | `{ clientSeq, code, reason?, message }`; `ILLEGAL_ACTION` carries the engine reason (`NOT_YOUR_TURN`, `MUST_FOLLOW_SUIT`, …)                                                                        |
+
+- A socket joins `match:<id>` (public events) and `match:<id>:user:<userId>` (its player's view)
+  only after `match:join` proved a seat. A view is built by the engine's `matchViewFor`, so it holds
+  the viewer's hand and no other, and no deck secret of a live deal.
+- `version` grows by one with every saved move; a client drops a view older than the one it shows.
+
+### Clocks and bots (GAME_RULES §5.4, §8)
+
+- A bot seat moves after 0.6–1.2 s (drawn from the CSPRNG, never `Math.random`).
+- A player gets the room's turn timer (30 s by default); `deadline` in the view says when it runs
+  out. Then their seat's bot moves for them and `AUTO_PLAYED { reason: 'TIMEOUT' }` is sent.
+- A player with no open `/match` connection is away: their bot moves for them at bot speed
+  (`reason: 'AWAY'`) until they `match:join` again, which hands the clock back for the rest of the
+  same turn. A player counts as at the table until their first connection drops, so a fresh start
+  or a server restart gives everyone their full clock.
+- A player who leaves the room mid-match becomes a `NORMAL` bot for good. When the last player
+  leaves, the room closes and the match is abandoned (`endedAt` set, no final scores).
+- A timer belongs to the version it was set for: once another move is saved it does nothing.
+
+### Storage and restarts
+
+- First deal: a random first dealer, then `GameSnapshot` version 0 and round 1's `Round` row with
+  its commitment. Each later deal writes its round's commitment; the reveal writes `revealedDeck`
+  and `revealedSalt`; scoring writes `call`, `estimates`, `tricks` and `scores`. A redeal
+  (GAME_RULES §3.6) keeps its round number, so it overwrites the voided deal's row; the voided
+  commitment and reveal were already sent to every seat.
+- End (GAME_RULES §7): `Match.endedAt` and `finalScores { totals, ranking }` are set and the room
+  goes back to its lobby (players not ready again, the host ready), its members get `room:state`,
+  and presence goes from `IN_MATCH` back to `IN_ROOM`.
+- On boot every match that is dealt, not ended and whose room is still playing is rebuilt from its
+  snapshot (`fromSnapshot` re-checks the deal against its commitment) and its clock starts over.
+  A snapshot that fails to load is logged and skipped; the others still resume.
+- A save that finds the snapshot at another version stops that runtime and reloads the match from
+  storage instead of overwriting it.
+- Logs carry match ids, seats, move types and engine codes only: never a hand, the deck or a salt.
+- Load (not in CI): `pnpm --filter @lamma/api test:load` plays 20 bot-only matches at once against
+  the test database with no bot delay and prints moves per second and move latency (p50, p95, p99).
+  `LOAD_MATCHES` and `LOAD_ROUNDS` change the size.

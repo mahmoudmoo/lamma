@@ -7,6 +7,7 @@ import { RoomCodeGenerator } from './room-code';
 import { RoomsService } from './rooms.service';
 
 import type { FriendsRepository, PublicUserRecord } from '../friends/friends.repository';
+import type { MatchService } from '../match/match.service';
 import type { PresenceService } from '../presence/presence.service';
 import type { RoomsEvents } from './rooms.events';
 import type {
@@ -176,6 +177,12 @@ class FakeDb {
   }
 }
 
+/** Lets fire-and-forget work (`void promise`) finish. */
+const flush = () =>
+  new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+
 function setup(codes: string[] = ['NEWONE']) {
   const db = new FakeDb();
   const repository = {
@@ -200,6 +207,14 @@ function setup(codes: string[] = ['NEWONE']) {
     matchStarting: jest.fn(),
   };
   const presence = { refresh: jest.fn().mockResolvedValue(undefined) };
+  const ended: ((roomId: string, matchId: string) => void)[] = [];
+  const matches = {
+    start: jest.fn().mockResolvedValue(undefined),
+    playerLeft: jest.fn().mockResolvedValue(undefined),
+    onMatchEnded: jest.fn((listener: (roomId: string, matchId: string) => void) => {
+      ended.push(listener);
+    }),
+  };
   const queue = [...codes];
   const generator = new RoomCodeGenerator();
   jest.spyOn(generator, 'next').mockImplementation(() => queue.shift() ?? 'LASTONE');
@@ -209,8 +224,10 @@ function setup(codes: string[] = ['NEWONE']) {
     events as unknown as RoomsEvents,
     generator,
     presence as unknown as PresenceService,
+    matches as unknown as MatchService,
   );
-  return { db, repository, friends, events, generator, presence, service };
+  service.onModuleInit();
+  return { db, repository, friends, events, generator, presence, matches, ended, service };
 }
 
 async function rejection(promise: Promise<unknown>): Promise<{ status: number; code: string }> {
@@ -594,6 +611,47 @@ describe('RoomsService', () => {
         events.matchStarting.mock.invocationCallOrder[0] ?? 0,
       );
     });
+
+    it('hands the new match to the match runtime once the start committed', async () => {
+      const { db, matches, events, service } = setup();
+      db.addRoom([human(HOST, true), bot(), bot(), human(NOUR, true)]);
+
+      await service.start(HOST);
+
+      expect(matches.start).toHaveBeenCalledWith('match-1');
+      expect(events.matchStarting.mock.invocationCallOrder[0]).toBeLessThan(
+        matches.start.mock.invocationCallOrder[0] ?? 0,
+      );
+    });
+  });
+
+  describe('when a match ends', () => {
+    it('sends the room, back in its lobby, to its members', async () => {
+      const { db, ended, events } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()]);
+
+      ended.forEach((listener) => {
+        listener(ROOM, 'match-1');
+      });
+      await flush();
+
+      expect(events.state).toHaveBeenCalledWith(expect.objectContaining({ id: ROOM }));
+    });
+
+    it('stays quiet for a room that is gone, and logs a failed read', async () => {
+      const { repository, ended, events } = setup();
+      ended.forEach((listener) => {
+        listener('gone', 'match-1');
+      });
+      await flush();
+      repository.findRoom.mockRejectedValueOnce(new Error('db down'));
+      ended.forEach((listener) => {
+        listener(ROOM, 'match-1');
+      });
+      await flush();
+
+      expect(events.state).not.toHaveBeenCalled();
+    });
   });
 
   describe('leave', () => {
@@ -630,6 +688,36 @@ describe('RoomsService', () => {
       expect(db.room().seats[0]).toMatchObject({ isBot: true, botLevel: 'NORMAL' });
       expect(db.room().hostId).toBe(NOUR);
       expect(db.room().status).toBe(RoomStatus.PLAYING);
+    });
+
+    it('during a match: tells the runtime, which hands the seat to its bot', async () => {
+      const { db, matches, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR, true), bot(), bot()], {
+        status: RoomStatus.PLAYING,
+      });
+
+      await service.leave(NOUR);
+
+      expect(matches.playerLeft).toHaveBeenCalledWith(ROOM, NOUR);
+    });
+
+    it('the last player leaving a match tells the runtime too', async () => {
+      const { db, matches, service } = setup();
+      db.addRoom([human(HOST, true), bot(), bot(), bot()], { status: RoomStatus.PLAYING });
+
+      await service.leave(HOST);
+
+      expect(db.room().status).toBe(RoomStatus.CLOSED);
+      expect(matches.playerLeft).toHaveBeenCalledWith(ROOM, HOST);
+    });
+
+    it('in the lobby the runtime never hears of it', async () => {
+      const { db, matches, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+
+      await service.leave(NOUR);
+
+      expect(matches.playerLeft).not.toHaveBeenCalled();
     });
 
     it('the last player leaving closes the room and its invitations', async () => {

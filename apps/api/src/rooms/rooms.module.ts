@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { FriendsModule } from '../friends/friends.module';
+import { MatchModule } from '../match/match.module';
 import { PresenceModule } from '../presence/presence.module';
 import { RoomCodeGenerator } from './room-code';
 import { RoomsController } from './rooms.controller';
@@ -10,7 +11,7 @@ import { RoomsRepository } from './rooms.repository';
 import { RoomsService } from './rooms.service';
 
 @Module({
-  imports: [FriendsModule, PresenceModule],
+  imports: [FriendsModule, MatchModule, PresenceModule],
   controllers: [RoomsController],
   providers: [RoomsRepository, RoomsService, RoomsEvents, RoomsGateway, RoomCodeGenerator],
 })
