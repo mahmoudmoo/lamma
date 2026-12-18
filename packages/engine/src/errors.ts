@@ -13,6 +13,8 @@ export type EngineErrorCode =
   | 'INVALID_RULE_CONFIG'
   | 'INVALID_ROUND_RESULT'
   | 'INVALID_SNAPSHOT'
+  // LAM-57 — a bot was handed more than its own seat view (Engineering Standards §10).
+  | 'INVALID_BOT_INPUT'
   // Move errors — GAME_RULES §3–§5.
   | 'INVALID_ACTION'
   | 'WRONG_PHASE'
