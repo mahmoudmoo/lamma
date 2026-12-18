@@ -7,11 +7,13 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { buildPinoParams } from './common/logging/pino.config';
 import { AppConfigService } from './config/app-config.service';
 import { AppConfigModule } from './config/config.module';
+import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
     AppConfigModule,
+    DatabaseModule,
     LoggerModule.forRootAsync({
       inject: [AppConfigService],
       useFactory: (config: AppConfigService) =>

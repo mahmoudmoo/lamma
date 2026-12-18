@@ -24,7 +24,8 @@
     },
     "test:integration": {
       "dependsOn": ["^build"],
-      "outputs": []
+      "outputs": [],
+      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*", "TEST_DATABASE_URL"]
     },
     "dev": {
       "dependsOn": ["^build"],

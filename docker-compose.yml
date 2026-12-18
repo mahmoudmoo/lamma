@@ -1,0 +1,44 @@
+# Local databases for development and integration tests (Engineering Standards §2: PostgreSQL 16).
+# Credentials are throwaway local defaults (also in .env.example), never used outside this machine.
+# Ports 5442/5443 instead of 5432/5433, so Lamma runs next to other projects' local Postgres.
+name: lamma
+
+services:
+  # Development database: `pnpm db:up`, then `pnpm db:migrate` and `pnpm db:seed`.
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lamma
+      POSTGRES_PASSWORD: lamma
+      POSTGRES_DB: lamma
+    ports:
+      - '5442:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lamma -d lamma']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Disposable database for running the integration suite against a fixed port: `pnpm db:test:up`,
+  # then set TEST_DATABASE_URL (see .env.example) instead of letting Testcontainers start one.
+  # No volume on purpose: every `docker compose up` starts empty.
+  db-test:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lamma
+      POSTGRES_PASSWORD: lamma
+      POSTGRES_DB: lamma_test
+    ports:
+      - '5443:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lamma -d lamma_test']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

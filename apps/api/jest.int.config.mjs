@@ -2,8 +2,8 @@ import unit from './jest.config.mjs';
 
 /**
  * Integration tests (`*.int-spec.ts`): the real Nest app (same `configureApp` as production)
- * over HTTP with Supertest and real Socket.IO clients. Postgres via Testcontainers joins with
- * LAM-45.
+ * over HTTP with Supertest and real Socket.IO clients, and a real Postgres 16 (Testcontainers,
+ * started and migrated once per run in test/global-setup.ts).
  * @type {import('jest').Config}
  */
 const config = {
@@ -12,6 +12,10 @@ const config = {
   setupFiles: ['<rootDir>/test/app-env.ts'],
   collectCoverage: false,
   coverageThreshold: undefined,
+  globalSetup: '<rootDir>/test/global-setup.ts',
+  globalTeardown: '<rootDir>/test/global-teardown.ts',
+  // Test files share one database and truncate it between tests, so they must not overlap.
+  maxWorkers: 1,
   testTimeout: 30_000,
 };
 

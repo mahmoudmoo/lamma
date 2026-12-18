@@ -28,15 +28,19 @@ apps/api          NestJS API + Socket.IO gateways
 packages/engine   Estimation rules engine + bots
 packages/shared   Zod schemas, shared types and error codes
 packages/config   ESLint, Prettier and tsconfig presets
-docs/             Engineering standards, game rules, design, ADRs
+docs/             Engineering standards, architecture (ERD), game rules, design, ADRs
 ```
 
 ## Getting started
 
-Requirements: Node.js 22 (`.nvmrc`), pnpm 9 (`corepack enable`).
+Requirements: Node.js 22 (`.nvmrc`), pnpm 9 (`corepack enable`), Docker (local Postgres and the
+integration tests).
 
 ```sh
 pnpm install
+pnpm db:up          # Postgres 16 in Docker on localhost:5442
+pnpm db:migrate     # apply the committed migrations
+pnpm db:seed        # demo users, friendships, built-in sticker pack (idempotent)
 pnpm dev            # API on http://localhost:4000 — try GET /health
 ```
 
@@ -53,9 +57,14 @@ outside production, so a fresh clone runs without setup. Every variable is liste
 | `pnpm lint`             | ESLint (`eslint-plugin-security`), Prettier, ARB key parity      |
 | `pnpm typecheck`        | `tsc --noEmit` in every workspace                                |
 | `pnpm test`             | Unit tests with coverage gates (engine ≥ 95 %, API ≥ 85 % lines) |
-| `pnpm test:integration` | API integration tests (Supertest + Socket.IO clients)            |
+| `pnpm test:integration` | API integration tests (Supertest, Socket.IO, Testcontainers PG)  |
 | `pnpm format`           | Format with Prettier                                             |
-| `pnpm db:*`             | Database scripts (arrive with LAM-45)                            |
+| `pnpm db:up` / `:down`  | Start / stop the dev Postgres (`docker-compose.yml`)             |
+| `pnpm db:migrate`       | Apply migrations (`prisma migrate deploy`)                       |
+| `pnpm db:migrate:dev`   | Create a migration from `apps/api/prisma/schema.prisma`          |
+| `pnpm db:seed`          | Seed the demo data                                               |
+| `pnpm db:studio`        | Prisma Studio                                                    |
+| `pnpm db:test:up`       | Fixed-port test Postgres (optional, see `TEST_DATABASE_URL`)     |
 | `pnpm mobile:gen`       | gen-l10n + build_runner (generated files are committed)          |
 | `pnpm mobile:analyze`   | `flutter analyze` (very_good_analysis, zero issues)              |
 | `pnpm mobile:format`    | `dart format --set-exit-if-changed` (100 columns)                |

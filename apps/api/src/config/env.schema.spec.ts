@@ -1,6 +1,7 @@
 import { validateEnv } from './env.schema';
 
-const minimal = { CORS_ORIGINS: 'http://localhost:5173' };
+const DATABASE_URL = 'postgresql://lamma:lamma@localhost:5442/lamma';
+const minimal = { CORS_ORIGINS: 'http://localhost:5173', DATABASE_URL };
 
 describe('validateEnv', () => {
   it('applies defaults to a minimal environment', () => {
@@ -8,6 +9,7 @@ describe('validateEnv', () => {
       NODE_ENV: 'development',
       API_PORT: 4000,
       CORS_ORIGINS: ['http://localhost:5173'],
+      DATABASE_URL,
       LOG_LEVEL: 'info',
       RATE_LIMIT_PER_MINUTE: 120,
       TRUST_PROXY_HOPS: 0,
@@ -59,6 +61,16 @@ describe('validateEnv', () => {
 
   it('rejects a build id with characters that could inject text into /health', () => {
     expect(() => validateEnv({ ...minimal, APP_VERSION: '<script>' })).toThrow(/APP_VERSION/);
+  });
+
+  it('requires a postgres DATABASE_URL without echoing it', () => {
+    expect(() => validateEnv({ CORS_ORIGINS: minimal.CORS_ORIGINS })).toThrow(/DATABASE_URL/);
+
+    const secretUrl = 'mysql://user:hunter2@db.example/lamma';
+    expect(() => validateEnv({ ...minimal, DATABASE_URL: secretUrl })).toThrow(
+      /DATABASE_URL: must be a postgres:\/\/ URL/,
+    );
+    expect(() => validateEnv({ ...minimal, DATABASE_URL: secretUrl })).not.toThrow(/hunter2/);
   });
 
   it('trusts one proxy hop only on Render', () => {

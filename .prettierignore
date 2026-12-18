@@ -10,3 +10,5 @@ apps/mobile
 # would be rewritten by the formatter
 docs/ENGINEERING.md
 docs/GAME_RULES.md
+# Output of `prisma generate`
+**/src/generated

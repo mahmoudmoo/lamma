@@ -40,6 +40,9 @@ export const EnvSchema = z
           )
           .min(1),
       ),
+    // Required, no default: the API must never silently talk to some other database. Locally it
+    // comes from .env.example (docker-compose `db`); in production from Render (Neon, pooled).
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
     // Global request budget per client IP and minute (in-memory: v1 runs a single API instance,
     // Standards §9). Stricter per-route limits (auth, search, uploads) come with their features.
