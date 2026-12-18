@@ -15,8 +15,8 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 ## Layout
 
-- `apps/api` — NestJS API + Socket.IO gateways · `apps/mobile` — Flutter app (LAM-43; not a pnpm
-  workspace, use `pnpm mobile:*`)
+- `apps/api` — NestJS API + Socket.IO gateways · `apps/mobile` — Flutter app (not a pnpm workspace,
+  use `pnpm mobile:*`)
 - `packages/engine` — pure-TS rules engine and bots (no I/O) · `packages/shared` — Zod schemas for
   REST bodies and every socket event · `packages/config` — ESLint, Prettier, tsconfig presets
 
