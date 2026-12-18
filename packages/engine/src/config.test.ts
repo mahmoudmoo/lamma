@@ -1,8 +1,8 @@
 import { DEFAULT_RULE_CONFIG, resolveRuleConfig, type RuleConfigOverrides } from './config';
 import { expectEngineError } from './test-utils';
 
-describe('GAME_RULES ⚙️ — RuleConfig (draft defaults, await LAM-53)', () => {
-  it('holds the draft values of GAME_RULES §1, §3, §5 and §6', () => {
+describe('GAME_RULES ⚙️ — RuleConfig (confirmed defaults, LAM-53)', () => {
+  it('holds exactly the confirmed values of GAME_RULES §1, §3, §5 and §6', () => {
     expect(DEFAULT_RULE_CONFIG).toMatchObject({
       rounds: 18,
       minCall: 4,
@@ -12,14 +12,26 @@ describe('GAME_RULES ⚙️ — RuleConfig (draft defaults, await LAM-53)', () =
       allPass: 'redeal',
       turnTimeoutMs: 30_000,
     });
+    expect(Object.keys(DEFAULT_RULE_CONFIG).sort()).toEqual(
+      [
+        'rounds',
+        'minCall',
+        'maxCall',
+        'dashCallEnabled',
+        'maxDashCallsPerRound',
+        'allPass',
+        'turnTimeoutMs',
+        'scoring',
+      ].sort(),
+    );
     expect(DEFAULT_RULE_CONFIG.scoring).toEqual({
       exactBase: 10,
       callerBonus: 10,
       withBonus: 10,
       dashMadeUnder: 33,
       dashMadeOver: 23,
-      dashMissPerTrick: 10,
-      dashMissCap: 33,
+      dashMissedUnder: 33,
+      dashMissedOver: 23,
       dashCall: 50,
       onlyWinnerBonus: 10,
       onlyLoserPenalty: 10,

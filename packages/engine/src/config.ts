@@ -3,31 +3,31 @@ import { EngineError } from './errors';
 /**
  * Every ⚙️ house-rule value of GAME_RULES in one object, so a house rule changes in one place.
  *
- * ⚠️ All defaults are the **DRAFT** values of GAME_RULES and await the product owner's confirmation
- * in **LAM-53** (house rules). Each field notes which open question of GAME_RULES it depends on.
+ * The defaults are the house rules **confirmed by the product owner in LAM-53** (GAME_RULES, status
+ * CONFIRMED, 2026-12-18). A host will be able to change them per room later (LAM-68).
  * LAM-54 only consumes the table/deal part (§1–§2); the call, estimation, play and scoring phases
  * read the rest in LAM-55+.
  */
 export interface RuleConfig {
-  /** §1 — rounds in a match. Awaits LAM-53 (open question 1: 18 or 13?). */
+  /** §1 — rounds in a match. */
   readonly rounds: number;
-  /** §3.1 — minimum call. Awaits LAM-53 (open question 2). */
+  /** §3.1 — minimum call. */
   readonly minCall: number;
   /** §3.1 — maximum call (all 13 tricks). Fixed by the deck size, kept here for completeness. */
   readonly maxCall: number;
-  /** §3.3 — whether Dash Call is allowed. Awaits LAM-53 (open question 2). */
+  /** §3.3 — whether Dash Call is allowed. */
   readonly dashCallEnabled: boolean;
-  /** §3.3 — most Dash Calls per round. Awaits LAM-53 (open question 2). */
+  /** §3.3 — most Dash Calls per round. */
   readonly maxDashCallsPerRound: number;
-  /** §3.6 — what happens when all four pass. Awaits LAM-53 (open question 4). */
+  /** §3.6 — what happens when all four pass. */
   readonly allPass: 'redeal' | 'dealerMustCall';
-  /** §5.4 — turn timer in milliseconds before the seat's bot plays. Draft value, awaits LAM-53. */
+  /** §5.4 — turn timer in milliseconds before the seat's bot plays. */
   readonly turnTimeoutMs: number;
-  /** §6 — scoring table. Every number awaits LAM-53 (open question 3). */
+  /** §6 — scoring table. */
   readonly scoring: ScoringConfig;
 }
 
-/** GAME_RULES §6 — scoring numbers (all awaiting LAM-53, open question 3). */
+/** GAME_RULES §6 — scoring numbers (confirmed in LAM-53). */
 export interface ScoringConfig {
   /** Made it exactly: `+ (exactBase + e)`. */
   readonly exactBase: number;
@@ -39,10 +39,10 @@ export interface ScoringConfig {
   readonly dashMadeUnder: number;
   /** Dash made in an Over round. */
   readonly dashMadeOver: number;
-  /** Dash missed: `−` this per trick taken … */
-  readonly dashMissPerTrick: number;
-  /** … capped at `−` this. */
-  readonly dashMissCap: number;
+  /** Dash missed in an Under round: `−` this (symmetric with {@link dashMadeUnder}). */
+  readonly dashMissedUnder: number;
+  /** Dash missed in an Over round: `−` this (symmetric with {@link dashMadeOver}). */
+  readonly dashMissedOver: number;
   /** Dash Call made / missed: `+` / `−` this. */
   readonly dashCall: number;
   /** Only one player made it: `+` this extra. */
@@ -55,7 +55,7 @@ export interface ScoringConfig {
   readonly bigCallMultiplier: number;
 }
 
-/** GAME_RULES ⚙️ draft defaults — see {@link RuleConfig}; all await LAM-53. */
+/** GAME_RULES ⚙️ confirmed house rules (LAM-53) — see {@link RuleConfig}. */
 export const DEFAULT_RULE_CONFIG: RuleConfig = Object.freeze({
   rounds: 18,
   minCall: 4,
@@ -70,8 +70,8 @@ export const DEFAULT_RULE_CONFIG: RuleConfig = Object.freeze({
     withBonus: 10,
     dashMadeUnder: 33,
     dashMadeOver: 23,
-    dashMissPerTrick: 10,
-    dashMissCap: 33,
+    dashMissedUnder: 33,
+    dashMissedOver: 23,
     dashCall: 50,
     onlyWinnerBonus: 10,
     onlyLoserPenalty: 10,
