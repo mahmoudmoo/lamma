@@ -13,6 +13,8 @@ export interface UserRecord {
   username: string | null;
   displayName: string;
   avatarUrl: string | null;
+  /** When an existing username was last changed; null if never (the first pick is free). */
+  usernameChangedAt: Date | null;
 }
 
 export interface NewPasswordUser {
@@ -30,6 +32,22 @@ export class EmailTakenError extends Error {
   }
 }
 
+/** Thrown by `updateProfile` when another account already has the username. */
+export class UsernameTakenError extends Error {
+  constructor() {
+    super('Username already taken');
+    this.name = 'UsernameTakenError';
+  }
+}
+
+export interface ProfileUpdate {
+  /** Already normalized (trimmed, lower-cased) and validated. */
+  username: string;
+  displayName: string;
+  /** Set only when an existing username changes: starts the 30-day cooldown. */
+  usernameChangedAt?: Date;
+}
+
 const USER_RECORD_SELECT = {
   id: true,
   email: true,
@@ -37,6 +55,7 @@ const USER_RECORD_SELECT = {
   username: true,
   displayName: true,
   avatarUrl: true,
+  usernameChangedAt: true,
 } satisfies Prisma.UserSelect;
 
 /** Database access for users (module pattern: the only layer that touches Prisma). */
@@ -66,6 +85,39 @@ export class UsersRepository {
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new EmailTakenError();
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Whether another account holds `username` (compared case-insensitively: `citext` column).
+   * Advisory only (it feeds the live check): `updateProfile` relies on the unique index.
+   */
+  async isUsernameTaken(username: string, exceptUserId: string): Promise<boolean> {
+    const holder = await this.prisma.user.findFirst({
+      where: { username, id: { not: exceptUserId } },
+      select: { id: true },
+    });
+    return holder !== null;
+  }
+
+  /**
+   * Sets the username and display name in one write.
+   *
+   * @throws UsernameTakenError when the unique index rejects the username (a concurrent claim
+   * wins over any "check then write").
+   */
+  async updateProfile(userId: string, update: ProfileUpdate): Promise<UserRecord> {
+    try {
+      return await this.prisma.user.update({
+        where: { id: userId },
+        data: update,
+        select: USER_RECORD_SELECT,
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new UsernameTakenError();
       }
       throw error;
     }
