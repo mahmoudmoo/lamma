@@ -1,4 +1,4 @@
-import { HttpException } from '@nestjs/common';
+import { HttpException, Logger } from '@nestjs/common';
 
 import { DEFAULT_ROOM_RULES } from '@lamma/shared';
 
@@ -11,6 +11,7 @@ import type { MatchService } from '../match/match.service';
 import type { PresenceService } from '../presence/presence.service';
 import type { RoomsEvents } from './rooms.events';
 import type {
+  MatchSeatPlayer,
   RoomRecord,
   RoomsRepository,
   RoomsTx,
@@ -45,6 +46,10 @@ class FakeDb {
   rooms = new Map<string, RoomRecord>();
   invites = new Map<string, string>(); // `${roomId}:${toId}` → fromId
   matches: string[] = [];
+  /** Who plays each seat, per created match. */
+  players: MatchSeatPlayer[][] = [];
+  /** Rooms that have played a match to its end. */
+  finished = new Set<string>();
   locks: string[] = [];
 
   addRoom(seats: SeatOccupant[], overrides: Partial<RoomRecord> = {}): RoomRecord {
@@ -54,6 +59,7 @@ class FakeDb {
       hostId: HOST,
       status: RoomStatus.LOBBY,
       ruleConfig: { ...DEFAULT_ROOM_RULES },
+      rematchUntil: null,
       seats: seats.map((occupant, seat) => FakeDb.seat(seat, occupant)),
       ...overrides,
     };
@@ -152,9 +158,15 @@ class FakeDb {
         this.room(roomId).status = status;
         return Promise.resolve();
       },
-      createMatch: (roomId: string) => {
+      createMatch: (roomId: string, players: MatchSeatPlayer[]) => {
         this.matches.push(roomId);
+        this.players.push(players);
         return Promise.resolve(`match-${String(this.matches.length)}`);
+      },
+      hasFinishedMatch: (roomId: string) => Promise.resolve(this.finished.has(roomId)),
+      setRematchUntil: (roomId: string, until: Date | null) => {
+        this.room(roomId).rematchUntil = until;
+        return Promise.resolve();
       },
       upsertInvite: (roomId: string, fromId: string, toId: string) => {
         this.invites.set(`${roomId}:${toId}`, fromId);
@@ -189,6 +201,7 @@ function setup(codes: string[] = ['NEWONE']) {
     transaction: jest.fn((work: (tx: RoomsTx) => Promise<unknown>) => work(db.tx())),
     findRoom: jest.fn((id: string) => Promise.resolve(db.rooms.get(id) ?? null)),
     listInvitesFor: jest.fn().mockResolvedValue([]),
+    rematchWindows: jest.fn().mockResolvedValue([]),
   };
   const friends = {
     findPublicUser: jest.fn((id: string) => Promise.resolve(USERS.get(id) ?? null)),
@@ -204,6 +217,7 @@ function setup(codes: string[] = ['NEWONE']) {
     detach: jest.fn(),
     kicked: jest.fn(),
     closed: jest.fn(),
+    replaced: jest.fn(),
     matchStarting: jest.fn(),
   };
   const presence = { refresh: jest.fn().mockResolvedValue(undefined) };
@@ -226,7 +240,7 @@ function setup(codes: string[] = ['NEWONE']) {
     presence as unknown as PresenceService,
     matches as unknown as MatchService,
   );
-  service.onModuleInit();
+  void service.onModuleInit();
   return { db, repository, friends, events, generator, presence, matches, ended, service };
 }
 
@@ -605,6 +619,14 @@ describe('RoomsService', () => {
         expect.objectContaining({ kind: 'HUMAN' }),
       ]);
       expect(db.matches).toEqual([ROOM]);
+      expect(db.players).toEqual([
+        [
+          { seat: 0, userId: HOST, botLevel: null },
+          { seat: 1, userId: null, botLevel: 'EASY' },
+          { seat: 2, userId: null, botLevel: 'NORMAL' },
+          { seat: 3, userId: NOUR, botLevel: null },
+        ],
+      ]);
       expect(db.invites.size).toBe(0);
       expect(events.matchStarting).toHaveBeenCalledWith(ROOM, 'match-1');
       expect(events.state.mock.invocationCallOrder[0]).toBeLessThan(
@@ -622,6 +644,161 @@ describe('RoomsService', () => {
       expect(events.matchStarting.mock.invocationCallOrder[0]).toBeLessThan(
         matches.start.mock.invocationCallOrder[0] ?? 0,
       );
+    });
+  });
+
+  describe('rematch', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('is for the host, after a finished match', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()]);
+
+      await expect(rejection(service.rematch(NOUR))).resolves.toMatchObject({ code: 'NOT_HOST' });
+      await expect(rejection(service.rematch(HOST))).resolves.toEqual({
+        status: 404,
+        code: 'NOT_FOUND',
+      });
+      db.room().status = RoomStatus.PLAYING;
+      db.finished.add(ROOM);
+      await expect(rejection(service.rematch(HOST))).resolves.toMatchObject({
+        code: 'ROOM_STARTED',
+      });
+    });
+
+    it('starts at once when nobody else has to confirm', async () => {
+      const { db, matches, service } = setup();
+      db.addRoom([human(HOST, true), bot(), bot('EASY'), EMPTY]);
+      db.finished.add(ROOM);
+
+      await expect(service.rematch(HOST)).resolves.toMatchObject({
+        status: 'PLAYING',
+        rematchUntil: null,
+      });
+      expect(matches.start).toHaveBeenCalledWith('match-1');
+    });
+
+    it('gives the players 30 seconds and starts once the last one is ready', async () => {
+      jest.useFakeTimers({ now: NOW });
+      const { db, matches, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), human(SAM), bot()]);
+      db.finished.add(ROOM);
+
+      const waiting = await service.rematch(HOST);
+      expect(waiting.status).toBe('LOBBY');
+      expect(waiting.rematchUntil).toBe(new Date(NOW.getTime() + 30_000).toISOString());
+      // Asking again changes nothing.
+      await expect(service.rematch(HOST)).resolves.toEqual(waiting);
+
+      await expect(service.setReady(NOUR, true)).resolves.toMatchObject({ status: 'LOBBY' });
+      await expect(service.setReady(NOUR, false)).resolves.toMatchObject({ status: 'LOBBY' });
+      await service.setReady(NOUR, true);
+      await expect(service.setReady(SAM, true)).resolves.toMatchObject({
+        status: 'PLAYING',
+        rematchUntil: null,
+      });
+      expect(matches.start).toHaveBeenCalledTimes(1);
+      // The window's timer was cleared with the start.
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('gives the seat of anyone not ready in time to a bot and starts', async () => {
+      jest.useFakeTimers({ now: NOW });
+      const { db, events, matches, presence, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), human(SAM), EMPTY]);
+      db.finished.add(ROOM);
+      await service.rematch(HOST);
+      await service.setReady(SAM, true);
+
+      await jest.advanceTimersByTimeAsync(30_000);
+
+      expect(db.room().status).toBe(RoomStatus.PLAYING);
+      expect(db.room().rematchUntil).toBeNull();
+      expect(db.players.at(-1)).toEqual([
+        { seat: 0, userId: HOST, botLevel: null },
+        { seat: 1, userId: null, botLevel: 'NORMAL' },
+        { seat: 2, userId: SAM, botLevel: null },
+        { seat: 3, userId: null, botLevel: 'NORMAL' },
+      ]);
+      expect(events.replaced).toHaveBeenCalledWith(NOUR, ROOM);
+      expect(events.replaced).toHaveBeenCalledTimes(1);
+      expect(events.state).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PLAYING' }));
+      expect(events.matchStarting).toHaveBeenCalledWith(ROOM, 'match-1');
+      expect(matches.start).toHaveBeenCalledWith('match-1');
+      expect(presence.refresh).toHaveBeenCalledWith([NOUR]);
+    });
+
+    it('does nothing when the window closes on a room that moved on', async () => {
+      jest.useFakeTimers({ now: NOW });
+      const { db, events, matches, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()]);
+      db.finished.add(ROOM);
+      await service.rematch(HOST);
+      // The window was moved later (another server took it over), then the room closed.
+      db.room().rematchUntil = new Date(NOW.getTime() + 60_000);
+      await jest.advanceTimersByTimeAsync(30_000);
+      expect(db.room().status).toBe(RoomStatus.LOBBY);
+      db.room().status = RoomStatus.CLOSED;
+      events.state.mockClear();
+      await jest.advanceTimersByTimeAsync(60_000);
+
+      expect(matches.start).not.toHaveBeenCalled();
+      expect(events.replaced).not.toHaveBeenCalled();
+      expect(events.state).not.toHaveBeenCalled();
+    });
+
+    it('logs a rematch that could not start', async () => {
+      jest.useFakeTimers({ now: NOW });
+      const { db, repository, service } = setup();
+      const logError = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()]);
+      db.finished.add(ROOM);
+      await service.rematch(HOST);
+      repository.transaction.mockRejectedValueOnce(new Error('db down'));
+
+      await jest.advanceTimersByTimeAsync(30_000);
+
+      expect(logError).toHaveBeenCalledWith(
+        expect.objectContaining({ roomId: ROOM }),
+        'Could not start the rematch',
+      );
+      logError.mockRestore();
+    });
+
+    it('picks stored windows back up after a restart, and stops them on shutdown', async () => {
+      jest.useFakeTimers({ now: NOW });
+      const { db, repository, matches, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()], {
+        rematchUntil: new Date(NOW.getTime() + 5_000),
+      });
+      repository.rematchWindows.mockResolvedValueOnce([
+        { id: ROOM, rematchUntil: new Date(NOW.getTime() + 5_000) },
+      ]);
+
+      await service.onModuleInit();
+      await jest.advanceTimersByTimeAsync(5_000);
+      expect(matches.start).toHaveBeenCalledWith('match-1');
+
+      repository.rematchWindows.mockResolvedValueOnce([
+        { id: 'other', rematchUntil: new Date(NOW.getTime() + 60_000) },
+      ]);
+      await service.onModuleInit();
+      expect(jest.getTimerCount()).toBe(1);
+      service.onModuleDestroy();
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('logs stored windows it could not read', async () => {
+      const { repository, service } = setup();
+      const logError = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      repository.rematchWindows.mockRejectedValueOnce(new Error('db down'));
+
+      await service.onModuleInit();
+
+      expect(logError).toHaveBeenCalledWith(expect.anything(), 'Could not resume rematch windows');
+      logError.mockRestore();
     });
   });
 

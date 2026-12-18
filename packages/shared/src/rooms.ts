@@ -12,6 +12,9 @@ export const SEAT_COUNT = 4;
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LENGTH = 6;
 
+/** Seconds the players get to press Ready again after the host asks for a rematch (LAM-62). */
+export const REMATCH_SECONDS = 30;
+
 /** Most players one `room:invite` may name. */
 export const MAX_INVITES_PER_EVENT = 10;
 
@@ -86,6 +89,11 @@ export const LobbyStateSchema = z.object({
   hostId: z.uuid(),
   seats: z.array(LobbySeatSchema).length(SEAT_COUNT),
   rules: RoomRulesSchema,
+  /**
+   * While the host's rematch waits on the players (LAM-62): players still not ready at this time
+   * give their seat to a bot, and the match starts. Null otherwise.
+   */
+  rematchUntil: z.iso.datetime().nullable(),
 });
 export type LobbyState = z.infer<typeof LobbyStateSchema>;
 
@@ -122,6 +130,8 @@ export const RoomClientEvent = {
   READY: 'room:ready',
   LEAVE: 'room:leave',
   START: 'room:start',
+  /** Host, after a finished match: the same table plays again (see {@link REMATCH_SECONDS}). */
+  REMATCH: 'room:rematch',
 } as const;
 
 /** Server → client lobby events. */
@@ -134,6 +144,8 @@ export const RoomServerEvent = {
   KICKED: 'room:kicked',
   /** `{ roomId }`, to the members when the last player left. */
   CLOSED: 'room:closed',
+  /** `{ roomId }`, to a player whose seat went to a bot because they missed the rematch. */
+  REPLACED: 'room:replaced',
   /** `{ roomId, matchId }`, to the members when the host starts the match. */
   MATCH_STARTING: 'match:starting',
 } as const;
@@ -154,7 +166,7 @@ export const RoomAddBotPayloadSchema = z.object({
 export const RoomRemoveBotPayloadSchema = z.object({ seat: SeatSchema });
 export const RoomKickPayloadSchema = z.object({ userId: z.uuid() });
 export const RoomReadyPayloadSchema = z.object({ ready: z.boolean() });
-/** `room:leave` and `room:start` carry nothing; any payload is ignored. */
+/** `room:leave`, `room:start` and `room:rematch` carry nothing; any payload is ignored. */
 export const RoomEmptyPayloadSchema = z.unknown();
 
 export const RoomEventPayloadSchema = z.object({ roomId: z.uuid() });

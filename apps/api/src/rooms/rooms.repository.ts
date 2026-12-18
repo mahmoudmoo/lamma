@@ -6,7 +6,7 @@ import {
   toPublicUser,
   type PublicUserRecord,
 } from '../friends/friends.repository';
-import { RoomStatus, type BotLevel, type Prisma } from '../generated/prisma/client';
+import { Prisma, RoomStatus, type BotLevel } from '../generated/prisma/client';
 
 /** One of a room's four seats as stored: empty, a player or a bot. */
 export interface SeatRecord {
@@ -24,8 +24,15 @@ export interface RoomRecord {
   hostId: string;
   status: RoomStatus;
   ruleConfig: unknown;
+  /** Set while a rematch waits on the players (LAM-62). */
+  rematchUntil: Date | null;
   seats: SeatRecord[];
 }
+
+/** Who plays a seat of a new match: a player or a bot. */
+export type MatchSeatPlayer =
+  | { seat: number; userId: string; botLevel: null }
+  | { seat: number; userId: null; botLevel: BotLevel };
 
 export interface InviteRecord {
   roomId: string;
@@ -48,6 +55,7 @@ const ROOM_SELECT = {
   hostId: true,
   status: true,
   ruleConfig: true,
+  rematchUntil: true,
   seats: {
     select: {
       seat: true,
@@ -175,9 +183,26 @@ export class RoomsTx {
     await this.tx.room.update({ where: { id: roomId }, data: { status } });
   }
 
-  async createMatch(roomId: string): Promise<string> {
-    const match = await this.tx.match.create({ data: { roomId }, select: { id: true } });
+  /** A new match of the room, with who plays each seat as it is dealt (its history, LAM-62). */
+  async createMatch(roomId: string, players: readonly MatchSeatPlayer[]): Promise<string> {
+    const match = await this.tx.match.create({
+      data: { roomId, players: { create: players.map((player) => ({ ...player })) } },
+      select: { id: true },
+    });
     return match.id;
+  }
+
+  /** Whether the room has played a match to its end, so the same table may play again. */
+  async hasFinishedMatch(roomId: string): Promise<boolean> {
+    const count = await this.tx.match.count({
+      where: { roomId, endedAt: { not: null }, finalScores: { not: Prisma.DbNull } },
+    });
+    return count > 0;
+  }
+
+  /** Opens (a date) or closes (null) the room's rematch window. */
+  async setRematchUntil(roomId: string, until: Date | null): Promise<void> {
+    await this.tx.room.update({ where: { id: roomId }, data: { rematchUntil: until } });
   }
 
   /** Records (or refreshes) an invitation; the newest invite to a room wins. */
@@ -222,6 +247,17 @@ export class RoomsRepository {
   async findRoom(roomId: string): Promise<RoomRecord | null> {
     const room = await this.prisma.room.findUnique({ where: { id: roomId }, select: ROOM_SELECT });
     return room === null ? null : toRoomRecord(room);
+  }
+
+  /** Lobbies waiting on a rematch, with the time their window closes (for after a restart). */
+  async rematchWindows(): Promise<{ id: string; rematchUntil: Date }[]> {
+    const rooms = await this.prisma.room.findMany({
+      where: { status: RoomStatus.LOBBY, rematchUntil: { not: null } },
+      select: { id: true, rematchUntil: true },
+    });
+    return rooms.flatMap(({ id, rematchUntil }) =>
+      rematchUntil === null ? [] : [{ id, rematchUntil }],
+    );
   }
 
   /** Pending invitations to a player, newest first, only to lobbies that still take players. */

@@ -14,6 +14,7 @@ const {
   ROOM_CODE_LENGTH,
   RoomAckSchema,
   RoomAddBotPayloadSchema,
+  REMATCH_SECONDS,
   RoomClientEvent,
   RoomCodeSchema,
   RoomEmptyPayloadSchema,
@@ -49,6 +50,7 @@ const STATE = {
     { seat: 3, kind: 'EMPTY' },
   ],
   rules: DEFAULT_ROOM_RULES,
+  rematchUntil: null,
 };
 
 describe('room constants', () => {
@@ -58,6 +60,7 @@ describe('room constants', () => {
     expect(ROOM_CODE_ALPHABET).not.toMatch(/[01IOL]/);
     expect(ROOMS_NAMESPACE).toBe('/rooms');
     expect(MAX_INVITES_PER_EVENT).toBe(10);
+    expect(REMATCH_SECONDS).toBe(30);
   });
 
   it('defaults to the rules confirmed for Lamma', () => {
@@ -83,12 +86,14 @@ describe('room constants', () => {
       'room:ready',
       'room:leave',
       'room:start',
+      'room:rematch',
     ]);
     expect(Object.values(RoomServerEvent)).toEqual([
       'room:state',
       'invite:received',
       'room:kicked',
       'room:closed',
+      'room:replaced',
       'match:starting',
     ]);
   });

@@ -25,5 +25,6 @@ export function toLobbyState(room: RoomRecord): LobbyState {
     hostId: room.hostId,
     seats: room.seats.map(toLobbySeat),
     rules: RoomRulesSchema.parse(room.ruleConfig),
+    rematchUntil: room.rematchUntil?.toISOString() ?? null,
   };
 }

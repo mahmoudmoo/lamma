@@ -1,4 +1,4 @@
-import { RoomStatus } from '../generated/prisma/client';
+import { Prisma, RoomStatus } from '../generated/prisma/client';
 import { RoomsRepository, RoomsTx } from './rooms.repository';
 
 import type { PrismaService } from '../database/prisma.service';
@@ -20,6 +20,7 @@ function client() {
       count: jest.fn().mockResolvedValue(0),
       create: jest.fn().mockResolvedValue({ id: R }),
       update: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     roomSeat: { findFirst: jest.fn().mockResolvedValue(null), update: jest.fn() },
     roomInvite: {
@@ -28,7 +29,10 @@ function client() {
       deleteMany: jest.fn(),
       findMany: jest.fn().mockResolvedValue([]),
     },
-    match: { create: jest.fn().mockResolvedValue({ id: 'm1' }) },
+    match: {
+      create: jest.fn().mockResolvedValue({ id: 'm1' }),
+      count: jest.fn().mockResolvedValue(0),
+    },
     $executeRaw: jest.fn().mockResolvedValue(1),
     $transaction: jest.fn(),
   };
@@ -48,6 +52,7 @@ const storedRoom = {
   hostId: A,
   status: RoomStatus.LOBBY,
   ruleConfig: {},
+  rematchUntil: null,
   seats: [
     { seat: 0, userId: A, isBot: false, botLevel: null, ready: true, user: pub(A) },
     { seat: 1, userId: null, isBot: true, botLevel: 'EASY', ready: true, user: null },
@@ -125,12 +130,43 @@ describe('RoomsTx', () => {
 
     await tx.setHost(R, B);
     await tx.setStatus(R, RoomStatus.PLAYING);
-    await expect(tx.createMatch(R)).resolves.toBe('m1');
+    const players = [
+      { seat: 0, userId: A, botLevel: null },
+      { seat: 1, userId: null, botLevel: 'EASY' as const },
+    ];
+    await expect(tx.createMatch(R, players)).resolves.toBe('m1');
 
     expect(prisma.room.update).toHaveBeenCalledWith({ where: { id: R }, data: { hostId: B } });
     expect(prisma.room.update).toHaveBeenCalledWith({
       where: { id: R },
       data: { status: RoomStatus.PLAYING },
+    });
+    expect(prisma.match.create).toHaveBeenCalledWith({
+      data: { roomId: R, players: { create: players } },
+      select: { id: true },
+    });
+  });
+
+  it('knows a finished match and opens and closes the rematch window', async () => {
+    const { prisma, tx } = setup();
+    prisma.match.count.mockResolvedValueOnce(1);
+    const until = new Date('2026-12-18T17:00:30.000Z');
+
+    await expect(tx.hasFinishedMatch(R)).resolves.toBe(true);
+    await expect(tx.hasFinishedMatch(R)).resolves.toBe(false);
+    await tx.setRematchUntil(R, until);
+    await tx.setRematchUntil(R, null);
+
+    expect(prisma.match.count).toHaveBeenCalledWith({
+      where: { roomId: R, endedAt: { not: null }, finalScores: { not: Prisma.DbNull } },
+    });
+    expect(prisma.room.update).toHaveBeenCalledWith({
+      where: { id: R },
+      data: { rematchUntil: until },
+    });
+    expect(prisma.room.update).toHaveBeenCalledWith({
+      where: { id: R },
+      data: { rematchUntil: null },
     });
   });
 
@@ -154,6 +190,21 @@ describe('RoomsTx', () => {
 });
 
 describe('RoomsRepository', () => {
+  it('lists lobbies waiting on a rematch', async () => {
+    const { prisma, repository } = setup();
+    const until = new Date('2026-12-18T17:00:30.000Z');
+    prisma.room.findMany.mockResolvedValueOnce([
+      { id: R, rematchUntil: until },
+      { id: 'raced', rematchUntil: null },
+    ]);
+
+    await expect(repository.rematchWindows()).resolves.toEqual([{ id: R, rematchUntil: until }]);
+    expect(prisma.room.findMany).toHaveBeenCalledWith({
+      where: { status: RoomStatus.LOBBY, rematchUntil: { not: null } },
+      select: { id: true, rematchUntil: true },
+    });
+  });
+
   it('runs work in one transaction', async () => {
     const { prisma, repository } = setup();
 

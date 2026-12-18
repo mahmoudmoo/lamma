@@ -29,6 +29,7 @@ describe('lobby state', () => {
       hostId: '22222222-2222-4222-8222-222222222222',
       status: RoomStatus.LOBBY,
       ruleConfig: DEFAULT_ROOM_RULES,
+      rematchUntil: null,
       seats: [seat({ userId: 'gone' })],
     };
 
@@ -42,6 +43,7 @@ describe('lobby state', () => {
       hostId: 'h',
       status: RoomStatus.LOBBY,
       ruleConfig: { rounds: 'many' },
+      rematchUntil: null,
       seats: [],
     };
 

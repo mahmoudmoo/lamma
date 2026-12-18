@@ -9,6 +9,7 @@ import {
   CreateRoomResultSchema,
   LobbyStateSchema,
   MatchStartingPayloadSchema,
+  REMATCH_SECONDS,
   ROOMS_NAMESPACE,
   RoomAckSchema,
   RoomClientEvent,
@@ -23,7 +24,7 @@ import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
 import { TokenService } from '../../src/auth/token.service';
 import { useTestDatabase } from '../db';
-import { createFriendship, createUser } from '../factories';
+import { createFriendship, createMatch, createUser } from '../factories';
 
 import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'node:http';
@@ -446,7 +447,45 @@ describe('Rooms and lobby (integration)', () => {
       await expect(db.prisma.match.findUnique({ where: { id: matchId } })).resolves.toMatchObject({
         roomId: room.id,
       });
+      // Who sat where is kept with the match, for its history.
+      const players = await db.prisma.matchPlayer.findMany({
+        where: { matchId },
+        orderBy: { seat: 'asc' },
+      });
+      expect(players.map((p) => [p.seat, p.userId !== null, p.botLevel])).toEqual([
+        [0, true, null],
+        [1, true, null],
+        [2, false, 'NORMAL'],
+        [3, false, 'NORMAL'],
+      ]);
       expect(failCode(await act(socket, RoomClientEvent.SIT, { seat: 3 }))).toBe('ROOM_STARTED');
+    });
+
+    it('rematch: the same table plays again once everyone is ready again', async () => {
+      const { room, socket } = await hostedLobby();
+      const { who, socket: guestSocket } = await guest(room.code, room.id);
+      // Only after a match that was played to its end.
+      expect(failCode(await act(socket, RoomClientEvent.REMATCH))).toBe('NOT_FOUND');
+      await createMatch(db.prisma, room.id, {
+        endedAt: new Date(),
+        finalScores: { totals: [0, 0, 0, 0], ranking: [] },
+      });
+
+      expect(failCode(await act(guestSocket, RoomClientEvent.REMATCH))).toBe('NOT_HOST');
+      const before = Date.now();
+      const waiting = okState(await act(socket, RoomClientEvent.REMATCH));
+      expect(waiting.status).toBe('LOBBY');
+      const until = Date.parse(waiting.rematchUntil ?? '');
+      expect(until - before).toBeGreaterThan(REMATCH_SECONDS * 1000 - 2000);
+      expect(until - before).toBeLessThanOrEqual(REMATCH_SECONDS * 1000 + 100);
+
+      const starting = next(socket, RoomServerEvent.MATCH_STARTING);
+      const started = okState(await act(guestSocket, RoomClientEvent.READY, { ready: true }));
+
+      expect(started).toMatchObject({ status: 'PLAYING', rematchUntil: null });
+      const { matchId } = MatchStartingPayloadSchema.parse(await starting);
+      const players = await db.prisma.matchPlayer.findMany({ where: { matchId, userId: who.id } });
+      expect(players).toHaveLength(1);
     });
 
     it('the host can kick before the start; the kicked player hears room:kicked and nothing after', async () => {

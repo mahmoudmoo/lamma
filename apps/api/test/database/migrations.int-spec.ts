@@ -14,6 +14,7 @@ describe('migrations (integration)', () => {
       'Friendship',
       'GameSnapshot',
       'Match',
+      'MatchPlayer',
       'RefreshToken',
       'Room',
       'RoomInvite',

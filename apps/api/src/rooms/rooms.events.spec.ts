@@ -37,6 +37,7 @@ describe('RoomsEvents', () => {
       events.state(STATE);
       events.invite('u1', INVITE);
       events.kicked('u1', 'r1');
+      events.replaced('u1', 'r1');
       events.closed('r1');
       events.matchStarting('r1', 'm1');
     }).not.toThrow();
@@ -50,6 +51,7 @@ describe('RoomsEvents', () => {
     events.state(STATE);
     events.invite('u2', INVITE);
     events.kicked('u3', 'r1');
+    events.replaced('u4', 'r1');
     events.matchStarting('r1', 'm1');
     events.closed('r1');
 
@@ -57,6 +59,7 @@ describe('RoomsEvents', () => {
       { channel: 'room:r1', event: RoomServerEvent.STATE, payload: STATE },
       { channel: 'user:u2', event: RoomServerEvent.INVITE_RECEIVED, payload: INVITE },
       { channel: 'user:u3', event: RoomServerEvent.KICKED, payload: { roomId: 'r1' } },
+      { channel: 'user:u4', event: RoomServerEvent.REPLACED, payload: { roomId: 'r1' } },
       {
         channel: 'room:r1',
         event: RoomServerEvent.MATCH_STARTING,
@@ -67,6 +70,7 @@ describe('RoomsEvents', () => {
     // A kicked player stops hearing the room; a closed room empties its channel.
     expect(left).toEqual([
       { channel: 'user:u3', leaves: 'room:r1' },
+      { channel: 'user:u4', leaves: 'room:r1' },
       { channel: 'room:r1', leaves: 'room:r1' },
     ]);
   });

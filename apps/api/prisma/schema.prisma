@@ -49,6 +49,7 @@ model User {
   friendshipsAsB   Friendship[]    @relation("FriendshipUserB")
   hostedRooms      Room[]
   seats            RoomSeat[]
+  matchSeats       MatchPlayer[]
   sentRoomInvites  RoomInvite[]    @relation("RoomInviteFrom")
   roomInvites      RoomInvite[]    @relation("RoomInviteTo")
   chatMessages     ChatMessage[]
@@ -146,15 +147,18 @@ enum BotLevel {
 }
 
 model Room {
-  id         String     @id @default(uuid()) @db.Uuid
+  id           String     @id @default(uuid()) @db.Uuid
   /// Short invite code shared with friends.
-  code       String     @unique
-  hostId     String     @db.Uuid
-  status     RoomStatus @default(LOBBY)
+  code         String     @unique
+  hostId       String     @db.Uuid
+  status       RoomStatus @default(LOBBY)
   /// The ⚙️ options of GAME_RULES.md chosen for this room (validated by packages/shared).
-  ruleConfig Json
-  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+  ruleConfig   Json
+  /// While set, the lobby is waiting on a rematch (LAM-62): players not ready by then give their
+  /// seat to a bot and the match starts.
+  rematchUntil DateTime?  @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
 
   host         User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
   seats        RoomSeat[]
@@ -215,8 +219,27 @@ model Match {
   room     Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
   rounds   Round[]
   snapshot GameSnapshot?
+  players  MatchPlayer[]
 
   @@index([roomId, startedAt])
+}
+
+/// Who sat where when a match started (LAM-62): a player (userId) or a bot (botLevel). Kept as
+/// it was dealt, so a player who later left still sees the match in their history. The room's own
+/// seats change with the lobby; these rows never change.
+model MatchPlayer {
+  id       String    @id @default(uuid()) @db.Uuid
+  matchId  String    @db.Uuid
+  seat     Int       @db.SmallInt
+  userId   String?   @db.Uuid
+  botLevel BotLevel?
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([matchId, seat])
+  // "My matches".
+  @@index([userId])
 }
 
 /// One played round. `commitment` = sha256(deckOrder + salt), published before bidding; the deck
