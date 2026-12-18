@@ -185,6 +185,9 @@ jobs:
           turbo-cache-key: build
       # Production builds of shared, engine and api.
       - run: pnpm build
+      # LAM-57 — 1 000 seeded bot-vs-bot matches: no illegal move, exact-hit rate ≥ 25 %.
+      - name: Bot simulation
+        run: pnpm --filter @lamma/engine simulate --games 1000 --seed 2026 --min-hit-rate 0.25
       - uses: ./.github/actions/setup-flutter
       - name: Flutter web build
         run: pnpm mobile:build:web
