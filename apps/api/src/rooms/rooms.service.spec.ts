@@ -1,0 +1,677 @@
+import { HttpException } from '@nestjs/common';
+
+import { DEFAULT_ROOM_RULES } from '@lamma/shared';
+
+import { RoomStatus } from '../generated/prisma/client';
+import { RoomCodeGenerator } from './room-code';
+import { RoomsService } from './rooms.service';
+
+import type { FriendsRepository, PublicUserRecord } from '../friends/friends.repository';
+import type { RoomsEvents } from './rooms.events';
+import type {
+  RoomRecord,
+  RoomsRepository,
+  RoomsTx,
+  SeatOccupant,
+  SeatRecord,
+} from './rooms.repository';
+
+const HOST = '11111111-1111-4111-8111-111111111111';
+const NOUR = '22222222-2222-4222-8222-222222222222';
+const SAM = '33333333-3333-4333-8333-333333333333';
+const ZED = '44444444-4444-4444-8444-444444444444';
+const NAMELESS = '55555555-5555-4555-8555-555555555555';
+const ROOM = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const NOW = new Date('2026-12-18T16:00:00.000Z');
+
+function user(id: string, username: string): PublicUserRecord {
+  return { id, username, displayName: username, avatarUrl: null };
+}
+
+const USERS = new Map([
+  [HOST, user(HOST, 'mahmoud')],
+  [NOUR, user(NOUR, 'nour')],
+  [SAM, user(SAM, 'sam')],
+  [ZED, user(ZED, 'zed')],
+]);
+
+/**
+ * A small in-memory database behind the RoomsTx interface, so each rule is tested through the
+ * same reads and writes the real repository makes.
+ */
+class FakeDb {
+  rooms = new Map<string, RoomRecord>();
+  invites = new Map<string, string>(); // `${roomId}:${toId}` → fromId
+  matches: string[] = [];
+  locks: string[] = [];
+
+  addRoom(seats: SeatOccupant[], overrides: Partial<RoomRecord> = {}): RoomRecord {
+    const room: RoomRecord = {
+      id: ROOM,
+      code: 'ABCDEF',
+      hostId: HOST,
+      status: RoomStatus.LOBBY,
+      ruleConfig: { ...DEFAULT_ROOM_RULES },
+      seats: seats.map((occupant, seat) => FakeDb.seat(seat, occupant)),
+      ...overrides,
+    };
+    this.rooms.set(room.id, room);
+    return room;
+  }
+
+  static seat(seat: number, occupant: SeatOccupant): SeatRecord {
+    switch (occupant.kind) {
+      case 'EMPTY':
+        return { seat, userId: null, isBot: false, botLevel: null, ready: false, user: null };
+      case 'HUMAN':
+        return {
+          seat,
+          userId: occupant.userId,
+          isBot: false,
+          botLevel: null,
+          ready: occupant.ready,
+          user: USERS.get(occupant.userId) ?? null,
+        };
+      case 'BOT':
+        return {
+          seat,
+          userId: null,
+          isBot: true,
+          botLevel: occupant.level,
+          ready: true,
+          user: null,
+        };
+    }
+  }
+
+  room(id = ROOM): RoomRecord {
+    const room = this.rooms.get(id);
+    if (room === undefined) throw new Error('no room');
+    return room;
+  }
+
+  tx(): RoomsTx {
+    const clone = (room: RoomRecord): RoomRecord => structuredClone(room);
+    const fake = {
+      lockRoom: (roomId: string) => {
+        this.locks.push(`room:${roomId}`);
+        return Promise.resolve();
+      },
+      lockPlayer: (userId: string) => {
+        this.locks.push(`player:${userId}`);
+        return Promise.resolve();
+      },
+      findRoom: (roomId: string) => {
+        const room = this.rooms.get(roomId);
+        return Promise.resolve(room === undefined ? null : clone(room));
+      },
+      findRoomIdByCode: (code: string) =>
+        Promise.resolve([...this.rooms.values()].find((r) => r.code === code)?.id ?? null),
+      openRoomIdOf: (userId: string) =>
+        Promise.resolve(
+          [...this.rooms.values()].find(
+            (r) => r.status !== RoomStatus.CLOSED && r.seats.some((s) => s.userId === userId),
+          )?.id ?? null,
+        ),
+      codeExists: (code: string) =>
+        Promise.resolve([...this.rooms.values()].some((r) => r.code === code)),
+      createRoom: (hostId: string, code: string, rules: object) => {
+        const id = `room-${String(this.rooms.size + 1)}`;
+        this.addRoom(
+          [
+            { kind: 'HUMAN', userId: hostId, ready: true },
+            { kind: 'EMPTY' },
+            { kind: 'EMPTY' },
+            { kind: 'EMPTY' },
+          ],
+          { id, code, hostId, ruleConfig: rules },
+        );
+        return Promise.resolve(id);
+      },
+      setSeat: (roomId: string, seat: number, occupant: SeatOccupant) => {
+        this.room(roomId).seats.splice(seat, 1, FakeDb.seat(seat, occupant));
+        return Promise.resolve();
+      },
+      moveSeat: async (
+        roomId: string,
+        from: number,
+        to: number,
+        userId: string,
+        ready: boolean,
+      ) => {
+        await fake.setSeat(roomId, from, { kind: 'EMPTY' });
+        await fake.setSeat(roomId, to, { kind: 'HUMAN', userId, ready });
+      },
+      setHost: (roomId: string, hostId: string) => {
+        this.room(roomId).hostId = hostId;
+        return Promise.resolve();
+      },
+      setStatus: (roomId: string, status: RoomStatus) => {
+        this.room(roomId).status = status;
+        return Promise.resolve();
+      },
+      createMatch: (roomId: string) => {
+        this.matches.push(roomId);
+        return Promise.resolve(`match-${String(this.matches.length)}`);
+      },
+      upsertInvite: (roomId: string, fromId: string, toId: string) => {
+        this.invites.set(`${roomId}:${toId}`, fromId);
+        return Promise.resolve(NOW);
+      },
+      hasInvite: (roomId: string, toId: string) =>
+        Promise.resolve(this.invites.has(`${roomId}:${toId}`)),
+      deleteInvite: (roomId: string, toId: string) => {
+        this.invites.delete(`${roomId}:${toId}`);
+        return Promise.resolve();
+      },
+      deleteInvites: (roomId: string) => {
+        for (const key of [...this.invites.keys()].filter((k) => k.startsWith(`${roomId}:`))) {
+          this.invites.delete(key);
+        }
+        return Promise.resolve();
+      },
+    };
+    return fake as unknown as RoomsTx;
+  }
+}
+
+function setup(codes: string[] = ['NEWONE']) {
+  const db = new FakeDb();
+  const repository = {
+    transaction: jest.fn((work: (tx: RoomsTx) => Promise<unknown>) => work(db.tx())),
+    findRoom: jest.fn((id: string) => Promise.resolve(db.rooms.get(id) ?? null)),
+    listInvitesFor: jest.fn().mockResolvedValue([]),
+  };
+  const friends = {
+    findPublicUser: jest.fn((id: string) => Promise.resolve(USERS.get(id) ?? null)),
+    relationsWith: jest.fn().mockResolvedValue({
+      friends: new Set([NOUR, SAM]),
+      requestSent: new Set(),
+      requestReceived: new Set(),
+    }),
+  };
+  const events = {
+    state: jest.fn(),
+    invite: jest.fn(),
+    detach: jest.fn(),
+    kicked: jest.fn(),
+    closed: jest.fn(),
+    matchStarting: jest.fn(),
+  };
+  const queue = [...codes];
+  const generator = new RoomCodeGenerator();
+  jest.spyOn(generator, 'next').mockImplementation(() => queue.shift() ?? 'LASTONE');
+  const service = new RoomsService(
+    repository as unknown as RoomsRepository,
+    friends as unknown as FriendsRepository,
+    events as unknown as RoomsEvents,
+    generator,
+  );
+  return { db, repository, friends, events, generator, service };
+}
+
+async function rejection(promise: Promise<unknown>): Promise<{ status: number; code: string }> {
+  try {
+    await promise;
+  } catch (error) {
+    if (error instanceof HttpException) {
+      const body = error.getResponse() as { code: string };
+      return { status: error.getStatus(), code: body.code };
+    }
+    throw error;
+  }
+  throw new Error('expected a rejection');
+}
+
+const human = (userId: string, ready = false): SeatOccupant => ({ kind: 'HUMAN', userId, ready });
+const EMPTY: SeatOccupant = { kind: 'EMPTY' };
+const bot = (level: 'EASY' | 'NORMAL' = 'NORMAL'): SeatOccupant => ({ kind: 'BOT', level });
+
+describe('RoomsService', () => {
+  describe('create', () => {
+    it('opens a lobby with the host in seat 0, taking the player lock first', async () => {
+      const { db, service } = setup();
+
+      await expect(service.create(HOST)).resolves.toEqual({ id: 'room-1', code: 'NEWONE' });
+
+      expect(db.locks).toEqual([`player:${HOST}`]);
+      expect(db.room('room-1').ruleConfig).toEqual(DEFAULT_ROOM_RULES);
+    });
+
+    it('skips codes that are taken', async () => {
+      const { db, service } = setup(['ABCDEF', 'FRESH1']);
+      db.addRoom([bot(), bot(), bot(), bot()], { status: RoomStatus.CLOSED });
+
+      await expect(service.create(HOST)).resolves.toMatchObject({ code: 'FRESH1' });
+    });
+
+    it('gives up after ten taken codes', async () => {
+      const { db, service } = setup(Array<string>(10).fill('ABCDEF'));
+      db.addRoom([bot(), bot(), bot(), bot()], { status: RoomStatus.CLOSED });
+
+      await expect(service.create(HOST)).rejects.toThrow('Could not find an unused room code');
+    });
+
+    it('409 ALREADY_IN_ROOM while the player sits in an open room', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(NOUR), human(HOST), EMPTY, EMPTY], { hostId: NOUR });
+
+      await expect(rejection(service.create(HOST))).resolves.toEqual({
+        status: 409,
+        code: 'ALREADY_IN_ROOM',
+      });
+    });
+
+    it('403 before the player has a username', async () => {
+      const { service } = setup();
+      await expect(rejection(service.create(NAMELESS))).resolves.toEqual({
+        status: 403,
+        code: 'FORBIDDEN',
+      });
+    });
+  });
+
+  describe('get', () => {
+    it('returns the lobby view to a member', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot('EASY'), EMPTY]);
+
+      const state = await service.get(NOUR, ROOM);
+
+      expect(state.seats).toEqual([
+        { seat: 0, kind: 'HUMAN', user: USERS.get(HOST), ready: true },
+        { seat: 1, kind: 'HUMAN', user: USERS.get(NOUR), ready: false },
+        { seat: 2, kind: 'BOT', level: 'EASY' },
+        { seat: 3, kind: 'EMPTY' },
+      ]);
+      expect(state.rules).toEqual(DEFAULT_ROOM_RULES);
+    });
+
+    it('404 for a stranger and for an unknown room', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
+
+      await expect(rejection(service.get(ZED, ROOM))).resolves.toMatchObject({ status: 404 });
+      await expect(rejection(service.get(ZED, 'nope'))).resolves.toMatchObject({ status: 404 });
+    });
+  });
+
+  describe('joinByCode', () => {
+    it('takes the first empty seat, locking the player then the room, and broadcasts', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), bot(), EMPTY, EMPTY]);
+
+      const state = await service.joinByCode(NOUR, 'ABCDEF');
+
+      expect(state.seats[2]).toMatchObject({ kind: 'HUMAN', user: { id: NOUR }, ready: false });
+      expect(db.locks).toEqual([`player:${NOUR}`, `room:${ROOM}`]);
+      expect(events.state).toHaveBeenCalledWith(state);
+    });
+
+    it('replaces a bot when no seat is empty, and drops a pending invitation', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(SAM), bot(), bot('EASY')]);
+      db.invites.set(`${ROOM}:${NOUR}`, HOST);
+
+      const state = await service.joinByCode(NOUR, 'ABCDEF');
+
+      expect(state.seats[2]).toMatchObject({ kind: 'HUMAN', user: { id: NOUR } });
+      expect(db.invites.size).toBe(0);
+    });
+
+    it('is harmless for a player already in the room, even after the start', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()], { status: RoomStatus.PLAYING });
+
+      await expect(service.joinByCode(NOUR, 'ABCDEF')).resolves.toMatchObject({ id: ROOM });
+    });
+
+    it.each([
+      ['an unknown code', 'ZZZZZZ', {}, 404, 'NOT_FOUND'],
+      ['a closed room', 'ABCDEF', { status: RoomStatus.CLOSED }, 404, 'NOT_FOUND'],
+      ['a started match', 'ABCDEF', { status: RoomStatus.PLAYING }, 409, 'ROOM_STARTED'],
+    ] as const)('refuses %s', async (_label, code, overrides, status, errorCode) => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY], overrides);
+
+      await expect(rejection(service.joinByCode(NOUR, code))).resolves.toEqual({
+        status,
+        code: errorCode,
+      });
+    });
+
+    it('409 ROOM_FULL with four players', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), human(SAM), human(ZED)]);
+      const extra = '66666666-6666-4666-8666-666666666666';
+      USERS.set(extra, user(extra, 'extra'));
+
+      await expect(rejection(service.joinByCode(extra, 'ABCDEF'))).resolves.toEqual({
+        status: 409,
+        code: 'ROOM_FULL',
+      });
+    });
+
+    it('409 ALREADY_IN_ROOM when the player sits in another open room', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
+      db.addRoom([human(NOUR, true), EMPTY, EMPTY, EMPTY], {
+        id: 'other',
+        code: 'OTHER1',
+        hostId: NOUR,
+      });
+
+      await expect(rejection(service.joinByCode(NOUR, 'ABCDEF'))).resolves.toEqual({
+        status: 409,
+        code: 'ALREADY_IN_ROOM',
+      });
+    });
+  });
+
+  describe('invitations', () => {
+    it('invites friends who are not seated yet and tells each of them', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), human(SAM), EMPTY, EMPTY]);
+
+      await service.invite(HOST, [NOUR, SAM, NOUR]);
+
+      expect([...db.invites.keys()]).toEqual([`${ROOM}:${NOUR}`]);
+      expect(events.invite).toHaveBeenCalledTimes(1);
+      expect(events.invite).toHaveBeenCalledWith(NOUR, {
+        roomId: ROOM,
+        from: USERS.get(HOST),
+        createdAt: NOW.toISOString(),
+      });
+    });
+
+    it('403 NOT_FRIENDS when any invitee is not a friend, and invites nobody', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
+
+      await expect(rejection(service.invite(HOST, [NOUR, ZED]))).resolves.toEqual({
+        status: 403,
+        code: 'NOT_FRIENDS',
+      });
+      expect(db.invites.size).toBe(0);
+      expect(events.invite).not.toHaveBeenCalled();
+    });
+
+    it('404 outside a room and 409 once the match started', async () => {
+      const { db, service } = setup();
+      await expect(rejection(service.invite(HOST, [NOUR]))).resolves.toMatchObject({
+        status: 404,
+      });
+      db.addRoom([human(HOST, true), bot(), bot(), bot()], { status: RoomStatus.PLAYING });
+      await expect(rejection(service.invite(HOST, [NOUR]))).resolves.toMatchObject({
+        code: 'ROOM_STARTED',
+      });
+    });
+
+    it('accepting seats the player; declining only drops the invitation', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
+      db.invites.set(`${ROOM}:${NOUR}`, HOST);
+      db.invites.set(`${ROOM}:${SAM}`, HOST);
+
+      await expect(service.respondToInvite(SAM, ROOM, false)).resolves.toBeNull();
+      const state = await service.respondToInvite(NOUR, ROOM, true);
+
+      expect(state?.seats[1]).toMatchObject({ user: { id: NOUR } });
+      expect(db.invites.size).toBe(0);
+      expect(events.state).toHaveBeenCalledTimes(1);
+    });
+
+    it('404 when accepting an invitation the player does not have', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
+
+      await expect(rejection(service.respondToInvite(NOUR, ROOM, true))).resolves.toMatchObject({
+        status: 404,
+      });
+    });
+
+    it('lists invitations with ISO dates', async () => {
+      const { repository, service } = setup();
+      repository.listInvitesFor.mockResolvedValue([
+        { roomId: ROOM, from: USERS.get(HOST), createdAt: NOW },
+      ]);
+
+      await expect(service.listInvites(NOUR)).resolves.toEqual([
+        { roomId: ROOM, from: USERS.get(HOST), createdAt: NOW.toISOString() },
+      ]);
+    });
+  });
+
+  describe('seats and bots', () => {
+    it('moves a player to an empty seat, keeping their ready flag', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR, true), EMPTY, EMPTY]);
+
+      const state = await service.sit(NOUR, 3);
+
+      expect(state.seats.map((s) => s.kind)).toEqual(['HUMAN', 'EMPTY', 'EMPTY', 'HUMAN']);
+      expect(state.seats[3]).toMatchObject({ ready: true });
+    });
+
+    it('sitting in your own seat changes nothing; a taken seat is 409 SEAT_TAKEN', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), EMPTY]);
+
+      await expect(service.sit(NOUR, 1)).resolves.toMatchObject({ id: ROOM });
+      await expect(rejection(service.sit(NOUR, 2))).resolves.toEqual({
+        status: 409,
+        code: 'SEAT_TAKEN',
+      });
+    });
+
+    it('the host adds and removes bots; others get 403 NOT_HOST', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+
+      await expect(rejection(service.addBot(NOUR, 2, 'EASY'))).resolves.toEqual({
+        status: 403,
+        code: 'NOT_HOST',
+      });
+      const added = await service.addBot(HOST, 2, 'EASY');
+      expect(added.seats[2]).toEqual({ seat: 2, kind: 'BOT', level: 'EASY' });
+      await expect(rejection(service.addBot(HOST, 1, 'NORMAL'))).resolves.toMatchObject({
+        code: 'SEAT_TAKEN',
+      });
+      await expect(rejection(service.removeBot(NOUR, 2))).resolves.toMatchObject({
+        code: 'NOT_HOST',
+      });
+      await expect(rejection(service.removeBot(HOST, 3))).resolves.toMatchObject({
+        status: 404,
+      });
+      const removed = await service.removeBot(HOST, 2);
+      expect(removed.seats[2]).toEqual({ seat: 2, kind: 'EMPTY' });
+    });
+
+    it('a lobby change on a started room is 409 ROOM_STARTED', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), bot(), bot()], { status: RoomStatus.PLAYING });
+
+      await expect(rejection(service.setReady(NOUR, true))).resolves.toEqual({
+        status: 409,
+        code: 'ROOM_STARTED',
+      });
+    });
+
+    it.each([
+      [
+        'left',
+        (db: FakeDb) => {
+          db.room().seats.splice(1, 1, FakeDb.seat(1, EMPTY));
+        },
+      ],
+      [
+        'saw the room deleted',
+        (db: FakeDb) => {
+          db.rooms.clear();
+        },
+      ],
+    ])('404 for a player who %s while waiting for the lock', async (_label, meanwhile) => {
+      const { db, repository, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+      repository.transaction.mockImplementationOnce((work) => {
+        const tx = db.tx();
+        const lockRoom = tx.lockRoom.bind(tx);
+        Object.assign(tx, {
+          lockRoom: async (roomId: string) => {
+            await lockRoom(roomId);
+            meanwhile(db);
+          },
+        });
+        return work(tx);
+      });
+
+      await expect(rejection(service.setReady(NOUR, true))).resolves.toMatchObject({
+        status: 404,
+      });
+    });
+  });
+
+  describe('kick', () => {
+    it('host only, lobby only: empties the seat and tells the player after the commit', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+
+      const state = await service.kick(HOST, NOUR);
+
+      expect(state.seats[1]).toEqual({ seat: 1, kind: 'EMPTY' });
+      expect(events.kicked).toHaveBeenCalledWith(NOUR, ROOM);
+      expect(events.state.mock.invocationCallOrder[0]).toBeLessThan(
+        events.kicked.mock.invocationCallOrder[0] ?? 0,
+      );
+    });
+
+    it.each([
+      ['a guest kicking', NOUR, HOST, 403, 'NOT_HOST'],
+      ['the host kicking themselves', HOST, HOST, 400, 'BAD_REQUEST'],
+      ['the host kicking a stranger', HOST, ZED, 404, 'NOT_FOUND'],
+    ] as const)('refuses %s', async (_label, by, target, status, code) => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+
+      await expect(rejection(service.kick(by, target))).resolves.toEqual({ status, code });
+    });
+  });
+
+  describe('ready and start', () => {
+    it('start waits for every player but the host to be ready', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, false), human(NOUR), EMPTY, EMPTY]);
+
+      await expect(rejection(service.start(NOUR))).resolves.toMatchObject({ code: 'NOT_HOST' });
+      await expect(rejection(service.start(HOST))).resolves.toEqual({
+        status: 409,
+        code: 'PLAYERS_NOT_READY',
+      });
+      await service.setReady(NOUR, true);
+      await expect(service.start(HOST)).resolves.toMatchObject({ status: 'PLAYING' });
+    });
+
+    it('fills empty seats with NORMAL bots, opens a match, drops invitations, then says so', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), bot('EASY'), EMPTY, human(NOUR, true)]);
+      db.invites.set(`${ROOM}:${SAM}`, HOST);
+
+      const state = await service.start(HOST);
+
+      expect(state.seats).toEqual([
+        expect.objectContaining({ kind: 'HUMAN' }),
+        { seat: 1, kind: 'BOT', level: 'EASY' },
+        { seat: 2, kind: 'BOT', level: 'NORMAL' },
+        expect.objectContaining({ kind: 'HUMAN' }),
+      ]);
+      expect(db.matches).toEqual([ROOM]);
+      expect(db.invites.size).toBe(0);
+      expect(events.matchStarting).toHaveBeenCalledWith(ROOM, 'match-1');
+      expect(events.state.mock.invocationCallOrder[0]).toBeLessThan(
+        events.matchStarting.mock.invocationCallOrder[0] ?? 0,
+      );
+    });
+  });
+
+  describe('leave', () => {
+    it('in the lobby: empties the seat and stops the player hearing the room', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+
+      await service.leave(NOUR);
+
+      expect(db.room().seats[1]).toMatchObject({ userId: null, isBot: false });
+      expect(events.detach).toHaveBeenCalledWith(NOUR, ROOM);
+      expect(events.state).toHaveBeenCalledWith(expect.objectContaining({ hostId: HOST }));
+    });
+
+    it('a leaving host hands the room to the player in the lowest seat, who is ready', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), bot(), human(SAM), human(NOUR)]);
+
+      await service.leave(HOST);
+
+      expect(db.room().hostId).toBe(SAM);
+      expect(db.room().seats[2]).toMatchObject({ userId: SAM, ready: true });
+      expect(events.closed).not.toHaveBeenCalled();
+    });
+
+    it('during a match: a NORMAL bot takes the seat; a new host is not made ready', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR, true), bot(), bot()], {
+        status: RoomStatus.PLAYING,
+      });
+
+      await service.leave(HOST);
+
+      expect(db.room().seats[0]).toMatchObject({ isBot: true, botLevel: 'NORMAL' });
+      expect(db.room().hostId).toBe(NOUR);
+      expect(db.room().status).toBe(RoomStatus.PLAYING);
+    });
+
+    it('the last player leaving closes the room and its invitations', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), bot(), EMPTY, EMPTY]);
+      db.invites.set(`${ROOM}:${NOUR}`, HOST);
+
+      await service.leave(HOST);
+
+      expect(db.room().status).toBe(RoomStatus.CLOSED);
+      expect(db.invites.size).toBe(0);
+      expect(events.closed).toHaveBeenCalledWith(ROOM);
+      expect(events.state).not.toHaveBeenCalled();
+      expect(events.detach).not.toHaveBeenCalled();
+    });
+
+    it('404 outside a room', async () => {
+      const { service } = setup();
+      await expect(rejection(service.leave(NOUR))).resolves.toMatchObject({ status: 404 });
+    });
+  });
+
+  it('fails loudly if a room vanishes inside its own lock', async () => {
+    const { db, repository, service } = setup();
+    db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+    repository.transaction.mockImplementationOnce((work) => {
+      const tx = db.tx();
+      const setSeat = tx.setSeat.bind(tx);
+      Object.assign(tx, {
+        setSeat: async (...args: Parameters<RoomsTx['setSeat']>) => {
+          await setSeat(...args);
+          db.rooms.clear();
+        },
+      });
+      return work(tx);
+    });
+
+    await expect(service.setReady(NOUR, true)).rejects.toThrow('vanished');
+  });
+
+  it('fails loudly on a seat number the room does not have', async () => {
+    const { db, service } = setup();
+    const room = db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
+    room.seats.pop();
+
+    await expect(service.sit(HOST, 3)).rejects.toThrow('has no seat 3');
+  });
+});

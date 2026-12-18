@@ -1,0 +1,16 @@
+import { Module } from '@nestjs/common';
+
+import { FriendsModule } from '../friends/friends.module';
+import { RoomCodeGenerator } from './room-code';
+import { RoomsController } from './rooms.controller';
+import { RoomsEvents } from './rooms.events';
+import { RoomsGateway } from './rooms.gateway';
+import { RoomsRepository } from './rooms.repository';
+import { RoomsService } from './rooms.service';
+
+@Module({
+  imports: [FriendsModule],
+  controllers: [RoomsController],
+  providers: [RoomsRepository, RoomsService, RoomsEvents, RoomsGateway, RoomCodeGenerator],
+})
+export class RoomsModule {}

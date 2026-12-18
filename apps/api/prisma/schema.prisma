@@ -49,6 +49,8 @@ model User {
   friendshipsAsB   Friendship[]    @relation("FriendshipUserB")
   hostedRooms      Room[]
   seats            RoomSeat[]
+  sentRoomInvites  RoomInvite[]    @relation("RoomInviteFrom")
+  roomInvites      RoomInvite[]    @relation("RoomInviteTo")
   chatMessages     ChatMessage[]
   ownedStickers    Sticker[]
 }
@@ -156,6 +158,7 @@ model Room {
 
   host         User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
   seats        RoomSeat[]
+  invites      RoomInvite[]
   matches      Match[]
   chatMessages ChatMessage[]
   stickers     Sticker[]
@@ -181,6 +184,24 @@ model RoomSeat {
   @@unique([roomId, userId])
   // "Active rooms of a user": seats by user, then the room's status.
   @@index([userId])
+}
+
+/// A pending invitation to a room's lobby (LAM-58). One row per (room, invitee): inviting again
+/// refreshes it. Rows are deleted when answered, and with the room's lobby (start or close).
+model RoomInvite {
+  id        String   @id @default(uuid()) @db.Uuid
+  roomId    String   @db.Uuid
+  fromId    String   @db.Uuid
+  toId      String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  from User @relation("RoomInviteFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("RoomInviteTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, toId])
+  // "My pending invites".
+  @@index([toId])
 }
 
 model Match {
