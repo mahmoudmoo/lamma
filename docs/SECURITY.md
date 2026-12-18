@@ -144,7 +144,9 @@ do and get their tests with those issues.
 
 ## Checks not done yet
 
-- **Gitleaks scan of the history:** needs gitleaks installed; CI does not run it yet.
+- **Gitleaks scan of the whole history:** CI's `security` job runs gitleaks on the commits each PR
+  and each push to `main` adds, and `pnpm audit --audit-level=high`. A one-time scan of every
+  commit since the start has not been run yet.
 - **CodeQL findings:** the CodeQL check passes on every PR; the alert list needs repository admin
   access to read.
 - **Load test on staging:** waits on the Render deploy (LAM-46). The local result is in
