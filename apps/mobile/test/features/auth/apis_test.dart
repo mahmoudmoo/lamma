@@ -16,6 +16,7 @@ class _Adapter implements HttpClientAdapter {
 
   final Object body;
   final requests = <RequestOptions>[];
+  int sentBytes = 0;
 
   @override
   Future<ResponseBody> fetch(
@@ -24,6 +25,9 @@ class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    // Read the body as a server would, so dio reports upload progress.
+    final chunks = await requestStream?.toList() ?? const [];
+    sentBytes += chunks.fold(0, (sum, chunk) => sum + chunk.length);
     return ResponseBody.fromString(
       jsonEncode(body),
       200,
@@ -113,6 +117,41 @@ void main() {
       expect(adapter.requests.single.method, 'PUT');
       expect(adapter.requests.single.path, '/me/profile');
       expect(adapter.requests.single.data, {'username': 'a_player', 'displayName': 'A'});
+    });
+
+    test('uploadAvatar POSTs the picture as the multipart file field', () async {
+      final adapter = _Adapter({'avatarUrl': 'https://storage.lamma.invalid/a.webp'});
+      final progress = <double>[];
+
+      final url = await AccountApi(
+        _client(adapter),
+      ).uploadAvatar(Uint8List.fromList([1, 2, 3]), onProgress: progress.add);
+
+      expect(url, 'https://storage.lamma.invalid/a.webp');
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/me/avatar');
+      final form = request.data as FormData;
+      expect(form.files.single.key, 'file');
+      expect(form.files.single.value.filename, 'avatar');
+      expect(form.fields, isEmpty);
+      expect(adapter.sentBytes, greaterThan(3));
+      expect(progress, isNotEmpty);
+      expect(progress.last, 1);
+      expect(progress.every((p) => p >= 0 && p <= 1), isTrue);
+    });
+
+    test('uploadAvatar works without a progress callback', () async {
+      final adapter = _Adapter({'avatarUrl': 'https://storage.lamma.invalid/b.webp'});
+      final url = await AccountApi(_client(adapter)).uploadAvatar(Uint8List.fromList([9]));
+      expect(url, 'https://storage.lamma.invalid/b.webp');
+    });
+
+    test('removeAvatar DELETEs /me/avatar', () async {
+      final adapter = _Adapter(const <String, Object?>{});
+      await AccountApi(_client(adapter)).removeAvatar();
+      expect(adapter.requests.single.method, 'DELETE');
+      expect(adapter.requests.single.path, '/me/avatar');
     });
   });
 

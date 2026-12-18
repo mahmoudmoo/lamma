@@ -224,16 +224,6 @@
   "@profileSignOut": {
     "description": "Sign-out button on the profile screen."
   },
-  "profileSignedInAs": "Signed in as {name}",
-  "@profileSignedInAs": {
-    "description": "Who is signed in, on the profile screen.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "nour.s"
-      }
-    }
-  },
   "navHome": "Home",
   "@navHome": {
     "description": "Bottom navigation: home tab."
@@ -467,5 +457,113 @@
         "example": "3"
       }
     }
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Confirms a dialog that saves an edit."
+  },
+  "profileUsername": "@{username}",
+  "@profileUsername": {
+    "description": "The player's username under their name on the profile screen.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "nour.s"
+      }
+    }
+  },
+  "profileChangePhoto": "Change photo",
+  "@profileChangePhoto": {
+    "description": "Label of the camera button on the profile picture."
+  },
+  "profilePhotoCamera": "Take a photo",
+  "@profilePhotoCamera": {
+    "description": "Choice in the photo sheet: open the camera."
+  },
+  "profilePhotoGallery": "Choose from your photos",
+  "@profilePhotoGallery": {
+    "description": "Choice in the photo sheet: open the gallery."
+  },
+  "profilePhotoRemove": "Remove photo",
+  "@profilePhotoRemove": {
+    "description": "Choice in the photo sheet: go back to the initial."
+  },
+  "profilePhotoPreviewTitle": "Your new photo",
+  "@profilePhotoPreviewTitle": {
+    "description": "Title of the dialog that previews a picked photo."
+  },
+  "profilePhotoPreviewNote": "Your friends see the square in the middle.",
+  "@profilePhotoPreviewNote": {
+    "description": "Note under the preview: the server keeps the centre square."
+  },
+  "profilePhotoUse": "Use this photo",
+  "@profilePhotoUse": {
+    "description": "Confirms the photo preview and uploads it."
+  },
+  "profilePhotoUploading": "Uploading {percent}%",
+  "@profilePhotoUploading": {
+    "description": "Progress while the photo uploads.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "profilePhotoTooLarge": "This photo is bigger than 2 MB. Pick a smaller one.",
+  "@profilePhotoTooLarge": {
+    "description": "Upload refused: file too large."
+  },
+  "profilePhotoUnsupported": "This file isn't a photo we can use. Pick a JPEG, PNG, WebP or GIF.",
+  "@profilePhotoUnsupported": {
+    "description": "Upload refused: not an image."
+  },
+  "profilePhotoRateLimited": "You changed your photo many times. Try again in a minute.",
+  "@profilePhotoRateLimited": {
+    "description": "Upload refused: rate limit."
+  },
+  "profilePhotoUpdated": "Photo updated",
+  "@profilePhotoUpdated": {
+    "description": "Snack bar after a successful upload."
+  },
+  "profilePhotoRemoved": "Photo removed",
+  "@profilePhotoRemoved": {
+    "description": "Snack bar after removing the photo."
+  },
+  "profileEditName": "Edit name",
+  "@profileEditName": {
+    "description": "Profile row that edits the display name."
+  },
+  "profileNameSaved": "Name saved",
+  "@profileNameSaved": {
+    "description": "Snack bar after saving the display name."
+  },
+  "profileUsernameRow": "Username",
+  "@profileUsernameRow": {
+    "description": "Profile row that changes the username."
+  },
+  "profileUsernameChange": "Change",
+  "@profileUsernameChange": {
+    "description": "Trailing action of the username row."
+  },
+  "profileUsernameTitle": "Change your username",
+  "@profileUsernameTitle": {
+    "description": "Title of the username change sheet."
+  },
+  "profileUsernameNote": "You can change it once every 30 days.",
+  "@profileUsernameNote": {
+    "description": "Rule under the username field."
+  },
+  "profileUsernameSaved": "Username changed",
+  "@profileUsernameSaved": {
+    "description": "Snack bar after changing the username."
+  },
+  "profileLanguage": "Language",
+  "@profileLanguage": {
+    "description": "Profile row that switches the language."
+  },
+  "profileLanguageValue": "العربية · English",
+  "@profileLanguageValue": {
+    "description": "Trailing text of the language row: both languages by their own name."
   }
 }

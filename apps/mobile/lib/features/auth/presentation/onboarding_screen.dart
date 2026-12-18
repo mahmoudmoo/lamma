@@ -41,7 +41,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final (statusText, statusColor) = _status(l10n, state.status, muted);
+    final (statusText, statusColor) = usernameStatusLine(l10n, state.status, muted);
     final suggestions = controller.suggestions.where((s) => s != state.username).toList();
 
     return Scaffold(
@@ -94,11 +94,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           decoration: InputDecoration(
                             prefixText: '@',
                             prefixStyle: TextStyle(fontSize: 16, color: muted),
-                            suffixIcon: _statusIcon(l10n, state.status),
+                            suffixIcon: usernameStatusIcon(l10n, state.status),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide(
-                                color: _borderColor(state.status),
+                                color: usernameBorderColor(state.status),
                                 width: state.status == UsernameStatus.available ? 2 : 1,
                               ),
                             ),
@@ -230,40 +230,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
   }
-
-  static (String?, Color) _status(AppLocalizations l10n, UsernameStatus status, Color muted) =>
-      switch (status) {
-        UsernameStatus.idle => (null, muted),
-        UsernameStatus.checking => (l10n.usernameChecking, muted),
-        UsernameStatus.available => (l10n.usernameAvailable, LammaColors.success),
-        UsernameStatus.taken => (l10n.usernameTaken, LammaColors.redSuit),
-        UsernameStatus.reserved => (l10n.usernameReserved, LammaColors.redSuit),
-        UsernameStatus.invalid => (l10n.usernameInvalid, LammaColors.redSuit),
-        UsernameStatus.failed => (l10n.usernameCheckFailed, LammaColors.redSuit),
-      };
-
-  static Color _borderColor(UsernameStatus status) => switch (status) {
-    UsernameStatus.available => LammaColors.felt,
-    UsernameStatus.taken ||
-    UsernameStatus.reserved ||
-    UsernameStatus.invalid ||
-    UsernameStatus.failed => LammaColors.redSuit,
-    _ => LammaColors.line,
-  };
-
-  static Widget? _statusIcon(AppLocalizations l10n, UsernameStatus status) => switch (status) {
-    UsernameStatus.available => Icon(
-      Icons.check,
-      color: LammaColors.success,
-      semanticLabel: l10n.usernameAvailable,
-    ),
-    UsernameStatus.checking => const Padding(
-      padding: EdgeInsets.all(14),
-      child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-    ),
-    _ => null,
-  };
 }
+
+/// The status line under a username field, shared with the profile's username sheet.
+(String?, Color) usernameStatusLine(AppLocalizations l10n, UsernameStatus status, Color muted) =>
+    switch (status) {
+      UsernameStatus.idle => (null, muted),
+      UsernameStatus.checking => (l10n.usernameChecking, muted),
+      UsernameStatus.available => (l10n.usernameAvailable, LammaColors.success),
+      UsernameStatus.taken => (l10n.usernameTaken, LammaColors.redSuit),
+      UsernameStatus.reserved => (l10n.usernameReserved, LammaColors.redSuit),
+      UsernameStatus.invalid => (l10n.usernameInvalid, LammaColors.redSuit),
+      UsernameStatus.failed => (l10n.usernameCheckFailed, LammaColors.redSuit),
+    };
+
+/// The username field's border for [status].
+Color usernameBorderColor(UsernameStatus status) => switch (status) {
+  UsernameStatus.available => LammaColors.felt,
+  UsernameStatus.taken ||
+  UsernameStatus.reserved ||
+  UsernameStatus.invalid ||
+  UsernameStatus.failed => LammaColors.redSuit,
+  _ => LammaColors.line,
+};
+
+/// The check mark or spinner at the end of a username field.
+Widget? usernameStatusIcon(AppLocalizations l10n, UsernameStatus status) => switch (status) {
+  UsernameStatus.available => Icon(
+    Icons.check,
+    color: LammaColors.success,
+    semanticLabel: l10n.usernameAvailable,
+  ),
+  UsernameStatus.checking => const Padding(
+    padding: EdgeInsets.all(14),
+    child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+  ),
+  _ => null,
+};
 
 /// The three-segment progress bar of the sign-up flow (account → name → first match).
 class _StepBar extends StatelessWidget {

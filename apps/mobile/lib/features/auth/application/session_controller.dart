@@ -70,6 +70,21 @@ class SessionController extends Notifier<SessionState> {
     state = SessionState(user: me);
   }
 
+  /// Uploads a new picture for the signed-in player. Throws [AppFailure] (too big, not an image,
+  /// network, ...).
+  Future<void> uploadAvatar(Uint8List bytes, {void Function(double sent)? onProgress}) async {
+    final url = await ref.read(accountApiProvider).uploadAvatar(bytes, onProgress: onProgress);
+    final user = state.user;
+    if (user != null) state = SessionState(user: user.withAvatar(url));
+  }
+
+  /// Removes the signed-in player's picture. Throws [AppFailure].
+  Future<void> removeAvatar() async {
+    await ref.read(accountApiProvider).removeAvatar();
+    final user = state.user;
+    if (user != null) state = SessionState(user: user.withAvatar(null));
+  }
+
   /// Signs out on this device. The server call is best effort: the local session ends either way.
   Future<void> signOut() async {
     final refreshToken = await ref.read(refreshTokenStorageProvider).read();

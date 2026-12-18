@@ -173,11 +173,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSignOut => 'تسجيل الخروج';
 
   @override
-  String profileSignedInAs(String name) {
-    return 'داخل باسم $name';
-  }
-
-  @override
   String get navHome => 'الرئيسية';
 
   @override
@@ -351,4 +346,81 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get actionSave => 'احفظ';
+
+  @override
+  String profileUsername(String username) {
+    return '@$username';
+  }
+
+  @override
+  String get profileChangePhoto => 'غيّر الصورة';
+
+  @override
+  String get profilePhotoCamera => 'صوّر دلوقتي';
+
+  @override
+  String get profilePhotoGallery => 'اختار من صورك';
+
+  @override
+  String get profilePhotoRemove => 'شيل الصورة';
+
+  @override
+  String get profilePhotoPreviewTitle => 'صورتك الجديدة';
+
+  @override
+  String get profilePhotoPreviewNote => 'صحابك هيشوفوا المربع اللي في النص.';
+
+  @override
+  String get profilePhotoUse => 'استخدم الصورة دي';
+
+  @override
+  String profilePhotoUploading(int percent) {
+    return 'بيترفع $percent٪';
+  }
+
+  @override
+  String get profilePhotoTooLarge => 'الصورة دي أكبر من 2 ميجا. اختار واحدة أصغر.';
+
+  @override
+  String get profilePhotoUnsupported =>
+      'الملف ده مش صورة ينفع نستخدمها. اختار JPEG أو PNG أو WebP أو GIF.';
+
+  @override
+  String get profilePhotoRateLimited => 'غيّرت صورتك كتير. جرّب تاني كمان دقيقة.';
+
+  @override
+  String get profilePhotoUpdated => 'الصورة اتغيّرت';
+
+  @override
+  String get profilePhotoRemoved => 'الصورة اتشالت';
+
+  @override
+  String get profileEditName => 'تعديل الاسم';
+
+  @override
+  String get profileNameSaved => 'الاسم اتحفظ';
+
+  @override
+  String get profileUsernameRow => 'اسم المستخدم';
+
+  @override
+  String get profileUsernameChange => 'غيّر';
+
+  @override
+  String get profileUsernameTitle => 'غيّر اسم المستخدم';
+
+  @override
+  String get profileUsernameNote => 'تقدر تغيّره مرة كل 30 يوم.';
+
+  @override
+  String get profileUsernameSaved => 'اسم المستخدم اتغيّر';
+
+  @override
+  String get profileLanguage => 'اللغة';
+
+  @override
+  String get profileLanguageValue => 'العربية · English';
 }

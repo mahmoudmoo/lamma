@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/auth/domain/username_rules.dart';
 import 'package:lamma/features/friends/data/friends_api.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
+import 'package:lamma/features/profile/data/avatar_picker.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
 
@@ -50,6 +52,15 @@ class FakeBackend {
   final availabilityQueries = <String>[];
   final loggedOut = <String>[];
 
+  /// Pictures uploaded, in order.
+  final uploads = <Uint8List>[];
+
+  /// How many times the picture was removed.
+  int avatarRemovals = 0;
+
+  /// When set, an upload waits for it after reporting half its progress.
+  Completer<void>? uploadGate;
+
   late final authApi = _FakeAuthApi(this);
   late final accountApi = _FakeAccountApi(this);
   late final friendsApi = FakeFriendsApi(this);
@@ -83,12 +94,14 @@ class FakeBackend {
     required String password,
     String? username,
     String displayName = 'Seeded',
+    String? avatarUrl,
   }) {
     final me = Me(
       id: 'user-${++_counter}',
       email: email,
       username: username,
       displayName: displayName,
+      avatarUrl: avatarUrl,
       needsOnboarding: username == null,
     );
     accounts[email] = _Account(password, me);
@@ -214,20 +227,60 @@ class _FakeAccountApi extends AccountApi {
   @override
   Future<Me> updateProfile({required String username, required String displayName}) async {
     _backend._maybeFail();
-    if (_backend.takenUsernames.contains(username)) {
+    final account = _backend._current;
+    final previous = account.me.username;
+    if (username != previous && _backend.takenUsernames.contains(username)) {
       throw const AppFailure(code: AppErrorCode.usernameTaken, statusCode: 409);
     }
-    final account = _backend._current;
     final me = Me(
       id: account.me.id,
       email: account.me.email,
       username: username,
       displayName: displayName,
+      avatarUrl: account.me.avatarUrl,
       needsOnboarding: false,
     );
     account.me = me;
+    if (previous != null && previous != username) _backend.takenUsernames.remove(previous);
     _backend.takenUsernames.add(username);
     return me;
+  }
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes, {void Function(double)? onProgress}) async {
+    onProgress?.call(0.5);
+    await _backend.uploadGate?.future;
+    _backend._maybeFail();
+    onProgress?.call(1);
+    _backend.uploads.add(bytes);
+    final account = _backend._current;
+    final url =
+        'https://storage.lamma.invalid/avatars/${account.me.id}/${_backend.uploads.length}.webp';
+    account.me = account.me.withAvatar(url);
+    return url;
+  }
+
+  @override
+  Future<void> removeAvatar() async {
+    _backend._maybeFail();
+    _backend.avatarRemovals++;
+    final account = _backend._current;
+    account.me = account.me.withAvatar(null);
+  }
+}
+
+/// Stands in for the platform pickers: returns [bytes] (null = the player backed out) and records
+/// where it was asked to pick from.
+class FakeAvatarPicker extends AvatarPicker {
+  FakeAvatarPicker([this.bytes]);
+
+  Uint8List? bytes;
+  final sources = <AvatarSource>[];
+
+  @override
+  Future<Uint8List?> pick(AvatarSource source) async {
+    sources.add(source);
+    return bytes;
   }
 }
 

@@ -70,6 +70,14 @@ class ApiClient {
   Future<T> patch<T>(String path, {required JsonDecoder<T> decode, Object? body}) =>
       _send(() => _dio.patch<Object?>(path, data: body), decode);
 
+  /// POST of a multipart form (a file upload). [onSendProgress] gets the bytes sent and the total.
+  Future<T> upload<T>(
+    String path, {
+    required FormData data,
+    required JsonDecoder<T> decode,
+    void Function(int sent, int total)? onSendProgress,
+  }) => _send(() => _dio.post<Object?>(path, data: data, onSendProgress: onSendProgress), decode);
+
   /// DELETE; most delete endpoints answer 204, so there is nothing to decode.
   Future<void> delete(String path) => _send(() => _dio.delete<Object?>(path), (_) {});
 
