@@ -7,10 +7,10 @@ import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/features/startup/presentation/splash_screen.dart';
-import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../helpers/fake_backend.dart';
 import '../helpers/pump_app.dart';
@@ -81,7 +81,6 @@ void main() {
       testWidgets(
         'the bottom bar reaches every tab, and rooms and matches open on top (${locale.languageCode})',
         (tester) async {
-          final l10n = lookupAppLocalizations(locale);
           final backend =
               FakeBackend()
                 ..seed(email: 'nour@lamma.example', password: 'pw-12345678', username: 'nour');
@@ -118,7 +117,10 @@ void main() {
           expect(find.byType(NavigationBar), findsNothing);
           router.go(AppRoutes.match('demo'));
           await tester.pumpAndSettle();
-          expect(find.widgetWithText(AppBar, l10n.screenMatch('demo')), findsOneWidget);
+          // A match the player has no seat at: the table says so and offers the way back.
+          expect(find.byType(TableScreen), findsOneWidget);
+          expect(find.byKey(const Key('table-load-failed')), findsOneWidget);
+          expect(find.byType(NavigationBar), findsNothing);
           expect(find.byType(NavigationBar), findsNothing, reason: 'the table is full screen');
         },
       );

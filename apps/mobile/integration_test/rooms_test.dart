@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lamma/app/placeholder_screen.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
@@ -101,7 +100,7 @@ void main() {
     }
     expect(find.text(l10n.lobbyBotNormal), findsNWidgets(2));
 
-    // The friend gets ready; Start opens the match for both.
+    // The friend gets ready; Start opens the table for both.
     await friendRooms.send(RoomsEvents.ready, true);
     await pumpUntilFound(tester, find.text(l10n.lobbyAllReady));
     // Start stays disabled while the host's own last action is still waiting for its answer.
@@ -115,9 +114,11 @@ void main() {
       ),
     );
     await tester.tap(find.byKey(const Key('lobby-start')));
-    await pumpUntilFound(tester, find.byType(PlaceholderScreen));
+    await pumpUntilFound(tester, find.byKey(const Key('table-round')));
     final started = await matchForFriend.timeout(const Duration(seconds: 20));
     expect(started.roomId, invite.roomId);
-    expect(find.text(l10n.screenMatch(started.matchId)), findsWidgets);
+    // The host's table shows the first round with both bots and the friend around it.
+    expect(find.text(l10n.tableRound(1, 18)), findsOneWidget);
+    expect(find.text('Friend Player'), findsOneWidget);
   });
 }

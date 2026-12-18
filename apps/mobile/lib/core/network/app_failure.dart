@@ -25,6 +25,8 @@ enum AppErrorCode {
   seatTaken('SEAT_TAKEN'),
   notFriends('NOT_FRIENDS'),
   playersNotReady('PLAYERS_NOT_READY'),
+  matchNotFound('MATCH_NOT_FOUND'),
+  notInMatch('NOT_IN_MATCH'),
   rateLimited('RATE_LIMITED'),
   internalError('INTERNAL_ERROR'),
 

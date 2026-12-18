@@ -45,11 +45,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get screenProfile => 'البروفايل';
 
   @override
-  String screenMatch(String id) {
-    return 'ماتش $id';
-  }
-
-  @override
   String get authContinueWithGoogle => 'المتابعة بحساب جوجل';
 
   @override
@@ -636,4 +631,264 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roomErrorInviteGone => 'العزومة دي مبقتش متاحة.';
+
+  @override
+  String tableRound(int current, int total) {
+    return 'دور $current من $total';
+  }
+
+  @override
+  String tableRoundShort(int current, int total) {
+    return 'دور $current/$total';
+  }
+
+  @override
+  String get tableCalling => 'لسه بنقول الكول';
+
+  @override
+  String tableTrump(String suit) {
+    return 'الطرنيب $suit';
+  }
+
+  @override
+  String get tableSans => 'صن';
+
+  @override
+  String tableOver(int count) {
+    return 'أوفر +$count';
+  }
+
+  @override
+  String tableUnder(int count) {
+    return 'أندر −$count';
+  }
+
+  @override
+  String get tableExact => '١٣ بالظبط';
+
+  @override
+  String get tableScores => 'جدول النقط';
+
+  @override
+  String get tableLeave => 'اخرج من الماتش';
+
+  @override
+  String get tablePassed => 'باس';
+
+  @override
+  String get tableDashCall => 'داش كول';
+
+  @override
+  String tableBadgeCaller(String call, int won) {
+    return 'كول $call · أخد $won';
+  }
+
+  @override
+  String tableBadgeWith(int count, int won) {
+    return 'ويذ $count · أخد $won';
+  }
+
+  @override
+  String tableBadgeSaid(int count, int won) {
+    return 'قال $count · أخد $won';
+  }
+
+  @override
+  String tableBadgeDash(int won) {
+    return 'داش · $won';
+  }
+
+  @override
+  String tableBadgeDashCall(int won) {
+    return 'داش كول · $won';
+  }
+
+  @override
+  String get tableBadgeWaiting => '…';
+
+  @override
+  String get tableAuto => 'أوتو';
+
+  @override
+  String tableBotName(int number) {
+    return 'بوت $number';
+  }
+
+  @override
+  String get tablePlayer => 'لاعب';
+
+  @override
+  String get tableYou => 'إنت';
+
+  @override
+  String get tableHighestCall => 'أعلى كول لحد دلوقتي';
+
+  @override
+  String get tableNoCallYet => 'لسه محدش قال كول';
+
+  @override
+  String tableYourTurn(String time) {
+    return 'دورك · فاضل $time';
+  }
+
+  @override
+  String tableYourTurnFollow(String suit, String time) {
+    return 'دورك — لازم تنزل $suit · $time';
+  }
+
+  @override
+  String tableTheirTurn(String name, String time) {
+    return 'دور $name · $time';
+  }
+
+  @override
+  String get tableCallTitle => 'قول الكول بتاعك';
+
+  @override
+  String tableMustBeat(String call) {
+    return 'لازم تعدّي $call';
+  }
+
+  @override
+  String tableMinCall(int count) {
+    return 'أقل حاجة $count';
+  }
+
+  @override
+  String get tableTricks => 'لمّات';
+
+  @override
+  String get tableFewer => 'أقل';
+
+  @override
+  String get tableMore => 'أكتر';
+
+  @override
+  String tableCallButton(String call) {
+    return 'كول $call';
+  }
+
+  @override
+  String get tableEstimateTitle => 'قدّر لمّاتك';
+
+  @override
+  String tableEstimateHint(String name, String call) {
+    return '$name قال كول $call';
+  }
+
+  @override
+  String get tableWith => 'ويذ';
+
+  @override
+  String get tableDash => 'داش';
+
+  @override
+  String get tableRiskRule => 'آخر تقدير مينفعش يخلّي المجموع ١٣ بالظبط.';
+
+  @override
+  String get tableMoveRefused => 'الحركة دي ماتمّتش. جرّب تاني.';
+
+  @override
+  String get tableRedeal => 'كله قال باس. هنوزّع تاني.';
+
+  @override
+  String get tableRoundResult => 'نتيجة الدور';
+
+  @override
+  String tableScoreExact(String points) {
+    return 'جاب رقمه $points';
+  }
+
+  @override
+  String tableScoreMissed(int count, String points) {
+    return 'فرق $count $points';
+  }
+
+  @override
+  String tableScoreCaller(String points) {
+    return 'صاحب الكول $points';
+  }
+
+  @override
+  String tableScoreWith(String points) {
+    return 'ويذ $points';
+  }
+
+  @override
+  String tableScoreDash(String points) {
+    return 'داش $points';
+  }
+
+  @override
+  String tableScoreDashCall(String points) {
+    return 'داش كول $points';
+  }
+
+  @override
+  String tableScoreOnlyWinner(String points) {
+    return 'الوحيد اللي جاب رقمه $points';
+  }
+
+  @override
+  String tableScoreOnlyLoser(String points) {
+    return 'الوحيد اللي ماجابش رقمه $points';
+  }
+
+  @override
+  String get tableDealVerified => 'التوزيع اتأكد إنه سليم';
+
+  @override
+  String get tableDealVerifiedBody => 'ترتيب الورق اتقفل بعلامة قبل الكول، واتكشف دلوقتي وطابق.';
+
+  @override
+  String get tableDealFailed => 'التوزيع ده مطابقش العلامة بتاعته';
+
+  @override
+  String get tableDealDetails => 'التفاصيل';
+
+  @override
+  String get tableDealCode => 'العلامة اللي اتبعتت قبل الكول';
+
+  @override
+  String get tableDealSalt => 'السر اللي اتكشف بعد الدور';
+
+  @override
+  String tableNextRound(int seconds) {
+    return 'الدور الجاي · بيبدأ بعد $seconds';
+  }
+
+  @override
+  String get tableScoreboard => 'النقط';
+
+  @override
+  String get tableScoreboardEmpty => 'لسه مفيش دور خلص.';
+
+  @override
+  String get tableTotal => 'المجموع';
+
+  @override
+  String get tableRoundColumn => 'الدور';
+
+  @override
+  String get tableMatchOver => 'الماتش خلص';
+
+  @override
+  String get tableLeaveTitle => 'تسيب الماتش؟';
+
+  @override
+  String get tableLeaveBody => 'بوت هيلعب مكانك لحد الآخر.';
+
+  @override
+  String get tableLeaveConfirm => 'اخرج';
+
+  @override
+  String get tableLoadFailed => 'مقدرناش نفتح الماتش ده.';
+
+  @override
+  String tableEstimateButton(int count) {
+    return 'قول $count';
+  }
+
+  @override
+  String get tablePending => 'بنبعت…';
 }

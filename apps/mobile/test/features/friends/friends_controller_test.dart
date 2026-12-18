@@ -314,7 +314,10 @@ void main() {
       await pumpEventQueue();
 
       expect(first.disposed, isTrue);
-      expect(backend.sockets.sockets.where((s) => s.url.path != '/rooms'), hasLength(2));
+      expect(
+        backend.sockets.sockets.where((s) => s.url.path != '/rooms' && s.url.path != '/match'),
+        hasLength(2),
+      );
     });
   });
 }

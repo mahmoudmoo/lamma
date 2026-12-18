@@ -165,12 +165,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get screenProfile;
 
-  /// Title of a match table.
-  ///
-  /// In en, this message translates to:
-  /// **'Match {id}'**
-  String screenMatch(String id);
-
   /// Google button on the sign-in screen (disabled until LAM-48).
   ///
   /// In en, this message translates to:
@@ -1214,6 +1208,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This invite is no longer open.'**
   String get roomErrorInviteGone;
+
+  /// Header chip: round number and match length.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current} of {total}'**
+  String tableRound(int current, int total);
+
+  /// Header chip once the trump is set (less room).
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current}/{total}'**
+  String tableRoundShort(int current, int total);
+
+  /// Header chip during the call phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Still calling'**
+  String get tableCalling;
+
+  /// Header chip: the round trump (a suit sign or Sans).
+  ///
+  /// In en, this message translates to:
+  /// **'Trump {suit}'**
+  String tableTrump(String suit);
+
+  /// No trump (GAME_RULES §1).
+  ///
+  /// In en, this message translates to:
+  /// **'Sans'**
+  String get tableSans;
+
+  /// Header chip: estimates total more than 13 by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Over +{count}'**
+  String tableOver(int count);
+
+  /// Header chip: estimates total less than 13 by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Under −{count}'**
+  String tableUnder(int count);
+
+  /// Header chip: estimates total exactly 13.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly 13'**
+  String get tableExact;
+
+  /// Label of the score sheet button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Score sheet'**
+  String get tableScores;
+
+  /// Label of the leave button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave match'**
+  String get tableLeave;
+
+  /// Seat badge and button: passed in the call phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get tablePassed;
+
+  /// Seat badge and button: promised 0 tricks for the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call'**
+  String get tableDashCall;
+
+  /// Seat badge of the Caller once playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {call} · took {won}'**
+  String tableBadgeCaller(String call, int won);
+
+  /// Seat badge: estimated the same as the Caller.
+  ///
+  /// In en, this message translates to:
+  /// **'With {count} · took {won}'**
+  String tableBadgeWith(int count, int won);
+
+  /// Seat badge: their estimate and tricks taken.
+  ///
+  /// In en, this message translates to:
+  /// **'Said {count} · took {won}'**
+  String tableBadgeSaid(int count, int won);
+
+  /// Seat badge: estimated 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash · {won}'**
+  String tableBadgeDash(int won);
+
+  /// Seat badge: Dash Called.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call · {won}'**
+  String tableBadgeDashCall(int won);
+
+  /// Seat badge: has not estimated yet.
+  ///
+  /// In en, this message translates to:
+  /// **'…'**
+  String get tableBadgeWaiting;
+
+  /// Seat badge: a bot plays for this player while they are away.
+  ///
+  /// In en, this message translates to:
+  /// **'auto'**
+  String get tableAuto;
+
+  /// Name of a bot seat, numbered around the table.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot {number}'**
+  String tableBotName(int number);
+
+  /// Name of a seat whose account is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get tablePlayer;
+
+  /// The player themself.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tableYou;
+
+  /// Centre box in the call phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest call so far'**
+  String get tableHighestCall;
+
+  /// Centre box before anyone called.
+  ///
+  /// In en, this message translates to:
+  /// **'No call yet'**
+  String get tableNoCallYet;
+
+  /// Under the hand: it is the player's move.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn · {time} left'**
+  String tableYourTurn(String time);
+
+  /// Under the hand: must follow the led suit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — play {suit} · {time}'**
+  String tableYourTurnFollow(String suit, String time);
+
+  /// Under the hand: whose move it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s turn · {time}'**
+  String tableTheirTurn(String name, String time);
+
+  /// Title of the call panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your call'**
+  String get tableCallTitle;
+
+  /// Call panel hint: the highest call so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Must beat {call}'**
+  String tableMustBeat(String call);
+
+  /// Call panel hint before any call.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count}'**
+  String tableMinCall(int count);
+
+  /// Unit under the number of tricks.
+  ///
+  /// In en, this message translates to:
+  /// **'tricks'**
+  String get tableTricks;
+
+  /// Stepper button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get tableFewer;
+
+  /// Stepper button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tableMore;
+
+  /// Main button of the call panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {call}'**
+  String tableCallButton(String call);
+
+  /// Title of the estimation panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your estimate'**
+  String get tableEstimateTitle;
+
+  /// Estimation panel hint: the contract.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} called {call}'**
+  String tableEstimateHint(String name, String call);
+
+  /// Label under the estimate equal to the call.
+  ///
+  /// In en, this message translates to:
+  /// **'With'**
+  String get tableWith;
+
+  /// Label under the estimate 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash'**
+  String get tableDash;
+
+  /// Why one estimate is disabled (risk rule).
+  ///
+  /// In en, this message translates to:
+  /// **'The last estimate can\'t make the total exactly 13.'**
+  String get tableRiskRule;
+
+  /// A move the server refused or did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'That move didn\'t go through. Try again.'**
+  String get tableMoveRefused;
+
+  /// Shown when all four passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone passed. New deal coming.'**
+  String get tableRedeal;
+
+  /// Title of the round score sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Round result'**
+  String get tableRoundResult;
+
+  /// Score row: took exactly the number.
+  ///
+  /// In en, this message translates to:
+  /// **'Made it {points}'**
+  String tableScoreExact(String points);
+
+  /// Score row: missed by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by {count} {points}'**
+  String tableScoreMissed(int count, String points);
+
+  /// Score row: Caller bonus or penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller {points}'**
+  String tableScoreCaller(String points);
+
+  /// Score row: With bonus or penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'With {points}'**
+  String tableScoreWith(String points);
+
+  /// Score row: Dash made or missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash {points}'**
+  String tableScoreDash(String points);
+
+  /// Score row: Dash Call made or missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call {points}'**
+  String tableScoreDashCall(String points);
+
+  /// Score row: only winner bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one who made it {points}'**
+  String tableScoreOnlyWinner(String points);
+
+  /// Score row: only loser penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one who missed {points}'**
+  String tableScoreOnlyLoser(String points);
+
+  /// Deal check passed.
+  ///
+  /// In en, this message translates to:
+  /// **'The deal checks out'**
+  String get tableDealVerified;
+
+  /// Explains the deal check.
+  ///
+  /// In en, this message translates to:
+  /// **'The card order was locked with a code before the call. It\'s revealed now and it matches.'**
+  String get tableDealVerifiedBody;
+
+  /// Deal check failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal didn\'t match its code'**
+  String get tableDealFailed;
+
+  /// Button: show the deal check details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get tableDealDetails;
+
+  /// Details: label of the commitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Code shown before the call'**
+  String get tableDealCode;
+
+  /// Details: label of the salt.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret revealed after the round'**
+  String get tableDealSalt;
+
+  /// Round score sheet footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next round in {seconds}'**
+  String tableNextRound(int seconds);
+
+  /// Title of the score sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get tableScoreboard;
+
+  /// Score sheet before the first round ends.
+  ///
+  /// In en, this message translates to:
+  /// **'No round is scored yet.'**
+  String get tableScoreboardEmpty;
+
+  /// Score sheet: totals row.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get tableTotal;
+
+  /// Score sheet: round column.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get tableRoundColumn;
+
+  /// Title once the last round is scored.
+  ///
+  /// In en, this message translates to:
+  /// **'Match over'**
+  String get tableMatchOver;
+
+  /// Leave confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the match?'**
+  String get tableLeaveTitle;
+
+  /// Leave confirmation body.
+  ///
+  /// In en, this message translates to:
+  /// **'A bot plays your seat until the end.'**
+  String get tableLeaveBody;
+
+  /// Leave confirmation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get tableLeaveConfirm;
+
+  /// The match could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this match.'**
+  String get tableLoadFailed;
+
+  /// Main button of the estimation panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Say {count}'**
+  String tableEstimateButton(int count);
+
+  /// Shown while a move waits for its answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get tablePending;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

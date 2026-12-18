@@ -1,0 +1,544 @@
+import 'package:clock/clock.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lamma/app/router.dart';
+import 'package:lamma/app/routes.dart';
+import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/application/table_controller.dart';
+import 'package:lamma/features/match/presentation/playing_card_view.dart';
+import 'package:lamma/features/match/presentation/table_parts.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
+import 'package:lamma/l10n/gen/app_localizations.dart';
+
+import '../../helpers/fake_backend.dart';
+import '../friends/friends_test_helpers.dart';
+import 'match_fixtures.dart';
+
+void main() {
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    group('Table (${locale.languageCode})', () {
+      final l10n = lookupAppLocalizations(locale);
+      late FakeBackend backend;
+
+      setUp(() {
+        backend =
+            FakeBackend()..seed(
+              email: 'mahmoud@lamma.example',
+              password: 'pw',
+              username: 'mahmoud',
+              displayName: 'Mahmoud',
+            );
+      });
+
+      /// Signs in and opens the match with [view] as its first view.
+      Future<void> openTable(WidgetTester tester, Map<String, Object?> view) async {
+        tester.view.physicalSize = const Size(412, 915) * 3;
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        backend.match.open(matchId, samplePlayers(), view);
+        final container = await pumpSignedIn(
+          tester,
+          backend: backend,
+          email: 'mahmoud@lamma.example',
+          locale: locale,
+        );
+        container.read(routerProvider).go(AppRoutes.match(matchId));
+        await tester.pumpAndSettle();
+        expect(find.byType(TableScreen), findsOneWidget);
+      }
+
+      /// Lets a move that got no answer time out, so no timer outlives the test.
+      Future<void> letMovesTimeOut(WidgetTester tester) async {
+        await tester.pump(TableController.answerTimeout);
+        await tester.pump(const Duration(seconds: 4));
+      }
+
+      Future<void> send(WidgetTester tester, Map<String, Object?> view) async {
+        backend.match.sendView(view);
+        await tester.pumpAndSettle();
+      }
+
+      /// The text a widget shows (a drawn suit reads as U+FFFC).
+      String textOf(WidgetTester tester, Key key) {
+        final text = tester.widget<Text>(
+          find.descendant(of: find.byKey(key), matching: find.byType(Text), matchRoot: true).first,
+        );
+        return text.data ?? text.textSpan!.toPlainText();
+      }
+
+      bool enabled(WidgetTester tester, Key key) {
+        final widget = tester.widget(find.byKey(key));
+        return switch (widget) {
+          final ButtonStyleButton button => button.onPressed != null,
+          final InkWell ink => ink.onTap != null,
+          final IconButton icon => icon.onPressed != null,
+          _ => throw StateError('Not a button: $widget'),
+        };
+      }
+
+      final callView = viewJson(
+        legal: [pass(), dashCall(), ...callsAbove(4, 'hearts')],
+        seats: [
+          seatStatus(),
+          seatStatus(),
+          seatStatus(passed: true),
+          seatStatus(lastCall: bid(4, 'hearts')),
+        ],
+        highestCall: {...bid(4, 'hearts'), 'seat': 3},
+      );
+
+      testWidgets('the call phase: seats, the highest call and only legal calls', (tester) async {
+        await openTable(tester, callView);
+        expect(textOf(tester, const Key('table-round')), l10n.tableRound(3, 18));
+        expect(find.text(l10n.tableCalling), findsOneWidget);
+        expect(find.text('Ahmed'), findsOneWidget);
+        expect(find.text('Sara'), findsWidgets);
+        expect(find.text(l10n.tableBotName(1)), findsOneWidget);
+        expect(textOf(tester, const ValueKey('seat-badge-2')), l10n.tablePassed);
+        expect(textOf(tester, const ValueKey('seat-badge-3')), contains('4'));
+        expect(find.byKey(const ValueKey('seat-badge-1')), findsNothing);
+        expect(find.text(l10n.tableHighestCall), findsOneWidget);
+
+        // Four is allowed only above hearts: spades or Sans.
+        expect(find.byKey(const Key('call-panel')), findsOneWidget);
+        expect(tester.widget<Text>(find.byKey(const Key('call-count'))).data, '4');
+        expect(enabled(tester, const Key('call-fewer')), isFalse);
+        expect(enabled(tester, const Key('call-trump-hearts')), isFalse);
+        expect(enabled(tester, const Key('call-trump-clubs')), isFalse);
+        expect(enabled(tester, const Key('call-trump-spades')), isTrue);
+        expect(enabled(tester, const Key('call-trump-sans')), isTrue);
+
+        await tester.tap(find.byKey(const Key('call-more')));
+        await tester.pump();
+        expect(tester.widget<Text>(find.byKey(const Key('call-count'))).data, '5');
+        expect(enabled(tester, const Key('call-trump-clubs')), isTrue);
+        await tester.tap(find.byKey(const Key('call-trump-hearts')));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('call-fewer')));
+        await tester.pump();
+        // Hearts can't be called at 4, so the choice falls back to the lowest that can.
+        await tester.tap(find.byKey(const Key('call-submit')));
+        await tester.pump();
+        expect(backend.match.moves.single['action'], call(4, 'spades'));
+        expect(find.text(l10n.tablePending), findsOneWidget);
+        expect(enabled(tester, const Key('call-pass')), isFalse);
+
+        // The server moves on: the panel goes, the player's own line shows.
+        await send(
+          tester,
+          viewJson(
+            version: 2,
+            turn: 1,
+            seats: [
+              seatStatus(lastCall: bid(4, 'spades')),
+              seatStatus(),
+              seatStatus(passed: true),
+              seatStatus(lastCall: bid(4, 'hearts')),
+            ],
+            highestCall: {...bid(4, 'spades'), 'seat': 0},
+          ),
+        );
+        expect(find.byKey(const Key('call-panel')), findsNothing);
+        expect(find.byKey(const Key('table-me')), findsOneWidget);
+        expect(
+          textOf(tester, const Key('table-turn')),
+          l10n.tableTheirTurn(l10n.tableBotName(1), '0:30'),
+        );
+      });
+
+      testWidgets('Pass and Dash Call go out as they are', (tester) async {
+        await openTable(tester, callView);
+        await tester.tap(find.byKey(const Key('call-dash')));
+        await tester.pump();
+        expect(backend.match.moves.last['action'], dashCall());
+        backend.match.refuse(1);
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.tableMoveRefused), findsOneWidget);
+        await tester.tap(find.byKey(const Key('call-pass')));
+        await tester.pump();
+        expect(backend.match.moves.last['action'], pass());
+        expect(find.byKey(const Key('table-notice')), findsOneWidget);
+        await letMovesTimeOut(tester);
+        expect(find.byKey(const Key('table-notice')), findsNothing);
+      });
+
+      testWidgets('without Dash Call or calls left, only Pass shows', (tester) async {
+        await openTable(tester, viewJson(legal: [pass()]));
+        expect(find.byKey(const Key('call-pass')), findsOneWidget);
+        expect(find.byKey(const Key('call-dash')), findsNothing);
+        expect(find.byKey(const Key('call-submit')), findsNothing);
+        expect(find.text(l10n.tableMinCall(4)), findsOneWidget);
+        expect(find.text(l10n.tableNoCallYet), findsOneWidget);
+      });
+
+      testWidgets('estimation: 0 to the call, With and Dash, the risk rule says why', (
+        tester,
+      ) async {
+        await openTable(
+          tester,
+          viewJson(
+            phase: 'ESTIMATING',
+            caller: 3,
+            contract: bid(5, 'spades'),
+            legal: [
+              for (var n = 0; n <= 5; n++)
+                if (n != 3) estimate(n),
+            ],
+            seats: [
+              seatStatus(),
+              seatStatus(estimate: 0),
+              seatStatus(estimate: 4),
+              seatStatus(lastCall: bid(5, 'spades'), estimate: 5),
+            ],
+          ),
+        );
+        expect(find.byKey(const Key('estimate-panel')), findsOneWidget);
+        expect(find.byKey(const Key('table-trump')), findsOneWidget);
+        expect(find.text(l10n.tableWith), findsOneWidget);
+        expect(find.text(l10n.tableDash), findsOneWidget);
+        expect(textOf(tester, const ValueKey('seat-badge-1')), l10n.tableBadgeDash(0));
+        expect(textOf(tester, const ValueKey('seat-badge-2')), l10n.tableBadgeSaid(4, 0));
+        expect(textOf(tester, const ValueKey('seat-badge-3')), contains('5'));
+        expect(enabled(tester, const Key('estimate-3')), isFalse);
+        expect(find.byKey(const Key('estimate-risk-note')), findsOneWidget);
+        expect(enabled(tester, const Key('estimate-submit')), isFalse);
+
+        // The disabled number explains itself when tapped.
+        await tester.tap(find.byKey(const Key('estimate-3')), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text(l10n.tableRiskRule), findsNWidgets(2));
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+
+        await tester.tap(find.byKey(const Key('estimate-5')));
+        await tester.pump();
+        expect(find.text(l10n.tableEstimateButton(5)), findsOneWidget);
+        await tester.tap(find.byKey(const Key('estimate-submit')));
+        await tester.pump();
+        expect(backend.match.moves.single['action'], estimate(5));
+        await letMovesTimeOut(tester);
+      });
+
+      final playView = viewJson(
+        phase: 'PLAYING',
+        caller: 0,
+        contract: bid(5, 'spades'),
+        totalEstimate: 14,
+        balance: 'over',
+        seats: [
+          seatStatus(lastCall: bid(5, 'spades'), estimate: 5),
+          seatStatus(estimate: 0),
+          seatStatus(estimate: 3),
+          seatStatus(estimate: 5),
+        ],
+        currentTrick: [
+          {'seat': 1, 'card': card(9, 'h')},
+          {'seat': 2, 'card': card(13, 'h')},
+          {'seat': 3, 'card': card(2, 'h')},
+        ],
+        tricksWon: [2, 0, 1, 2],
+        hand: [card(14, 's'), card(14, 'h'), card(3, 'h'), card(12, 'c')],
+        legal: [play(card(14, 'h')), play(card(3, 'h'))],
+      );
+
+      PlayingCardView handCard(WidgetTester tester, int id) => tester.widget<PlayingCardView>(
+        find.descendant(
+          of: find.byKey(ValueKey('hand-card-$id')),
+          matching: find.byType(PlayingCardView),
+        ),
+      );
+
+      testWidgets('play: legal cards raised, the rest dimmed; tap twice to play', (tester) async {
+        await openTable(tester, playView);
+        expect(textOf(tester, const Key('table-balance')), l10n.tableOver(1));
+        expect(textOf(tester, const Key('table-round')), l10n.tableRoundShort(3, 18));
+        for (final id in [card(9, 'h'), card(13, 'h'), card(2, 'h')]) {
+          expect(find.byKey(ValueKey('trick-card-$id')), findsOneWidget);
+        }
+        expect(handCard(tester, card(14, 'h')).dimmed, isFalse);
+        expect(handCard(tester, card(14, 's')).dimmed, isTrue);
+        expect(textOf(tester, const Key('table-turn')), contains('0:30'));
+        expect(textOf(tester, const Key('table-me')), contains(l10n.tableYou));
+        expect(textOf(tester, const ValueKey('seat-badge-3')), l10n.tableBadgeWith(5, 2));
+
+        // A card that can't be played does nothing.
+        await tester.tap(find.byKey(ValueKey('hand-card-${card(14, 's')}')));
+        await tester.tap(find.byKey(ValueKey('hand-card-${card(14, 's')}')));
+        await tester.pump();
+        expect(backend.match.moves, isEmpty);
+
+        await tester.tap(find.byKey(ValueKey('hand-card-${card(14, 'h')}')));
+        await tester.pump();
+        expect(handCard(tester, card(14, 'h')).selected, isTrue);
+        expect(backend.match.moves, isEmpty);
+        await tester.tap(find.byKey(ValueKey('hand-card-${card(14, 'h')}')));
+        await tester.pump();
+        expect(backend.match.moves.single['action'], play(card(14, 'h')));
+        expect(handCard(tester, card(14, 'h')).selected, isTrue);
+        await letMovesTimeOut(tester);
+      });
+
+      testWidgets('a swipe up plays a card at once', (tester) async {
+        await openTable(tester, playView);
+        await tester.fling(
+          find.byKey(ValueKey('hand-card-${card(3, 'h')}')),
+          const Offset(0, -120),
+          1000,
+        );
+        await tester.pump();
+        expect(backend.match.moves.single['action'], play(card(3, 'h')));
+        await letMovesTimeOut(tester);
+      });
+
+      testWidgets('a finished trick stays a moment, then goes to its winner', (tester) async {
+        await openTable(tester, playView);
+        await send(
+          tester,
+          viewJson(
+            version: 2,
+            phase: 'PLAYING',
+            caller: 0,
+            contract: bid(5, 'spades'),
+            turn: 2,
+            completedTricks: [
+              {
+                'plays': [
+                  {'seat': 1, 'card': card(9, 'h')},
+                  {'seat': 2, 'card': card(13, 'h')},
+                  {'seat': 3, 'card': card(2, 'h')},
+                  {'seat': 0, 'card': card(14, 'h')},
+                ],
+                'winner': 0,
+              },
+            ],
+            tricksWon: [3, 0, 1, 2],
+            hand: [card(14, 's'), card(3, 'h'), card(12, 'c')],
+          ),
+        );
+        // The finished trick stays on the felt, then goes to its winner.
+        expect(find.byKey(ValueKey('trick-card-${card(14, 'h')}')), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byKey(ValueKey('trick-card-${card(14, 'h')}')), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byKey(ValueKey('trick-card-${card(14, 'h')}')), findsNothing);
+        expect(find.byKey(const Key('trick-area')), findsOneWidget);
+      });
+
+      testWidgets('the next lead while a trick slides away replaces it at once', (tester) async {
+        await openTable(tester, playView);
+        Map<String, Object?> after(int version, List<Map<String, Object?>> current) => viewJson(
+          version: version,
+          phase: 'PLAYING',
+          caller: 0,
+          contract: bid(5, 'spades'),
+          currentTrick: current,
+          completedTricks: [
+            {
+              'plays': [
+                {'seat': 1, 'card': card(9, 'h')},
+                {'seat': 2, 'card': card(13, 'h')},
+                {'seat': 3, 'card': card(2, 'h')},
+                {'seat': 0, 'card': card(14, 'h')},
+              ],
+              'winner': 0,
+            },
+          ],
+          hand: [card(14, 's'), card(3, 'h'), card(12, 'c')],
+        );
+        backend.match.sendView(after(2, const []));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1000));
+        // Mid-slide, the winner leads again.
+        backend.match.sendView(
+          after(3, [
+            {'seat': 0, 'card': card(12, 'c')},
+          ]),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(ValueKey('trick-card-${card(12, 'c')}')), findsOneWidget);
+        expect(find.byKey(ValueKey('trick-card-${card(14, 'h')}')), findsNothing);
+      });
+
+      testWidgets('the clock counts down; "auto" shows while a bot covers', (tester) async {
+        await openTable(
+          tester,
+          viewJson(
+            legal: [pass()],
+            deadline: clock.now().add(const Duration(seconds: 21, milliseconds: 500)),
+          ),
+        );
+        int secondsLeft() {
+          final text = textOf(tester, const Key('table-turn'));
+          final clock = RegExp(r'(\d+):(\d\d)').firstMatch(text)!;
+          return int.parse(clock[1]!) * 60 + int.parse(clock[2]!);
+        }
+
+        final first = secondsLeft();
+        expect(first, inInclusiveRange(19, 21));
+        await tester.pump(const Duration(seconds: 5));
+        expect(secondsLeft(), first - 5);
+        await tester.pump(const Duration(seconds: 30));
+        expect(textOf(tester, const Key('table-turn')), l10n.tableYourTurn('0:00'));
+
+        backend.match
+          ..sendEvent(matchId, 2, {'type': 'AUTO_PLAYED', 'seat': 3, 'reason': 'AWAY'})
+          ..sendEvent(matchId, 2, {'type': 'PASSED', 'seat': 3});
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('seat-auto-3')), findsOneWidget);
+        expect(find.text(l10n.tableAuto), findsOneWidget);
+      });
+
+      testWidgets('a dropped connection shows the reconnecting banner', (tester) async {
+        await openTable(tester, callView);
+        backend.sockets.lastMatch.serverDisconnect();
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(const Key('table-reconnecting')), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        expect(find.byKey(const Key('table-reconnecting')), findsNothing);
+      });
+
+      testWidgets('everyone passed: a new deal is coming', (tester) async {
+        await openTable(tester, viewJson(status: 'BETWEEN_ROUNDS', phase: 'REDEAL', turn: null));
+        expect(find.byKey(const Key('table-redeal')), findsOneWidget);
+        expect(find.byKey(const Key('round-score')), findsNothing);
+      });
+
+      final scoredView = viewJson(
+        status: 'BETWEEN_ROUNDS',
+        phase: 'ENDED',
+        turn: null,
+        caller: 0,
+        contract: bid(5, 'spades'),
+        totalEstimate: 14,
+        balance: 'over',
+        history: [roundRecord()],
+        totals: [25, 23, -1, -11],
+        hand: const [],
+      );
+
+      testWidgets('the round result: every row explained, the deal checked', (tester) async {
+        await openTable(tester, callView);
+        backend.match.sendView({...scoredView, 'version': 2});
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(const Key('round-score')), findsOneWidget);
+        expect(find.text(l10n.tableRoundResult), findsOneWidget);
+        expect(find.text('+25'), findsOneWidget);
+        expect(find.text('\u221211'), findsOneWidget);
+        expect(
+          find.text('${l10n.tableScoreExact('+15')} · ${l10n.tableScoreCaller('+10')}'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('${l10n.tableScoreMissed(1, '\u22121')} · ${l10n.tableScoreWith('\u221210')}'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('deal-verified')), findsOneWidget);
+        expect(find.text(l10n.tableNextRound(4)), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+        expect(find.text(l10n.tableNextRound(2)), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('deal-details')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('ae0500e5', findRichText: true), findsOneWidget);
+        await tester.tap(
+          find.text(
+            MaterialLocalizations.of(tester.element(find.byType(AlertDialog))).closeButtonLabel,
+          ),
+        );
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('a deal that does not match its code is flagged', (tester) async {
+        await openTable(tester, {
+          ...scoredView,
+          'view': {
+            ...(scoredView['view']! as Map<String, Object?>),
+            'history': [roundRecord(salt: '00' * 32)],
+          },
+        });
+        expect(find.byKey(const Key('deal-failed')), findsOneWidget);
+        expect(find.text(l10n.tableDealFailed), findsOneWidget);
+      });
+
+      testWidgets('the score sheet lists every round and the totals', (tester) async {
+        await openTable(tester, callView);
+        await tester.tap(find.byKey(const Key('table-scores')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('scoreboard-empty')), findsOneWidget);
+        await tester.tapAt(const Offset(200, 40));
+        await tester.pumpAndSettle();
+
+        await send(
+          tester,
+          viewJson(
+            version: 2,
+            legal: [pass()],
+            history: [roundRecord()],
+            totals: [25, 23, -1, -11],
+          ),
+        );
+        await tester.tap(find.byKey(const Key('table-scores')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('scoreboard')), findsOneWidget);
+        expect(tester.widget<Text>(find.byKey(const ValueKey('scoreboard-total-3'))).data, '-11');
+        expect(find.text('+23'), findsOneWidget);
+      });
+
+      testWidgets('the match is over: places, totals and the way home', (tester) async {
+        await openTable(
+          tester,
+          viewJson(
+            status: 'ENDED',
+            phase: 'ENDED',
+            turn: null,
+            totals: [120, 80, 80, 40],
+            ranking: [
+              {'seat': 0, 'total': 120, 'place': 1},
+              {'seat': 1, 'total': 80, 'place': 2},
+              {'seat': 2, 'total': 80, 'place': 2},
+              {'seat': 3, 'total': 40, 'place': 4},
+            ],
+          ),
+        );
+        expect(find.text(l10n.tableMatchOver), findsOneWidget);
+        expect(find.byKey(const ValueKey('standing-2')), findsOneWidget);
+        expect(find.text('120'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('match-back-home')));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomeScreen), findsOneWidget);
+      });
+
+      testWidgets('leaving asks first, then a bot takes the seat', (tester) async {
+        await openTable(tester, callView);
+        backend.rooms.openRoomAs(backend.currentUser);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.tableLeaveTitle), findsOneWidget);
+        await tester.tap(find.text(l10n.actionCancel));
+        await tester.pumpAndSettle();
+        expect(find.byType(TableScreen), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('table-leave')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('table-leave-confirm')));
+        await tester.pumpAndSettle();
+        expect(backend.rooms.received.last.$1, 'room:leave');
+        expect(find.byType(HomeScreen), findsOneWidget);
+      });
+
+      testWidgets('a match that does not open offers a retry and the way home', (tester) async {
+        backend.match.refuseJoin = 'MATCH_NOT_FOUND';
+        await openTable(tester, callView);
+        expect(find.byKey(const Key('table-load-failed')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('table-retry')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('call-panel')), findsOneWidget);
+        expect(sideOf(1, 0), TableSide.left);
+      });
+    });
+  }
+}

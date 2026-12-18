@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/app_shell.dart';
-import 'package:lamma/app/placeholder_screen.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/startup.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
@@ -10,6 +9,7 @@ import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/features/startup/presentation/splash_screen.dart';
@@ -17,8 +17,8 @@ import 'package:lamma/features/startup/presentation/splash_screen.dart';
 /// The app router. Built once; startup and session changes re-run [redirectFor]
 /// through `refreshListenable` instead of recreating the router, which would reset navigation.
 ///
-/// Home, Friends and Me share the bottom bar ([AppShell]). The match is a placeholder until LAM-61
-/// replaces it.
+/// Home, Friends and Me share the bottom bar ([AppShell]). A room's lobby and a match's card table
+/// open full screen on top of it.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref
@@ -70,10 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/match/:id',
-        builder: (context, state) {
-          final id = state.pathParameters['id']!;
-          return PlaceholderScreen(title: (l10n) => l10n.screenMatch(id));
-        },
+        builder: (context, state) => TableScreen(matchId: state.pathParameters['id']!),
       ),
     ],
   );
