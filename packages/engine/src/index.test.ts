@@ -30,7 +30,18 @@ describe('Engineering Standards §10 — fair-dealing guards', () => {
   });
 
   it('exports the production building blocks', () => {
-    for (const name of ['CryptoRng', 'shuffle', 'deal', 'commitDeck', 'verifyDeck', 'sortHand']) {
+    for (const name of [
+      'CryptoRng',
+      'shuffle',
+      'deal',
+      'commitDeck',
+      'verifyDeck',
+      'sortHand',
+      'createRound',
+      'apply',
+      'legalActions',
+      'viewFor',
+    ]) {
       expect(Object.keys(engine)).toContain(name);
     }
   });
