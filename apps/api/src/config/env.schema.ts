@@ -70,6 +70,31 @@ export const EnvSchema = z
     RENDER_GIT_COMMIT: BuildId.optional(),
     // Set to "true" by the Render runtime, which sits exactly one proxy hop in front of the app.
     RENDER: z.string().optional(),
+    // Voice calls (LAM-64). `fake` signs tokens for a server that doesn't exist, so everything runs
+    // and is tested without LiveKit; `livekit` needs the three LIVEKIT_* values below.
+    VOICE_PROVIDER: z.enum(['fake', 'livekit']).default('fake'),
+    // The LiveKit Cloud project, e.g. wss://lamma-xxxx.livekit.cloud.
+    LIVEKIT_URL: z.url({ protocol: /^wss?$/, error: 'must be a ws:// or wss:// URL' }).optional(),
+    LIVEKIT_API_KEY: z.string().trim().min(1).optional(),
+    // Signs voice tokens; anyone holding it can join any call, so it lives only in Render.
+    LIVEKIT_API_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.VOICE_PROVIDER !== 'livekit') {
+      return;
+    }
+    const missing = Object.entries({
+      LIVEKIT_URL: env.LIVEKIT_URL,
+      LIVEKIT_API_KEY: env.LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET: env.LIVEKIT_API_SECRET,
+    }).filter(([, value]) => value === undefined);
+    for (const [key] of missing) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [key],
+        message: 'required when VOICE_PROVIDER=livekit',
+      });
+    }
   })
   .transform(({ APP_VERSION, RENDER_GIT_COMMIT, RENDER, PORT, API_PORT, ...env }) => ({
     ...env,

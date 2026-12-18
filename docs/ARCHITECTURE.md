@@ -503,3 +503,25 @@ the room's channel with `room:join` hears it in the lobby and during the match.
   is enough for the single v1 API instance.
 - `before` is the id of the oldest message the app holds. Pages use a keyset on
   `(createdAt, id)`, so new messages never shift a page; a `before` from another room is 404.
+
+## Voice call (LAM-64)
+
+Contract: `packages/shared/src/voice.ts`. Code: `apps/api/src/voice/`.
+
+| Route                         | Answer                                                            |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `POST /rooms/:id/voice-token` | `{ url, token, roomName, expiresAt }`, to the room's players only |
+
+- One LiveKit room per Lamma room, named `lamma-<roomId>`. The participant identity is the user id.
+- A token is an HS256 LiveKit access token signed with the API secret, made with `@nestjs/jwt`
+  (no LiveKit SDK on the server). It lasts 1 h (Standards §10) and grants `roomJoin`,
+  `canPublish` and `canSubscribe` in that one room, with `canPublishSources: ['microphone']` and
+  `canPublishData: false`: audio only, no camera, screen share, data messages or admin rights.
+- Only a player seated in an open room gets a token; anyone else gets the same 404 as for a
+  missing room. Bots never get one.
+- Whoever loses their seat (leaves, is kicked, or is replaced at a rematch) is removed from the call
+  through LiveKit's `RoomService.RemoveParticipant`, called from `RoomsEvents.detach`. A token they
+  still hold stops working for that call. The removal runs after the commit and only logs a failure.
+- `VOICE_PROVIDER` picks the provider. `fake` (the default, used in CI) signs real tokens with a
+  public made-up key for a server that doesn't exist, and removals only log. `livekit` needs
+  `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`; the boot fails if one is missing.

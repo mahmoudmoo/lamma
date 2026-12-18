@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import { RoomServerEvent, type LobbyState, type RoomInvite } from '@lamma/shared';
 
+import { VoiceService } from '../voice/voice.service';
+
 import type { Namespace, Socket } from 'socket.io';
 
 /** Socket.IO room that every member of a lobby subscribes to (`room:join`). */
@@ -19,10 +21,15 @@ export function userChannel(userId: string): string {
  * through this one place once the `/rooms` gateway has handed over its namespace. Events only go
  * to channels: a room's channel holds only sockets that passed the member check in `room:join`,
  * and a player's channel only that player's own sockets.
+ *
+ * A player who loses their seat (leaves, is kicked or is replaced) also leaves the room's voice
+ * call (LAM-64), so a token they still hold stops being any use.
  */
 @Injectable()
 export class RoomsEvents {
   private server: Namespace | null = null;
+
+  constructor(private readonly voice: VoiceService) {}
 
   attach(server: Namespace): void {
     this.server = server;
@@ -43,6 +50,7 @@ export class RoomsEvents {
   /** Stops a player's sockets from hearing a room they are no longer in. */
   detach(userId: string, roomId: string): void {
     this.server?.in(userChannel(userId)).socketsLeave(roomChannel(roomId));
+    this.voice.drop(userId, roomId);
   }
 
   kicked(userId: string, roomId: string): void {
