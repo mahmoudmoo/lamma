@@ -32,7 +32,8 @@ model User {
   /// argon2id hash (Standards §10). Null for Google-only accounts.
   passwordHash String?
   /// 3-20 chars [a-z0-9_.] (validated by the API). `citext`: "Mahmoud" and "mahmoud" collide.
-  username     String   @unique @db.Citext
+  /// Null until the player picks one during onboarding (`GET /me` reports `needsOnboarding`).
+  username     String?  @unique @db.Citext
   displayName  String
   avatarUrl    String?
   createdAt    DateTime @default(now()) @db.Timestamptz(3)

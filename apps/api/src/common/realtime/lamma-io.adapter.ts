@@ -1,8 +1,9 @@
 import { IoAdapter } from '@nestjs/platform-socket.io';
 
+import type { SocketMiddleware } from '../../auth/ws/socket-auth';
 import type { INestApplicationContext } from '@nestjs/common';
 import type { IncomingMessage } from 'node:http';
-import type { Server, ServerOptions } from 'socket.io';
+import type { Namespace, Server, ServerOptions } from 'socket.io';
 
 type OriginCheck = (origin: string | undefined) => boolean;
 
@@ -14,12 +15,14 @@ type OriginCheck = (origin: string | undefined) => boolean;
  * malicious page could open a socket to the API from a player's browser. `cors` covers the HTTP
  * long-polling transport; `allowRequest` rejects the handshake itself (every transport) when a
  * browser sends a foreign `Origin`. Native clients send no `Origin` and are authenticated by
- * their token in the handshake (from LAM-48 on).
+ * their token in the handshake: `authenticate` runs on every namespace, including the ones gateways
+ * create later, so no gateway can be reached without a valid access token (Standards §10).
  */
 export class LammaIoAdapter extends IoAdapter {
   constructor(
     app: INestApplicationContext,
     private readonly isAllowedOrigin: OriginCheck,
+    private readonly authenticate: SocketMiddleware,
   ) {
     super(app);
   }
@@ -42,6 +45,12 @@ export class LammaIoAdapter extends IoAdapter {
         done(null, isAllowed(req.headers.origin));
       },
     } as ServerOptions;
-    return super.createIOServer(port, merged);
+    const server = super.createIOServer(port, merged);
+    // The main namespace exists already; every namespace a gateway adds later gets it too.
+    server.use(this.authenticate);
+    server.on('new_namespace', (namespace: Namespace) => {
+      namespace.use(this.authenticate);
+    });
+    return server;
   }
 }

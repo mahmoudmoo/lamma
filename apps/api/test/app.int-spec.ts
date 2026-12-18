@@ -8,6 +8,7 @@ import { ApiErrorSchema, HealthResponseSchema } from '@lamma/shared';
 
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { TokenService } from '../src/auth/token.service';
 
 import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'node:http';
@@ -105,9 +106,12 @@ describe('API bootstrap (integration)', () => {
 
     function connect(origin?: string): Promise<'connected' | 'rejected'> {
       const { port } = (app.getHttpServer() as unknown as Server).address() as AddressInfo;
+      // A valid token, so only the origin decides here (handshake auth: test/auth/).
+      const token = app.get(TokenService).signAccessToken('0b8f5a52-4c1e-4d3e-9a51-2f6b5c7d8e9f');
       const socket = io(`http://127.0.0.1:${port}`, {
         transports: ['websocket'],
         reconnection: false,
+        auth: { token },
         ...(origin === undefined ? {} : { extraHeaders: { origin } }),
       });
       sockets.push(socket);

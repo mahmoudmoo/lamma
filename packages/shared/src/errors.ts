@@ -11,6 +11,12 @@ export const ErrorCode = {
   FORBIDDEN: 'FORBIDDEN',
   NOT_FOUND: 'NOT_FOUND',
   CONFLICT: 'CONFLICT',
+  /** 409 on register: an account with this email already exists. */
+  EMAIL_TAKEN: 'EMAIL_TAKEN',
+  /** 401 on login: wrong email or password (deliberately the same for both). */
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  /** 401 on refresh: the refresh token is unknown, expired, revoked or was reused. Sign in again. */
+  SESSION_EXPIRED: 'SESSION_EXPIRED',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */
