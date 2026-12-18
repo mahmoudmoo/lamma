@@ -1,6 +1,28 @@
-/** Machine-readable reasons the engine rejects an input. The API maps them to error responses. */
+/**
+ * Machine-readable reasons the engine rejects an input. The API maps them to error responses.
+ *
+ * - Construction errors (`INVALID_*` except `INVALID_ACTION`) are programming errors and are thrown.
+ * - Move errors (LAM-55, GAME_RULES §3–§4) are a player trying something illegal; `apply` returns
+ *   them instead of throwing, so the gateway can answer the client without a try/catch.
+ */
 export type EngineErrorCode =
-  'INVALID_CARD' | 'INVALID_DECK' | 'INVALID_SEAT' | 'INVALID_RNG_BOUND' | 'INVALID_RULE_CONFIG';
+  | 'INVALID_CARD'
+  | 'INVALID_DECK'
+  | 'INVALID_SEAT'
+  | 'INVALID_RNG_BOUND'
+  | 'INVALID_RULE_CONFIG'
+  // Move errors — GAME_RULES §3–§4.
+  | 'INVALID_ACTION'
+  | 'WRONG_PHASE'
+  | 'NOT_YOUR_TURN'
+  | 'ALREADY_PASSED'
+  | 'CALL_TOO_LOW'
+  | 'CALL_NOT_HIGHER'
+  | 'MUST_CALL'
+  | 'DASH_CALL_NOT_ALLOWED'
+  | 'DASH_CALL_LIMIT'
+  | 'ESTIMATE_OUT_OF_RANGE'
+  | 'RISK_TOTAL_13';
 
 /**
  * The only error the engine throws on bad input. A typed code (instead of message matching) lets the

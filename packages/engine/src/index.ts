@@ -3,11 +3,13 @@
  * cites its GAME_RULES section. Production entry: test-only helpers (the seeded RNG) are exported
  * from `@lamma/engine/testing` instead, so a real deal can never be wired to a predictable RNG.
  */
+export * from './bidding';
 export * from './cards';
 export * from './commitment';
 export * from './config';
 export * from './deal';
 export * from './errors';
 export { CryptoRng, type Rng } from './rng';
+export * from './round';
 export * from './shuffle';
 export * from './sort';
