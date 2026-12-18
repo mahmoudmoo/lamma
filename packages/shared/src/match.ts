@@ -61,6 +61,10 @@ export const MatchActionPayloadSchema = z.object({
 });
 export type MatchActionPayload = z.infer<typeof MatchActionPayloadSchema>;
 
+/** Game intents a player may send: 5 per second (Standards §10), counted per player. */
+export const MATCH_ACTION_RATE_LIMIT = 5;
+export const MATCH_ACTION_RATE_WINDOW_MS = 1000;
+
 /** Codes of `match:error` and of a refused `match:join`. */
 export const MatchErrorCode = {
   /** The match is not live here (finished, or never started). */
@@ -71,6 +75,8 @@ export const MatchErrorCode = {
   ILLEGAL_ACTION: 'ILLEGAL_ACTION',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   UNAUTHORIZED: 'UNAUTHORIZED',
+  /** More than {@link MATCH_ACTION_RATE_LIMIT} moves within a second; the move was dropped. */
+  RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
 export type MatchErrorCode = (typeof MatchErrorCode)[keyof typeof MatchErrorCode];

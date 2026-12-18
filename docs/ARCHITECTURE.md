@@ -371,7 +371,7 @@ Zod-validated; the seat always comes from the token's player.
 | Client → server | Payload                          | Answer                                                                                            |
 | --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `match:join`    | `{ matchId }`                    | ack `{ ok, seat }` (or `MATCH_NOT_FOUND` / `NOT_IN_MATCH`), then `match:view`; also the reconnect |
-| `match:action`  | `{ matchId, action, clientSeq }` | nothing when played; `match:error` when refused                                                   |
+| `match:action`  | `{ matchId, action, clientSeq }` | nothing when played; `match:error` when refused, `RATE_LIMITED` past 5 moves a second per player  |
 
 | Server → client | To                                | Payload                                                                                                                                                                                             |
 | --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -525,3 +525,8 @@ Contract: `packages/shared/src/voice.ts`. Code: `apps/api/src/voice/`.
 - `VOICE_PROVIDER` picks the provider. `fake` (the default, used in CI) signs real tokens with a
   public made-up key for a server that doesn't exist, and removals only log. `livekit` needs
   `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`; the boot fails if one is missing.
+
+## Security review (LAM-67)
+
+The threat model, with the control and the test behind each threat, is in [SECURITY.md](SECURITY.md).
+Load test results are in [testing.md](testing.md).

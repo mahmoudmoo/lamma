@@ -264,6 +264,35 @@ describe('Match gateway (integration)', () => {
     expect(clients.every((client) => client.events.some((e) => e.version === 1))).toBe(true);
   });
 
+  it('drops a burst of more than 5 moves a second from one player (Standards §10)', async () => {
+    const players = [await player(), await player(), await player(), await player()];
+    const { matchId } = await liveMatch(players);
+    const clients = await Promise.all(players.map((who) => connect(who)));
+    for (const client of clients) await join(client, matchId);
+    await waitFor(() => clients.every((client) => client.views.length > 0));
+    const turn = last(at(clients, 0)).view.round.turn ?? 0;
+    const waiting = at(clients, (turn + 1) % 4);
+
+    for (let clientSeq = 0; clientSeq < 6; clientSeq += 1) {
+      waiting.socket.emit(MatchClientEvent.ACTION, {
+        matchId,
+        action: { type: 'PASS' },
+        clientSeq,
+      });
+    }
+    await waitFor(() => waiting.errors.length === 6);
+    // The dropped move is refused before it reaches the match, so it can arrive first.
+    const bySeq = [...waiting.errors].sort((a, b) => (a.clientSeq ?? 0) - (b.clientSeq ?? 0));
+    expect(bySeq.map(({ clientSeq, code }) => [clientSeq, code])).toEqual([
+      [0, 'ILLEGAL_ACTION'],
+      [1, 'ILLEGAL_ACTION'],
+      [2, 'ILLEGAL_ACTION'],
+      [3, 'ILLEGAL_ACTION'],
+      [4, 'ILLEGAL_ACTION'],
+      [5, 'RATE_LIMITED'],
+    ]);
+  });
+
   it('plays for a player whose turn timer runs out', async () => {
     const players = [await player(), await player(), await player(), await player()];
     const { matchId } = await liveMatch(players);

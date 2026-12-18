@@ -8,6 +8,8 @@ import {
   MatchActionPayloadSchema,
   MatchActionSchema,
   MatchClientEvent,
+  MATCH_ACTION_RATE_LIMIT,
+  MATCH_ACTION_RATE_WINDOW_MS,
   MatchErrorCode,
   MatchErrorPayloadSchema,
   MatchEventPayloadSchema,
@@ -29,6 +31,11 @@ describe('match', () => {
       ERROR: 'match:error',
     });
     expect(Object.keys(MatchErrorCode)).toContain('ILLEGAL_ACTION');
+    expect(MatchErrorCode.RATE_LIMITED).toBe('RATE_LIMITED');
+  });
+
+  it('limits game intents to 5 per second (Standards §10)', () => {
+    expect([MATCH_ACTION_RATE_LIMIT, MATCH_ACTION_RATE_WINDOW_MS]).toEqual([5, 1000]);
   });
 
   it('times bot moves like GAME_RULES §8', () => {
