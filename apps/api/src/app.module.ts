@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 
 import { authThrottler } from './auth/auth-rate-limit';
 import { AuthModule } from './auth/auth.module';
+import { ChatModule } from './chat/chat.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { buildPinoParams } from './common/logging/pino.config';
 import { ZodValidationPipe } from './common/pipes/zod-validation.pipe';
@@ -46,6 +47,7 @@ import { UsersModule } from './users/users.module';
     FriendsModule,
     HistoryModule,
     RoomsModule,
+    ChatModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },

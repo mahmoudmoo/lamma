@@ -482,3 +482,24 @@ Each player can keep their own rules; a room they open starts with them.
 
 They live in `User.defaultRuleConfig` (`null` means standard). A stored default that no longer
 passes the schema is logged and treated as standard.
+
+## Room chat (LAM-63)
+
+Contract: `packages/shared/src/chat.ts`. Chat rides the `/rooms` namespace, so a player who joined
+the room's channel with `room:join` hears it in the lobby and during the match.
+
+| Client → server | Payload               | Answer                                                                 |
+| --------------- | --------------------- | ---------------------------------------------------------------------- |
+| `chat:send`     | `{ roomId, body }`    | `{ ok, message }`; the room's channel hears `chat:message`             |
+| `chat:history`  | `{ roomId, before? }` | `{ ok, messages, hasMore }`: 50 messages before `before`, oldest first |
+
+- Only a player seated in an open room (lobby or match) may send or read; anyone else gets the same
+  404 `NOT_FOUND` as for a missing room. Messages go only to the room's channel, which a player
+  leaves when they leave, are kicked or are replaced.
+- The body is trimmed and must be 1–300 characters (400 `VALIDATION_ERROR`). It is stored and sent
+  as plain text; the app never renders markup and never opens a link by itself.
+- Each player may send 10 messages per 10 s (Standards §10), counted per user id across all their
+  sockets, before any query runs; the 11th is 429 `RATE_LIMITED`. The budget lives in memory, which
+  is enough for the single v1 API instance.
+- `before` is the id of the oldest message the app holds. Pages use a keyset on
+  `(createdAt, id)`, so new messages never shift a page; a `before` from another room is 404.
