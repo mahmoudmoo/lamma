@@ -68,6 +68,18 @@ void main() {
       expect(adapter.requests.first.data, {'email': 'a@lamma.example', 'password': 'pw-12345678'});
     });
 
+    test('google posts only the ID token and decodes the session', () async {
+      final adapter = _Adapter(_session);
+      final api = AuthApi(_client(adapter));
+
+      final session = await api.google(idToken: 'google.id.token');
+
+      expect(session.refreshToken, 'ref');
+      expect(adapter.requests.single.method, 'POST');
+      expect(adapter.requests.single.path, '/auth/google');
+      expect(adapter.requests.single.data, {'idToken': 'google.id.token'});
+    });
+
     test('refresh and logout send the refresh token in the body', () async {
       final adapter = _Adapter(_session);
       final api = AuthApi(_client(adapter));

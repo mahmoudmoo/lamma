@@ -23,6 +23,10 @@ class AuthApi {
     decode: AuthSession.fromJson,
   );
 
+  /// `POST /auth/google`: only the Google ID token; the API reads who it is from the verified token.
+  Future<AuthSession> google({required String idToken}) =>
+      _client.post('/auth/google', body: {'idToken': idToken}, decode: AuthSession.fromJson);
+
   Future<AuthSession> refresh(String refreshToken) => _client.post(
     '/auth/refresh',
     body: {'refreshToken': refreshToken},

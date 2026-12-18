@@ -56,6 +56,7 @@ test('apiEnv allows the Flutter origin, lifts the auth limit and keeps providers
   assert.equal(env.AUTH_RATE_LIMIT_PER_MINUTE, '1000');
   assert.equal(env.VOICE_PROVIDER, 'fake');
   assert.equal(env.STORAGE_PROVIDER, 'fake');
+  assert.equal(env.GOOGLE_TOKEN_VERIFIER, 'fake');
   assert.equal(env.PATH, '/bin');
   assert.ok(env.JWT_SECRET.length >= 32);
 });

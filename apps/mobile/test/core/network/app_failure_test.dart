@@ -15,6 +15,10 @@ void main() {
       'SESSION_EXPIRED': AppErrorCode.sessionExpired,
       'USERNAME_TAKEN': AppErrorCode.usernameTaken,
       'USERNAME_COOLDOWN': AppErrorCode.usernameCooldown,
+      'GOOGLE_TOKEN_INVALID': AppErrorCode.googleTokenInvalid,
+      'GOOGLE_EMAIL_UNVERIFIED': AppErrorCode.googleEmailUnverified,
+      'GOOGLE_SIGN_IN_DISABLED': AppErrorCode.googleSignInDisabled,
+      'GOOGLE_ACCOUNT_CONFLICT': AppErrorCode.googleAccountConflict,
       'RATE_LIMITED': AppErrorCode.rateLimited,
       'INTERNAL_ERROR': AppErrorCode.internalError,
     };

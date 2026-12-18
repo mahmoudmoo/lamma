@@ -30,6 +30,9 @@ void main() {
         expect(find.widgetWithText(FilledButton, l10n.authSignInAction), findsOneWidget);
 
         // Sign up.
+        // The screen scrolls on short phones; the toggle sits at the bottom.
+        await tester.ensureVisible(find.byKey(const Key('auth-mode-toggle')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('auth-mode-toggle')));
         await tester.pumpAndSettle();
         await tester.enterText(find.byKey(const Key('email-field')), email);

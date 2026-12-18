@@ -5,6 +5,7 @@ import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/data/account_api.dart';
 import 'package:lamma/features/auth/data/auth_api.dart';
 import 'package:lamma/features/auth/data/auth_interceptor.dart';
+import 'package:lamma/features/auth/data/google_auth_client.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 
@@ -61,6 +62,11 @@ class SessionController extends Notifier<SessionState> {
   Future<void> signUp({required String email, required String password}) async =>
       _adopt(await ref.read(authApiProvider).register(email: email, password: password));
 
+  /// Signs in (or up) with a Google ID token. A new player comes back with `needsOnboarding`, so
+  /// the router sends them to onboarding. Throws [AppFailure] (token rejected, network, ...).
+  Future<void> signInWithGoogle(String idToken) async =>
+      _adopt(await ref.read(authApiProvider).google(idToken: idToken));
+
   /// Saves the username and display name (onboarding) and updates the signed-in player.
   Future<void> saveProfile({required String username, required String displayName}) async {
     final me = await ref
@@ -73,6 +79,9 @@ class SessionController extends Notifier<SessionState> {
   Future<void> signOut() async {
     final refreshToken = await ref.read(refreshTokenStorageProvider).read();
     await _clear();
+    // Forget the Google account choice too, so the next "Continue with Google" lets the player
+    // pick an account (on a shared phone or browser). Best effort, never throws.
+    await ref.read(googleAuthClientProvider).signOut();
     if (refreshToken == null) return;
     try {
       await ref.read(authApiProvider).logout(refreshToken);

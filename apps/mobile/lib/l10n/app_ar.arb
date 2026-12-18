@@ -53,5 +53,12 @@
   "usernameRules": "من ٣ لـ ٢٠ حرف: حروف إنجليزي صغيرة وأرقام و _ و . — وتقدر تغيّره مرة كل ٣٠ يوم.",
   "onboardingContinue": "كمّل",
   "profileSignOut": "تسجيل الخروج",
-  "profileSignedInAs": "داخل باسم {name}"
+  "profileSignedInAs": "داخل باسم {name}",
+  "authGoogleNotConfigured": "الدخول بجوجل لسه مش متفعّل في النسخة دي. ادخل بالإيميل دلوقتي.",
+  "authErrorGoogleFailed": "الدخول بجوجل ما نجحش. جرّب تاني.",
+  "authErrorGoogleEmailUnverified": "إيميل حساب جوجل بتاعك لسه مش متأكد. أكّده من جوجل وجرّب تاني.",
+  "authErrorGoogleDisabled": "الدخول بجوجل مش متاح دلوقتي. ادخل بالإيميل وكلمة السر.",
+  "authErrorGoogleConflict": "الإيميل ده مربوط بحساب جوجل تاني. ادخل بيه أو بكلمة السر.",
+  "authErrorGoogleMisconfigured": "جوجل مش قابل الدخول من النسخة دي من التطبيق. ادخل بالإيميل وكلمة السر دلوقتي.",
+  "authErrorGoogleInterrupted": "الدخول بجوجل اتقطع. جرّب تاني."
 }

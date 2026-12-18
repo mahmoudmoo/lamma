@@ -17,11 +17,33 @@ enum AppErrorCode {
   usernameTaken('USERNAME_TAKEN'),
   usernameCooldown('USERNAME_COOLDOWN'),
   rateLimited('RATE_LIMITED'),
+
+  /// 401 on Google sign-in: the API rejected the Google ID token.
+  googleTokenInvalid('GOOGLE_TOKEN_INVALID'),
+
+  /// 403 on Google sign-in: Google has not verified the account's email.
+  googleEmailUnverified('GOOGLE_EMAIL_UNVERIFIED'),
+
+  /// 503 on Google sign-in: the API has no Google client ids configured.
+  googleSignInDisabled('GOOGLE_SIGN_IN_DISABLED'),
+
+  /// 409 on Google sign-in: the email's account is linked to a different Google account.
+  googleAccountConflict('GOOGLE_ACCOUNT_CONFLICT'),
   internalError('INTERNAL_ERROR'),
 
   /// No response at all: offline, DNS, refused connection, timeout, CORS rejection, or a
   /// realtime intent sent while the socket is down.
   network(null),
+
+  /// Google's own sign-in step failed on the device for a reason we can't name more precisely.
+  googleUnavailable(null),
+
+  /// Google refused this build of the app: the Android OAuth client (package + signing SHA-1),
+  /// the web client id or the consent screen does not match. Retrying won't help.
+  googleMisconfigured(null),
+
+  /// Google's sign-in flow was interrupted (process killed, flow replaced); retrying may work.
+  googleInterrupted(null),
 
   /// A response we could not interpret (unknown code, non-envelope body, unexpected shape).
   unknown(null);
