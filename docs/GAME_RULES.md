@@ -83,6 +83,21 @@ Let `e` = estimate (or call for the Caller), `t` = tricks taken.
 | Only loser (only one player missed)     | `− 10` extra                   |
 | Call of 8+ made / missed                | points of the Caller rows are **doubled** |
 
+**How the rows combine** (spelled out in LAM-56; no number changed — `scoreRound` in
+`packages/engine/src/scoring.ts` implements exactly this and returns the applied rows per seat):
+
+1. A **Dash Caller** scores only the Dash Call row. A **Dash** (estimate 0, not a Dash Call) scores only
+   the Dash row. Both replace the exact / missed row.
+2. Everyone else scores *made it exactly* or *missed*; the Caller adds the Caller row, a With adds the
+   With row.
+3. **Big call** (call ≥ ⚙️ 8): the Caller's exact / missed row and Caller row are multiplied by ⚙️ 2.
+   No other seat is multiplied (a With of a big call included), and nor are the only winner / loser rows.
+4. **Only winner / only loser** count all four seats, Dash and Dash Call included: if exactly one seat
+   made its number it gets the bonus; if exactly one seat missed it gets the penalty.
+5. A total of exactly 13 (balance `exact`) only happens when nobody estimates (every other seat Dash
+   Called, a house rule allowing 3 Dash Calls, and a call of 13), so there is no Dash to score. Should one
+   ever be scored, `exact` counts as **Under**: the total is not over 13.
+
 ## 7. End of match
 
 - After the last round the highest total wins; ties share the place.

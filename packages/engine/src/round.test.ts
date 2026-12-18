@@ -413,7 +413,9 @@ describe('GAME_RULES §4.5 — Over / Under, then play', () => {
       { type: 'TURN', seat: 1 },
     ]);
     expectError(apply(state, 1, est(3)), 'WRONG_PHASE');
-    expect(legalActions(state, 1)).toEqual([]);
+    // §5.1 — the Caller leads, with any card.
+    expect(legalActions(state, 1)).toHaveLength(13);
+    expect(legalActions(state, 2)).toEqual([]);
   });
 
   it('marks a total below 13 as Under', () => {
@@ -488,6 +490,7 @@ const ACTION_UNIVERSE: readonly RoundAction[] = [
     TRUMPS.map((trump) => call(tricks - 1, trump)),
   ).flat(),
   ...Array.from({ length: 16 }, (_, tricks) => est(tricks - 1)),
+  ...Array.from({ length: 54 }, (_, card): RoundAction => ({ type: 'PLAY_CARD', card: card - 1 })),
 ];
 
 const SEATS: Seat[] = [0, 1, 2, 3];
@@ -515,7 +518,7 @@ function randomRound(
   check(state);
   for (
     let step = 0;
-    step < 200 && (state.phase === 'CALLING' || state.phase === 'ESTIMATING');
+    step < 400 && ['CALLING', 'ESTIMATING', 'PLAYING'].includes(state.phase);
     step++
   ) {
     const turn = state.turn;
@@ -545,15 +548,16 @@ describe('legalActions ⇔ apply (property)', () => {
             }
             // Only the seat whose turn it is can move, and it always has a move.
             const canMove =
-              (state.phase === 'CALLING' || state.phase === 'ESTIMATING') && state.turn === seat;
+              ['CALLING', 'ESTIMATING', 'PLAYING'].includes(state.phase) && state.turn === seat;
             expect(legal.length > 0).toBe(canMove);
           }
         });
-        expect(['PLAYING', 'REDEAL']).toContain(final.phase);
-        if (final.phase === 'PLAYING') {
+        expect(['ENDED', 'REDEAL']).toContain(final.phase);
+        if (final.phase === 'ENDED') {
           // §4.4 — the risk rule holds whenever anyone estimated.
           if (final.estimationOrder.length > 0) expect(final.totalEstimate).not.toBe(13);
-          expect(final.turn).toBe(final.caller);
+          // §5.1 — the Caller led the first trick.
+          expect(final.completedTricks[0]?.plays[0]?.seat).toBe(final.caller);
         }
       }),
       { numRuns: 60 },
@@ -575,8 +579,10 @@ function arraysIn(value: unknown, found: unknown[][] = []): unknown[][] {
 const VIEW_KEYS = [
   'balance',
   'caller',
+  'completedTricks',
   'config',
   'contract',
+  'currentTrick',
   'dealer',
   'estimationOrder',
   'hand',
@@ -586,6 +592,7 @@ const VIEW_KEYS = [
   'seat',
   'seats',
   'totalEstimate',
+  'tricksWon',
   'turn',
 ];
 
@@ -608,12 +615,16 @@ describe('Engineering Standards §10 — viewFor never contains other hands', ()
             const view = viewFor(state, seat);
             expect(Object.keys(view).sort()).toEqual(VIEW_KEYS);
             expect(view.hand).toEqual(seatValue(state.hands, seat));
-            const handLike = arraysIn(view).filter(
-              (array) => array.length === seatValue(state.hands, seat).length,
-            );
-            expect(handLike).toEqual([view.hand]);
+            // Cards in a view: the viewer's hand plus cards already played (public, §5).
+            const visibleCards = [
+              ...view.hand,
+              ...view.currentTrick.map((play) => play.card),
+              ...view.completedTricks.flatMap((trick) => trick.plays.map((play) => play.card)),
+            ];
             for (const other of SEATS.filter((s) => s !== seat)) {
-              expect(arraysIn(view)).not.toContainEqual(seatValue(state.hands, other));
+              const hidden = seatValue(state.hands, other);
+              for (const card of hidden) expect(visibleCards).not.toContain(card);
+              if (hidden.length > 0) expect(arraysIn(view)).not.toContainEqual(hidden);
             }
           }
         });

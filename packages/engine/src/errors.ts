@@ -11,7 +11,9 @@ export type EngineErrorCode =
   | 'INVALID_SEAT'
   | 'INVALID_RNG_BOUND'
   | 'INVALID_RULE_CONFIG'
-  // Move errors — GAME_RULES §3–§4.
+  | 'INVALID_ROUND_RESULT'
+  | 'INVALID_SNAPSHOT'
+  // Move errors — GAME_RULES §3–§5.
   | 'INVALID_ACTION'
   | 'WRONG_PHASE'
   | 'NOT_YOUR_TURN'
@@ -22,7 +24,12 @@ export type EngineErrorCode =
   | 'DASH_CALL_NOT_ALLOWED'
   | 'DASH_CALL_LIMIT'
   | 'ESTIMATE_OUT_OF_RANGE'
-  | 'RISK_TOTAL_13';
+  | 'RISK_TOTAL_13'
+  | 'CARD_NOT_IN_HAND'
+  | 'MUST_FOLLOW_SUIT'
+  | 'NO_ROUND_IN_PROGRESS'
+  | 'ROUND_IN_PROGRESS'
+  | 'MATCH_OVER';
 
 /**
  * The only error the engine throws on bad input. A typed code (instead of message matching) lets the
