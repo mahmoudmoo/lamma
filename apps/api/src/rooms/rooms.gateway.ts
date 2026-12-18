@@ -21,6 +21,7 @@ import {
   RoomReadyPayloadSchema,
   RoomRemoveBotPayloadSchema,
   RoomSitPayloadSchema,
+  RulesBodySchema,
   type LobbyState,
   type RoomAck,
 } from '@lamma/shared';
@@ -164,6 +165,13 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
   rematch(@ConnectedSocket() socket: Socket, @MessageBody() payload: unknown): Promise<RoomAck> {
     return this.run(socket, RoomEmptyPayloadSchema, payload, (userId) =>
       this.rooms.rematch(userId),
+    );
+  }
+
+  @SubscribeMessage(RoomClientEvent.SET_RULES)
+  setRules(@ConnectedSocket() socket: Socket, @MessageBody() payload: unknown): Promise<RoomAck> {
+    return this.run(socket, RulesBodySchema, payload, (userId, { ruleConfig }) =>
+      this.rooms.setRules(userId, ruleConfig),
     );
   }
 

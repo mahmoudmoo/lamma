@@ -393,6 +393,19 @@ describe('GAME_RULES §4.4 — risk rule', () => {
     expect(state.turn).toBe(0);
     expectError(apply(state, 0, est(3)), 'RISK_TOTAL_13'); // 0 + 6 + 4 + 3 = 13
   });
+
+  it('lets the last estimator make 13 when the room turned the rule off', () => {
+    const state = play(newRound(0, resolveRuleConfig({ riskRule: false })), [
+      [1, call(5, 'clubs')],
+      [2, PASS],
+      [3, PASS],
+      [0, PASS],
+      [2, est(3)],
+      [3, est(4)],
+    ]).state;
+    expect(legalActions(state, 0)).toEqual([0, 1, 2, 3, 4, 5].map(est));
+    expect(ok(apply(state, 0, est(1))).state.totalEstimate).toBe(13);
+  });
 });
 
 describe('GAME_RULES §4.5 — Over / Under, then play', () => {

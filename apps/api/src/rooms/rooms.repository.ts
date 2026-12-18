@@ -205,6 +205,19 @@ export class RoomsTx {
     await this.tx.room.update({ where: { id: roomId }, data: { rematchUntil: until } });
   }
 
+  /** The house rules the room's next match starts with (LAM-68). */
+  async setRules(roomId: string, rules: Prisma.InputJsonObject): Promise<void> {
+    await this.tx.room.update({ where: { id: roomId }, data: { ruleConfig: rules } });
+  }
+
+  /** Every player but the host is not ready any more. */
+  async clearReady(roomId: string, hostId: string): Promise<void> {
+    await this.tx.roomSeat.updateMany({
+      where: { roomId, ready: true, NOT: { userId: hostId } },
+      data: { ready: false },
+    });
+  }
+
   /** Records (or refreshes) an invitation; the newest invite to a room wins. */
   async upsertInvite(roomId: string, fromId: string, toId: string): Promise<Date> {
     const createdAt = new Date();

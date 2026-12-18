@@ -1,6 +1,6 @@
 import { ConflictException, HttpException, Logger } from '@nestjs/common';
 
-import { ErrorCode, type LobbyState } from '@lamma/shared';
+import { DEFAULT_ROOM_RULES, ErrorCode, type LobbyState } from '@lamma/shared';
 
 import { RoomsGateway, ackErrorOf } from './rooms.gateway';
 
@@ -25,6 +25,7 @@ function setup(userId: string | null = ME) {
     leave: jest.fn().mockResolvedValue(undefined),
     start: jest.fn().mockResolvedValue(STATE),
     rematch: jest.fn().mockResolvedValue(STATE),
+    setRules: jest.fn().mockResolvedValue(STATE),
   };
   const events = { attach: jest.fn(), subscribe: jest.fn().mockResolvedValue(undefined) };
   const socket = {
@@ -96,6 +97,9 @@ describe('RoomsGateway', () => {
     await gateway.ready(asSocket, { ready: true });
     await expect(gateway.start(asSocket, undefined)).resolves.toEqual({ ok: true, state: STATE });
     await expect(gateway.rematch(asSocket, undefined)).resolves.toEqual({ ok: true, state: STATE });
+    await expect(
+      gateway.setRules(asSocket, { ruleConfig: { ...DEFAULT_ROOM_RULES, rounds: 9 } }),
+    ).resolves.toEqual({ ok: true, state: STATE });
     await expect(gateway.leave(asSocket, undefined)).resolves.toEqual({ ok: true });
 
     expect(service.invite).toHaveBeenCalledWith(ME, [ROOM]);
@@ -106,6 +110,7 @@ describe('RoomsGateway', () => {
     expect(service.setReady).toHaveBeenCalledWith(ME, true);
     expect(service.start).toHaveBeenCalledWith(ME);
     expect(service.rematch).toHaveBeenCalledWith(ME);
+    expect(service.setRules).toHaveBeenCalledWith(ME, { ...DEFAULT_ROOM_RULES, rounds: 9 });
     expect(service.leave).toHaveBeenCalledWith(ME);
   });
 

@@ -4,6 +4,7 @@ export * from './errors';
 export * from './friends';
 export * from './health';
 export * from './rooms';
+export * from './rules';
 export * from './username';
 export * from './presence';
 export * from './match';

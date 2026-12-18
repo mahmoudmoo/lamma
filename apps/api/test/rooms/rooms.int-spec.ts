@@ -7,6 +7,7 @@ import request from 'supertest';
 import {
   ApiErrorSchema,
   CreateRoomResultSchema,
+  DEFAULT_ROOM_RULES,
   LobbyStateSchema,
   MatchStartingPayloadSchema,
   REMATCH_SECONDS,
@@ -178,13 +179,7 @@ describe('Rooms and lobby (integration)', () => {
       const res = await http().get(`/rooms/${id}`).set('Authorization', host.auth).expect(200);
       const state = LobbyStateSchema.parse(res.body);
       expect(state).toMatchObject({ id, code, status: 'LOBBY', hostId: host.id });
-      expect(state.rules).toEqual({
-        rounds: 18,
-        minCall: 4,
-        dashCall: true,
-        maxDashCallsPerRound: 2,
-        turnSeconds: 30,
-      });
+      expect(state.rules).toEqual(DEFAULT_ROOM_RULES);
       expect(state.seats.map((s) => s.kind)).toEqual(['HUMAN', 'EMPTY', 'EMPTY', 'EMPTY']);
       expect(state.seats[0]).toMatchObject({ user: { id: host.id }, ready: true });
     });
@@ -459,6 +454,53 @@ describe('Rooms and lobby (integration)', () => {
         [3, false, 'NORMAL'],
       ]);
       expect(failCode(await act(socket, RoomClientEvent.SIT, { seat: 3 }))).toBe('ROOM_STARTED');
+    });
+
+    it('house rules: the host changes them in the lobby, Ready is cleared, the match keeps them', async () => {
+      const { room, socket } = await hostedLobby();
+      const { socket: guestSocket } = await guest(room.code, room.id);
+      const nine = {
+        ...DEFAULT_ROOM_RULES,
+        rounds: 9,
+        minCall: 5,
+        riskRule: false,
+        scoring: { ...DEFAULT_ROOM_RULES.scoring, exactBase: 20 },
+      };
+
+      expect(
+        failCode(await act(guestSocket, RoomClientEvent.SET_RULES, { ruleConfig: nine })),
+      ).toBe('NOT_HOST');
+      expect(
+        failCode(
+          await act(socket, RoomClientEvent.SET_RULES, { ruleConfig: { ...nine, rounds: 31 } }),
+        ),
+      ).toBe('VALIDATION_ERROR');
+      okState(await act(guestSocket, RoomClientEvent.READY, { ready: true }));
+
+      const heard = next(guestSocket, RoomServerEvent.STATE);
+      const changed = okState(await act(socket, RoomClientEvent.SET_RULES, { ruleConfig: nine }));
+      expect(changed.rules).toEqual(nine);
+      expect(changed.seats[0]).toMatchObject({ ready: true });
+      expect(changed.seats[1]).toMatchObject({ ready: false });
+      expect(LobbyStateSchema.parse(await heard).rules).toEqual(nine);
+
+      okState(await act(guestSocket, RoomClientEvent.READY, { ready: true }));
+      const starting = next(guestSocket, RoomServerEvent.MATCH_STARTING);
+      okState(await act(socket, RoomClientEvent.START));
+      const { matchId } = MatchStartingPayloadSchema.parse(await starting);
+      expect(
+        failCode(await act(socket, RoomClientEvent.SET_RULES, { ruleConfig: DEFAULT_ROOM_RULES })),
+      ).toBe('ROOM_STARTED');
+
+      // The match plays the rules it started with: they are in its snapshot, not read from the room.
+      let snapshot = null;
+      for (let tries = 0; snapshot === null && tries < 50; tries++) {
+        snapshot = await db.prisma.gameSnapshot.findUnique({ where: { matchId } });
+        if (snapshot === null) await quiet();
+      }
+      expect(snapshot?.state).toMatchObject({
+        match: { config: { rounds: 9, minCall: 5, riskRule: false, scoring: { exactBase: 20 } } },
+      });
     });
 
     it('rematch: the same table plays again once everyone is ready again', async () => {

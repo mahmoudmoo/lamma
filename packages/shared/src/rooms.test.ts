@@ -1,9 +1,9 @@
 import * as rooms from './rooms';
+import { DEFAULT_ROOM_RULES } from './rules';
 
 const {
   BotLevelSchema,
   CreateRoomResultSchema,
-  DEFAULT_ROOM_RULES,
   JoinRoomBodySchema,
   LobbySeatSchema,
   LobbyStateSchema,
@@ -27,7 +27,6 @@ const {
   RoomKickPayloadSchema,
   RoomReadyPayloadSchema,
   RoomRemoveBotPayloadSchema,
-  RoomRulesSchema,
   RoomServerEvent,
   RoomSitPayloadSchema,
   RoomStatusSchema,
@@ -63,17 +62,6 @@ describe('room constants', () => {
     expect(REMATCH_SECONDS).toBe(30);
   });
 
-  it('defaults to the rules confirmed for Lamma', () => {
-    expect(RoomRulesSchema.parse(DEFAULT_ROOM_RULES)).toEqual({
-      rounds: 18,
-      minCall: 4,
-      dashCall: true,
-      maxDashCallsPerRound: 2,
-      turnSeconds: 30,
-    });
-    expect(Object.isFrozen(DEFAULT_ROOM_RULES)).toBe(true);
-  });
-
   it('names every event in the documented contract', () => {
     expect(Object.values(RoomClientEvent)).toEqual([
       'room:join',
@@ -87,6 +75,7 @@ describe('room constants', () => {
       'room:leave',
       'room:start',
       'room:rematch',
+      'room:setRules',
     ]);
     expect(Object.values(RoomServerEvent)).toEqual([
       'room:state',

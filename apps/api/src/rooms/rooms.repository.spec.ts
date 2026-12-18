@@ -22,7 +22,11 @@ function client() {
       update: jest.fn(),
       findMany: jest.fn().mockResolvedValue([]),
     },
-    roomSeat: { findFirst: jest.fn().mockResolvedValue(null), update: jest.fn() },
+    roomSeat: {
+      findFirst: jest.fn().mockResolvedValue(null),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+    },
     roomInvite: {
       upsert: jest.fn(),
       count: jest.fn().mockResolvedValue(0),
@@ -156,6 +160,8 @@ describe('RoomsTx', () => {
     await expect(tx.hasFinishedMatch(R)).resolves.toBe(false);
     await tx.setRematchUntil(R, until);
     await tx.setRematchUntil(R, null);
+    await tx.setRules(R, { rounds: 9 });
+    await tx.clearReady(R, 'host-1');
 
     expect(prisma.match.count).toHaveBeenCalledWith({
       where: { roomId: R, endedAt: { not: null }, finalScores: { not: Prisma.DbNull } },
@@ -167,6 +173,14 @@ describe('RoomsTx', () => {
     expect(prisma.room.update).toHaveBeenCalledWith({
       where: { id: R },
       data: { rematchUntil: null },
+    });
+    expect(prisma.room.update).toHaveBeenCalledWith({
+      where: { id: R },
+      data: { ruleConfig: { rounds: 9 } },
+    });
+    expect(prisma.roomSeat.updateMany).toHaveBeenCalledWith({
+      where: { roomId: R, ready: true, NOT: { userId: 'host-1' } },
+      data: { ready: false },
     });
   });
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { PublicUserSchema } from './friends';
+import { RoomRulesSchema } from './rules';
 
 /** Seats at a Lamma table (GAME_RULES §1). */
 export const SEAT_COUNT = 4;
@@ -25,28 +26,6 @@ export const RoomCodeSchema = z
   .toUpperCase()
   .length(ROOM_CODE_LENGTH)
   .regex(/^[A-Z0-9]+$/, 'Letters and digits only');
-
-/**
- * The ⚙️ house rules a room plays with. Every room uses the confirmed defaults until the host can
- * edit them (LAM-68).
- */
-export const RoomRulesSchema = z.object({
-  rounds: z.number().int(),
-  minCall: z.number().int(),
-  dashCall: z.boolean(),
-  maxDashCallsPerRound: z.number().int(),
-  turnSeconds: z.number().int(),
-});
-export type RoomRules = z.infer<typeof RoomRulesSchema>;
-
-/** GAME_RULES defaults confirmed in LAM-53. */
-export const DEFAULT_ROOM_RULES: RoomRules = Object.freeze({
-  rounds: 18,
-  minCall: 4,
-  dashCall: true,
-  maxDashCallsPerRound: 2,
-  turnSeconds: 30,
-});
 
 export const RoomStatusSchema = z.enum(['LOBBY', 'PLAYING', 'CLOSED']);
 export type RoomStatus = z.infer<typeof RoomStatusSchema>;
@@ -132,6 +111,8 @@ export const RoomClientEvent = {
   START: 'room:start',
   /** Host, after a finished match: the same table plays again (see {@link REMATCH_SECONDS}). */
   REMATCH: 'room:rematch',
+  /** Host, lobby only: `{ ruleConfig }`, the house rules for the next match; clears every Ready. */
+  SET_RULES: 'room:setRules',
 } as const;
 
 /** Server → client lobby events. */

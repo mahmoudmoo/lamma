@@ -39,6 +39,9 @@ model User {
   usernameChangedAt DateTime? @db.Timestamptz(3)
   displayName       String
   avatarUrl         String?
+  /// The house rules this player's new rooms start with (LAM-68); null: the standard rules.
+  /// Validated by `RoomRulesSchema` on the way in and out.
+  defaultRuleConfig Json?
   createdAt         DateTime  @default(now()) @db.Timestamptz(3)
 
   identities       AuthIdentity[]

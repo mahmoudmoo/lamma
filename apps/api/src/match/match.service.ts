@@ -44,7 +44,10 @@ export function ruleConfigOf(stored: unknown): RuleConfig {
     minCall: rules.minCall,
     dashCallEnabled: rules.dashCall,
     maxDashCallsPerRound: rules.maxDashCallsPerRound,
+    allPass: rules.allPass,
+    riskRule: rules.riskRule,
     turnTimeoutMs: rules.turnSeconds * 1000,
+    scoring: rules.scoring,
   });
 }
 
