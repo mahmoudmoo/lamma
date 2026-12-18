@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+**/dist
+**/coverage
+**/.turbo
+# Design references copied verbatim from the prototype
+docs/design
+# Flutter app: formatted by `dart format` (LAM-43)
+apps/mobile
+# Product docs, edited by hand: their wide tables (and the literal `|t − e|` in GAME_RULES §6)
+# would be rewritten by the formatter
+docs/ENGINEERING.md
+docs/GAME_RULES.md

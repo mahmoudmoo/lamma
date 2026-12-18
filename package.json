@@ -1,0 +1,42 @@
+{
+  "name": "lamma",
+  "private": true,
+  "description": "Play Estimation (the Egyptian trick-taking card game) with friends: fair server-side dealing, bots for empty seats, voice, chat and stickers.",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@lamma/api",
+    "build": "turbo run build",
+    "lint": "turbo run lint && prettier --check .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test && pnpm test:scripts",
+    "test:integration": "turbo run test:integration",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
+    "db:up": "node scripts/not-yet.mjs db:up LAM-45",
+    "db:down": "node scripts/not-yet.mjs db:down LAM-45",
+    "db:migrate": "node scripts/not-yet.mjs db:migrate LAM-45",
+    "db:seed": "node scripts/not-yet.mjs db:seed LAM-45",
+    "mobile:gen": "node scripts/not-yet.mjs mobile:gen LAM-43",
+    "mobile:analyze": "node scripts/not-yet.mjs mobile:analyze LAM-43",
+    "mobile:format": "node scripts/not-yet.mjs mobile:format LAM-43",
+    "mobile:test": "node scripts/not-yet.mjs mobile:test LAM-43",
+    "mobile:integration": "node scripts/not-yet.mjs mobile:integration LAM-43",
+    "mobile:run:web": "node scripts/not-yet.mjs mobile:run:web LAM-43",
+    "mobile:build:web": "node scripts/not-yet.mjs mobile:build:web LAM-43"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@lamma/config": "workspace:^",
+    "husky": "^9",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3",
+    "turbo": "^2.11",
+    "typescript": "~5.9.3"
+  }
+}

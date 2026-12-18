@@ -1,2 +1,69 @@
-# lamma
-Lamma — play Estimation (Egyptian trick-taking card game) with friends: fair server-side dealing, bots for empty seats, in-game voice, chat and stickers. Flutter + NestJS.
+# Lamma — لمّة
+
+Play **Estimation** (the Egyptian trick-taking card game) with friends on your phone. Open a room,
+invite friends, and bots fill the empty seats. Dealing is fair and provably random: the server
+shuffles one deck with a CSPRNG, commits to it before bidding, and every player only ever sees their
+own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and English**.
+
+> Status: foundation (milestone M0). Product rules: [docs/GAME_RULES.md](docs/GAME_RULES.md).
+> Engineering standards: [docs/ENGINEERING.md](docs/ENGINEERING.md).
+
+## Stack
+
+| Area             | Choice                                                                        |
+| ---------------- | ----------------------------------------------------------------------------- |
+| Monorepo         | pnpm 9 workspaces + Turborepo, Node.js 22, TypeScript `strict`                |
+| API + realtime   | NestJS (`apps/api`), Socket.IO gateways, Prisma + PostgreSQL 16 (from LAM-45) |
+| Game engine      | `packages/engine` — pure TypeScript, deterministic with an injected RNG       |
+| Shared contracts | `packages/shared` — Zod schemas for REST bodies and socket events             |
+| Mobile           | Flutter (`apps/mobile`, from LAM-43): Android + web                           |
+| Voice            | LiveKit                                                                       |
+| Hosting          | API on Render (WebSockets), DB on Neon, Flutter web on Vercel                 |
+
+## Repository layout
+
+```
+apps/api          NestJS API + Socket.IO gateways
+packages/engine   Estimation rules engine + bots
+packages/shared   Zod schemas, shared types and error codes
+packages/config   ESLint, Prettier and tsconfig presets
+docs/             Engineering standards, game rules, design, ADRs
+```
+
+## Getting started
+
+Requirements: Node.js 22 (`.nvmrc`), pnpm 9 (`corepack enable`).
+
+```sh
+pnpm install
+pnpm dev            # API on http://localhost:4000 — try GET /health
+```
+
+The API reads `.env` (repo root or `apps/api`) and falls back to the documented `.env.example`
+outside production, so a fresh clone runs without setup. Every variable is listed in
+[.env.example](.env.example).
+
+## Scripts
+
+| Script                  | What it does                                                     |
+| ----------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`              | Run the API in watch mode                                        |
+| `pnpm build`            | Build every package                                              |
+| `pnpm lint`             | ESLint (with `eslint-plugin-security`) + Prettier check          |
+| `pnpm typecheck`        | `tsc --noEmit` in every workspace                                |
+| `pnpm test`             | Unit tests with coverage gates (engine ≥ 95 %, API ≥ 85 % lines) |
+| `pnpm test:integration` | API integration tests (Supertest + Socket.IO clients)            |
+| `pnpm format`           | Format with Prettier                                             |
+| `pnpm db:*`             | Database scripts (arrive with LAM-45)                            |
+| `pnpm mobile:*`         | Flutter wrappers (arrive with LAM-43)                            |
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org) with the scopes of
+Engineering Standards §4; a Husky hook enforces it.
+
+## Architecture decisions
+
+See [docs/adr](docs/adr).
+
+## License
+
+[MIT](LICENSE)
