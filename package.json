@@ -17,10 +17,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "db:up": "node scripts/not-yet.mjs db:up LAM-45",
-    "db:down": "node scripts/not-yet.mjs db:down LAM-45",
-    "db:migrate": "node scripts/not-yet.mjs db:migrate LAM-45",
-    "db:seed": "node scripts/not-yet.mjs db:seed LAM-45",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:test:up": "docker compose up -d --wait db-test",
+    "db:migrate": "pnpm --filter @lamma/api db:migrate",
+    "db:migrate:dev": "pnpm --filter @lamma/api db:migrate:dev",
+    "db:seed": "pnpm --filter @lamma/api db:seed",
+    "db:studio": "pnpm --filter @lamma/api db:studio",
     "mobile:gen": "node scripts/mobile.mjs gen",
     "mobile:analyze": "node scripts/mobile.mjs analyze",
     "mobile:format": "node scripts/mobile.mjs format",
@@ -40,5 +43,10 @@
     "prettier": "^3",
     "turbo": "^2.11",
     "typescript": "~5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@prisma/config>effect": "^3.22.1"
+    }
   }
 }
