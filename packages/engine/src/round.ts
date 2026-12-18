@@ -1,8 +1,10 @@
 import { beats, type Bid, isTrump, TRUMPS } from './bidding';
 import {
   assertFullDeck,
+  type Card,
   type Hand,
   HAND_SIZE,
+  isCard,
   isSeat,
   type Seat,
   SEAT_COUNT,
@@ -11,6 +13,7 @@ import {
 import { DEFAULT_RULE_CONFIG, type RuleConfig } from './config';
 import { type Hands, nextDealer, seatAfter } from './deal';
 import { EngineError, type EngineErrorCode } from './errors';
+import { type CompletedTrick, playableCards, type TrickPlay, trickWinner } from './trick';
 
 /** GAME_RULES §1 — the total number of tricks in a round (13 cards per hand). */
 export const TRICKS_PER_ROUND = HAND_SIZE;
@@ -19,17 +22,18 @@ export const TRICKS_PER_ROUND = HAND_SIZE;
 export type PerSeat<T> = readonly [T, T, T, T];
 
 /**
- * The phases of a round between the deal and the first card (GAME_RULES §3–§4).
- * `PLAYING` is where LAM-56 takes over; `REDEAL` is terminal (§3.6: the next dealer deals again).
+ * The phases of a round (GAME_RULES §3–§5). `REDEAL` (§3.6: the next dealer deals again) and `ENDED`
+ * (13 tricks played, §5.4) are terminal.
  */
-export type RoundPhase = 'CALLING' | 'ESTIMATING' | 'PLAYING' | 'REDEAL';
+export type RoundPhase = 'CALLING' | 'ESTIMATING' | 'PLAYING' | 'REDEAL' | 'ENDED';
 
-/** A move a seat can make before the first card. The API validates the payload shape with Zod too. */
+/** A move a seat can make. The API validates the payload shape with Zod too. */
 export type RoundAction =
   | { readonly type: 'PASS' }
   | { readonly type: 'CALL'; readonly tricks: number; readonly trump: Trump }
   | { readonly type: 'DASH_CALL' }
-  | { readonly type: 'ESTIMATE'; readonly tricks: number };
+  | { readonly type: 'ESTIMATE'; readonly tricks: number }
+  | { readonly type: 'PLAY_CARD'; readonly card: Card };
 
 /** What everyone at the table knows about one seat. */
 export interface SeatStatus {
@@ -75,6 +79,12 @@ export interface PublicRoundState {
   readonly totalEstimate: number | null;
   readonly balance: Balance | null;
   readonly handSizes: PerSeat<number>;
+  /** GAME_RULES §5 — the cards on the table in the trick being played, in play order. */
+  readonly currentTrick: readonly TrickPlay[];
+  /** GAME_RULES §5 — every finished trick, in order. Played cards are public. */
+  readonly completedTricks: readonly CompletedTrick[];
+  /** GAME_RULES §5.3 — tricks taken so far by each seat. */
+  readonly tricksWon: PerSeat<number>;
 }
 
 /** The server's full state of a round: public info plus every hand. Never sent to a client. */
@@ -110,6 +120,15 @@ export type RoundEvent =
       readonly dash: boolean;
     }
   | { readonly type: 'ESTIMATION_DONE'; readonly total: number; readonly balance: Balance }
+  | { readonly type: 'CARD_PLAYED'; readonly seat: Seat; readonly card: Card }
+  | {
+      readonly type: 'TRICK_WON';
+      readonly seat: Seat;
+      /** 1-based number of the trick in the round. */
+      readonly trick: number;
+      readonly plays: readonly TrickPlay[];
+    }
+  | { readonly type: 'ROUND_ENDED'; readonly tricksWon: PerSeat<number> }
   | { readonly type: 'PHASE_CHANGED'; readonly phase: RoundPhase }
   | { readonly type: 'TURN'; readonly seat: Seat };
 
@@ -148,6 +167,18 @@ function freezeRound(state: RoundState): RoundState {
       state.seats.map((s) => Object.freeze({ ...s })),
     ) as unknown as PerSeat<SeatStatus>,
     estimationOrder: Object.freeze([...state.estimationOrder]),
+    currentTrick: Object.freeze(state.currentTrick.map((play) => Object.freeze({ ...play }))),
+    completedTricks: Object.freeze(
+      state.completedTricks.map((trick) =>
+        Object.freeze({
+          plays: Object.freeze(trick.plays.map((play) => Object.freeze({ ...play }))),
+          winner: trick.winner,
+        }),
+      ),
+    ),
+    tricksWon: Object.freeze([...state.tricksWon]) as unknown as PerSeat<number>,
+    handSizes: Object.freeze([...state.handSizes]) as unknown as PerSeat<number>,
+    hands: Object.freeze(state.hands.map((hand) => Object.freeze([...hand]))) as unknown as Hands,
   });
 }
 
@@ -186,9 +217,6 @@ export function createRound(
     );
   }
   assertFullDeck(hands.flat());
-  const frozenHands = Object.freeze(
-    hands.map((hand) => Object.freeze([...hand])),
-  ) as unknown as Hands;
   return freezeRound({
     config,
     dealer,
@@ -202,7 +230,10 @@ export function createRound(
     totalEstimate: null,
     balance: null,
     handSizes: [HAND_SIZE, HAND_SIZE, HAND_SIZE, HAND_SIZE],
-    hands: frozenHands,
+    currentTrick: [],
+    completedTricks: [],
+    tricksWon: [0, 0, 0, 0],
+    hands,
   });
 }
 
@@ -227,6 +258,10 @@ function checkShape(action: RoundAction, config: RuleConfig): EngineError | null
       return Number.isInteger(candidate.tricks)
         ? null
         : fail('INVALID_ACTION', 'An estimate needs whole tricks');
+    case 'PLAY_CARD':
+      return isCard((candidate as { card?: unknown }).card)
+        ? null
+        : fail('INVALID_ACTION', 'Play a card id (0–51)');
     default:
       return fail('INVALID_ACTION', `Unknown action: ${String(candidate?.type)}`);
   }
@@ -286,6 +321,7 @@ function applyCalling(
 ): ApplyResult | EngineError {
   if (action.type === 'ESTIMATE')
     return fail('WRONG_PHASE', 'Estimates start after the call phase');
+  if (action.type === 'PLAY_CARD') return fail('WRONG_PHASE', 'Play starts after the estimates');
   // §3.4 — passing (and Dash Calling, §3.3) takes a seat out of the call phase for good.
   if (isOut(seatValue(state.seats, seat)))
     return fail('ALREADY_PASSED', 'You are out of the call phase for this round');
@@ -431,8 +467,67 @@ function finishEstimation(state: RoundState, events: RoundEvent[]): ApplyResult 
   };
 }
 
+/** GAME_RULES §5.2 — whether `seat` may play `card` now (ignoring whose turn it is). */
+function playError(state: RoundState, seat: Seat, card: Card): EngineError | null {
+  const hand = seatValue(state.hands, seat);
+  if (!hand.includes(card)) return fail('CARD_NOT_IN_HAND', 'That card is not in your hand');
+  if (!playableCards(hand, state.currentTrick).includes(card)) {
+    return fail('MUST_FOLLOW_SUIT', 'You must follow the led suit');
+  }
+  return null;
+}
+
+function applyPlaying(
+  state: RoundState,
+  seat: Seat,
+  action: RoundAction,
+): ApplyResult | EngineError {
+  if (action.type !== 'PLAY_CARD') return fail('WRONG_PHASE', 'Estimates are over: play a card');
+  if (state.turn !== seat) return fail('NOT_YOUR_TURN', 'It is not your turn to play');
+  const error = playError(state, seat, action.card);
+  if (error) return error;
+  const { card } = action;
+  const hands = SEATS.map((s) =>
+    s === seat ? seatValue(state.hands, s).filter((c) => c !== card) : seatValue(state.hands, s),
+  ) as unknown as Hands;
+  const handSizes = hands.map((hand) => hand.length) as unknown as PerSeat<number>;
+  const currentTrick = [...state.currentTrick, { seat, card }];
+  const events: RoundEvent[] = [{ type: 'CARD_PLAYED', seat, card }];
+  const next: RoundState = { ...state, hands, handSizes, currentTrick };
+  // §5.1 — clockwise until all four seats have played to the trick.
+  if (currentTrick.length < SEAT_COUNT) {
+    const turn = seatAfter(seat);
+    events.push({ type: 'TURN', seat: turn });
+    return { state: freezeRound({ ...next, turn }), events };
+  }
+  return finishTrick(next, currentTrick, events);
+}
+
+/** GAME_RULES §5.1, §5.3–§5.4 — settles a full trick; the winner leads next, or the round ends. */
+function finishTrick(
+  state: RoundState,
+  plays: readonly TrickPlay[],
+  events: RoundEvent[],
+): ApplyResult {
+  // Reaching PLAYING guarantees a contract; Sans is a harmless fallback for the type checker.
+  const winner = trickWinner(plays, state.contract?.trump ?? 'sans');
+  const completedTricks = [...state.completedTricks, { plays, winner }];
+  const tricksWon = SEATS.map(
+    (s) => seatValue(state.tricksWon, s) + (s === winner ? 1 : 0),
+  ) as unknown as PerSeat<number>;
+  events.push({ type: 'TRICK_WON', seat: winner, trick: completedTricks.length, plays });
+  const next: RoundState = { ...state, currentTrick: [], completedTricks, tricksWon };
+  // §5.4 — 13 tricks per round.
+  if (completedTricks.length === TRICKS_PER_ROUND) {
+    events.push({ type: 'ROUND_ENDED', tricksWon }, { type: 'PHASE_CHANGED', phase: 'ENDED' });
+    return { state: freezeRound({ ...next, phase: 'ENDED', turn: null }), events };
+  }
+  events.push({ type: 'TURN', seat: winner });
+  return { state: freezeRound({ ...next, turn: winner }), events };
+}
+
 /**
- * Applies one seat's move to the round (GAME_RULES §3–§4). Pure: returns the next state and the
+ * Applies one seat's move to the round (GAME_RULES §3–§5). Pure: returns the next state and the
  * public events, or an {@link EngineError} explaining why the move is illegal (the state is untouched).
  * The seat must come from the authenticated connection, never from the payload.
  */
@@ -450,8 +545,10 @@ export function apply(
       return applyCalling(state, seat, action);
     case 'ESTIMATING':
       return applyEstimating(state, seat, action);
+    case 'PLAYING':
+      return applyPlaying(state, seat, action);
     default:
-      return fail('WRONG_PHASE', `No calls or estimates in phase ${state.phase}`);
+      return fail('WRONG_PHASE', `The round is over (${state.phase})`);
   }
 }
 
@@ -484,6 +581,12 @@ export function legalActions(state: RoundState, seat: Seat): RoundAction[] {
     }
     return actions;
   }
+  if (state.phase === 'PLAYING') {
+    return playableCards(seatValue(state.hands, seat), state.currentTrick).map((card) => ({
+      type: 'PLAY_CARD',
+      card,
+    }));
+  }
   return [];
 }
 
@@ -510,5 +613,8 @@ export function viewFor(state: RoundState, seat: Seat): SeatView {
     totalEstimate: state.totalEstimate,
     balance: state.balance,
     handSizes: state.handSizes,
+    currentTrick: state.currentTrick,
+    completedTricks: state.completedTricks,
+    tricksWon: state.tricksWon,
   };
 }
