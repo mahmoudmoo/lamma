@@ -233,5 +233,239 @@
         "example": "nour.s"
       }
     }
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation: home tab."
+  },
+  "navFriends": "Friends",
+  "@navFriends": {
+    "description": "Bottom navigation: friends tab."
+  },
+  "navProfile": "Me",
+  "@navProfile": {
+    "description": "Bottom navigation: profile tab."
+  },
+  "homeGreeting": "Hi",
+  "@homeGreeting": {
+    "description": "Greeting above the player's name on Home."
+  },
+  "homeHeroTitle": "Let's play Estimation",
+  "@homeHeroTitle": {
+    "description": "Title of the green card on Home."
+  },
+  "homeHeroBody": "Open a room and invite your friends — empty seats get a bot.",
+  "@homeHeroBody": {
+    "description": "Body of the green card on Home."
+  },
+  "homeNewRoom": "New room",
+  "@homeNewRoom": {
+    "description": "Button that creates a room (enabled by LAM-60)."
+  },
+  "homeJoinWithCode": "Join with code",
+  "@homeJoinWithCode": {
+    "description": "Button that joins a room by code (enabled by LAM-60)."
+  },
+  "homeInvites": "Invites",
+  "@homeInvites": {
+    "description": "Heading of the room invites section on Home."
+  },
+  "homeNoInvites": "No invites right now. When a friend invites you to a room, it shows up here.",
+  "@homeNoInvites": {
+    "description": "Empty invites inbox on Home."
+  },
+  "homeFriendsOnline": "Friends online",
+  "@homeFriendsOnline": {
+    "description": "Heading of the online friends strip on Home."
+  },
+  "homeSeeAll": "All",
+  "@homeSeeAll": {
+    "description": "Link from Home to the full friends list."
+  },
+  "homeNoFriendsOnline": "None of your friends is online right now.",
+  "@homeNoFriendsOnline": {
+    "description": "Shown when no friend is online."
+  },
+  "homeAddFriend": "Add",
+  "@homeAddFriend": {
+    "description": "Label under the add-friend circle on Home."
+  },
+  "homeBusyLegend": "Yellow dot = playing now",
+  "@homeBusyLegend": {
+    "description": "Legend under the online friends strip."
+  },
+  "friendsTabFriends": "Friends",
+  "@friendsTabFriends": {
+    "description": "Friends screen tab: the friends list."
+  },
+  "friendsTabRequests": "Requests",
+  "@friendsTabRequests": {
+    "description": "Friends screen tab: pending requests."
+  },
+  "friendsTabSearch": "Search",
+  "@friendsTabSearch": {
+    "description": "Friends screen tab: username search."
+  },
+  "presenceOnline": "Online",
+  "@presenceOnline": {
+    "description": "Friend status: connected."
+  },
+  "presenceInRoom": "In a room",
+  "@presenceInRoom": {
+    "description": "Friend status: waiting in a lobby."
+  },
+  "presenceInMatch": "In a match",
+  "@presenceInMatch": {
+    "description": "Friend status: playing."
+  },
+  "presenceOffline": "Offline",
+  "@presenceOffline": {
+    "description": "Friend status: not connected."
+  },
+  "friendsEmpty": "No friends yet. Search for your friends by username to add them.",
+  "@friendsEmpty": {
+    "description": "Empty friends list."
+  },
+  "friendsFindAction": "Find friends",
+  "@friendsFindAction": {
+    "description": "Button from the empty friends list to the search tab."
+  },
+  "friendsRemove": "Remove friend",
+  "@friendsRemove": {
+    "description": "Menu item that removes a friend."
+  },
+  "friendsRemoveConfirm": "Remove",
+  "@friendsRemoveConfirm": {
+    "description": "Confirm button of the remove-friend dialog."
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Cancel button of a dialog."
+  },
+  "actionRetry": "Try again",
+  "@actionRetry": {
+    "description": "Retry button after a failed load."
+  },
+  "friendsRemoveBody": "You will stop seeing each other online. You can add each other again later.",
+  "@friendsRemoveBody": {
+    "description": "Body of the remove-friend dialog."
+  },
+  "requestsIncoming": "Requests for you",
+  "@requestsIncoming": {
+    "description": "Heading of incoming friend requests."
+  },
+  "requestsOutgoing": "Sent",
+  "@requestsOutgoing": {
+    "description": "Heading of outgoing friend requests."
+  },
+  "requestsEmpty": "No friend requests right now.",
+  "@requestsEmpty": {
+    "description": "Empty requests tab."
+  },
+  "requestAccept": "Accept",
+  "@requestAccept": {
+    "description": "Accept a friend request."
+  },
+  "requestCancel": "Cancel request",
+  "@requestCancel": {
+    "description": "Withdraw a sent friend request."
+  },
+  "searchLabel": "Search by username",
+  "@searchLabel": {
+    "description": "Label of the username search field."
+  },
+  "searchHint": "Type at least 2 letters of a username.",
+  "@searchHint": {
+    "description": "Shown before enough is typed to search."
+  },
+  "searchInvalid": "Usernames only have English letters, digits, _ and .",
+  "@searchInvalid": {
+    "description": "Shown when the search text cannot be a username."
+  },
+  "relationAdd": "Add",
+  "@relationAdd": {
+    "description": "Search result button: send a friend request."
+  },
+  "relationRequested": "Requested",
+  "@relationRequested": {
+    "description": "Search result label: request already sent."
+  },
+  "relationFriends": "Friends",
+  "@relationFriends": {
+    "description": "Search result label: already friends."
+  },
+  "friendsErrorRateLimited": "Too many searches. Wait a moment and try again.",
+  "@friendsErrorRateLimited": {
+    "description": "Search failed: rate limited."
+  },
+  "friendsRemoveTitle": "Remove {name}?",
+  "@friendsRemoveTitle": {
+    "description": "Title of the remove-friend dialog.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsMoreFor": "Options for {name}",
+  "@friendsMoreFor": {
+    "description": "Screen-reader label of a friend's menu button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "requestDecline": "Decline {name}'s request",
+  "@requestDecline": {
+    "description": "Screen-reader label of the decline button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Nour"
+      }
+    }
+  },
+  "friendsRequestSent": "Request sent to {name}",
+  "@friendsRequestSent": {
+    "description": "Snack bar after sending a request.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karma"
+      }
+    }
+  },
+  "friendsNowFriends": "You and {name} are friends now",
+  "@friendsNowFriends": {
+    "description": "Snack bar after a request is accepted.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Nour"
+      }
+    }
+  },
+  "searchResults": "{count, plural, =0{No one has a username starting with that} =1{1 result} other{{count} results}}",
+  "@searchResults": {
+    "description": "Number of search results.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "requestsBadge": "{count, plural, =1{1 friend request} other{{count} friend requests}}",
+  "@requestsBadge": {
+    "description": "Screen-reader text of the requests badge.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

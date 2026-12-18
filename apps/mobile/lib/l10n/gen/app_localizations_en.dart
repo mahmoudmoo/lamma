@@ -179,4 +179,177 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileSignedInAs(String name) {
     return 'Signed in as $name';
   }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navFriends => 'Friends';
+
+  @override
+  String get navProfile => 'Me';
+
+  @override
+  String get homeGreeting => 'Hi';
+
+  @override
+  String get homeHeroTitle => 'Let\'s play Estimation';
+
+  @override
+  String get homeHeroBody => 'Open a room and invite your friends — empty seats get a bot.';
+
+  @override
+  String get homeNewRoom => 'New room';
+
+  @override
+  String get homeJoinWithCode => 'Join with code';
+
+  @override
+  String get homeInvites => 'Invites';
+
+  @override
+  String get homeNoInvites =>
+      'No invites right now. When a friend invites you to a room, it shows up here.';
+
+  @override
+  String get homeFriendsOnline => 'Friends online';
+
+  @override
+  String get homeSeeAll => 'All';
+
+  @override
+  String get homeNoFriendsOnline => 'None of your friends is online right now.';
+
+  @override
+  String get homeAddFriend => 'Add';
+
+  @override
+  String get homeBusyLegend => 'Yellow dot = playing now';
+
+  @override
+  String get friendsTabFriends => 'Friends';
+
+  @override
+  String get friendsTabRequests => 'Requests';
+
+  @override
+  String get friendsTabSearch => 'Search';
+
+  @override
+  String get presenceOnline => 'Online';
+
+  @override
+  String get presenceInRoom => 'In a room';
+
+  @override
+  String get presenceInMatch => 'In a match';
+
+  @override
+  String get presenceOffline => 'Offline';
+
+  @override
+  String get friendsEmpty => 'No friends yet. Search for your friends by username to add them.';
+
+  @override
+  String get friendsFindAction => 'Find friends';
+
+  @override
+  String get friendsRemove => 'Remove friend';
+
+  @override
+  String get friendsRemoveConfirm => 'Remove';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionRetry => 'Try again';
+
+  @override
+  String get friendsRemoveBody =>
+      'You will stop seeing each other online. You can add each other again later.';
+
+  @override
+  String get requestsIncoming => 'Requests for you';
+
+  @override
+  String get requestsOutgoing => 'Sent';
+
+  @override
+  String get requestsEmpty => 'No friend requests right now.';
+
+  @override
+  String get requestAccept => 'Accept';
+
+  @override
+  String get requestCancel => 'Cancel request';
+
+  @override
+  String get searchLabel => 'Search by username';
+
+  @override
+  String get searchHint => 'Type at least 2 letters of a username.';
+
+  @override
+  String get searchInvalid => 'Usernames only have English letters, digits, _ and .';
+
+  @override
+  String get relationAdd => 'Add';
+
+  @override
+  String get relationRequested => 'Requested';
+
+  @override
+  String get relationFriends => 'Friends';
+
+  @override
+  String get friendsErrorRateLimited => 'Too many searches. Wait a moment and try again.';
+
+  @override
+  String friendsRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String friendsMoreFor(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String requestDecline(String name) {
+    return 'Decline $name\'s request';
+  }
+
+  @override
+  String friendsRequestSent(String name) {
+    return 'Request sent to $name';
+  }
+
+  @override
+  String friendsNowFriends(String name) {
+    return 'You and $name are friends now';
+  }
+
+  @override
+  String searchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No one has a username starting with that',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friend requests',
+      one: '1 friend request',
+    );
+    return '$_temp0';
+  }
 }

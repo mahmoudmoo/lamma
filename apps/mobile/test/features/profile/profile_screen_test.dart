@@ -23,7 +23,7 @@ void main() {
       await tester.pumpLammaApp(deviceLocale: locale, backend: backend, store: store);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(OutlinedButton, l10n.screenProfile));
+      await tester.tap(find.byKey(const Key('nav-profile')));
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text(l10n.profileSignedInAs('nour')), findsOneWidget);

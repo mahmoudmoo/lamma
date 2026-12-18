@@ -416,6 +416,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in as {name}'**
   String profileSignedInAs(String name);
+
+  /// Bottom navigation: home tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Bottom navigation: friends tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get navFriends;
+
+  /// Bottom navigation: profile tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get navProfile;
+
+  /// Greeting above the player's name on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi'**
+  String get homeGreeting;
+
+  /// Title of the green card on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play Estimation'**
+  String get homeHeroTitle;
+
+  /// Body of the green card on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room and invite your friends — empty seats get a bot.'**
+  String get homeHeroBody;
+
+  /// Button that creates a room (enabled by LAM-60).
+  ///
+  /// In en, this message translates to:
+  /// **'New room'**
+  String get homeNewRoom;
+
+  /// Button that joins a room by code (enabled by LAM-60).
+  ///
+  /// In en, this message translates to:
+  /// **'Join with code'**
+  String get homeJoinWithCode;
+
+  /// Heading of the room invites section on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites'**
+  String get homeInvites;
+
+  /// Empty invites inbox on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'No invites right now. When a friend invites you to a room, it shows up here.'**
+  String get homeNoInvites;
+
+  /// Heading of the online friends strip on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends online'**
+  String get homeFriendsOnline;
+
+  /// Link from Home to the full friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get homeSeeAll;
+
+  /// Shown when no friend is online.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your friends is online right now.'**
+  String get homeNoFriendsOnline;
+
+  /// Label under the add-friend circle on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get homeAddFriend;
+
+  /// Legend under the online friends strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow dot = playing now'**
+  String get homeBusyLegend;
+
+  /// Friends screen tab: the friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTabFriends;
+
+  /// Friends screen tab: pending requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get friendsTabRequests;
+
+  /// Friends screen tab: username search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get friendsTabSearch;
+
+  /// Friend status: connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get presenceOnline;
+
+  /// Friend status: waiting in a lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'In a room'**
+  String get presenceInRoom;
+
+  /// Friend status: playing.
+  ///
+  /// In en, this message translates to:
+  /// **'In a match'**
+  String get presenceInMatch;
+
+  /// Friend status: not connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get presenceOffline;
+
+  /// Empty friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Search for your friends by username to add them.'**
+  String get friendsEmpty;
+
+  /// Button from the empty friends list to the search tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Find friends'**
+  String get friendsFindAction;
+
+  /// Menu item that removes a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get friendsRemove;
+
+  /// Confirm button of the remove-friend dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get friendsRemoveConfirm;
+
+  /// Cancel button of a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// Retry button after a failed load.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get actionRetry;
+
+  /// Body of the remove-friend dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'You will stop seeing each other online. You can add each other again later.'**
+  String get friendsRemoveBody;
+
+  /// Heading of incoming friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests for you'**
+  String get requestsIncoming;
+
+  /// Heading of outgoing friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get requestsOutgoing;
+
+  /// Empty requests tab.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend requests right now.'**
+  String get requestsEmpty;
+
+  /// Accept a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get requestAccept;
+
+  /// Withdraw a sent friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get requestCancel;
+
+  /// Label of the username search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by username'**
+  String get searchLabel;
+
+  /// Shown before enough is typed to search.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters of a username.'**
+  String get searchHint;
+
+  /// Shown when the search text cannot be a username.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames only have English letters, digits, _ and .'**
+  String get searchInvalid;
+
+  /// Search result button: send a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get relationAdd;
+
+  /// Search result label: request already sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get relationRequested;
+
+  /// Search result label: already friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get relationFriends;
+
+  /// Search failed: rate limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many searches. Wait a moment and try again.'**
+  String get friendsErrorRateLimited;
+
+  /// Title of the remove-friend dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String friendsRemoveTitle(String name);
+
+  /// Screen-reader label of a friend's menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String friendsMoreFor(String name);
+
+  /// Screen-reader label of the decline button.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline {name}\'s request'**
+  String requestDecline(String name);
+
+  /// Snack bar after sending a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {name}'**
+  String friendsRequestSent(String name);
+
+  /// Snack bar after a request is accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name} are friends now'**
+  String friendsNowFriends(String name);
+
+  /// Number of search results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No one has a username starting with that} =1{1 result} other{{count} results}}'**
+  String searchResults(int count);
+
+  /// Screen-reader text of the requests badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend request} other{{count} friend requests}}'**
+  String requestsBadge(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/core/network/app_failure.dart';
+import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/auth/data/account_api.dart';
 import 'package:lamma/features/auth/data/auth_api.dart';
 import 'package:lamma/features/auth/data/auth_interceptor.dart';
@@ -142,4 +143,11 @@ final Override authInterceptorsOverride = authInterceptorsProvider.overrideWith(
       refresh: session.refreshAccessToken,
     ),
   ];
+});
+
+/// Gives the realtime handshake the session's access token (read again for every attempt, so a
+/// reconnect after a refresh uses the new one). The app's root scope includes it.
+final Override accessTokenReaderOverride = accessTokenReaderProvider.overrideWith((ref) {
+  final session = ref.read(sessionControllerProvider.notifier);
+  return () async => session.accessToken;
 });

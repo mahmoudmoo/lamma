@@ -176,4 +176,179 @@ class AppLocalizationsAr extends AppLocalizations {
   String profileSignedInAs(String name) {
     return 'داخل باسم $name';
   }
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navFriends => 'الأصحاب';
+
+  @override
+  String get navProfile => 'حسابي';
+
+  @override
+  String get homeGreeting => 'أهلاً';
+
+  @override
+  String get homeHeroTitle => 'يلا نلعب استيميشن';
+
+  @override
+  String get homeHeroBody => 'افتح أوضة واعزم صحابك — والكراسي الفاضية يقعد عليها بوت.';
+
+  @override
+  String get homeNewRoom => 'أوضة جديدة';
+
+  @override
+  String get homeJoinWithCode => 'ادخل بكود';
+
+  @override
+  String get homeInvites => 'عزومات';
+
+  @override
+  String get homeNoInvites => 'مفيش عزومات دلوقتي. لما حد من صحابك يعزمك على أوضة هتظهر هنا.';
+
+  @override
+  String get homeFriendsOnline => 'صحابك أونلاين';
+
+  @override
+  String get homeSeeAll => 'الكل';
+
+  @override
+  String get homeNoFriendsOnline => 'مفيش حد من صحابك أونلاين دلوقتي.';
+
+  @override
+  String get homeAddFriend => 'ضيف';
+
+  @override
+  String get homeBusyLegend => 'النقطة الصفرا = بيلعب دلوقتي';
+
+  @override
+  String get friendsTabFriends => 'صحابي';
+
+  @override
+  String get friendsTabRequests => 'الطلبات';
+
+  @override
+  String get friendsTabSearch => 'دوّر';
+
+  @override
+  String get presenceOnline => 'أونلاين';
+
+  @override
+  String get presenceInRoom => 'في أوضة';
+
+  @override
+  String get presenceInMatch => 'بيلعب ماتش';
+
+  @override
+  String get presenceOffline => 'مش أونلاين';
+
+  @override
+  String get friendsEmpty => 'لسه مفيش أصحاب. دوّر على صحابك باسم المستخدم وضيفهم.';
+
+  @override
+  String get friendsFindAction => 'دوّر على صحابك';
+
+  @override
+  String get friendsRemove => 'شيل من الأصحاب';
+
+  @override
+  String get friendsRemoveConfirm => 'شيل';
+
+  @override
+  String get actionCancel => 'إلغاء';
+
+  @override
+  String get actionRetry => 'جرّب تاني';
+
+  @override
+  String get friendsRemoveBody => 'مش هتشوفوا بعض أونلاين، وتقدروا تضيفوا بعض تاني بعدين.';
+
+  @override
+  String get requestsIncoming => 'طلبات جاتلك';
+
+  @override
+  String get requestsOutgoing => 'طلبات بعتها';
+
+  @override
+  String get requestsEmpty => 'مفيش طلبات صداقة دلوقتي.';
+
+  @override
+  String get requestAccept => 'قبول';
+
+  @override
+  String get requestCancel => 'إلغاء الطلب';
+
+  @override
+  String get searchLabel => 'دوّر باسم المستخدم';
+
+  @override
+  String get searchHint => 'اكتب حرفين على الأقل من اسم المستخدم.';
+
+  @override
+  String get searchInvalid => 'اسم المستخدم فيه حروف إنجليزي وأرقام و _ و . بس';
+
+  @override
+  String get relationAdd => 'إضافة';
+
+  @override
+  String get relationRequested => 'اتبعت الطلب';
+
+  @override
+  String get relationFriends => 'صاحبك';
+
+  @override
+  String get friendsErrorRateLimited => 'دوّرت كتير. استنى شوية وجرّب تاني.';
+
+  @override
+  String friendsRemoveTitle(String name) {
+    return 'تشيل $name من صحابك؟';
+  }
+
+  @override
+  String friendsMoreFor(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String requestDecline(String name) {
+    return 'رفض طلب $name';
+  }
+
+  @override
+  String friendsRequestSent(String name) {
+    return 'اتبعت طلب لـ $name';
+  }
+
+  @override
+  String friendsNowFriends(String name) {
+    return 'إنت و$name بقيتوا صحاب';
+  }
+
+  @override
+  String searchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      few: '$count نتايج',
+      two: 'نتيجتين',
+      one: 'نتيجة واحدة',
+      zero: 'مفيش حد اسمه بيبدأ كده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب صداقة',
+      few: '$count طلبات صداقة',
+      two: 'طلبين صداقة',
+      one: 'طلب صداقة واحد',
+    );
+    return '$_temp0';
+  }
 }

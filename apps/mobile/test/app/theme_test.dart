@@ -20,6 +20,25 @@ void main() {
     expect(ar.textTheme.bodyMedium?.fontFamilyFallback, ['Inter']);
   });
 
+  test('component text styles use the bundled faces too', () {
+    for (final (locale, family) in const [
+      (Locale('en'), 'Inter'),
+      (Locale('ar'), 'IBMPlexSansArabic'),
+    ]) {
+      final theme = buildAppTheme(locale);
+      for (final style in [
+        theme.filledButtonTheme.style!.textStyle!.resolve({}),
+        theme.tabBarTheme.labelStyle,
+        theme.tabBarTheme.unselectedLabelStyle,
+        theme.snackBarTheme.contentTextStyle,
+        theme.inputDecorationTheme.errorStyle,
+      ]) {
+        expect(style?.fontFamily, family);
+        expect(style?.fontFamilyFallback, isNotEmpty);
+      }
+    }
+  });
+
   test('buttons keep 48 dp touch targets', () {
     final theme = buildAppTheme(const Locale('en'));
     expect(theme.materialTapTargetSize, MaterialTapTargetSize.padded);

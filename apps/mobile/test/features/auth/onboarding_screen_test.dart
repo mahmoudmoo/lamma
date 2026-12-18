@@ -4,6 +4,7 @@ import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/application/onboarding_controller.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
+import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fake_backend.dart';
@@ -161,7 +162,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(OnboardingScreen), findsNothing);
-        expect(find.widgetWithText(AppBar, l10n.screenHome), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
         final saved = backend.accounts['mahmoud@lamma.example']!.me;
         expect(saved.username, 'mahmoud');
         expect(saved.displayName, 'محمود');
