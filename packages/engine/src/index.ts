@@ -4,6 +4,7 @@
  * from `@lamma/engine/testing` instead, so a real deal can never be wired to a predictable RNG.
  */
 export * from './bidding';
+export * from './bots';
 export * from './cards';
 export * from './commitment';
 export * from './config';
