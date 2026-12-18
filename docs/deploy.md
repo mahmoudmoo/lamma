@@ -46,6 +46,8 @@ Never paste a secret into a chat, an issue or a commit: set each one in the dash
 | `LOG_LEVEL`                                                                           | Render           | `info`                                                       |
 | `VOICE_PROVIDER`                                                                      | Render           | `livekit`                                                    |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                | Render           | From the LiveKit Cloud project                               |
+| `STORAGE_PROVIDER`                                                                    | Render           | `vercel-blob`                                                |
+| `BLOB_READ_WRITE_TOKEN`                                                               | Render           | From the Vercel Blob store (read-write token)                |
 | `PORT`, `RENDER_GIT_COMMIT`                                                           | Render sets them | Not set by hand                                              |
 | `DIRECT_URL`                                                                          | GitHub secret    | Neon direct connection string, for migrations                |
 | `RENDER_DEPLOY_HOOK_URL`                                                              | GitHub secret    | Render deploy hook URL                                       |

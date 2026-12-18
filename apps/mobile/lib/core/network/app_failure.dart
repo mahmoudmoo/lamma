@@ -16,6 +16,8 @@ enum AppErrorCode {
   sessionExpired('SESSION_EXPIRED'),
   usernameTaken('USERNAME_TAKEN'),
   usernameCooldown('USERNAME_COOLDOWN'),
+  payloadTooLarge('PAYLOAD_TOO_LARGE'),
+  unsupportedMediaType('UNSUPPORTED_MEDIA_TYPE'),
   alreadyInRoom('ALREADY_IN_ROOM'),
   roomFull('ROOM_FULL'),
   roomStarted('ROOM_STARTED'),

@@ -111,14 +111,19 @@ do and get their tests with those issues.
   5 attempts per minute from one IP"; `test/auth/repositories.int-spec.ts` › "lets exactly one of
   two concurrent rotations of the same token win".
 
-### 11. Malicious uploads (not built yet: LAM-50, LAM-65)
+### 11. Malicious uploads (avatars: LAM-50; stickers not built yet: LAM-65)
 
 - **Threat:** files that are not images, oversized files, images that exploit decoders, EXIF that
   leaks location.
 - **Control the upload code must have:** JPEG/PNG/WebP/GIF checked by magic bytes, at most 2 MB,
   re-encoded with `sharp` (EXIF stripped), 256 px avatars and 512 px stickers, 50 custom stickers
   per player, 10 uploads a minute per player.
-- **Proof:** the 413, 415 and 401 integration tests named in LAM-50 and LAM-65.
+- **Avatars today:** all of the above, plus a 4096 × 4096 decode limit against decompression bombs
+  and a check that sharp decodes the file as the format its first bytes claim
+  (`users/avatar/avatar-image.ts`, `avatar.service.ts`).
+- **Proof:** `test/users/avatar.int-spec.ts` (200 per format without EXIF, 413, 415 for an SVG
+  that claims to be a PNG, 400, 401, 429) and `avatar-image.spec.ts` (polyglot, bomb, wrong format).
+  Stickers get theirs in LAM-65.
 
 ### 12. Google sign-in (not built yet: LAM-48)
 

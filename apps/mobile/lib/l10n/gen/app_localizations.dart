@@ -405,12 +405,6 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get profileSignOut;
 
-  /// Who is signed in, on the profile screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as {name}'**
-  String profileSignedInAs(String name);
-
   /// Bottom navigation: home tab.
   ///
   /// In en, this message translates to:
@@ -698,6 +692,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 friend request} other{{count} friend requests}}'**
   String requestsBadge(int count);
+
+  /// Confirms a dialog that saves an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// The player's username under their name on the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'@{username}'**
+  String profileUsername(String username);
+
+  /// Label of the camera button on the profile picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profileChangePhoto;
+
+  /// Choice in the photo sheet: open the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get profilePhotoCamera;
+
+  /// Choice in the photo sheet: open the gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your photos'**
+  String get profilePhotoGallery;
+
+  /// Choice in the photo sheet: go back to the initial.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePhotoRemove;
+
+  /// Title of the dialog that previews a picked photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new photo'**
+  String get profilePhotoPreviewTitle;
+
+  /// Note under the preview: the server keeps the centre square.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends see the square in the middle.'**
+  String get profilePhotoPreviewNote;
+
+  /// Confirms the photo preview and uploads it.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this photo'**
+  String get profilePhotoUse;
+
+  /// Progress while the photo uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {percent}%'**
+  String profilePhotoUploading(int percent);
+
+  /// Upload refused: file too large.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is bigger than 2 MB. Pick a smaller one.'**
+  String get profilePhotoTooLarge;
+
+  /// Upload refused: not an image.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a photo we can use. Pick a JPEG, PNG, WebP or GIF.'**
+  String get profilePhotoUnsupported;
+
+  /// Upload refused: rate limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your photo many times. Try again in a minute.'**
+  String get profilePhotoRateLimited;
+
+  /// Snack bar after a successful upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated'**
+  String get profilePhotoUpdated;
+
+  /// Snack bar after removing the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed'**
+  String get profilePhotoRemoved;
+
+  /// Profile row that edits the display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get profileEditName;
+
+  /// Snack bar after saving the display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name saved'**
+  String get profileNameSaved;
+
+  /// Profile row that changes the username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get profileUsernameRow;
+
+  /// Trailing action of the username row.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get profileUsernameChange;
+
+  /// Title of the username change sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your username'**
+  String get profileUsernameTitle;
+
+  /// Rule under the username field.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it once every 30 days.'**
+  String get profileUsernameNote;
+
+  /// Snack bar after changing the username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username changed'**
+  String get profileUsernameSaved;
+
+  /// Profile row that switches the language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// Trailing text of the language row: both languages by their own name.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية · English'**
+  String get profileLanguageValue;
 
   /// Lobby title: the host's display name.
   ///

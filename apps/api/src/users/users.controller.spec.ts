@@ -1,6 +1,7 @@
 import { UpdateProfileDto, UsernameAvailabilityQueryDto } from './dto/users.dto';
 import { UsersController } from './users.controller';
 
+import type { AvatarService } from './avatar/avatar.service';
 import type { UsersService } from './users.service';
 
 function setup() {
@@ -9,7 +10,15 @@ function setup() {
     usernameAvailability: jest.fn().mockResolvedValue({ available: true }),
     updateProfile: jest.fn().mockResolvedValue({ id: 'u1', username: 'nour' }),
   };
-  return { users, controller: new UsersController(users as unknown as UsersService) };
+  const avatars = {
+    upload: jest.fn().mockResolvedValue({ avatarUrl: 'https://cdn.example/a.webp' }),
+    remove: jest.fn().mockResolvedValue(undefined),
+  };
+  const controller = new UsersController(
+    users as unknown as UsersService,
+    avatars as unknown as AvatarService,
+  );
+  return { users, avatars, controller };
 }
 
 describe('UsersController', () => {
@@ -42,5 +51,25 @@ describe('UsersController', () => {
       username: 'nour',
     });
     expect(users.updateProfile).toHaveBeenCalledWith({ userId: 'u1' }, body);
+  });
+
+  it('hands the uploaded bytes to the avatar service for the principal', async () => {
+    const { avatars, controller } = setup();
+    const buffer = Buffer.from('img');
+
+    await expect(controller.uploadAvatar({ userId: 'u1' }, { buffer })).resolves.toEqual({
+      avatarUrl: 'https://cdn.example/a.webp',
+    });
+    expect(avatars.upload).toHaveBeenCalledWith({ userId: 'u1' }, buffer);
+
+    await controller.uploadAvatar({ userId: 'u1' }, undefined);
+    expect(avatars.upload).toHaveBeenLastCalledWith({ userId: 'u1' }, undefined);
+  });
+
+  it('removes the avatar of the principal', async () => {
+    const { avatars, controller } = setup();
+
+    await expect(controller.removeAvatar({ userId: 'u1' })).resolves.toBeUndefined();
+    expect(avatars.remove).toHaveBeenCalledWith({ userId: 'u1' });
   });
 });

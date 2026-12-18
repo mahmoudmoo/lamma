@@ -37,6 +37,16 @@ class Me {
   /// True until a username is picked; the router sends such players to onboarding.
   final bool needsOnboarding;
 
+  /// The same player with another picture; `null` goes back to the initials avatar.
+  Me withAvatar(String? url) => Me(
+    id: id,
+    email: email,
+    username: username,
+    displayName: displayName,
+    avatarUrl: url,
+    needsOnboarding: needsOnboarding,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is Me &&

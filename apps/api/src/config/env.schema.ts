@@ -78,8 +78,24 @@ export const EnvSchema = z
     LIVEKIT_API_KEY: z.string().trim().min(1).optional(),
     // Signs voice tokens; anyone holding it can join any call, so it lives only in Render.
     LIVEKIT_API_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
+    // Avatar files (LAM-50). `fake` keeps them in memory, so tests and local runs need no account;
+    // `vercel-blob` needs BLOB_READ_WRITE_TOKEN below.
+    STORAGE_PROVIDER: z.enum(['fake', 'vercel-blob']).default('fake'),
+    // Read-write token of the Vercel Blob store; anyone holding it can replace any avatar, so it
+    // lives only in Render.
+    BLOB_READ_WRITE_TOKEN: z.string().trim().min(1).optional(),
+    // Threat: burning CPU on image decoding and filling storage. Avatar uploads per signed-in
+    // player and minute (Standards §10: 10), counted per user id.
+    AVATAR_UPLOAD_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(10),
   })
   .superRefine((env, ctx) => {
+    if (env.STORAGE_PROVIDER === 'vercel-blob' && env.BLOB_READ_WRITE_TOKEN === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BLOB_READ_WRITE_TOKEN'],
+        message: 'required when STORAGE_PROVIDER=vercel-blob',
+      });
+    }
     if (env.VOICE_PROVIDER !== 'livekit') {
       return;
     }

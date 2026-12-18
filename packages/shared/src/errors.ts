@@ -43,6 +43,10 @@ export const ErrorCode = {
   NOT_FRIENDS: 'NOT_FRIENDS',
   /** 409 on start: a player has not pressed Ready yet. */
   PLAYERS_NOT_READY: 'PLAYERS_NOT_READY',
+  /** 413: the upload is bigger than allowed (avatars: 2 MB). */
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  /** 415: the upload is not a format the API accepts (avatars: JPEG, PNG, WebP or GIF). */
+  UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

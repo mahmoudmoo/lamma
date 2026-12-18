@@ -171,11 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOut => 'Sign out';
 
   @override
-  String profileSignedInAs(String name) {
-    return 'Signed in as $name';
-  }
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -347,6 +342,83 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String profileUsername(String username) {
+    return '@$username';
+  }
+
+  @override
+  String get profileChangePhoto => 'Change photo';
+
+  @override
+  String get profilePhotoCamera => 'Take a photo';
+
+  @override
+  String get profilePhotoGallery => 'Choose from your photos';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoPreviewTitle => 'Your new photo';
+
+  @override
+  String get profilePhotoPreviewNote => 'Your friends see the square in the middle.';
+
+  @override
+  String get profilePhotoUse => 'Use this photo';
+
+  @override
+  String profilePhotoUploading(int percent) {
+    return 'Uploading $percent%';
+  }
+
+  @override
+  String get profilePhotoTooLarge => 'This photo is bigger than 2 MB. Pick a smaller one.';
+
+  @override
+  String get profilePhotoUnsupported =>
+      'This file isn\'t a photo we can use. Pick a JPEG, PNG, WebP or GIF.';
+
+  @override
+  String get profilePhotoRateLimited => 'You changed your photo many times. Try again in a minute.';
+
+  @override
+  String get profilePhotoUpdated => 'Photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Photo removed';
+
+  @override
+  String get profileEditName => 'Edit name';
+
+  @override
+  String get profileNameSaved => 'Name saved';
+
+  @override
+  String get profileUsernameRow => 'Username';
+
+  @override
+  String get profileUsernameChange => 'Change';
+
+  @override
+  String get profileUsernameTitle => 'Change your username';
+
+  @override
+  String get profileUsernameNote => 'You can change it once every 30 days.';
+
+  @override
+  String get profileUsernameSaved => 'Username changed';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileLanguageValue => 'العربية · English';
 
   @override
   String lobbyTitle(String name) {

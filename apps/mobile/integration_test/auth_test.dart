@@ -60,7 +60,7 @@ void main() {
         // Sign out from the profile tab.
         await tester.tap(find.byKey(const Key('nav-profile')));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.profileSignedInAs(username)), findsOneWidget);
+        expect(find.byKey(const Key('profile-username')), findsOneWidget);
         await tester.tap(find.byKey(const Key('sign-out-button')));
         await pumpUntilFound(tester, find.widgetWithText(FilledButton, l10n.authSignInAction));
 

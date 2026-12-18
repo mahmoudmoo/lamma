@@ -19,6 +19,8 @@ describe('validateEnv', () => {
       JWT_ACCESS_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_DAYS: 30,
       VOICE_PROVIDER: 'fake',
+      STORAGE_PROVIDER: 'fake',
+      AVATAR_UPLOAD_RATE_LIMIT_PER_MINUTE: 10,
       TRUST_PROXY_HOPS: 0,
       APP_VERSION: undefined,
     });
@@ -122,6 +124,17 @@ describe('validateEnv', () => {
   it('trusts one proxy hop only on Render', () => {
     expect(validateEnv({ ...minimal, RENDER: 'true' }).TRUST_PROXY_HOPS).toBe(1);
     expect(validateEnv({ ...minimal, RENDER: 'yes' }).TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('keeps avatars in memory unless Vercel Blob has its token', () => {
+    expect(validateEnv(minimal)).toMatchObject({ STORAGE_PROVIDER: 'fake' });
+    expect(() => validateEnv({ ...minimal, STORAGE_PROVIDER: 'vercel-blob' })).toThrow(
+      /BLOB_READ_WRITE_TOKEN: required when STORAGE_PROVIDER=vercel-blob/,
+    );
+    expect(
+      validateEnv({ ...minimal, STORAGE_PROVIDER: 'vercel-blob', BLOB_READ_WRITE_TOKEN: 'tok' }),
+    ).toMatchObject({ STORAGE_PROVIDER: 'vercel-blob', BLOB_READ_WRITE_TOKEN: 'tok' });
+    expect(() => validateEnv({ ...minimal, STORAGE_PROVIDER: 's3' })).toThrow(/STORAGE_PROVIDER/);
   });
 
   it('runs voice with the fake provider unless LiveKit is fully configured', () => {
