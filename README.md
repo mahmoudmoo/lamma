@@ -7,6 +7,7 @@ own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and
 
 > Status: foundation (milestone M0). Product rules: [docs/GAME_RULES.md](docs/GAME_RULES.md).
 > Engineering standards: [docs/ENGINEERING.md](docs/ENGINEERING.md).
+> CI gates and branch protection: [docs/ci.md](docs/ci.md).
 
 ## Stack
 
