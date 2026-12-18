@@ -1,7 +1,8 @@
 import { AuthController } from './auth.controller';
-import { LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
+import { GoogleSignInDto, LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
 
 import type { AuthService } from './auth.service';
+import type { GoogleAuthService } from './google-auth.service';
 
 const RESPONSE = {
   accessToken: 'access.jwt',
@@ -23,7 +24,15 @@ function setup() {
     refresh: jest.fn().mockResolvedValue(RESPONSE),
     logout: jest.fn().mockResolvedValue(undefined),
   };
-  return { auth, controller: new AuthController(auth as unknown as AuthService) };
+  const google = { signIn: jest.fn().mockResolvedValue(RESPONSE) };
+  return {
+    auth,
+    google,
+    controller: new AuthController(
+      auth as unknown as AuthService,
+      google as unknown as GoogleAuthService,
+    ),
+  };
 }
 
 describe('AuthController', () => {
@@ -44,6 +53,14 @@ describe('AuthController', () => {
 
     await expect(controller.login(credentials)).resolves.toBe(RESPONSE);
     expect(auth.login).toHaveBeenCalledWith(credentials);
+  });
+
+  it('signs in with Google using only the validated ID token', async () => {
+    const { google, controller } = setup();
+    const body = Object.assign(new GoogleSignInDto(), { idToken: 'google.id.token' });
+
+    await expect(controller.googleSignIn(body)).resolves.toBe(RESPONSE);
+    expect(google.signIn).toHaveBeenCalledWith(body);
   });
 
   it('refreshes with the token from the body', async () => {

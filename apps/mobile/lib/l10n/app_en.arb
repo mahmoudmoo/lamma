@@ -70,7 +70,7 @@
   },
   "authContinueWithGoogle": "Continue with Google",
   "@authContinueWithGoogle": {
-    "description": "Google button on the sign-in screen (disabled until LAM-48)."
+    "description": "Google button on the sign-in screen (Android; on the web Google draws its own button)."
   },
   "authOr": "or",
   "@authOr": {
@@ -233,5 +233,33 @@
         "example": "nour.s"
       }
     }
+  },
+  "authGoogleNotConfigured": "Google sign-in isn't set up in this build yet. Use your email for now.",
+  "@authGoogleNotConfigured": {
+    "description": "Under the disabled Google button when the build has no GOOGLE_WEB_CLIENT_ID."
+  },
+  "authErrorGoogleFailed": "Google sign-in didn't work. Please try again.",
+  "@authErrorGoogleFailed": {
+    "description": "Google sign-in failed on the device or the API rejected the token."
+  },
+  "authErrorGoogleEmailUnverified": "Your Google account email isn't verified yet. Verify it with Google, then try again.",
+  "@authErrorGoogleEmailUnverified": {
+    "description": "The API refused a Google account whose email Google has not verified."
+  },
+  "authErrorGoogleDisabled": "Google sign-in isn't available right now. Use your email and password.",
+  "@authErrorGoogleDisabled": {
+    "description": "The API has Google sign-in turned off (no client ids)."
+  },
+  "authErrorGoogleConflict": "This email is already linked to a different Google account. Sign in with that one, or with your password.",
+  "@authErrorGoogleConflict": {
+    "description": "The email's account is linked to another Google account."
+  },
+  "authErrorGoogleMisconfigured": "Google didn't accept sign-in from this version of the app. Use your email and password for now.",
+  "@authErrorGoogleMisconfigured": {
+    "description": "Google refused the app itself (OAuth client, signing key or consent screen mismatch); retrying won't help."
+  },
+  "authErrorGoogleInterrupted": "Google sign-in was interrupted. Please try again.",
+  "@authErrorGoogleInterrupted": {
+    "description": "Google's sign-in flow was interrupted before it finished."
   }
 }

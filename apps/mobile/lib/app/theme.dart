@@ -92,8 +92,18 @@ ThemeData buildAppTheme(Locale locale) {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(48, 52)),
         shape: controlShape,
-        backgroundColor: const WidgetStatePropertyAll(LammaColors.surface),
-        foregroundColor: const WidgetStatePropertyAll(LammaColors.ink),
+        // A disabled button must look disabled (e.g. Google sign-in without a client id): it sinks
+        // into the ground and its label fades, instead of staying identical to an enabled one.
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.disabled) ? Colors.transparent : LammaColors.surface,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.disabled)
+                  ? LammaColors.muted.withValues(alpha: 0.6)
+                  : LammaColors.ink,
+        ),
         side: const WidgetStatePropertyAll(BorderSide(color: LammaColors.line)),
       ),
     ),
