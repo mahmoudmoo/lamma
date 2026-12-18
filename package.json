@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev --filter=@lamma/api",
     "build": "turbo run build",
-    "lint": "turbo run lint && prettier --check .",
+    "lint": "turbo run lint && prettier --check . && pnpm mobile:l10n:check",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test && pnpm test:scripts",
     "test:integration": "turbo run test:integration",
@@ -21,13 +21,15 @@
     "db:down": "node scripts/not-yet.mjs db:down LAM-45",
     "db:migrate": "node scripts/not-yet.mjs db:migrate LAM-45",
     "db:seed": "node scripts/not-yet.mjs db:seed LAM-45",
-    "mobile:gen": "node scripts/not-yet.mjs mobile:gen LAM-43",
-    "mobile:analyze": "node scripts/not-yet.mjs mobile:analyze LAM-43",
-    "mobile:format": "node scripts/not-yet.mjs mobile:format LAM-43",
-    "mobile:test": "node scripts/not-yet.mjs mobile:test LAM-43",
-    "mobile:integration": "node scripts/not-yet.mjs mobile:integration LAM-43",
-    "mobile:run:web": "node scripts/not-yet.mjs mobile:run:web LAM-43",
-    "mobile:build:web": "node scripts/not-yet.mjs mobile:build:web LAM-43"
+    "mobile:gen": "node scripts/mobile.mjs gen",
+    "mobile:analyze": "node scripts/mobile.mjs analyze",
+    "mobile:format": "node scripts/mobile.mjs format",
+    "mobile:test": "node scripts/mobile.mjs test",
+    "mobile:l10n:check": "node scripts/check-arb-parity.mjs",
+    "mobile:integration": "node scripts/not-yet.mjs mobile:integration LAM-49",
+    "mobile:run:web": "node scripts/mobile.mjs run:web",
+    "mobile:build:web": "node scripts/mobile.mjs build:web",
+    "mobile:build:apk": "node scripts/mobile.mjs build:apk"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
