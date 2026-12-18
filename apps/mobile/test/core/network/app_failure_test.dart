@@ -10,6 +10,11 @@ void main() {
       'FORBIDDEN': AppErrorCode.forbidden,
       'NOT_FOUND': AppErrorCode.notFound,
       'CONFLICT': AppErrorCode.conflict,
+      'EMAIL_TAKEN': AppErrorCode.emailTaken,
+      'INVALID_CREDENTIALS': AppErrorCode.invalidCredentials,
+      'SESSION_EXPIRED': AppErrorCode.sessionExpired,
+      'USERNAME_TAKEN': AppErrorCode.usernameTaken,
+      'USERNAME_COOLDOWN': AppErrorCode.usernameCooldown,
       'RATE_LIMITED': AppErrorCode.rateLimited,
       'INTERNAL_ERROR': AppErrorCode.internalError,
     };

@@ -3,6 +3,27 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 
+/// Logo typeface (bundled, SIL OFL): the wordmark only, never body text.
+const lalezarFamily = 'Lalezar';
+
+/// The big "لمّة" / "Lamma" wordmark under the logo.
+class BrandWordmark extends StatelessWidget {
+  const BrandWordmark(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(
+      fontFamily: lalezarFamily,
+      fontSize: 64,
+      height: 1.1,
+      color: LammaColors.felt,
+    ),
+  );
+}
+
 /// The fanned-cards logo from the prototype's sign-in screen (`docs/design/prototype/Main.dc.html`):
 /// A♠ and K♥ face cards and a felt-green card carrying the wordmark.
 ///
@@ -32,13 +53,16 @@ class BrandMark extends StatelessWidget {
                 angle: 16,
                 color: LammaColors.felt,
                 child: Center(
-                  child: Text(
-                    wordmark,
-                    style: const TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 24,
-                      color: LammaColors.gold,
+                  // "Lamma" in English is wider than the Arabic wordmark: shrink instead of wrapping.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      wordmark,
+                      style: const TextStyle(
+                        fontFamily: lalezarFamily,
+                        fontSize: 26,
+                        color: LammaColors.gold,
+                      ),
                     ),
                   ),
                 ),

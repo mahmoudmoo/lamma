@@ -30,6 +30,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^3.1.0
+  integration_test:
+    sdk: flutter
   json_serializable: ^6.9.5
   mocktail: ^1.0.5
   riverpod_generator: ^2.6.5
@@ -41,7 +43,7 @@ flutter:
   # so a fresh `flutter pub get` never rewrites it outside the checked 100-column format.
 
   # Bundled (not fetched at runtime): the app must render offline and must not leak requests to
-  # a font CDN. Both families are SIL Open Font License 1.1 (see assets/fonts/OFL-*.txt).
+  # a font CDN. All families are SIL Open Font License 1.1 (see assets/fonts/OFL-*.txt).
   fonts:
     - family: Inter
       fonts:
@@ -53,6 +55,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+    # Lalezar: the logo wordmark only (prototype), never body text.
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar-Regular.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf

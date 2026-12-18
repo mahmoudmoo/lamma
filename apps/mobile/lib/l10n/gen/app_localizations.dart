@@ -176,6 +176,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Match {id}'**
   String screenMatch(String id);
+
+  /// Google button on the sign-in screen (disabled until LAM-48).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authContinueWithGoogle;
+
+  /// Divider between the Google button and the email form.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOr;
+
+  /// Label of the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// Placeholder of the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get authEmailHint;
+
+  /// Label of the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// Placeholder of the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordHint;
+
+  /// Screen-reader label of the show-password toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// Screen-reader label of the hide-password toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// Submit button in sign-in mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInAction;
+
+  /// Submit button in sign-up mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSignUpAction;
+
+  /// Text before the link that switches to sign-up.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account? '**
+  String get authNoAccount;
+
+  /// Link that switches the form to sign-up.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one'**
+  String get authCreateAccountLink;
+
+  /// Text before the link that switches to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? '**
+  String get authHaveAccount;
+
+  /// Link that switches the form to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInLink;
+
+  /// Validation error of the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get authEmailInvalid;
+
+  /// Validation error: password shorter than 8.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get authPasswordTooShort;
+
+  /// Validation error: password longer than 72.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 72 characters'**
+  String get authPasswordTooLong;
+
+  /// Server error on sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get authErrorInvalidCredentials;
+
+  /// Server error on sign-up.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already an account with this email'**
+  String get authErrorEmailTaken;
+
+  /// Server error: rate limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a minute.'**
+  String get authErrorRateLimited;
+
+  /// Generic network failure message.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get errorNetwork;
+
+  /// Generic failure message.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// Progress label on the onboarding screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 of 3'**
+  String get onboardingStep;
+
+  /// Headline of the onboarding screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your name on Lamma'**
+  String get onboardingTitle;
+
+  /// Explains why the username matters.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends will search for this name to add you and invite you to rooms.'**
+  String get onboardingSubtitle;
+
+  /// Label of the username field.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usernameLabel;
+
+  /// Shown while the availability check runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get usernameChecking;
+
+  /// Availability result: free.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is available'**
+  String get usernameAvailable;
+
+  /// Availability result: taken.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone already has this name'**
+  String get usernameTaken;
+
+  /// Availability result: reserved.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is reserved'**
+  String get usernameReserved;
+
+  /// Availability result: not a valid username.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–20 letters, digits, _ or .'**
+  String get usernameInvalid;
+
+  /// The availability check failed (network).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the name. Try again.'**
+  String get usernameCheckFailed;
+
+  /// Server error: username change cooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your username recently. You can change it again later.'**
+  String get usernameCooldown;
+
+  /// Label before the suggested usernames.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions:'**
+  String get usernameSuggestions;
+
+  /// Label of the display-name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name shown at the table'**
+  String get displayNameLabel;
+
+  /// Validation error: empty display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get displayNameRequired;
+
+  /// Rules note under the onboarding form.
+  ///
+  /// In en, this message translates to:
+  /// **'3–20 characters: lowercase English letters, digits, _ and . — you can change it once every 30 days.'**
+  String get usernameRules;
+
+  /// Submit button of the onboarding screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// Sign-out button on the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get profileSignOut;
+
+  /// Who is signed in, on the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String profileSignedInAs(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
