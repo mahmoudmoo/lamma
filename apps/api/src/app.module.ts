@@ -18,6 +18,7 @@ import { HealthModule } from './health/health.module';
 import { HistoryModule } from './history/history.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { UsersModule } from './users/users.module';
+import { VoiceModule } from './voice/voice.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { UsersModule } from './users/users.module';
     HistoryModule,
     RoomsModule,
     ChatModule,
+    VoiceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },

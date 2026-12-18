@@ -2,6 +2,7 @@ import { RoomServerEvent, type LobbyState, type RoomInvite } from '@lamma/shared
 
 import { RoomsEvents, roomChannel, userChannel } from './rooms.events';
 
+import type { VoiceService } from '../voice/voice.service';
 import type { Namespace, Socket } from 'socket.io';
 
 function fakeServer() {
@@ -25,6 +26,10 @@ function fakeServer() {
 const STATE = { id: 'r1' } as LobbyState;
 const INVITE = { roomId: 'r1' } as RoomInvite;
 
+function voice() {
+  return { drop: jest.fn() } as unknown as VoiceService & { drop: jest.Mock };
+}
+
 describe('RoomsEvents', () => {
   it('names one channel per room and one per player', () => {
     expect(roomChannel('r1')).toBe('room:r1');
@@ -32,7 +37,7 @@ describe('RoomsEvents', () => {
   });
 
   it('sends nothing before the gateway has attached its namespace', () => {
-    const events = new RoomsEvents();
+    const events = new RoomsEvents(voice());
     expect(() => {
       events.state(STATE);
       events.invite('u1', INVITE);
@@ -44,7 +49,8 @@ describe('RoomsEvents', () => {
   });
 
   it('sends each event only to its channel', () => {
-    const events = new RoomsEvents();
+    const calls = voice();
+    const events = new RoomsEvents(calls);
     const { server, emitted, left } = fakeServer();
     events.attach(server);
 
@@ -73,12 +79,17 @@ describe('RoomsEvents', () => {
       { channel: 'user:u4', leaves: 'room:r1' },
       { channel: 'room:r1', leaves: 'room:r1' },
     ]);
+    // ...and leaves its voice call.
+    expect(calls.drop.mock.calls).toEqual([
+      ['u3', 'r1'],
+      ['u4', 'r1'],
+    ]);
   });
 
   it('subscribes a socket to a room channel', async () => {
     const socket = { join: jest.fn().mockResolvedValue(undefined) };
 
-    await new RoomsEvents().subscribe(socket as unknown as Socket, 'r1');
+    await new RoomsEvents(voice()).subscribe(socket as unknown as Socket, 'r1');
 
     expect(socket.join).toHaveBeenCalledWith('room:r1');
   });

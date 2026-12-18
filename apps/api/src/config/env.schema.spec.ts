@@ -18,6 +18,7 @@ describe('validateEnv', () => {
       JWT_SECRET,
       JWT_ACCESS_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_DAYS: 30,
+      VOICE_PROVIDER: 'fake',
       TRUST_PROXY_HOPS: 0,
       APP_VERSION: undefined,
     });
@@ -121,5 +122,31 @@ describe('validateEnv', () => {
   it('trusts one proxy hop only on Render', () => {
     expect(validateEnv({ ...minimal, RENDER: 'true' }).TRUST_PROXY_HOPS).toBe(1);
     expect(validateEnv({ ...minimal, RENDER: 'yes' }).TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('runs voice with the fake provider unless LiveKit is fully configured', () => {
+    expect(validateEnv(minimal)).toMatchObject({ VOICE_PROVIDER: 'fake' });
+    expect(() => validateEnv({ ...minimal, VOICE_PROVIDER: 'livekit' })).toThrow(
+      /LIVEKIT_URL: required[\s\S]*LIVEKIT_API_KEY: required[\s\S]*LIVEKIT_API_SECRET: required/,
+    );
+    const secret = 's'.repeat(32);
+    expect(
+      validateEnv({
+        ...minimal,
+        VOICE_PROVIDER: 'livekit',
+        LIVEKIT_URL: 'wss://lamma.livekit.cloud',
+        LIVEKIT_API_KEY: 'APIkey',
+        LIVEKIT_API_SECRET: secret,
+      }),
+    ).toMatchObject({ VOICE_PROVIDER: 'livekit', LIVEKIT_API_KEY: 'APIkey' });
+    expect(() => validateEnv({ ...minimal, LIVEKIT_URL: 'https://lamma.livekit.cloud' })).toThrow(
+      /LIVEKIT_URL/,
+    );
+    expect(() => validateEnv({ ...minimal, LIVEKIT_API_SECRET: 'short-secret' })).toThrow(
+      /LIVEKIT_API_SECRET: must be at least 32 characters/,
+    );
+    expect(() => validateEnv({ ...minimal, LIVEKIT_API_SECRET: 'short-secret' })).not.toThrow(
+      /short-secret/,
+    );
   });
 });
