@@ -38,20 +38,20 @@ export interface Relations {
   requestReceived: Set<string>;
 }
 
-const PUBLIC_USER_SELECT = {
+export const PUBLIC_USER_SELECT = {
   id: true,
   username: true,
   displayName: true,
   avatarUrl: true,
 } satisfies Prisma.UserSelect;
 
-type SelectedUser = Prisma.UserGetPayload<{ select: typeof PUBLIC_USER_SELECT }>;
+export type SelectedUser = Prisma.UserGetPayload<{ select: typeof PUBLIC_USER_SELECT }>;
 
 /**
  * Narrows a selected user to a public one. Every query here filters out players without a
  * username, so this only fails if that filter is ever lost.
  */
-function toPublicUser(user: SelectedUser): PublicUserRecord {
+export function toPublicUser(user: SelectedUser): PublicUserRecord {
   if (user.username === null) {
     throw new Error(`User ${user.id} has no username`);
   }

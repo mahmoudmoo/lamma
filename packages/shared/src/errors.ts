@@ -29,6 +29,20 @@ export const ErrorCode = {
   REQUEST_EXISTS: 'REQUEST_EXISTS',
   /** 409 on `POST /friend-requests`: too many pending outgoing requests; cancel some first. */
   TOO_MANY_PENDING_REQUESTS: 'TOO_MANY_PENDING_REQUESTS',
+  /** 409: the player already sits in another open room (lobby or match). Leave it first. */
+  ALREADY_IN_ROOM: 'ALREADY_IN_ROOM',
+  /** 409 on join: every seat holds a player. */
+  ROOM_FULL: 'ROOM_FULL',
+  /** 409: the room's match already started (or the room closed); the lobby can't change. */
+  ROOM_STARTED: 'ROOM_STARTED',
+  /** 403: only the room's host may do this. */
+  NOT_HOST: 'NOT_HOST',
+  /** 409 on sit / add bot: the seat is not empty. */
+  SEAT_TAKEN: 'SEAT_TAKEN',
+  /** 403 on invite: you can only invite your friends. */
+  NOT_FRIENDS: 'NOT_FRIENDS',
+  /** 409 on start: a player has not pressed Ready yet. */
+  PLAYERS_NOT_READY: 'PLAYERS_NOT_READY',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

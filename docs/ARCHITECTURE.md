@@ -23,6 +23,9 @@ erDiagram
     User ||--o{ ChatMessage : "writes"
     User |o--o{ Sticker : "owns (custom)"
     Room ||--|{ RoomSeat : "has 4 seats"
+    Room ||--o{ RoomInvite : "invites to"
+    User ||--o{ RoomInvite : "invites (fromId)"
+    User ||--o{ RoomInvite : "is invited (toId)"
     Room ||--o{ Match : "plays"
     Room ||--o{ ChatMessage : "contains"
     Room |o--o{ Sticker : "shares (group)"
@@ -79,6 +82,13 @@ erDiagram
         boolean isBot
         enum botLevel "nullable"
         boolean ready
+    }
+    RoomInvite {
+        uuid id PK
+        uuid roomId FK "UK with toId"
+        uuid fromId FK
+        uuid toId FK
+        timestamptz createdAt
     }
     Match {
         uuid id PK
@@ -140,6 +150,7 @@ integration test in `apps/api/test/database/constraints.int-spec.ts`.
 | One friend request per sender and receiver, none to self   | unique `(fromId, toId)` + `CHECK fromId <> toId`                                        |
 | Four seats; one occupant per seat; one seat per user/room  | `CHECK seat BETWEEN 0 AND 3`, unique `(roomId, seat)`, unique `(roomId, userId)`        |
 | A seat is empty, a human or a bot (never both)             | `RoomSeat_occupant_check`                                                               |
+| One pending invitation per room and player                 | unique `(roomId, toId)`; a new invite refreshes the row                                 |
 | One live snapshot per match; stale writes are detected     | unique `matchId`; `GameSnapshotRepository.save` updates only `WHERE version = expected` |
 | A sticker comes from a built-in pack or a user, never both | `CHECK (packId IS NULL) <> (ownerId IS NULL)`                                           |
 
@@ -199,3 +210,105 @@ player always comes from the access token; ids in paths and bodies only name the
 - Socket events, delivered to the player's `user:<id>` room once LAM-52 wires presence (logged only
   until then): `friend:request` (payload: the request, direction `INCOMING`) to the receiver, and
   `friend:accepted` (payload: the friend who accepted) to the original sender.
+
+## Rooms and lobby (LAM-58)
+
+A host opens a room, invites friends or shares its code, everyone takes a seat, empty seats get
+bots, and the host starts the match. A player sits in at most one open room (lobby or match). The
+lobby lives in Postgres (`Room` + its four `RoomSeat` rows + `RoomInvite`), so a restart loses
+nothing. Contract: `packages/shared/src/rooms.ts`.
+
+| Method | Path          | Body       | Result                                                                                                                                  |
+| ------ | ------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/rooms`      |            | 201 `{ id, code }`, host ready in seat 0 · 403 no username yet · 409 `ALREADY_IN_ROOM`                                                  |
+| GET    | `/rooms/:id`  |            | 200 lobby state · 404 for anyone not seated (room ids can't be probed)                                                                  |
+| POST   | `/rooms/join` | `{ code }` | 200 lobby state, first empty seat else a bot's · 404 unknown code or closed room · 409 `ROOM_FULL` / `ROOM_STARTED` / `ALREADY_IN_ROOM` |
+| GET    | `/invites`    |            | 200 `{ roomId, from, createdAt }` to lobbies that still take players, newest first                                                      |
+
+Codes are 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O, 1/I/L), drawn with
+`crypto.randomInt`, and typed case-insensitively.
+
+### Socket namespace `/rooms`
+
+The handshake checks the access token (LammaIoAdapter) and `WsAuthGuard` re-checks it on every
+event. Every client event is Zod-validated and answered with an ack
+`{ ok: true, state? } | { ok: false, error: { code, message } }`; a failure reaches only the caller.
+
+| Client → server       | Payload              | Who                                                                     |
+| --------------------- | -------------------- | ----------------------------------------------------------------------- |
+| `room:join`           | `{ roomId }`         | a member: subscribes this connection to the room and returns its lobby  |
+| `room:invite`         | `{ userIds[] }`      | any member, friends only (403 `NOT_FRIENDS`, nobody invited), max 10    |
+| `room:invite:respond` | `{ roomId, accept }` | the invitee: accepting seats them like a code would and subscribes them |
+| `room:sit`            | `{ seat }`           | a member, to an empty seat (409 `SEAT_TAKEN`)                           |
+| `room:addBot`         | `{ seat, level? }`   | host, empty seat, `EASY` or `NORMAL` (default)                          |
+| `room:removeBot`      | `{ seat }`           | host                                                                    |
+| `room:kick`           | `{ userId }`         | host, lobby only                                                        |
+| `room:ready`          | `{ ready }`          | a member                                                                |
+| `room:leave`          |                      | a member, lobby or match                                                |
+| `room:start`          |                      | host, once every other player is ready (409 `PLAYERS_NOT_READY`)        |
+
+| Server → client   | To                 | Payload                       |
+| ----------------- | ------------------ | ----------------------------- |
+| `room:state`      | the room's members | the full lobby view           |
+| `invite:received` | the invitee        | `{ roomId, from, createdAt }` |
+| `room:kicked`     | the kicked player  | `{ roomId }`                  |
+| `room:closed`     | the room's members | `{ roomId }`                  |
+| `match:starting`  | the room's members | `{ roomId, matchId }`         |
+
+Lobby events (`room:sit` … `room:start`, `room:invite`) act on the caller's own open room, so their
+payloads carry no room id. Every connection joins its player's `user:<id>` channel on connect; it
+joins `room:<id>` only after `room:join` passed the member check, and leaves it when the player
+leaves or is kicked. So only members ever hear a room's events.
+
+### Rules
+
+- Join takes the first empty seat, else replaces a bot; the joiner starts not ready. The host is
+  always ready.
+- Start fills empty seats with `NORMAL` bots, opens a `Match`, sets the room `PLAYING`, drops open
+  invitations, then sends `room:state` followed by `match:starting`. Handing the table to the match
+  engine is LAM-59.
+- Leave in the lobby empties the seat; during a match a `NORMAL` bot takes the seat over. A leaving
+  host passes the room to the player in the lowest seat (made ready in the lobby). When the last
+  player leaves, the room is `CLOSED` and its members, the leaver included, hear `room:closed`.
+- Every change runs in one transaction behind Postgres advisory locks: the player's lock first when
+  they create or join (one open room each), then the room's lock. Nothing takes a player lock after
+  a room lock, so the order can't deadlock. Events go out only after the commit.
+- Presence switches to `IN_ROOM` once the presence gateway exists (LAM-52).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as Host app
+    participant G as Guest app
+    participant API as REST
+    participant WS as /rooms gateway
+    participant DB as Postgres
+
+    H->>API: POST /rooms
+    API->>DB: lock player, create Room + 4 seats
+    API-->>H: 201 { id, code }
+    H->>WS: room:join { roomId }
+    WS->>DB: member check
+    WS-->>H: ack { ok, state }
+
+    H->>WS: room:invite { userIds: [guest] }
+    WS->>DB: friends check, upsert RoomInvite
+    WS-->>H: ack { ok }
+    WS-->>G: invite:received { roomId, from }
+
+    G->>WS: room:invite:respond { roomId, accept: true }
+    WS->>DB: lock player, lock room, seat guest, drop invite
+    WS-->>G: ack { ok, state }
+    WS-->>H: room:state
+    WS-->>G: room:state
+
+    G->>WS: room:ready { ready: true }
+    WS-->>H: room:state
+    WS-->>G: room:state
+
+    H->>WS: room:start
+    WS->>DB: lock room, check ready, fill bots, create Match, PLAYING
+    WS-->>H: ack { ok, state }
+    WS-->>H: room:state, then match:starting { matchId }
+    WS-->>G: room:state, then match:starting { matchId }
+```
