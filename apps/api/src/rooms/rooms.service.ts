@@ -10,19 +10,20 @@ import {
 } from '@nestjs/common';
 
 import {
-  DEFAULT_ROOM_RULES,
   ErrorCode,
   REMATCH_SECONDS,
   type BotLevel,
   type CreateRoomResult,
   type LobbyState,
   type RoomInvite,
+  type RoomRules,
 } from '@lamma/shared';
 
 import { FriendsRepository, type PublicUserRecord } from '../friends/friends.repository';
 import { RoomStatus } from '../generated/prisma/client';
 import { MatchService } from '../match/match.service';
 import { PresenceService } from '../presence/presence.service';
+import { RulesService } from '../rules/rules.service';
 import { isEmptySeat, toLobbyState } from './lobby-state';
 import { RoomCodeGenerator } from './room-code';
 import { RoomsEvents } from './rooms.events';
@@ -114,6 +115,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
     private readonly codes: RoomCodeGenerator,
     private readonly presence: PresenceService,
     private readonly matches: MatchService,
+    private readonly rules: RulesService,
   ) {}
 
   /** GAME_RULES §7 — when a match ends its room is a lobby again; its members see it at once. */
@@ -139,20 +141,22 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Opens a lobby with the caller as host in seat 0.
+   * Opens a lobby with the caller as host in seat 0, playing the host's default house rules
+   * (LAM-68), else the standard rules.
    *
    * @throws ForbiddenException before the caller has picked a username.
    * @throws ConflictException `ALREADY_IN_ROOM` when they already sit in an open room.
    */
   async create(userId: string): Promise<CreateRoomResult> {
     await this.requirePlayer(userId);
+    const { ruleConfig } = await this.rules.defaultFor(userId);
     const created = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
       if ((await tx.openRoomIdOf(userId)) !== null) {
         throw alreadyInRoom();
       }
       const code = await this.unusedCode(tx);
-      const id = await tx.createRoom(userId, code, { ...DEFAULT_ROOM_RULES });
+      const id = await tx.createRoom(userId, code, { ...ruleConfig });
       return { id, code };
     });
     this.presenceChanged([userId]);
@@ -326,6 +330,20 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
         this.events.kicked(targetId, room.id);
         this.presenceChanged([targetId]);
       };
+    });
+  }
+
+  /**
+   * Host only, lobby only (LAM-68): the house rules of the next match, already validated. Every
+   * other player's Ready is cleared, so nobody starts a match under rules they haven't seen. A match
+   * under way keeps the rules it started with (they live in its snapshot).
+   */
+  setRules(userId: string, rules: RoomRules): Promise<LobbyState> {
+    return this.changeMyLobby(userId, async (tx, room) => {
+      requireHost(room, userId);
+      await tx.setRules(room.id, { ...rules });
+      await tx.clearReady(room.id, room.hostId);
+      return undefined;
     });
   }
 

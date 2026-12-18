@@ -9,6 +9,7 @@ import { RoomsService } from './rooms.service';
 import type { FriendsRepository, PublicUserRecord } from '../friends/friends.repository';
 import type { MatchService } from '../match/match.service';
 import type { PresenceService } from '../presence/presence.service';
+import type { RulesService } from '../rules/rules.service';
 import type { RoomsEvents } from './rooms.events';
 import type {
   MatchSeatPlayer,
@@ -168,6 +169,16 @@ class FakeDb {
         this.room(roomId).rematchUntil = until;
         return Promise.resolve();
       },
+      setRules: (roomId: string, rules: unknown) => {
+        this.room(roomId).ruleConfig = rules;
+        return Promise.resolve();
+      },
+      clearReady: (roomId: string, hostId: string) => {
+        for (const seat of this.room(roomId).seats) {
+          if (seat.userId !== hostId) seat.ready = false;
+        }
+        return Promise.resolve();
+      },
       upsertInvite: (roomId: string, fromId: string, toId: string) => {
         this.invites.set(`${roomId}:${toId}`, fromId);
         return Promise.resolve(NOW);
@@ -229,6 +240,9 @@ function setup(codes: string[] = ['NEWONE']) {
       ended.push(listener);
     }),
   };
+  const rules = {
+    defaultFor: jest.fn().mockResolvedValue({ ruleConfig: DEFAULT_ROOM_RULES, custom: false }),
+  };
   const queue = [...codes];
   const generator = new RoomCodeGenerator();
   jest.spyOn(generator, 'next').mockImplementation(() => queue.shift() ?? 'LASTONE');
@@ -239,9 +253,10 @@ function setup(codes: string[] = ['NEWONE']) {
     generator,
     presence as unknown as PresenceService,
     matches as unknown as MatchService,
+    rules as unknown as RulesService,
   );
   void service.onModuleInit();
-  return { db, repository, friends, events, generator, presence, matches, ended, service };
+  return { db, repository, friends, events, generator, presence, matches, ended, rules, service };
 }
 
 async function rejection(promise: Promise<unknown>): Promise<{ status: number; code: string }> {
@@ -270,6 +285,17 @@ describe('RoomsService', () => {
 
       expect(db.locks).toEqual([`player:${HOST}`]);
       expect(db.room('room-1').ruleConfig).toEqual(DEFAULT_ROOM_RULES);
+    });
+
+    it("starts with the host's saved default rules (LAM-68)", async () => {
+      const { db, rules, service } = setup();
+      const mine = { ...DEFAULT_ROOM_RULES, rounds: 9, riskRule: false };
+      rules.defaultFor.mockResolvedValueOnce({ ruleConfig: mine, custom: true });
+
+      await service.create(HOST);
+
+      expect(rules.defaultFor).toHaveBeenCalledWith(HOST);
+      expect(db.room('room-1').ruleConfig).toEqual(mine);
     });
 
     it('skips codes that are taken', async () => {
@@ -588,6 +614,48 @@ describe('RoomsService', () => {
       db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
 
       await expect(rejection(service.kick(by, target))).resolves.toEqual({ status, code });
+    });
+  });
+
+  describe('house rules (LAM-68)', () => {
+    const NINE = { ...DEFAULT_ROOM_RULES, rounds: 9, minCall: 5 };
+
+    it('lets the host change them, clears every other Ready and tells the room', async () => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR, true), bot(), human(SAM, true)]);
+
+      const state = await service.setRules(HOST, NINE);
+
+      expect(state.rules).toEqual(NINE);
+      expect(db.room(ROOM).ruleConfig).toEqual(NINE);
+      expect(state.seats.map((seat) => (seat.kind === 'HUMAN' ? seat.ready : null))).toEqual([
+        true,
+        false,
+        null,
+        false,
+      ]);
+      expect(events.state).toHaveBeenCalledWith(state);
+    });
+
+    it('403 NOT_HOST for anyone else', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR, true), EMPTY, EMPTY]);
+
+      await expect(rejection(service.setRules(NOUR, NINE))).resolves.toEqual({
+        status: 403,
+        code: 'NOT_HOST',
+      });
+      expect(db.room(ROOM).ruleConfig).toEqual(DEFAULT_ROOM_RULES);
+    });
+
+    it('409 ROOM_STARTED once the match is under way', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), bot(), bot(), bot()], { status: RoomStatus.PLAYING });
+
+      await expect(rejection(service.setRules(HOST, NINE))).resolves.toEqual({
+        status: 409,
+        code: 'ROOM_STARTED',
+      });
     });
   });
 

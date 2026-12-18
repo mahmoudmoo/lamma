@@ -42,6 +42,7 @@ erDiagram
         citext username UK "case-insensitive"
         text displayName
         text avatarUrl "nullable"
+        jsonb defaultRuleConfig "nullable: house rules for new rooms"
         timestamptz createdAt
     }
     AuthIdentity {
@@ -258,6 +259,7 @@ event. Every client event is Zod-validated and answered with an ack
 | `room:leave`          |                      | a member, lobby or match                                                |
 | `room:start`          |                      | host, once every other player is ready (409 `PLAYERS_NOT_READY`)        |
 | `room:rematch`        |                      | host, after a finished match: same table again (see Rematch below)      |
+| `room:setRules`       | `{ ruleConfig }`     | host, lobby only: the room's house rules (see House rules below)        |
 
 | Server → client   | To                 | Payload                       |
 | ----------------- | ------------------ | ----------------------------- |
@@ -268,7 +270,7 @@ event. Every client event is Zod-validated and answered with an ack
 | `room:closed`     | the room's members | `{ roomId }`                  |
 | `match:starting`  | the room's members | `{ roomId, matchId }`         |
 
-Lobby events (`room:sit` … `room:start`, `room:invite`) act on the caller's own open room, so their
+Lobby events (`room:sit` … `room:start`, `room:setRules`, `room:invite`) act on the caller's own open room, so their
 payloads carry no room id. Every connection joins its player's `user:<id>` channel on connect; it
 joins `room:<id>` only after `room:join` passed the member check, and leaves it when the player
 leaves or is kicked. So only members ever hear a room's events.
@@ -449,3 +451,34 @@ Both routes need the access token.
   `verifyDeck` on every deal; plus the call, estimates, tricks and scores.
 - Membership comes from `MatchPlayer`, not from the room's current seats, so a player who left or
   was replaced still sees the matches they played.
+
+## House rules (LAM-68)
+
+Contract: `packages/shared/src/rules.ts` (`RoomRulesSchema`, `DEFAULT_ROOM_RULES`) and
+`room:setRules` in `packages/shared/src/rooms.ts`. The rule numbers are in
+[GAME_RULES.md](GAME_RULES.md); every ⚙️ there is a room setting.
+
+- A room's rules are its `ruleConfig`: rounds (1–30), the lowest call (3–6), whether dash calls are
+  on and how many a round allows (1–3, so someone is always left to call), the turn time (15, 30, 45
+  or 60 s), what an all-pass deal does, the risk rule (§4.4) and the scoring numbers. Rows saved
+  before LAM-68 have only the first five; the rest default to the standard rules when read.
+- The host sends `room:setRules` with the whole set (400 `VALIDATION_ERROR` outside the bounds,
+  403 `NOT_HOST`, 409 `ROOM_STARTED` once a match runs). Every other player's Ready is cleared, so
+  nobody starts on rules they didn't see, and the room hears the new `room:state`.
+- A match copies the rules into its engine config at start, and the `GameSnapshot` keeps them. A
+  change in the room between matches applies to the next one only, and a restart resumes a match
+  with the rules it began with.
+
+### Default rules
+
+Each player can keep their own rules; a room they open starts with them.
+
+| Route                      | Answer                                                                |
+| -------------------------- | --------------------------------------------------------------------- |
+| `GET /rules/standard`      | the standard rules                                                    |
+| `GET /me/default-rules`    | `{ ruleConfig, custom }`: the caller's default, or the standard rules |
+| `PUT /me/default-rules`    | saves `{ ruleConfig }` (400 `VALIDATION_ERROR` outside the bounds)    |
+| `DELETE /me/default-rules` | goes back to the standard rules                                       |
+
+They live in `User.defaultRuleConfig` (`null` means standard). A stored default that no longer
+passes the schema is logged and treated as standard.

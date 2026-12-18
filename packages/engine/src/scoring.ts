@@ -97,8 +97,8 @@ function roleOf(result: RoundResult, seat: Seat): ScoreRole {
  * - Everyone else scores exact (`+ (base + e)`) or missed (`− |t − e|`), plus the Caller row for the
  *   Caller and the With row for a With.
  * - A big call multiplies the Caller's exact/missed row and Caller row.
- * - `exact` balance (total 13 — only possible when nobody estimates, e.g. three Dash Calls) is scored
- *   as Under: the total is not over 13. With nobody estimating there is no Dash to score anyway.
+ * - `exact` balance (total 13: when nobody estimates, e.g. three Dash Calls, or in a room that turned
+ *   the risk rule off) is scored as Under: the total is not over 13, so a Dash scores the Under row.
  * - Only winner / only loser count all four seats, Dash and Dash Call included.
  */
 export function scoreRound(result: RoundResult, config: RuleConfig): PerSeat<SeatScore> {

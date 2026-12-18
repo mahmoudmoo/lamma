@@ -408,10 +408,11 @@ function estimateSum(state: PublicRoundState): number {
 
 /**
  * GAME_RULES §4.4 — the risk rule: the last player to estimate may not bring the total to 13.
- * Returns the forbidden number for the seat about to estimate, or null when none is forbidden.
+ * Returns the forbidden number for the seat about to estimate, or null when none is forbidden
+ * (also when the room turned the rule off).
  */
 function forbiddenEstimate(state: PublicRoundState): number | null {
-  if (pendingEstimators(state).length !== 1) return null;
+  if (!state.config.riskRule || pendingEstimators(state).length !== 1) return null;
   return TRICKS_PER_ROUND - estimateSum(state);
 }
 

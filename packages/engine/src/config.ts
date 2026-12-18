@@ -4,7 +4,8 @@ import { EngineError } from './errors';
  * Every ⚙️ house-rule value of GAME_RULES in one object, so a house rule changes in one place.
  *
  * The defaults are the house rules **confirmed by the product owner in LAM-53** (GAME_RULES, status
- * CONFIRMED, 2026-12-18). A host will be able to change them per room later (LAM-68).
+ * CONFIRMED, 2026-12-18). A host can change them per room (LAM-68); a match keeps the rules it
+ * started with in its snapshot.
  * LAM-54 only consumes the table/deal part (§1–§2); the call, estimation, play and scoring phases
  * read the rest in LAM-55+.
  */
@@ -21,6 +22,8 @@ export interface RuleConfig {
   readonly maxDashCallsPerRound: number;
   /** §3.6 — what happens when all four pass. */
   readonly allPass: 'redeal' | 'dealerMustCall';
+  /** §4.4 — whether the last estimate may not bring the total to 13 (the risk rule). */
+  readonly riskRule: boolean;
   /** §5.4 — turn timer in milliseconds before the seat's bot plays. */
   readonly turnTimeoutMs: number;
   /** §6 — scoring table. */
@@ -63,6 +66,7 @@ export const DEFAULT_RULE_CONFIG: RuleConfig = Object.freeze({
   dashCallEnabled: true,
   maxDashCallsPerRound: 2,
   allPass: 'redeal',
+  riskRule: true,
   turnTimeoutMs: 30_000,
   scoring: Object.freeze({
     exactBase: 10,
