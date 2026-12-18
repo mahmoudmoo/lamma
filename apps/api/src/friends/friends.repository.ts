@@ -180,7 +180,7 @@ export class FriendsRepository {
       FROM "User"
       WHERE lower("username"::text) LIKE ${pattern} ESCAPE '\\'
         AND "id" <> ${excludeUserId}::uuid
-      ORDER BY lower("username"::text)
+      ORDER BY lower("username"::text) COLLATE "C"
       LIMIT ${limit}`;
   }
 
@@ -303,6 +303,11 @@ export class FriendsRepository {
         user: toPublicUser(row.userAId === userId ? row.userB : row.userA),
         since: row.createdAt,
       }))
-      .sort((a, b) => a.user.username.localeCompare(b.user.username));
+      .sort((a, b) => byteOrder(a.user.username.toLowerCase(), b.user.username.toLowerCase()));
   }
+}
+
+/** Plain code-point order, the same as Postgres `COLLATE "C"`, so lists sort alike everywhere. */
+function byteOrder(a: string, b: string): number {
+  return Number(a > b) - Number(a < b);
 }

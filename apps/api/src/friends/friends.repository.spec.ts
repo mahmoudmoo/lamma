@@ -170,6 +170,31 @@ describe('FriendsRepository (unit)', () => {
     expect(friends.map((f) => f.user.username)).toEqual(['amy', 'zed']);
   });
 
+  it('sorts friends in plain code-point order, like the search, whatever the server locale', async () => {
+    const { prisma, repository } = setup();
+    const since = new Date();
+    const row = (id: string, name: string) => ({
+      userAId: A,
+      createdAt: since,
+      userA: pub(A, 'me'),
+      userB: pub(id, name),
+    });
+    // '.' (46) sorts before '_' (95); a tie (only possible in a broken row) keeps both.
+    prisma.friendship.findMany.mockResolvedValue([
+      row(B, 'nour_b'),
+      row(C, 'Nour.a'),
+      row('00000000-0000-4000-8000-000000000000', 'nour.a'),
+    ]);
+
+    const friends = await repository.listFriends(A);
+
+    expect(friends.map((f) => f.user.username.toLowerCase())).toEqual([
+      'nour.a',
+      'nour.a',
+      'nour_b',
+    ]);
+  });
+
   it('reads a request by id', async () => {
     const { prisma, repository } = setup();
     prisma.friendRequest.findUnique.mockResolvedValue({ id: 'r1' });
