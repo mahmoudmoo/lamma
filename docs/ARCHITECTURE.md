@@ -29,6 +29,8 @@ erDiagram
     Room ||--o{ Match : "plays"
     Room ||--o{ ChatMessage : "contains"
     Room |o--o{ Sticker : "shares (group)"
+    Match ||--|{ MatchPlayer : "seats 4"
+    User |o--o{ MatchPlayer : "played in"
     Match ||--o{ Round : "consists of"
     Match ||--o| GameSnapshot : "live state"
     StickerPack |o--o{ Sticker : "contains (built-in)"
@@ -73,6 +75,7 @@ erDiagram
         uuid hostId FK
         enum status "LOBBY PLAYING CLOSED"
         jsonb ruleConfig
+        timestamptz rematchUntil "nullable"
     }
     RoomSeat {
         uuid id PK
@@ -96,6 +99,13 @@ erDiagram
         timestamptz startedAt
         timestamptz endedAt "nullable"
         jsonb finalScores "nullable"
+    }
+    MatchPlayer {
+        uuid id PK
+        uuid matchId FK "UK with seat"
+        smallint seat "CHECK 0-3"
+        uuid userId FK "nullable, SET NULL"
+        enum botLevel "nullable"
     }
     Round {
         uuid id PK
@@ -150,6 +160,7 @@ integration test in `apps/api/test/database/constraints.int-spec.ts`.
 | One friend request per sender and receiver, none to self   | unique `(fromId, toId)` + `CHECK fromId <> toId`                                        |
 | Four seats; one occupant per seat; one seat per user/room  | `CHECK seat BETWEEN 0 AND 3`, unique `(roomId, seat)`, unique `(roomId, userId)`        |
 | A seat is empty, a human or a bot (never both)             | `RoomSeat_occupant_check`                                                               |
+| A match's seats: 0 to 3, once each, a human or a bot       | unique `(matchId, seat)`, `CHECK seat BETWEEN 0 AND 3`, `CHECK userId or botLevel null` |
 | One pending invitation per room and player                 | unique `(roomId, toId)`; a new invite refreshes the row                                 |
 | One live snapshot per match; stale writes are detected     | unique `matchId`; `GameSnapshotRepository.save` updates only `WHERE version = expected` |
 | A sticker comes from a built-in pack or a user, never both | `CHECK (packId IS NULL) <> (ownerId IS NULL)`                                           |
@@ -246,12 +257,14 @@ event. Every client event is Zod-validated and answered with an ack
 | `room:ready`          | `{ ready }`          | a member                                                                |
 | `room:leave`          |                      | a member, lobby or match                                                |
 | `room:start`          |                      | host, once every other player is ready (409 `PLAYERS_NOT_READY`)        |
+| `room:rematch`        |                      | host, after a finished match: same table again (see Rematch below)      |
 
 | Server → client   | To                 | Payload                       |
 | ----------------- | ------------------ | ----------------------------- |
 | `room:state`      | the room's members | the full lobby view           |
 | `invite:received` | the invitee        | `{ roomId, from, createdAt }` |
 | `room:kicked`     | the kicked player  | `{ roomId }`                  |
+| `room:replaced`   | a replaced player  | `{ roomId }`                  |
 | `room:closed`     | the room's members | `{ roomId }`                  |
 | `match:starting`  | the room's members | `{ roomId, matchId }`         |
 
@@ -264,8 +277,8 @@ leaves or is kicked. So only members ever hear a room's events.
 
 - Join takes the first empty seat, else replaces a bot; the joiner starts not ready. The host is
   always ready.
-- Start fills empty seats with `NORMAL` bots, opens a `Match`, sets the room `PLAYING`, drops open
-  invitations, then sends `room:state` followed by `match:starting`, and hands the table to the
+- Start fills empty seats with `NORMAL` bots, opens a `Match` with its four `MatchPlayer` rows
+  (who sat where, kept for the history), sets the room `PLAYING`, drops open invitations, then sends `room:state` followed by `match:starting`, and hands the table to the
   match runtime (see Live match below).
 - Leave in the lobby empties the seat; during a match a `NORMAL` bot takes the seat over. A leaving
   host passes the room to the player in the lowest seat (made ready in the lobby). When the last
@@ -401,3 +414,38 @@ Zod-validated; the seat always comes from the token's player.
 - Load (not in CI): `pnpm --filter @lamma/api test:load` plays 20 bot-only matches at once against
   the test database with no bot delay and prints moves per second and move latency (p50, p95, p99).
   `LOAD_MATCHES` and `LOAD_ROUNDS` change the size.
+
+## Results, rematch and history (LAM-62)
+
+Contract: `packages/shared/src/history.ts` and `room:rematch` in `packages/shared/src/rooms.ts`.
+
+### Rematch
+
+- After a match ends the room is back in its lobby with the same seats. The host sends
+  `room:rematch` (404 `NOT_FOUND` when the room has never finished a match, 403 `NOT_HOST`).
+- If every player is already ready, the next match starts at once. Otherwise the room's
+  `rematchUntil` is set 30 s ahead (`REMATCH_SECONDS`) and shows in `room:state`; the match starts
+  as soon as the last player readies up.
+- When the window runs out, every player still not ready loses their seat to a `NORMAL` bot, hears
+  `room:replaced`, stays out of the room, and the match starts. A window survives a restart: on
+  boot every lobby with `rematchUntil` set is scheduled again (a past one closes at once).
+- Starting, by the host or by the window, runs the same path as `room:start` under the room lock,
+  so a late ready and the timer can't both start a match.
+
+### History API
+
+Both routes need the access token.
+
+| Route                 | Answer                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET /matches?mine=1` | `{ items, nextCursor }`: the caller's finished matches, newest first, 20 a page (`limit` 1–50)  |
+| `GET /matches/:id`    | the match round by round, to its players only; anyone else gets the same 404 as a missing match |
+
+- An item gives the four seats (player or bot level), the standings, and the caller's seat and
+  place. Abandoned matches (no final scores) and live ones are left out.
+- Pages use a keyset cursor on `(endedAt, id)` (opaque base64url), so a match that ends meanwhile
+  never shifts a page; a cursor that doesn't decode is 400 `BAD_REQUEST`.
+- Each round carries its commitment and, once revealed, `deckOrder` and `salt`, so the app can run
+  `verifyDeck` on every deal; plus the call, estimates, tricks and scores.
+- Membership comes from `MatchPlayer`, not from the room's current seats, so a player who left or
+  was replaced still sees the matches they played.

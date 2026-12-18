@@ -50,6 +50,12 @@ export class RoomsEvents {
     this.server?.to(userChannel(userId)).emit(RoomServerEvent.KICKED, { roomId });
   }
 
+  /** A player whose seat went to a bot when the rematch started without them. */
+  replaced(userId: string, roomId: string): void {
+    this.detach(userId, roomId);
+    this.server?.to(userChannel(userId)).emit(RoomServerEvent.REPLACED, { roomId });
+  }
+
   closed(roomId: string): void {
     this.server?.to(roomChannel(roomId)).emit(RoomServerEvent.CLOSED, { roomId });
     this.server?.in(roomChannel(roomId)).socketsLeave(roomChannel(roomId));

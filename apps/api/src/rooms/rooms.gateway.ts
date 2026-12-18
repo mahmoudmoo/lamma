@@ -160,6 +160,13 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
     return this.run(socket, RoomEmptyPayloadSchema, payload, (userId) => this.rooms.start(userId));
   }
 
+  @SubscribeMessage(RoomClientEvent.REMATCH)
+  rematch(@ConnectedSocket() socket: Socket, @MessageBody() payload: unknown): Promise<RoomAck> {
+    return this.run(socket, RoomEmptyPayloadSchema, payload, (userId) =>
+      this.rooms.rematch(userId),
+    );
+  }
+
   /** Validates the payload, runs one lobby action as the socket's player and builds the ack. */
   private async run<T>(
     socket: Socket,

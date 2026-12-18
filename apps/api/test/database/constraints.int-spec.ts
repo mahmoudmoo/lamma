@@ -165,6 +165,27 @@ describe('database constraints (integration)', () => {
     });
   });
 
+  describe('MatchPlayer', () => {
+    it('keeps one player per seat, seats 0 to 3, each a human or a bot but not both', async () => {
+      const host = await createUser(db.prisma);
+      const room = await createRoom(db.prisma, host.id);
+      const match = await createMatch(db.prisma, room.id);
+      const seat = (data: { seat: number; userId?: string; botLevel?: 'NORMAL' }) =>
+        db.prisma.matchPlayer.create({ data: { matchId: match.id, ...data } });
+
+      await seat({ seat: 0, userId: host.id });
+      await expect(rejectionSqlState(seat({ seat: 0, botLevel: 'NORMAL' }))).resolves.toBe(
+        UNIQUE_VIOLATION,
+      );
+      await expect(rejectionSqlState(seat({ seat: 4, botLevel: 'NORMAL' }))).resolves.toBe(
+        CHECK_VIOLATION,
+      );
+      await expect(
+        rejectionSqlState(seat({ seat: 1, userId: host.id, botLevel: 'NORMAL' })),
+      ).resolves.toBe(CHECK_VIOLATION);
+    });
+  });
+
   describe('Round and GameSnapshot', () => {
     it('rejects an out-of-range round number or dealer seat, and a negative version', async () => {
       const host = await createUser(db.prisma);

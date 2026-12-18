@@ -1,0 +1,157 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { z } from 'zod';
+
+import {
+  ErrorCode,
+  RoundResultSchema,
+  StandingSchema,
+  type MatchDetail,
+  type MatchHistoryPage,
+  type MatchHistoryQuery,
+  type MatchSeat,
+  type MatchSummary,
+  type RoundResult,
+  type Standing,
+} from '@lamma/shared';
+
+import {
+  HistoryRepository,
+  type HistoryCursor,
+  type MatchRow,
+  type RoundRow,
+} from './history.repository';
+
+/** `Match.finalScores` as the match runtime writes it (LAM-59). */
+const FinalScoresSchema = z.object({ ranking: z.array(StandingSchema).length(4) });
+
+const CursorSchema = z.tuple([z.iso.datetime(), z.uuid()]);
+
+function encodeCursor(match: { endedAt: Date; id: string }): string {
+  return Buffer.from(JSON.stringify([match.endedAt.toISOString(), match.id])).toString('base64url');
+}
+
+function decodeCursor(cursor: string | undefined): HistoryCursor | null {
+  if (cursor === undefined) {
+    return null;
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
+  } catch {
+    raw = null;
+  }
+  const parsed = CursorSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new BadRequestException({ code: ErrorCode.BAD_REQUEST, message: 'Invalid cursor' });
+  }
+  const [endedAt, id] = parsed.data;
+  return { endedAt: new Date(endedAt), id };
+}
+
+function playersOf(match: MatchRow): MatchSeat[] {
+  return match.players.map((player) => ({
+    seat: player.seat,
+    user:
+      player.user?.username == null
+        ? null
+        : {
+            id: player.user.id,
+            username: player.user.username,
+            displayName: player.user.displayName,
+            avatarUrl: player.user.avatarUrl,
+          },
+    botLevel: player.botLevel,
+  }));
+}
+
+function standingsOf(match: MatchRow): Standing[] | null {
+  if (match.finalScores === null) {
+    return null;
+  }
+  return FinalScoresSchema.parse(match.finalScores).ranking;
+}
+
+function seatOf(match: MatchRow, userId: string): MatchSeat['seat'] {
+  const mine = match.players.find((player) => player.userId === userId);
+  if (mine === undefined) {
+    throw new Error(`Player is not in match ${match.id}`);
+  }
+  return mine.seat;
+}
+
+function roundOf(round: RoundRow): RoundResult {
+  return RoundResultSchema.parse({
+    number: round.number,
+    dealer: round.dealer,
+    commitment: round.commitment,
+    deckOrder: round.revealedDeck,
+    salt: round.revealedSalt,
+    call: round.call,
+    estimates: round.estimates,
+    tricks: round.tricks,
+    scores: round.scores,
+  });
+}
+
+/**
+ * Match history (LAM-62): a player's finished matches, and any match they played round by round,
+ * with each round's commitment and reveal so the app can check the deal.
+ */
+@Injectable()
+export class HistoryService {
+  constructor(private readonly history: HistoryRepository) {}
+
+  /**
+   * @throws BadRequestException for a cursor this API did not hand out.
+   */
+  async list(userId: string, query: MatchHistoryQuery): Promise<MatchHistoryPage> {
+    const rows = await this.history.finishedOf(userId, decodeCursor(query.cursor), query.limit + 1);
+    const page = rows.slice(0, query.limit);
+    const items = page.map((match) => this.summaryOf(match, userId));
+    const last = page.at(-1);
+    return {
+      items,
+      nextCursor:
+        rows.length > query.limit && last?.endedAt != null
+          ? encodeCursor({ endedAt: last.endedAt, id: last.id })
+          : null,
+    };
+  }
+
+  /**
+   * @throws NotFoundException for a match the caller did not play, so match ids can't be probed.
+   */
+  async get(userId: string, matchId: string): Promise<MatchDetail> {
+    const match = await this.history.findForPlayer(matchId, userId);
+    if (match === null) {
+      throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: 'Match not found' });
+    }
+    return {
+      id: match.id,
+      startedAt: match.startedAt.toISOString(),
+      endedAt: match.endedAt?.toISOString() ?? null,
+      players: playersOf(match),
+      standings: standingsOf(match),
+      mySeat: seatOf(match, userId),
+      rounds: match.rounds.map(roundOf),
+    };
+  }
+
+  private summaryOf(match: MatchRow, userId: string): MatchSummary {
+    const standings = standingsOf(match);
+    const mySeat = seatOf(match, userId);
+    const mine = standings?.find((standing) => standing.seat === mySeat);
+    if (match.endedAt === null || standings === null || mine === undefined) {
+      throw new Error(`Match ${match.id} is listed as finished but has no final standings`);
+    }
+    return {
+      id: match.id,
+      startedAt: match.startedAt.toISOString(),
+      endedAt: match.endedAt.toISOString(),
+      players: playersOf(match),
+      standings,
+      mySeat,
+      myPlace: mine.place,
+    };
+  }
+}

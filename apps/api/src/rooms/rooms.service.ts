@@ -5,12 +5,14 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
 
 import {
   DEFAULT_ROOM_RULES,
   ErrorCode,
+  REMATCH_SECONDS,
   type BotLevel,
   type CreateRoomResult,
   type LobbyState,
@@ -26,6 +28,7 @@ import { RoomCodeGenerator } from './room-code';
 import { RoomsEvents } from './rooms.events';
 import {
   RoomsRepository,
+  type MatchSeatPlayer,
   type RoomRecord,
   type RoomsTx,
   type SeatRecord,
@@ -99,8 +102,10 @@ interface MyRoom {
  * was rolled back.
  */
 @Injectable()
-export class RoomsService implements OnModuleInit {
+export class RoomsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RoomsService.name);
+  /** Rematch windows by room: when one closes, the match starts without who wasn't ready. */
+  private readonly rematchTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(
     private readonly rooms: RoomsRepository,
@@ -112,10 +117,25 @@ export class RoomsService implements OnModuleInit {
   ) {}
 
   /** GAME_RULES §7 — when a match ends its room is a lobby again; its members see it at once. */
-  onModuleInit(): void {
+  async onModuleInit(): Promise<void> {
     this.matches.onMatchEnded((roomId) => {
       void this.broadcastLobby(roomId);
     });
+    // Rematch windows outlive a restart: their end is stored with the room.
+    try {
+      for (const { id, rematchUntil } of await this.rooms.rematchWindows()) {
+        this.scheduleRematch(id, rematchUntil);
+      }
+    } catch (error) {
+      this.logger.error({ err: error }, 'Could not resume rematch windows');
+    }
+  }
+
+  onModuleDestroy(): void {
+    for (const timer of this.rematchTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.rematchTimers.clear();
   }
 
   /**
@@ -309,10 +329,47 @@ export class RoomsService implements OnModuleInit {
     });
   }
 
+  /**
+   * During a rematch window the match starts as soon as the last player is ready again.
+   */
   setReady(userId: string, ready: boolean): Promise<LobbyState> {
     return this.changeMyLobby(userId, async (tx, room, me) => {
       await tx.setSeat(room.id, me.seat, { kind: 'HUMAN', userId, ready });
-      return undefined;
+      if (room.rematchUntil === null || !ready) {
+        return undefined;
+      }
+      const now = await reload(tx, room.id);
+      return allReady(now) ? this.beginMatch(tx, now) : undefined;
+    });
+  }
+
+  /**
+   * Host only, after a finished match (LAM-62): the same table plays again. The other players
+   * have {@link REMATCH_SECONDS} to press Ready; the match starts once they all have, or when the
+   * time runs out, with bots in the seats of anyone who didn't.
+   *
+   * @throws NotFoundException when the room has not finished a match yet.
+   */
+  rematch(userId: string): Promise<LobbyState> {
+    return this.changeMyLobby(userId, async (tx, room) => {
+      requireHost(room, userId);
+      if (!(await tx.hasFinishedMatch(room.id))) {
+        throw new NotFoundException({
+          code: ErrorCode.NOT_FOUND,
+          message: 'This room has no finished match to play again',
+        });
+      }
+      if (allReady(room)) {
+        return this.beginMatch(tx, room);
+      }
+      if (room.rematchUntil !== null) {
+        return undefined;
+      }
+      const until = new Date(Date.now() + REMATCH_SECONDS * 1000);
+      await tx.setRematchUntil(room.id, until);
+      return () => {
+        this.scheduleRematch(room.id, until);
+      };
     });
   }
 
@@ -325,28 +382,106 @@ export class RoomsService implements OnModuleInit {
   start(userId: string): Promise<LobbyState> {
     return this.changeMyLobby(userId, async (tx, room) => {
       requireHost(room, userId);
-      const waiting = room.seats.some(
-        (seat) => seat.userId !== null && seat.userId !== room.hostId && !seat.ready,
-      );
-      if (waiting) {
+      if (!allReady(room)) {
         throw new ConflictException({
           code: ErrorCode.PLAYERS_NOT_READY,
           message: 'Every player has to be ready',
         });
       }
-      for (const seat of room.seats.filter(isEmptySeat)) {
-        await tx.setSeat(room.id, seat.seat, { kind: 'BOT', level: 'NORMAL' });
-      }
-      const matchId = await tx.createMatch(room.id);
-      await tx.setStatus(room.id, RoomStatus.PLAYING);
-      await tx.deleteInvites(room.id);
-      return () => {
-        this.events.matchStarting(room.id, matchId);
-        this.presenceChanged(room.seats.flatMap((seat) => seat.userId ?? []));
-        // The match deals its first round and runs from here (LAM-59); it never throws.
-        void this.matches.start(matchId);
-      };
+      return this.beginMatch(tx, room);
     });
+  }
+
+  /**
+   * Starts the room's match inside the caller's lock: empty seats get NORMAL bots, who plays each
+   * seat is recorded with the match, open invitations and any rematch window are dropped. Members
+   * hear `match:starting` after the final `room:state`.
+   */
+  private async beginMatch(tx: RoomsTx, room: RoomRecord): Promise<AfterCommit> {
+    const players: MatchSeatPlayer[] = [];
+    for (const seat of room.seats) {
+      if (seat.userId !== null) {
+        players.push({ seat: seat.seat, userId: seat.userId, botLevel: null });
+      } else if (seat.isBot && seat.botLevel !== null) {
+        players.push({ seat: seat.seat, userId: null, botLevel: seat.botLevel });
+      } else {
+        await tx.setSeat(room.id, seat.seat, { kind: 'BOT', level: 'NORMAL' });
+        players.push({ seat: seat.seat, userId: null, botLevel: 'NORMAL' });
+      }
+    }
+    const matchId = await tx.createMatch(room.id, players);
+    await tx.setStatus(room.id, RoomStatus.PLAYING);
+    await tx.deleteInvites(room.id);
+    if (room.rematchUntil !== null) {
+      await tx.setRematchUntil(room.id, null);
+    }
+    return () => {
+      this.clearRematch(room.id);
+      this.events.matchStarting(room.id, matchId);
+      this.presenceChanged(room.seats.flatMap((seat) => seat.userId ?? []));
+      // The match deals its first round and runs from here (LAM-59); it never throws.
+      void this.matches.start(matchId);
+    };
+  }
+
+  private scheduleRematch(roomId: string, until: Date): void {
+    this.clearRematch(roomId);
+    const timer = setTimeout(
+      () => {
+        this.rematchTimers.delete(roomId);
+        void this.closeRematch(roomId);
+      },
+      Math.max(0, until.getTime() - Date.now()),
+    );
+    timer.unref();
+    this.rematchTimers.set(roomId, timer);
+  }
+
+  private clearRematch(roomId: string): void {
+    clearTimeout(this.rematchTimers.get(roomId));
+    this.rematchTimers.delete(roomId);
+  }
+
+  /**
+   * The rematch window ran out: players who are still not ready give their seat to a NORMAL bot
+   * and hear `room:replaced`, and the match starts. Nothing happens if the match already started,
+   * the room closed or the window was moved.
+   */
+  private async closeRematch(roomId: string): Promise<void> {
+    try {
+      const outcome = await this.rooms.transaction(async (tx) => {
+        await tx.lockRoom(roomId);
+        const room = await tx.findRoom(roomId);
+        if (
+          room?.status !== RoomStatus.LOBBY ||
+          room.rematchUntil === null ||
+          room.rematchUntil.getTime() > Date.now()
+        ) {
+          return null;
+        }
+        const replaced = room.seats.filter(isHuman).filter((seat) => !isReady(room, seat));
+        for (const seat of replaced) {
+          await tx.setSeat(room.id, seat.seat, { kind: 'BOT', level: 'NORMAL' });
+        }
+        const after = await this.beginMatch(tx, await reload(tx, room.id));
+        return {
+          state: toLobbyState(await reload(tx, room.id)),
+          replaced: replaced.map((seat) => seat.userId),
+          after,
+        };
+      });
+      if (outcome === null) {
+        return;
+      }
+      for (const userId of outcome.replaced) {
+        this.events.replaced(userId, roomId);
+      }
+      this.events.state(outcome.state);
+      outcome.after();
+      this.presenceChanged(outcome.replaced);
+    } catch (error) {
+      this.logger.error({ err: error, roomId }, 'Could not start the rematch');
+    }
   }
 
   /**
@@ -507,6 +642,16 @@ function alreadyInRoom(): ConflictException {
     code: ErrorCode.ALREADY_IN_ROOM,
     message: 'You are already in a room. Leave it first.',
   });
+}
+
+/** The host is always ready: they are the one who starts. */
+function isReady(room: RoomRecord, seat: HumanSeat): boolean {
+  return seat.ready || seat.userId === room.hostId;
+}
+
+/** Every player at the table is ready (bots always are). */
+function allReady(room: RoomRecord): boolean {
+  return room.seats.filter(isHuman).every((seat) => isReady(room, seat));
 }
 
 function requireLobby(room: RoomRecord): void {

@@ -24,6 +24,7 @@ function setup(userId: string | null = ME) {
     setReady: jest.fn().mockResolvedValue(STATE),
     leave: jest.fn().mockResolvedValue(undefined),
     start: jest.fn().mockResolvedValue(STATE),
+    rematch: jest.fn().mockResolvedValue(STATE),
   };
   const events = { attach: jest.fn(), subscribe: jest.fn().mockResolvedValue(undefined) };
   const socket = {
@@ -94,6 +95,7 @@ describe('RoomsGateway', () => {
     await gateway.kick(asSocket, { userId: ROOM });
     await gateway.ready(asSocket, { ready: true });
     await expect(gateway.start(asSocket, undefined)).resolves.toEqual({ ok: true, state: STATE });
+    await expect(gateway.rematch(asSocket, undefined)).resolves.toEqual({ ok: true, state: STATE });
     await expect(gateway.leave(asSocket, undefined)).resolves.toEqual({ ok: true });
 
     expect(service.invite).toHaveBeenCalledWith(ME, [ROOM]);
@@ -103,6 +105,7 @@ describe('RoomsGateway', () => {
     expect(service.kick).toHaveBeenCalledWith(ME, ROOM);
     expect(service.setReady).toHaveBeenCalledWith(ME, true);
     expect(service.start).toHaveBeenCalledWith(ME);
+    expect(service.rematch).toHaveBeenCalledWith(ME);
     expect(service.leave).toHaveBeenCalledWith(ME);
   });
 
