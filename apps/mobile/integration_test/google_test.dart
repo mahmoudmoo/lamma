@@ -72,10 +72,15 @@ void main() {
       // First time: the real API created the account without a username.
       await pumpUntilFound(tester, find.text(l10n.onboardingTitle));
       await tester.pump(const Duration(seconds: 1));
+      // The field starts with a checked suggestion (the email's local part): wait past the
+      // debounce so "available" is the answer for the name typed here, not for the suggestion.
       await tester.enterText(find.byKey(const Key('username-field')), username);
+      await tester.pump(const Duration(seconds: 1));
       await pumpUntilFound(tester, find.text(l10n.usernameAvailable));
       await tester.enterText(find.byKey(const Key('display-name-field')), 'Google Player');
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('onboarding-continue')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('onboarding-continue')));
       await pumpUntilFound(tester, find.widgetWithText(AppBar, l10n.screenHome));
 
