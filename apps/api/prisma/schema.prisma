@@ -1,0 +1,275 @@
+// Lamma v1 data model (LAM-45). ERD and the reasoning behind each table: docs/ARCHITECTURE.md.
+//
+// Some guarantees cannot be expressed in Prisma's schema language and live in the migration SQL
+// instead (prisma/migrations/*_init/migration.sql), each with a test in
+// test/database/constraints.int-spec.ts:
+//   - the `citext` extension (case-insensitive unique usernames, Standards §10),
+//   - CHECK constraints (friendship pair order, seat range, bot/human seat consistency, no self
+//     friend request, non-negative snapshot version),
+//   - the `lower(username) text_pattern_ops` index for prefix search.
+// Prisma ignores CHECK constraints and expression indexes when diffing, so `migrate dev` keeps them.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  // Extensionless relative imports: resolved by Node (CJS), tsc and Jest alike.
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------------------------
+// Accounts
+// ---------------------------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Null for accounts created through Google only. `citext`: compared case-insensitively.
+  email        String?  @unique @db.Citext
+  /// argon2id hash (Standards §10). Null for Google-only accounts.
+  passwordHash String?
+  /// 3-20 chars [a-z0-9_.] (validated by the API). `citext`: "Mahmoud" and "mahmoud" collide.
+  username     String   @unique @db.Citext
+  displayName  String
+  avatarUrl    String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  identities        AuthIdentity[]
+  refreshTokens     RefreshToken[]
+  sentRequests      FriendRequest[] @relation("FriendRequestFrom")
+  receivedRequests  FriendRequest[] @relation("FriendRequestTo")
+  friendshipsAsA    Friendship[]    @relation("FriendshipUserA")
+  friendshipsAsB    Friendship[]    @relation("FriendshipUserB")
+  hostedRooms       Room[]
+  seats             RoomSeat[]
+  chatMessages      ChatMessage[]
+  ownedStickers     Sticker[]
+}
+
+/// A sign-in method other than the password, e.g. Google (`provider` = "google", `subject` = the
+/// ID token's `sub`). Accounts are linked by (provider, subject), never by a client-sent email.
+model AuthIdentity {
+  id        String   @id @default(uuid()) @db.Uuid
+  provider  String
+  subject   String
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+}
+
+/// Opaque refresh tokens, stored hashed (sha256) and rotated on every use. All tokens of one
+/// sign-in share a `familyId`, so reuse of a rotated token revokes the whole family.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  familyId  String    @db.Uuid
+  userId    String    @db.Uuid
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------------------------
+// Friends
+// ---------------------------------------------------------------------------------------------
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+/// One row per (sender, receiver). A reverse request (B -> A while A -> B is pending) is answered
+/// by the friends service accepting the existing one, not by a second row.
+model FriendRequest {
+  id        String              @id @default(uuid()) @db.Uuid
+  fromId    String              @db.Uuid
+  toId      String              @db.Uuid
+  status    FriendRequestStatus @default(PENDING)
+  createdAt DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime            @updatedAt @db.Timestamptz(3)
+
+  from User @relation("FriendRequestFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("FriendRequestTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId])
+  @@index([toId, status])
+}
+
+/// An undirected friendship stored once: CHECK userAId < userBId makes (A, B) and (B, A) the same
+/// row, so the unique pair covers both directions.
+model Friendship {
+  userAId   String   @db.Uuid
+  userBId   String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  userA User @relation("FriendshipUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("FriendshipUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@id([userAId, userBId])
+  // The primary key serves lookups by userAId; this one serves "friends of X" through userBId.
+  @@index([userBId])
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rooms and games
+// ---------------------------------------------------------------------------------------------
+
+enum RoomStatus {
+  LOBBY
+  PLAYING
+  CLOSED
+}
+
+enum BotLevel {
+  EASY
+  NORMAL
+  HARD
+}
+
+model Room {
+  id         String     @id @default(uuid()) @db.Uuid
+  /// Short invite code shared with friends.
+  code       String     @unique
+  hostId     String     @db.Uuid
+  status     RoomStatus @default(LOBBY)
+  /// The ⚙️ options of GAME_RULES.md chosen for this room (validated by packages/shared).
+  ruleConfig Json
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+
+  host         User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  seats        RoomSeat[]
+  matches      Match[]
+  chatMessages ChatMessage[]
+  stickers     Sticker[]
+
+  @@index([hostId, status])
+}
+
+/// Seats 0-3 of a room. A seat is empty (no user, not a bot), a human (userId set) or a bot
+/// (isBot, botLevel set) - enforced by a CHECK constraint. A user holds at most one seat per room.
+model RoomSeat {
+  id       String    @id @default(uuid()) @db.Uuid
+  roomId   String    @db.Uuid
+  seat     Int       @db.SmallInt
+  userId   String?   @db.Uuid
+  isBot    Boolean   @default(false)
+  botLevel BotLevel?
+  ready    Boolean   @default(false)
+
+  room Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([roomId, seat])
+  @@unique([roomId, userId])
+  // "Active rooms of a user": seats by user, then the room's status.
+  @@index([userId])
+}
+
+model Match {
+  id          String    @id @default(uuid()) @db.Uuid
+  roomId      String    @db.Uuid
+  startedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  endedAt     DateTime? @db.Timestamptz(3)
+  /// Final score per seat, set when the match ends.
+  finalScores Json?
+
+  room     Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  rounds   Round[]
+  snapshot GameSnapshot?
+
+  @@index([roomId, startedAt])
+}
+
+/// One played round. `commitment` = sha256(deckOrder + salt), published before bidding; the deck
+/// and salt are revealed after the round so any client can verify the deal (Standards §10).
+model Round {
+  id           String   @id @default(uuid()) @db.Uuid
+  matchId      String   @db.Uuid
+  number       Int      @db.SmallInt
+  dealer       Int      @db.SmallInt
+  commitment   String
+  revealedDeck Json?
+  revealedSalt String?
+  call         Json?
+  estimates    Json?
+  tricks       Json?
+  scores       Json?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, number])
+}
+
+/// The live game state, written after every move so a restart restores every game (Standards §9).
+/// `version` gives optimistic concurrency: a write only succeeds against the version it read.
+model GameSnapshot {
+  id        String   @id @default(uuid()) @db.Uuid
+  matchId   String   @unique @db.Uuid
+  state     Json
+  version   Int      @default(0)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chat and stickers
+// ---------------------------------------------------------------------------------------------
+
+model ChatMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  roomId    String   @db.Uuid
+  userId    String   @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+}
+
+model StickerPack {
+  id      String  @id @default(uuid()) @db.Uuid
+  /// Stable identifier used by the app (e.g. "classic").
+  key     String  @unique
+  nameEn  String
+  nameAr  String
+  builtIn Boolean @default(false)
+
+  stickers Sticker[]
+}
+
+/// A sticker from a built-in pack (packId), a user's custom sticker (ownerId) or one shared with a
+/// room's group (groupRoomId).
+model Sticker {
+  id          String   @id @default(uuid()) @db.Uuid
+  packId      String?  @db.Uuid
+  ownerId     String?  @db.Uuid
+  groupRoomId String?  @db.Uuid
+  url         String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  pack      StickerPack? @relation(fields: [packId], references: [id], onDelete: Cascade)
+  owner     User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  groupRoom Room?        @relation(fields: [groupRoomId], references: [id], onDelete: Cascade)
+
+  @@index([packId])
+  @@index([ownerId, createdAt])
+  @@index([groupRoomId])
+}
