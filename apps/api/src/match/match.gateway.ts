@@ -20,6 +20,7 @@ import {
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
 import { socketAuth } from '../auth/ws/socket-auth';
 import { MatchEvents } from './match.events';
+import { MatchLimiter } from './match.limiter';
 import { MatchService } from './match.service';
 
 import type { Namespace, Socket } from 'socket.io';
@@ -36,7 +37,8 @@ export function clientSeqOf(payload: unknown): number | null {
 /**
  * A live match over Socket.IO (LAM-59), namespace `/match`. The handshake checked the token
  * (LammaIoAdapter) and `WsAuthGuard` re-checks it on every event; every payload is Zod-validated.
- * The seat always comes from the token's player, never from the payload.
+ * The seat always comes from the token's player, never from the payload, and each player may send
+ * at most 5 moves a second (Standards §10).
  */
 @WebSocketGateway({ namespace: MATCH_NAMESPACE })
 @UseGuards(WsAuthGuard)
@@ -46,6 +48,7 @@ export class MatchGateway implements OnGatewayInit<Namespace>, OnGatewayDisconne
   constructor(
     private readonly matches: MatchService,
     private readonly events: MatchEvents,
+    private readonly limiter: MatchLimiter,
   ) {}
 
   afterInit(server: Namespace): void {
@@ -96,6 +99,14 @@ export class MatchGateway implements OnGatewayInit<Namespace>, OnGatewayDisconne
         clientSeq: clientSeqOf(payload),
         code: MatchErrorCode.UNAUTHORIZED,
         message: 'Sign in again',
+      });
+      return;
+    }
+    if (!this.limiter.tryAcquire(userId)) {
+      this.events.error(socket, {
+        clientSeq: clientSeqOf(payload),
+        code: MatchErrorCode.RATE_LIMITED,
+        message: 'Too many moves, slow down',
       });
       return;
     }

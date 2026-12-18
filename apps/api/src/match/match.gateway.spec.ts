@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 
 import { MatchGateway, clientSeqOf } from './match.gateway';
+import { MatchLimiter } from './match.limiter';
 
 import type { MatchEvents } from './match.events';
 import type { MatchService } from './match.service';
@@ -8,7 +9,7 @@ import type { Namespace, Socket } from 'socket.io';
 
 const MATCH = '11111111-1111-4111-8111-111111111111';
 
-function setup() {
+function setup(limiter = new MatchLimiter(() => 0)) {
   const matches = {
     join: jest.fn().mockResolvedValue({ ok: true, seat: 2 }),
     act: jest.fn().mockResolvedValue(null),
@@ -18,6 +19,7 @@ function setup() {
   const gateway = new MatchGateway(
     matches as unknown as MatchService,
     events as unknown as MatchEvents,
+    limiter,
   );
   return { matches, events, gateway };
 }
@@ -109,5 +111,44 @@ describe('MatchGateway', () => {
       client,
       expect.objectContaining({ clientSeq: 2, code: 'INTERNAL_ERROR' }),
     );
+  });
+
+  it('refuses a sixth move within a second without reaching the match (Standards §10)', async () => {
+    let now = 0;
+    const { matches, events, gateway } = setup(new MatchLimiter(() => now));
+    const client = socket();
+    const move = (clientSeq: number) => ({ matchId: MATCH, action: { type: 'PASS' }, clientSeq });
+
+    for (let seq = 0; seq < 5; seq += 1) {
+      await gateway.action(client, move(seq));
+    }
+    expect(matches.act).toHaveBeenCalledTimes(5);
+    expect(events.error).not.toHaveBeenCalled();
+
+    await gateway.action(client, move(5));
+    expect(matches.act).toHaveBeenCalledTimes(5);
+    expect(events.error).toHaveBeenLastCalledWith(
+      client,
+      expect.objectContaining({ clientSeq: 5, code: 'RATE_LIMITED' }),
+    );
+
+    now = 1001;
+    await gateway.action(client, move(6));
+    expect(matches.act).toHaveBeenCalledTimes(6);
+  });
+
+  it('counts the budget per player, not per connection', async () => {
+    const { matches, gateway } = setup();
+    const first = socket('u1');
+    const second = { id: 's2', data: { userId: 'u1' } } as unknown as Socket;
+    const other = socket('u2');
+    const move = { matchId: MATCH, action: { type: 'PASS' }, clientSeq: 1 };
+
+    for (let i = 0; i < 3; i += 1) await gateway.action(first, move);
+    for (let i = 0; i < 3; i += 1) await gateway.action(second, move);
+    await gateway.action(other, move);
+
+    expect(matches.act.mock.calls.filter(([userId]) => userId === 'u1')).toHaveLength(5);
+    expect(matches.act).toHaveBeenLastCalledWith('u2', move);
   });
 });
