@@ -1,8 +1,9 @@
 # Lamma — Estimation rules (source of truth for the engine)
 
-> Status: **DRAFT — to be confirmed by the product owner in LAM-53.** Every number marked ⚙️ lives in one
-> `RuleConfig` object in `packages/engine/src/config.ts`, so house rules change in one place. The engine
-> cites these section numbers in comments, and every section has tests.
+> Status: **CONFIRMED (2026-12-18, standard rules)** by the product owner in LAM-53. Every number marked ⚙️
+> lives in one `RuleConfig` object in `packages/engine/src/config.ts`, so house rules change in one place;
+> a host will be able to change them per room later (LAM-68). The engine cites these section numbers in
+> comments, and every section has tests.
 
 ## 1. Table
 
@@ -76,7 +77,7 @@ Let `e` = estimate (or call for the Caller), `t` = tricks taken.
 | Caller penalty (Caller missed)          | `− 10` extra                   |
 | With bonus / penalty                    | `+ 10` / `− 10` extra          |
 | Dash made (`e == 0`, `t == 0`)          | `+ 33` in an Under round, `+ 23` in an Over round |
-| Dash missed                             | `− 10` per trick taken, capped at `− 33` |
+| Dash missed (`e == 0`, `t > 0`)         | `− 33` in an Under round, `− 23` in an Over round (symmetric with Dash made) |
 | Dash Call made / missed                 | `+ 50` / `− 50`                |
 | Only winner (only one player made it)   | `+ 10` extra                   |
 | Only loser (only one player missed)     | `− 10` extra                   |
@@ -93,10 +94,3 @@ Let `e` = estimate (or call for the Caller), `t` = tricks taken.
 - It must always return a legal action; it uses simple card counting (high cards, trump length, voids) to
   call/estimate and tries to land exactly on its number while it plays.
 - Bot names are clearly marked ("Bot 1 🤖") and their moves take 0.6–1.2 s so humans can follow.
-
-## Open questions for the product owner (answer in LAM-53)
-
-1. 18 rounds, or 13? Are the last rounds special in your group (e.g. fixed trump / "speed" rounds)?
-2. Minimum call 4? Is Dash Call allowed, and how many per round?
-3. Scoring table §6 — which numbers does your group use (Dash, With, only-winner, big calls)?
-4. On "all pass": redeal, or does the dealer have to call?
