@@ -10,6 +10,8 @@ import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
+import 'package:lamma/features/chat/domain/chat_models.dart';
+import 'package:lamma/features/chat/presentation/chat_sheet.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
@@ -350,6 +352,19 @@ class _LobbyBody extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  ChatButton(
+                    roomId: lobby.id,
+                    members: {
+                      for (final seat in lobby.players)
+                        seat.user.id: ChatMember(
+                          userId: seat.user.id,
+                          name: seat.user.displayName,
+                          avatarUrl: seat.user.avatarUrl,
+                        ),
+                    },
+                    onDark: false,
+                  ),
+                  const SizedBox(width: 4),
                   _CodeChip(code: lobby.code),
                 ],
               ),

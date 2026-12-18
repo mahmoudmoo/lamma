@@ -1012,4 +1012,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyNotRevealed => 'التوزيع ده متكشفش.';
+
+  @override
+  String get chatOpen => 'الشات';
+
+  @override
+  String chatUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة جديدة',
+      few: '$count رسايل جديدة',
+      two: 'رسالتين جداد',
+      one: 'رسالة جديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatTitle => 'شات الترابيزة';
+
+  @override
+  String get chatEmpty => 'لسه مفيش رسايل. قول أهلاً!';
+
+  @override
+  String get chatOlder => 'رسايل أقدم';
+
+  @override
+  String get chatHint => 'اكتب رسالة…';
+
+  @override
+  String get chatSend => 'ابعت';
+
+  @override
+  String get chatQuickHurry => 'يلا بسرعة';
+
+  @override
+  String get chatQuickGoodGame => 'لعبة حلوة';
+
+  @override
+  String get chatQuickSorry => 'معلش';
+
+  @override
+  String get chatQuickNice => 'Nice!';
+
+  @override
+  String get chatRateLimited => 'بتبعت بسرعة. استنى ثواني.';
+
+  @override
+  String get chatLoadFailed => 'مش قادر أفتح الشات.';
+
+  @override
+  String chatMuted(String name) {
+    return 'شات $name اتخفى. دوس مطوّل تاني علشان يظهر.';
+  }
+
+  @override
+  String chatUnmuted(String name) {
+    return 'شات $name رجع يظهر.';
+  }
 }

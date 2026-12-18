@@ -83,10 +83,30 @@ class PlayerAvatar extends StatelessWidget {
 
 /// Another player's seat: avatar, name, what they called or took, and "auto" when a bot covers.
 class SeatPanel extends StatelessWidget {
-  const SeatPanel({required this.table, required this.seat, super.key});
+  const SeatPanel({
+    required this.table,
+    required this.seat,
+    this.bubble,
+    this.bubbleBelow = false,
+    this.muted = false,
+    this.onLongPress,
+    super.key,
+  });
 
   final TableState table;
   final int seat;
+
+  /// The seat's latest chat message, shown over it for a moment.
+  final String? bubble;
+
+  /// Shows [bubble] under the seat (the top seat, which has no room above it).
+  final bool bubbleBelow;
+
+  /// The player hid this seat's chat.
+  final bool muted;
+
+  /// Long press: hide or show this player's chat.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -96,13 +116,30 @@ class SeatPanel extends StatelessWidget {
     final status = round.seats[seat];
     final calling = round.phase == RoundPhase.calling;
     final highlighted = calling && status.lastCall != null && !status.passed;
-    return SizedBox(
+    final text = bubble;
+    final panel = SizedBox(
       key: ValueKey('seat-$seat'),
       width: 108,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SeatAvatar(table: table, seat: seat),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              SeatAvatar(table: table, seat: seat),
+              if (muted)
+                const PositionedDirectional(
+                  end: -4,
+                  bottom: -2,
+                  child: CircleAvatar(
+                    key: Key('seat-muted'),
+                    radius: 11,
+                    backgroundColor: LammaColors.feltDark,
+                    child: Icon(Icons.speaker_notes_off_outlined, size: 13, color: Colors.white),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 4),
           Text(
             seatName(l10n, table, seat),
@@ -134,7 +171,47 @@ class SeatPanel extends StatelessWidget {
         ],
       ),
     );
+    return GestureDetector(
+      onLongPress: onLongPress,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          panel,
+          if (text != null)
+            Positioned(
+              top: bubbleBelow ? null : -36,
+              bottom: bubbleBelow ? -36 : null,
+              child: ChatBubble(key: ValueKey('seat-bubble-$seat'), text: text),
+            ),
+        ],
+      ),
+    );
   }
+}
+
+/// A chat message flashing over its sender's seat: one line, plain text.
+class ChatBubble extends StatelessWidget {
+  const ChatBubble({required this.text, super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(maxWidth: 160),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: LammaColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+    ),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 13, color: LammaColors.ink),
+    ),
+  );
 }
 
 class _Badge extends StatelessWidget {

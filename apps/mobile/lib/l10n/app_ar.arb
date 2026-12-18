@@ -284,5 +284,20 @@
   "historyTook": "خد",
   "historyPoints": "النقط",
   "historyCheckDeal": "اتأكد من التوزيع",
-  "historyNotRevealed": "التوزيع ده متكشفش."
+  "historyNotRevealed": "التوزيع ده متكشفش.",
+  "chatOpen": "الشات",
+  "chatUnread": "{count, plural, =1{رسالة جديدة} =2{رسالتين جداد} few{{count} رسايل جديدة} other{{count} رسالة جديدة}}",
+  "chatTitle": "شات الترابيزة",
+  "chatEmpty": "لسه مفيش رسايل. قول أهلاً!",
+  "chatOlder": "رسايل أقدم",
+  "chatHint": "اكتب رسالة…",
+  "chatSend": "ابعت",
+  "chatQuickHurry": "يلا بسرعة",
+  "chatQuickGoodGame": "لعبة حلوة",
+  "chatQuickSorry": "معلش",
+  "chatQuickNice": "Nice!",
+  "chatRateLimited": "بتبعت بسرعة. استنى ثواني.",
+  "chatLoadFailed": "مش قادر أفتح الشات.",
+  "chatMuted": "شات {name} اتخفى. دوس مطوّل تاني علشان يظهر.",
+  "chatUnmuted": "شات {name} رجع يظهر."
 }

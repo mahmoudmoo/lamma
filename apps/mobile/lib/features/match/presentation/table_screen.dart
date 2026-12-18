@@ -8,6 +8,9 @@ import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
+import 'package:lamma/features/chat/application/chat_controller.dart';
+import 'package:lamma/features/chat/domain/chat_models.dart';
+import 'package:lamma/features/chat/presentation/chat_sheet.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
@@ -32,6 +35,12 @@ class TableScreen extends ConsumerStatefulWidget {
   ConsumerState<TableScreen> createState() => _TableScreenState();
 }
 
+/// Chat bubbles over the seats.
+abstract final class TableScreenBubbles {
+  /// How long a chat message shows over its sender's seat.
+  static const time = Duration(seconds: 3);
+}
+
 class _TableScreenState extends ConsumerState<TableScreen> {
   /// When the round's result appeared, for the next-round countdown.
   DateTime? _scoredAt;
@@ -41,10 +50,36 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   String? _notice;
   Timer? _noticeTimer;
 
+  /// The last chat message of each seat, shown over it for [TableScreenBubbles.time].
+  final _bubbles = <int, String>{};
+  final _bubbleTimers = <int, Timer>{};
+
   @override
   void dispose() {
     _noticeTimer?.cancel();
+    for (final timer in _bubbleTimers.values) {
+      timer.cancel();
+    }
     super.dispose();
+  }
+
+  void _flash(int seat, String body) {
+    _bubbleTimers[seat]?.cancel();
+    setState(() => _bubbles[seat] = body);
+    _bubbleTimers[seat] = Timer(TableScreenBubbles.time, () {
+      if (mounted) setState(() => _bubbles.remove(seat));
+    });
+  }
+
+  /// Hides a player's chat, or shows it again (long press on their seat).
+  void _toggleMute(TableState table, int seat) {
+    final userId = table.playerAt(seat).userId;
+    if (userId == null || table.playerAt(seat).isBot) return;
+    final l10n = context.l10n;
+    final muted = ref.read(chatMutesProvider.notifier).toggle(userId);
+    if (muted) setState(() => _bubbles.remove(seat));
+    final name = seatName(l10n, table, seat);
+    _showNotice(muted ? l10n.chatMuted(name) : l10n.chatUnmuted(name));
   }
 
   void _showNotice(String text) {
@@ -107,6 +142,17 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     });
     final async = ref.watch(provider);
     final table = async.valueOrNull;
+    if (table != null) {
+      ref.listen(chatControllerProvider(table.roomId), (previous, next) {
+        final before = previous?.valueOrNull?.messages;
+        final message = next.valueOrNull?.messages.lastOrNull;
+        if (before == null || message == null || before.lastOrNull?.id == message.id) return;
+        if (ref.read(chatMutesProvider).contains(message.userId)) return;
+        final now = ref.read(provider).valueOrNull ?? table;
+        final seat = now.players.where((p) => p.userId == message.userId).firstOrNull?.seat;
+        if (seat != null) _flash(seat, message.body);
+      });
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -147,7 +193,20 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final scoredAt = _scoredAt ?? clock.now();
     return Stack(
       children: [
-        SafeArea(child: _Felt(table: table, onLeave: _confirmLeave, onAct: _act)),
+        SafeArea(
+          child: _Felt(
+            table: table,
+            onLeave: _confirmLeave,
+            onAct: _act,
+            bubbles: _bubbles,
+            muted: {
+              for (final player in table.players)
+                if (player.userId != null && ref.watch(chatMutesProvider).contains(player.userId))
+                  player.seat,
+            },
+            onSeatLongPress: (seat) => _toggleMute(table, seat),
+          ),
+        ),
         if (showScore)
           Positioned.fill(
             child: Countdown(
@@ -215,11 +274,25 @@ class _TableScreenState extends ConsumerState<TableScreen> {
 }
 
 class _Felt extends StatelessWidget {
-  const _Felt({required this.table, required this.onLeave, required this.onAct});
+  const _Felt({
+    required this.table,
+    required this.onLeave,
+    required this.onAct,
+    required this.bubbles,
+    required this.muted,
+    required this.onSeatLongPress,
+  });
 
   final TableState table;
   final VoidCallback onLeave;
   final ValueChanged<MatchAction> onAct;
+
+  /// Chat messages showing over their seats.
+  final Map<int, String> bubbles;
+
+  /// Seats whose chat the player hid.
+  final Set<int> muted;
+  final ValueChanged<int> onSeatLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +336,25 @@ class _Felt extends StatelessWidget {
                 for (var s = 0; s < 4; s++)
                   if (s != me) s,
               ])
-                _place(sideOf(seat, me), SeatPanel(table: table, seat: seat)),
+                _place(
+                  sideOf(seat, me),
+                  SeatPanel(
+                    table: table,
+                    seat: seat,
+                    bubble: bubbles[seat],
+                    bubbleBelow: sideOf(seat, me) == TableSide.top,
+                    muted: muted.contains(seat),
+                    onLongPress: () => onSeatLongPress(seat),
+                  ),
+                ),
+              if (bubbles[me] != null)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: ChatBubble(key: ValueKey('seat-bubble-$me'), text: bubbles[me]!),
+                  ),
+                ),
               Align(
                 alignment: const Alignment(0, 0.1),
                 child: switch (round.phase) {
@@ -383,6 +474,8 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 6),
+          ChatButton(roomId: table.roomId, members: chatMembersOf(l10n, table)),
           const SizedBox(width: 6),
           IconButton(
             key: const Key('table-scores'),
@@ -576,3 +669,14 @@ class _LoadFailed extends StatelessWidget {
     );
   }
 }
+
+/// The match's players the chat can name.
+Map<String, ChatMember> chatMembersOf(AppLocalizations l10n, TableState table) => {
+  for (final player in table.players)
+    if (player.userId != null && !player.isBot)
+      player.userId!: ChatMember(
+        userId: player.userId!,
+        name: seatName(l10n, table, player.seat),
+        avatarUrl: player.avatarUrl,
+      ),
+};
