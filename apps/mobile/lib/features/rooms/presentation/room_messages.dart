@@ -1,0 +1,35 @@
+import 'package:lamma/core/l10n/l10n.dart';
+import 'package:lamma/core/network/app_failure.dart';
+import 'package:lamma/features/rooms/domain/rooms_models.dart';
+
+/// The message for a failed room action or load. Branches on the code, never on the message.
+String roomFailureText(AppLocalizations l10n, Object? error) {
+  final code = error is AppFailure ? error.code : AppErrorCode.unknown;
+  return switch (code) {
+    AppErrorCode.network => l10n.errorNetwork,
+    AppErrorCode.notFound => l10n.roomErrorNotFound,
+    AppErrorCode.roomFull => l10n.roomErrorFull,
+    AppErrorCode.roomStarted => l10n.roomErrorStarted,
+    AppErrorCode.alreadyInRoom => l10n.roomErrorAlreadyIn,
+    AppErrorCode.seatTaken => l10n.roomErrorSeatTaken,
+    AppErrorCode.playersNotReady => l10n.roomErrorNotReady,
+    AppErrorCode.notFriends => l10n.roomErrorNotFriends,
+    AppErrorCode.notHost => l10n.roomErrorNotHost,
+    AppErrorCode.rateLimited => l10n.authErrorRateLimited,
+    _ => l10n.errorGeneric,
+  };
+}
+
+/// The message shown on Home after the player is out of a room, or null when they left themselves.
+String? roomExitText(AppLocalizations l10n, RoomExit exit) => switch (exit) {
+  RoomExit.left => null,
+  RoomExit.kicked => l10n.lobbyKicked,
+  RoomExit.closed => l10n.lobbyClosed,
+  RoomExit.replaced => l10n.lobbyReplaced,
+};
+
+String botLabel(AppLocalizations l10n, BotLevel level) => switch (level) {
+  BotLevel.easy => l10n.lobbyBotEasy,
+  BotLevel.normal => l10n.lobbyBotNormal,
+  BotLevel.hard => l10n.lobbyBotHard,
+};

@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'memory_secure_store.dart';
 
 /// Launches the real [LammaApp] for a journey. Everything is real (router, theme, Dio talking to
-/// the API at `API_URL`, the production auth interceptor) except what a test must control: the
+/// the API at `API_URL`, the production auth interceptor and socket token) except what a test must control: the
 /// device language, the preferences store and the keystore, which start empty so journeys never
 /// see each other's state.
 ///
@@ -35,6 +35,8 @@ class TestApp {
         deviceLocalesProvider.overrideWithValue([deviceLocale]),
         secureStoreProvider.overrideWithValue(store ?? MemorySecureStore()),
         authInterceptorsOverride,
+        // Same as main.dart: without it the sockets connect with no token and the server drops them.
+        accessTokenReaderOverride,
       ],
     );
     addTearDown(container.dispose);

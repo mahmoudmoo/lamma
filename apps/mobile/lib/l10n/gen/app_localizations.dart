@@ -165,12 +165,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get screenProfile;
 
-  /// Title of a room lobby.
-  ///
-  /// In en, this message translates to:
-  /// **'Room {id}'**
-  String screenRoom(String id);
-
   /// Title of a match table.
   ///
   /// In en, this message translates to:
@@ -704,6 +698,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 friend request} other{{count} friend requests}}'**
   String requestsBadge(int count);
+
+  /// Lobby title: the host's display name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s room'**
+  String lobbyTitle(String name);
+
+  /// How many seats a player or a bot holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 4 seated'**
+  String lobbySeated(int count);
+
+  /// Label before the room code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get lobbyCode;
+
+  /// Tooltip of the copy button next to the room code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get lobbyCopyCode;
+
+  /// Snack bar after copying the room code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get lobbyCodeCopied;
+
+  /// Under a player who is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get lobbyReady;
+
+  /// Under a player who is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready yet'**
+  String get lobbyNotReady;
+
+  /// Under the host's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get lobbyHost;
+
+  /// Marks the signed-in player's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get lobbyYou;
+
+  /// A seat held by an easy bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy bot'**
+  String get lobbyBotEasy;
+
+  /// A seat held by a normal bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot'**
+  String get lobbyBotNormal;
+
+  /// A seat held by a hard bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard bot'**
+  String get lobbyBotHard;
+
+  /// An empty seat (screen reader).
+  ///
+  /// In en, this message translates to:
+  /// **'Empty seat'**
+  String get lobbyEmptySeat;
+
+  /// Host action on an empty seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bot'**
+  String get lobbyAddBot;
+
+  /// Host action on an empty seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an easy bot'**
+  String get lobbyAddEasyBot;
+
+  /// Move to this empty seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit here'**
+  String get lobbySitHere;
+
+  /// Host action on a bot's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bot'**
+  String get lobbyRemoveBot;
+
+  /// Host action on a player's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the room'**
+  String lobbyKick(String name);
+
+  /// Button that opens the invite sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get lobbyInviteFriends;
+
+  /// Note about voice chat under the seats.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice chat opens by itself when the game starts. You can mute your mic or the call any time.'**
+  String get lobbyVoiceNote;
+
+  /// Status line for the host: who is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names} to be ready'**
+  String lobbyWaitingFor(String names);
+
+  /// Status line: empty seats are filled with bots on start.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty seats get a bot'**
+  String get lobbyEmptyGetBots;
+
+  /// Status line when the host can start.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is ready'**
+  String get lobbyAllReady;
+
+  /// Status line for a guest who is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to start'**
+  String lobbyWaitingForHost(String name);
+
+  /// Status line for a guest who is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Ready when you\'re set'**
+  String get lobbyPressReady;
+
+  /// Host button that starts the match.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get lobbyStart;
+
+  /// Guest button to become ready.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m ready'**
+  String get lobbyImReady;
+
+  /// Guest button to stop being ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get lobbyCancelReady;
+
+  /// Tooltip of the leave button.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room'**
+  String get lobbyLeave;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this room?'**
+  String get lobbyLeaveTitle;
+
+  /// Confirm dialog body for a guest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat opens up for someone else.'**
+  String get lobbyLeaveBody;
+
+  /// Confirm dialog body for the host.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the host. Another player becomes host, and the room closes if nobody is left.'**
+  String get lobbyLeaveHostBody;
+
+  /// Confirm button of the leave dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get lobbyLeaveConfirm;
+
+  /// Shown after being kicked.
+  ///
+  /// In en, this message translates to:
+  /// **'The host removed you from the room.'**
+  String get lobbyKicked;
+
+  /// Shown when the room closed.
+  ///
+  /// In en, this message translates to:
+  /// **'The room closed.'**
+  String get lobbyClosed;
+
+  /// Shown after missing a rematch.
+  ///
+  /// In en, this message translates to:
+  /// **'A bot took your seat because you weren\'t ready in time.'**
+  String get lobbyReplaced;
+
+  /// Shown when the host role passes to the player.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the host now.'**
+  String get lobbyNowHost;
+
+  /// Banner while the room socket reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get lobbyReconnecting;
+
+  /// Error when the lobby can't load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this room.'**
+  String get lobbyLoadFailed;
+
+  /// Button back to Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Back home'**
+  String get lobbyBackHome;
+
+  /// Shown while opening the match.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is starting…'**
+  String get lobbyMatchStarting;
+
+  /// Invite sheet with no friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friends first, then invite them here.'**
+  String get inviteSheetEmpty;
+
+  /// Send button of the invite sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Invite 1 friend} other{Invite {count} friends}}'**
+  String inviteSheetSend(int count);
+
+  /// A friend who already sits in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'In this room'**
+  String get inviteSheetInRoom;
+
+  /// Shown when the selection limit is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can invite up to 10 at once.'**
+  String get inviteSheetLimit;
+
+  /// Snack after inviting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Invite sent} other{{count} invites sent}}'**
+  String invitesSent(int count);
+
+  /// An invitation on Home and in the banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to a room'**
+  String homeInviteFrom(String name);
+
+  /// Accept an invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get homeInviteAccept;
+
+  /// Decline an invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get homeInviteDecline;
+
+  /// Dismiss the invitation banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get inviteLater;
+
+  /// Join-with-code dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get joinCodeTitle;
+
+  /// Hint of the room code field.
+  ///
+  /// In en, this message translates to:
+  /// **'6 letters and numbers'**
+  String get joinCodeHint;
+
+  /// Code field error.
+  ///
+  /// In en, this message translates to:
+  /// **'A room code is 6 letters and numbers.'**
+  String get joinCodeInvalid;
+
+  /// Join failed: unknown code.
+  ///
+  /// In en, this message translates to:
+  /// **'No room with that code.'**
+  String get roomErrorNotFound;
+
+  /// Join failed: room full.
+  ///
+  /// In en, this message translates to:
+  /// **'That room is full.'**
+  String get roomErrorFull;
+
+  /// Join failed: room playing.
+  ///
+  /// In en, this message translates to:
+  /// **'That game already started.'**
+  String get roomErrorStarted;
+
+  /// Create or join failed: player is in another room.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in another room.'**
+  String get roomErrorAlreadyIn;
+
+  /// Action: leave the other room and retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it and continue'**
+  String get roomLeaveOther;
+
+  /// Sit or add bot failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone just took that seat.'**
+  String get roomErrorSeatTaken;
+
+  /// Start failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has to be ready first.'**
+  String get roomErrorNotReady;
+
+  /// Invite failed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only invite friends.'**
+  String get roomErrorNotFriends;
+
+  /// Host-only action failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can do that.'**
+  String get roomErrorNotHost;
+
+  /// Accepting an invitation that expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is no longer open.'**
+  String get roomErrorInviteGone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

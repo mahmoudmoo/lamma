@@ -45,11 +45,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get screenProfile => 'البروفايل';
 
   @override
-  String screenRoom(String id) {
-    return 'أوضة $id';
-  }
-
-  @override
   String screenMatch(String id) {
     return 'ماتش $id';
   }
@@ -351,4 +346,222 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String lobbyTitle(String name) {
+    return 'أوضة $name';
+  }
+
+  @override
+  String lobbySeated(int count) {
+    return '$count من 4 قاعدين';
+  }
+
+  @override
+  String get lobbyCode => 'الكود';
+
+  @override
+  String get lobbyCopyCode => 'انسخ الكود';
+
+  @override
+  String get lobbyCodeCopied => 'الكود اتنسخ';
+
+  @override
+  String get lobbyReady => 'جاهز';
+
+  @override
+  String get lobbyNotReady => 'لسه مش جاهز';
+
+  @override
+  String get lobbyHost => 'المضيف';
+
+  @override
+  String get lobbyYou => 'إنت';
+
+  @override
+  String get lobbyBotEasy => 'بوت سهل';
+
+  @override
+  String get lobbyBotNormal => 'بوت';
+
+  @override
+  String get lobbyBotHard => 'بوت صعب';
+
+  @override
+  String get lobbyEmptySeat => 'كرسي فاضي';
+
+  @override
+  String get lobbyAddBot => 'حط بوت';
+
+  @override
+  String get lobbyAddEasyBot => 'حط بوت سهل';
+
+  @override
+  String get lobbySitHere => 'اقعد هنا';
+
+  @override
+  String get lobbyRemoveBot => 'شيل البوت';
+
+  @override
+  String lobbyKick(String name) {
+    return 'طلّع $name من الأوضة';
+  }
+
+  @override
+  String get lobbyInviteFriends => 'اعزم صحابك';
+
+  @override
+  String get lobbyVoiceNote =>
+      'الفويس هيتفتح لوحده أول ما اللعب يبدأ، وتقدر تقفل المايك أو صوت الكول في أي وقت.';
+
+  @override
+  String lobbyWaitingFor(String names) {
+    return 'مستنيين $names يبقوا جاهزين';
+  }
+
+  @override
+  String get lobbyEmptyGetBots => 'الكراسي الفاضية هيقعد عليها بوت';
+
+  @override
+  String get lobbyAllReady => 'الكل جاهز';
+
+  @override
+  String lobbyWaitingForHost(String name) {
+    return 'مستنيين $name يبدأ';
+  }
+
+  @override
+  String get lobbyPressReady => 'دوس جاهز لما تبقى مستعد';
+
+  @override
+  String get lobbyStart => 'ابدأ اللعب';
+
+  @override
+  String get lobbyImReady => 'أنا جاهز';
+
+  @override
+  String get lobbyCancelReady => 'مش جاهز لسه';
+
+  @override
+  String get lobbyLeave => 'اخرج من الأوضة';
+
+  @override
+  String get lobbyLeaveTitle => 'تخرج من الأوضة؟';
+
+  @override
+  String get lobbyLeaveBody => 'كرسيك هيفضى لحد تاني.';
+
+  @override
+  String get lobbyLeaveHostBody => 'إنت المضيف. حد تاني هيبقى المضيف، ولو مفيش حد الأوضة هتتقفل.';
+
+  @override
+  String get lobbyLeaveConfirm => 'اخرج';
+
+  @override
+  String get lobbyKicked => 'المضيف طلّعك من الأوضة.';
+
+  @override
+  String get lobbyClosed => 'الأوضة اتقفلت.';
+
+  @override
+  String get lobbyReplaced => 'بوت قعد مكانك علشان ماكنتش جاهز في الوقت.';
+
+  @override
+  String get lobbyNowHost => 'إنت بقيت المضيف.';
+
+  @override
+  String get lobbyReconnecting => 'بنرجّع الاتصال…';
+
+  @override
+  String get lobbyLoadFailed => 'مش قادر أفتح الأوضة دي.';
+
+  @override
+  String get lobbyBackHome => 'ارجع للرئيسية';
+
+  @override
+  String get lobbyMatchStarting => 'اللعب بيبدأ…';
+
+  @override
+  String get inviteSheetEmpty => 'ضيف صحاب الأول، وبعدين اعزمهم هنا.';
+
+  @override
+  String inviteSheetSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اعزم $count صحاب',
+      one: 'اعزم صاحب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteSheetInRoom => 'في الأوضة دي';
+
+  @override
+  String get inviteSheetLimit => 'تقدر تعزم لحد 10 مرة واحدة.';
+
+  @override
+  String invitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتبعت $count عزومات',
+      one: 'العزومة اتبعتت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeInviteFrom(String name) {
+    return '$name عازمك على أوضة';
+  }
+
+  @override
+  String get homeInviteAccept => 'ادخل';
+
+  @override
+  String get homeInviteDecline => 'لأ شكراً';
+
+  @override
+  String get inviteLater => 'بعدين';
+
+  @override
+  String get joinCodeTitle => 'ادخل بكود';
+
+  @override
+  String get joinCodeHint => '6 حروف وأرقام';
+
+  @override
+  String get joinCodeInvalid => 'كود الأوضة 6 حروف وأرقام.';
+
+  @override
+  String get roomErrorNotFound => 'مفيش أوضة بالكود ده.';
+
+  @override
+  String get roomErrorFull => 'الأوضة دي كاملة.';
+
+  @override
+  String get roomErrorStarted => 'اللعب في الأوضة دي بدأ خلاص.';
+
+  @override
+  String get roomErrorAlreadyIn => 'إنت قاعد في أوضة تانية.';
+
+  @override
+  String get roomLeaveOther => 'اخرج منها وكمّل';
+
+  @override
+  String get roomErrorSeatTaken => 'حد لسه قاعد على الكرسي ده.';
+
+  @override
+  String get roomErrorNotReady => 'لازم الكل يبقى جاهز الأول.';
+
+  @override
+  String get roomErrorNotFriends => 'تقدر تعزم صحابك بس.';
+
+  @override
+  String get roomErrorNotHost => 'المضيف بس اللي يقدر يعمل كده.';
+
+  @override
+  String get roomErrorInviteGone => 'العزومة دي مبقتش متاحة.';
 }

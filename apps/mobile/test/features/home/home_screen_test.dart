@@ -45,7 +45,9 @@ void main() {
       Future<void> open(WidgetTester tester) =>
           pumpSignedIn(tester, backend: backend, email: 'nour@lamma.example', locale: locale);
 
-      testWidgets('greets the player; rooms wait for LAM-60; nobody online yet', (tester) async {
+      testWidgets('greets the player; rooms open from the play card; nobody online yet', (
+        tester,
+      ) async {
         backend.friendsApi.befriend(nour, omar);
         await open(tester);
 
@@ -55,11 +57,11 @@ void main() {
         expect(find.text(l10n.homeNoInvites), findsOneWidget);
         expect(
           tester.widget<FilledButton>(find.byKey(const Key('home-new-room'))).onPressed,
-          isNull,
+          isNotNull,
         );
         expect(
           tester.widget<OutlinedButton>(find.byKey(const Key('home-join-code'))).onPressed,
-          isNull,
+          isNotNull,
         );
         expect(find.text(l10n.homeNoFriendsOnline), findsOneWidget);
         expect(find.byKey(ValueKey('online-${omar.id}')), findsNothing);

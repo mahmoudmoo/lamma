@@ -16,6 +16,13 @@ enum AppErrorCode {
   sessionExpired('SESSION_EXPIRED'),
   usernameTaken('USERNAME_TAKEN'),
   usernameCooldown('USERNAME_COOLDOWN'),
+  alreadyInRoom('ALREADY_IN_ROOM'),
+  roomFull('ROOM_FULL'),
+  roomStarted('ROOM_STARTED'),
+  notHost('NOT_HOST'),
+  seatTaken('SEAT_TAKEN'),
+  notFriends('NOT_FRIENDS'),
+  playersNotReady('PLAYERS_NOT_READY'),
   rateLimited('RATE_LIMITED'),
   internalError('INTERNAL_ERROR'),
 

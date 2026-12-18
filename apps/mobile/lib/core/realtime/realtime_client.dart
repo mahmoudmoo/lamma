@@ -108,6 +108,45 @@ class RealtimeClient {
     socket.emit(event.name, event.encode(payload));
   }
 
+  /// Sends [payload] as [event] and returns the server's acknowledgement (raw JSON).
+  ///
+  /// Throws [AppFailure] ([AppErrorCode.network]) when not connected, or when no answer came
+  /// within [timeout] (the connection dropped or the server is stuck): the caller can't know
+  /// whether the server acted, so it should reload the state it shows.
+  Future<Object?> request<T>(
+    RealtimeEvent<T> event,
+    T payload, {
+    Duration timeout = const Duration(seconds: 10),
+  }) {
+    final socket = _socket;
+    if (_status != RealtimeStatus.connected || socket == null) {
+      return Future.error(
+        AppFailure(code: AppErrorCode.network, message: 'Not connected: ${event.name}'),
+      );
+    }
+    final answer = Completer<Object?>();
+    socket.emitWithAck(event.name, event.encode(payload), (ack) {
+      if (!answer.isCompleted) answer.complete(ack);
+    });
+    return answer.future.timeout(
+      timeout,
+      onTimeout:
+          () => throw AppFailure(code: AppErrorCode.network, message: 'No answer: ${event.name}'),
+    );
+  }
+
+  /// Completes once [status] is [RealtimeStatus.connected] (at once when it already is). Throws
+  /// [AppFailure] ([AppErrorCode.network]) after [timeout].
+  Future<void> whenConnected({Duration timeout = const Duration(seconds: 15)}) async {
+    if (_status == RealtimeStatus.connected) return;
+    await statusChanges
+        .firstWhere((status) => status == RealtimeStatus.connected)
+        .timeout(
+          timeout,
+          onTimeout: () => throw const AppFailure(code: AppErrorCode.network, message: 'Offline'),
+        );
+  }
+
   /// Payloads of [event] from the server, across reconnects. A payload that does not decode is
   /// delivered as an [AppFailure] ([AppErrorCode.unknown]) error instead of crashing listeners.
   Stream<T> on<T>(RealtimeEvent<T> event) {
