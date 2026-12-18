@@ -115,8 +115,9 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           turbo-cache-key: integration
-      # API + gateway integration tests (Supertest, socket.io-client). From LAM-45 on they start
-      # Postgres with Testcontainers, using the Docker daemon that ubuntu-latest runners provide.
+      # API + gateway + repository integration tests (Supertest, socket.io-client). They start one
+      # Postgres 16 with Testcontainers (Docker daemon of ubuntu-latest) and migrate it with
+      # `prisma migrate deploy`, as production does.
       - name: Docker available for Testcontainers
         run: docker info --format '{{.ServerVersion}}'
       - run: pnpm test:integration
