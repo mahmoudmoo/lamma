@@ -1,5 +1,6 @@
 // Placeholder for root scripts whose tooling lands in a later issue (`db:*` with LAM-45,
-// `mobile:*` with LAM-43). Exits 0 so CI steps and muscle memory don't break before then.
+// `mobile:integration` with LAM-49). Exits 0 so CI steps and muscle memory don't break before
+// then.
 import { argv, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 

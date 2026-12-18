@@ -1,0 +1,17 @@
+{
+  "@@locale": "ar",
+  "appTitle": "لمّة",
+  "brandWordmark": "لمّة",
+  "appTagline": "استيميشن مع صحابك — صوت وشات وستيكرز\nوالورق بيتوزّع بالعدل",
+  "loadingLabel": "جاري التحميل",
+  "switchLanguage": "English",
+  "switchLanguageHint": "غيّر لغة التطبيق للإنجليزي",
+  "comingSoon": "الشاشة دي جاية قريب.",
+  "screenSignIn": "تسجيل الدخول",
+  "screenOnboarding": "اختار اسم المستخدم",
+  "screenHome": "الرئيسية",
+  "screenFriends": "الأصحاب",
+  "screenProfile": "البروفايل",
+  "screenRoom": "أوضة {id}",
+  "screenMatch": "ماتش {id}"
+}

@@ -1,0 +1,71 @@
+{
+  "@@locale": "en",
+  "appTitle": "Lamma",
+  "@appTitle": {
+    "description": "App name shown in the task switcher and browser tab."
+  },
+  "brandWordmark": "Lamma",
+  "@brandWordmark": {
+    "description": "The logo wordmark on the splash screen."
+  },
+  "appTagline": "Estimation with your friends — voice, chat and stickers,\nand the cards are dealt fairly",
+  "@appTagline": {
+    "description": "One-line pitch under the logo (prototype m-signin)."
+  },
+  "loadingLabel": "Loading",
+  "@loadingLabel": {
+    "description": "Screen-reader label while the app starts."
+  },
+  "switchLanguage": "العربية",
+  "@switchLanguage": {
+    "description": "Language switch button: the name of the OTHER language, written in that language."
+  },
+  "switchLanguageHint": "Switch the app language to Arabic",
+  "@switchLanguageHint": {
+    "description": "Screen-reader hint of the language switch."
+  },
+  "comingSoon": "This screen is coming soon.",
+  "@comingSoon": {
+    "description": "Body of a screen that is not built yet."
+  },
+  "screenSignIn": "Sign in",
+  "@screenSignIn": {
+    "description": "Title of the sign-in screen."
+  },
+  "screenOnboarding": "Pick a username",
+  "@screenOnboarding": {
+    "description": "Title of the onboarding screen."
+  },
+  "screenHome": "Home",
+  "@screenHome": {
+    "description": "Title of the home screen."
+  },
+  "screenFriends": "Friends",
+  "@screenFriends": {
+    "description": "Title of the friends screen."
+  },
+  "screenProfile": "Profile",
+  "@screenProfile": {
+    "description": "Title of the profile screen."
+  },
+  "screenRoom": "Room {id}",
+  "@screenRoom": {
+    "description": "Title of a room lobby.",
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "demo"
+      }
+    }
+  },
+  "screenMatch": "Match {id}",
+  "@screenMatch": {
+    "description": "Title of a match table.",
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "demo"
+      }
+    }
+  }
+}

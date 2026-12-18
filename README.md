@@ -16,7 +16,7 @@ own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and
 | API + realtime   | NestJS (`apps/api`), Socket.IO gateways, Prisma + PostgreSQL 16 (from LAM-45) |
 | Game engine      | `packages/engine` — pure TypeScript, deterministic with an injected RNG       |
 | Shared contracts | `packages/shared` — Zod schemas for REST bodies and socket events             |
-| Mobile           | Flutter (`apps/mobile`, from LAM-43): Android + web                           |
+| Mobile           | Flutter (`apps/mobile`): Android + web                                        |
 | Voice            | LiveKit                                                                       |
 | Hosting          | API on Render (WebSockets), DB on Neon, Flutter web on Vercel                 |
 
@@ -49,13 +49,18 @@ outside production, so a fresh clone runs without setup. Every variable is liste
 | ----------------------- | ---------------------------------------------------------------- |
 | `pnpm dev`              | Run the API in watch mode                                        |
 | `pnpm build`            | Build every package                                              |
-| `pnpm lint`             | ESLint (with `eslint-plugin-security`) + Prettier check          |
+| `pnpm lint`             | ESLint (`eslint-plugin-security`), Prettier, ARB key parity      |
 | `pnpm typecheck`        | `tsc --noEmit` in every workspace                                |
 | `pnpm test`             | Unit tests with coverage gates (engine ≥ 95 %, API ≥ 85 % lines) |
 | `pnpm test:integration` | API integration tests (Supertest + Socket.IO clients)            |
 | `pnpm format`           | Format with Prettier                                             |
 | `pnpm db:*`             | Database scripts (arrive with LAM-45)                            |
-| `pnpm mobile:*`         | Flutter wrappers (arrive with LAM-43)                            |
+| `pnpm mobile:gen`       | gen-l10n + build_runner (generated files are committed)          |
+| `pnpm mobile:analyze`   | `flutter analyze` (very_good_analysis, zero issues)              |
+| `pnpm mobile:format`    | `dart format --set-exit-if-changed` (100 columns)                |
+| `pnpm mobile:test`      | Flutter tests with coverage gate (≥ 80 % lines on `lib/**`)      |
+| `pnpm mobile:run:web`   | Flutter web dev server on http://localhost:5000 (`API_URL` env)  |
+| `pnpm mobile:build:*`   | `build:web` (release) and `build:apk` (debug APK)                |
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) with the scopes of
 Engineering Standards §4; a Husky hook enforces it.
