@@ -21,6 +21,14 @@ export const ErrorCode = {
   USERNAME_TAKEN: 'USERNAME_TAKEN',
   /** 429 on `PUT /me/profile`: the username was already changed within the last 30 days. */
   USERNAME_COOLDOWN: 'USERNAME_COOLDOWN',
+  /** 401 on `POST /auth/google`: the ID token failed verification (signature, `aud`, `iss`, expiry). */
+  GOOGLE_TOKEN_INVALID: 'GOOGLE_TOKEN_INVALID',
+  /** 403 on `POST /auth/google`: Google has not verified the account's email. */
+  GOOGLE_EMAIL_UNVERIFIED: 'GOOGLE_EMAIL_UNVERIFIED',
+  /** 503 on `POST /auth/google`: this deployment has no Google client ids configured. */
+  GOOGLE_SIGN_IN_DISABLED: 'GOOGLE_SIGN_IN_DISABLED',
+  /** 409 on `POST /auth/google`: the email's account is already linked to another Google account. */
+  GOOGLE_ACCOUNT_CONFLICT: 'GOOGLE_ACCOUNT_CONFLICT',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

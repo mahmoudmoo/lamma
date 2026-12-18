@@ -17,6 +17,8 @@ describe('validateEnv', () => {
       JWT_SECRET,
       JWT_ACCESS_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_DAYS: 30,
+      GOOGLE_CLIENT_IDS: [],
+      GOOGLE_TOKEN_VERIFIER: 'google',
       TRUST_PROXY_HOPS: 0,
       APP_VERSION: undefined,
     });
@@ -51,6 +53,35 @@ describe('validateEnv', () => {
     expect(message).toContain('API_PORT');
     expect(message).toContain('LOG_LEVEL');
     expect(message).not.toContain('secret-ish');
+  });
+
+  describe('Google sign-in', () => {
+    const WEB = '123-web.apps.googleusercontent.com';
+    const ANDROID = '123-android.apps.googleusercontent.com';
+
+    it('splits and trims the client id list', () => {
+      expect(
+        validateEnv({ ...minimal, GOOGLE_CLIENT_IDS: ` ${WEB} ,${ANDROID}, ` }).GOOGLE_CLIENT_IDS,
+      ).toEqual([WEB, ANDROID]);
+    });
+
+    it('rejects something that is not an OAuth client id', () => {
+      expect(() => validateEnv({ ...minimal, GOOGLE_CLIENT_IDS: 'my-secret' })).toThrow(
+        /GOOGLE_CLIENT_IDS\.0/,
+      );
+    });
+
+    it('allows the fake verifier only when NODE_ENV=test', () => {
+      expect(
+        validateEnv({ ...minimal, NODE_ENV: 'test', GOOGLE_TOKEN_VERIFIER: 'fake' })
+          .GOOGLE_TOKEN_VERIFIER,
+      ).toBe('fake');
+      for (const NODE_ENV of ['development', 'production']) {
+        expect(() => validateEnv({ ...minimal, NODE_ENV, GOOGLE_TOKEN_VERIFIER: 'fake' })).toThrow(
+          /GOOGLE_TOKEN_VERIFIER: can only be "fake" when NODE_ENV=test/,
+        );
+      }
+    });
   });
 
   it('rejects a CORS list with no origins', () => {
