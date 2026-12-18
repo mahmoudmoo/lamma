@@ -299,5 +299,22 @@
   "chatRateLimited": "بتبعت بسرعة. استنى ثواني.",
   "chatLoadFailed": "مش قادر أفتح الشات.",
   "chatMuted": "شات {name} اتخفى. دوس مطوّل تاني علشان يظهر.",
-  "chatUnmuted": "شات {name} رجع يظهر."
+  "chatUnmuted": "شات {name} رجع يظهر.",
+  "voiceAskTitle": "تتكلم مع الترابيزة؟",
+  "voiceAskBody": "لمّة بتستخدم المايك بتاعك علشان مكالمة الترابيزة. تقدر تقفل المايك أو تكتم المكالمة في أي وقت.",
+  "voiceAskJoin": "ادخل الصوت",
+  "voiceAskLater": "مش دلوقتي",
+  "voiceMuteMic": "اقفل المايك بتاعي",
+  "voiceUnmuteMic": "افتح المايك بتاعي",
+  "voiceMuteCall": "اكتم المكالمة",
+  "voiceUnmuteCall": "اسمع المكالمة تاني",
+  "voiceJoinCall": "ادخل مكالمة الترابيزة",
+  "voiceDenied": "المايك بتاعك مقفول، فالصوت مش شغال. الشات شغال عادي.",
+  "voiceFailed": "الصوت مش متاح دلوقتي. الشات شغال عادي.",
+  "voiceReconnecting": "بنرجّع الصوت…",
+  "voiceSpeaking": "{name} بيتكلم",
+  "voiceMicOff": "المايك بتاع {name} مقفول",
+  "voiceNotInCall": "{name} مش في المكالمة",
+  "voiceNotificationTitle": "مكالمة لمّة",
+  "voiceNotificationText": "إنت في مكالمة الترابيزة."
 }

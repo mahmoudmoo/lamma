@@ -1892,6 +1892,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}\'s chat shows again.'**
   String chatUnmuted(String name);
+
+  /// Card that asks to join the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk with the table?'**
+  String get voiceAskTitle;
+
+  /// Why the app asks for the microphone, shown before the system asks.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma uses your microphone for the table\'s voice call. You can mute your mic or the call any time.'**
+  String get voiceAskBody;
+
+  /// Button that joins the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'Join voice'**
+  String get voiceAskJoin;
+
+  /// Button that skips the voice call for this match.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get voiceAskLater;
+
+  /// Mic button while the mic is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute my microphone'**
+  String get voiceMuteMic;
+
+  /// Mic button while the mic is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn my microphone on'**
+  String get voiceUnmuteMic;
+
+  /// Speaker button while the call is heard.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute the call'**
+  String get voiceMuteCall;
+
+  /// Speaker button while the call is muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the call again'**
+  String get voiceUnmuteCall;
+
+  /// Button that joins the call after skipping it.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the voice call'**
+  String get voiceJoinCall;
+
+  /// Banner when the microphone permission is denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone is blocked, so voice is off. Chat still works.'**
+  String get voiceDenied;
+
+  /// Banner when the call can't be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice isn\'t available right now. Chat still works.'**
+  String get voiceFailed;
+
+  /// Banner while the call reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting voice…'**
+  String get voiceReconnecting;
+
+  /// Spoken label of a seat whose player is talking.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is speaking'**
+  String voiceSpeaking(String name);
+
+  /// Spoken label of a seat whose mic is muted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s microphone is off'**
+  String voiceMicOff(String name);
+
+  /// Spoken label of a seat whose player is not in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} isn\'t in the voice call'**
+  String voiceNotInCall(String name);
+
+  /// Title of the ongoing-call notification on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma voice call'**
+  String get voiceNotificationTitle;
+
+  /// Text of the ongoing-call notification on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in the table\'s voice call.'**
+  String get voiceNotificationText;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

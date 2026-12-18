@@ -17,6 +17,9 @@ abstract final class LammaColors {
   static const gold = Color(0xFFE2A33B);
   static const redSuit = Color(0xFFC2332B);
   static const success = Color(0xFF0F7A4F);
+
+  /// The ring around a player who is talking in the voice call.
+  static const speaking = Color(0xFF5BE39A);
 }
 
 /// Corner radii from the prototype: 12–16 px controls and cards, 24 px sheets.

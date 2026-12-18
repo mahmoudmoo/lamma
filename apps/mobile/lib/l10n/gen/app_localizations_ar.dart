@@ -1071,4 +1071,62 @@ class AppLocalizationsAr extends AppLocalizations {
   String chatUnmuted(String name) {
     return 'شات $name رجع يظهر.';
   }
+
+  @override
+  String get voiceAskTitle => 'تتكلم مع الترابيزة؟';
+
+  @override
+  String get voiceAskBody =>
+      'لمّة بتستخدم المايك بتاعك علشان مكالمة الترابيزة. تقدر تقفل المايك أو تكتم المكالمة في أي وقت.';
+
+  @override
+  String get voiceAskJoin => 'ادخل الصوت';
+
+  @override
+  String get voiceAskLater => 'مش دلوقتي';
+
+  @override
+  String get voiceMuteMic => 'اقفل المايك بتاعي';
+
+  @override
+  String get voiceUnmuteMic => 'افتح المايك بتاعي';
+
+  @override
+  String get voiceMuteCall => 'اكتم المكالمة';
+
+  @override
+  String get voiceUnmuteCall => 'اسمع المكالمة تاني';
+
+  @override
+  String get voiceJoinCall => 'ادخل مكالمة الترابيزة';
+
+  @override
+  String get voiceDenied => 'المايك بتاعك مقفول، فالصوت مش شغال. الشات شغال عادي.';
+
+  @override
+  String get voiceFailed => 'الصوت مش متاح دلوقتي. الشات شغال عادي.';
+
+  @override
+  String get voiceReconnecting => 'بنرجّع الصوت…';
+
+  @override
+  String voiceSpeaking(String name) {
+    return '$name بيتكلم';
+  }
+
+  @override
+  String voiceMicOff(String name) {
+    return 'المايك بتاع $name مقفول';
+  }
+
+  @override
+  String voiceNotInCall(String name) {
+    return '$name مش في المكالمة';
+  }
+
+  @override
+  String get voiceNotificationTitle => 'مكالمة لمّة';
+
+  @override
+  String get voiceNotificationText => 'إنت في مكالمة الترابيزة.';
 }

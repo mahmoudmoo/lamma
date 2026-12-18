@@ -1537,5 +1537,88 @@
         "type": "String"
       }
     }
+  },
+  "voiceAskTitle": "Talk with the table?",
+  "@voiceAskTitle": {
+    "description": "Card that asks to join the voice call."
+  },
+  "voiceAskBody": "Lamma uses your microphone for the table's voice call. You can mute your mic or the call any time.",
+  "@voiceAskBody": {
+    "description": "Why the app asks for the microphone, shown before the system asks."
+  },
+  "voiceAskJoin": "Join voice",
+  "@voiceAskJoin": {
+    "description": "Button that joins the voice call."
+  },
+  "voiceAskLater": "Not now",
+  "@voiceAskLater": {
+    "description": "Button that skips the voice call for this match."
+  },
+  "voiceMuteMic": "Mute my microphone",
+  "@voiceMuteMic": {
+    "description": "Mic button while the mic is on."
+  },
+  "voiceUnmuteMic": "Turn my microphone on",
+  "@voiceUnmuteMic": {
+    "description": "Mic button while the mic is off."
+  },
+  "voiceMuteCall": "Mute the call",
+  "@voiceMuteCall": {
+    "description": "Speaker button while the call is heard."
+  },
+  "voiceUnmuteCall": "Hear the call again",
+  "@voiceUnmuteCall": {
+    "description": "Speaker button while the call is muted."
+  },
+  "voiceJoinCall": "Join the voice call",
+  "@voiceJoinCall": {
+    "description": "Button that joins the call after skipping it."
+  },
+  "voiceDenied": "Your microphone is blocked, so voice is off. Chat still works.",
+  "@voiceDenied": {
+    "description": "Banner when the microphone permission is denied."
+  },
+  "voiceFailed": "Voice isn't available right now. Chat still works.",
+  "@voiceFailed": {
+    "description": "Banner when the call can't be reached."
+  },
+  "voiceReconnecting": "Reconnecting voice…",
+  "@voiceReconnecting": {
+    "description": "Banner while the call reconnects."
+  },
+  "voiceSpeaking": "{name} is speaking",
+  "@voiceSpeaking": {
+    "description": "Spoken label of a seat whose player is talking.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceMicOff": "{name}'s microphone is off",
+  "@voiceMicOff": {
+    "description": "Spoken label of a seat whose mic is muted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNotInCall": "{name} isn't in the voice call",
+  "@voiceNotInCall": {
+    "description": "Spoken label of a seat whose player is not in the call.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNotificationTitle": "Lamma voice call",
+  "@voiceNotificationTitle": {
+    "description": "Title of the ongoing-call notification on Android."
+  },
+  "voiceNotificationText": "You're in the table's voice call.",
+  "@voiceNotificationText": {
+    "description": "Text of the ongoing-call notification on Android."
   }
 }

@@ -19,10 +19,14 @@ import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/voice/data/call_keep_alive.dart';
+import 'package:lamma/features/voice/data/voice_api.dart';
+import 'package:lamma/features/voice/data/voice_transport.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
 import 'fake_match.dart';
 import 'fake_rooms.dart';
+import 'fake_voice.dart';
 
 /// [SecureStore] in memory.
 class MemorySecureStore implements SecureStore {
@@ -77,6 +81,9 @@ class FakeBackend {
   /// Live matches (LAM-59): who plays them over REST, views and moves over the `/match` socket.
   late final match = FakeMatchServer();
 
+  /// The table's voice call (LAM-64): passes and calls in memory.
+  late final voice = FakeVoiceServer();
+
   /// Every socket the app opens; tests play the server's events through them. `/rooms` sockets
   /// are answered by [rooms].
   late final sockets = FakeSocketFactory(
@@ -96,6 +103,9 @@ class FakeBackend {
     roomsApiProvider.overrideWithValue(rooms.api),
     historyApiProvider.overrideWithValue(match.api),
     realtimeSocketFactoryProvider.overrideWithValue(sockets.call),
+    voiceApiProvider.overrideWithValue(voice.api),
+    voiceTransportFactoryProvider.overrideWithValue(voice.create),
+    callKeepAliveProvider.overrideWithValue(voice.keepAlive),
     accessTokenReaderOverride,
   ];
 

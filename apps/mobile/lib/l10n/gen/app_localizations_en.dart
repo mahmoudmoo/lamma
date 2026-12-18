@@ -1070,4 +1070,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatUnmuted(String name) {
     return '$name\'s chat shows again.';
   }
+
+  @override
+  String get voiceAskTitle => 'Talk with the table?';
+
+  @override
+  String get voiceAskBody =>
+      'Lamma uses your microphone for the table\'s voice call. You can mute your mic or the call any time.';
+
+  @override
+  String get voiceAskJoin => 'Join voice';
+
+  @override
+  String get voiceAskLater => 'Not now';
+
+  @override
+  String get voiceMuteMic => 'Mute my microphone';
+
+  @override
+  String get voiceUnmuteMic => 'Turn my microphone on';
+
+  @override
+  String get voiceMuteCall => 'Mute the call';
+
+  @override
+  String get voiceUnmuteCall => 'Hear the call again';
+
+  @override
+  String get voiceJoinCall => 'Join the voice call';
+
+  @override
+  String get voiceDenied => 'Your microphone is blocked, so voice is off. Chat still works.';
+
+  @override
+  String get voiceFailed => 'Voice isn\'t available right now. Chat still works.';
+
+  @override
+  String get voiceReconnecting => 'Reconnecting voice…';
+
+  @override
+  String voiceSpeaking(String name) {
+    return '$name is speaking';
+  }
+
+  @override
+  String voiceMicOff(String name) {
+    return '$name\'s microphone is off';
+  }
+
+  @override
+  String voiceNotInCall(String name) {
+    return '$name isn\'t in the voice call';
+  }
+
+  @override
+  String get voiceNotificationTitle => 'Lamma voice call';
+
+  @override
+  String get voiceNotificationText => 'You\'re in the table\'s voice call.';
 }
