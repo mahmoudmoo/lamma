@@ -11,13 +11,14 @@ import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
+import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/features/startup/presentation/splash_screen.dart';
 
 /// The app router. Built once; startup and session changes re-run [redirectFor]
 /// through `refreshListenable` instead of recreating the router, which would reset navigation.
 ///
-/// Home, Friends and Me share the bottom bar ([AppShell]). Rooms and matches are placeholders
-/// until LAM-60 and LAM-61 replace them.
+/// Home, Friends and Me share the bottom bar ([AppShell]). The match is a placeholder until LAM-61
+/// replaces it.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref
@@ -65,10 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/room/:id',
-        builder: (context, state) {
-          final id = state.pathParameters['id']!;
-          return PlaceholderScreen(title: (l10n) => l10n.screenRoom(id));
-        },
+        builder: (context, state) => LobbyScreen(roomId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/match/:id',

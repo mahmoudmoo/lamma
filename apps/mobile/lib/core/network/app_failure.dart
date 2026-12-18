@@ -18,6 +18,13 @@ enum AppErrorCode {
   usernameCooldown('USERNAME_COOLDOWN'),
   payloadTooLarge('PAYLOAD_TOO_LARGE'),
   unsupportedMediaType('UNSUPPORTED_MEDIA_TYPE'),
+  alreadyInRoom('ALREADY_IN_ROOM'),
+  roomFull('ROOM_FULL'),
+  roomStarted('ROOM_STARTED'),
+  notHost('NOT_HOST'),
+  seatTaken('SEAT_TAKEN'),
+  notFriends('NOT_FRIENDS'),
+  playersNotReady('PLAYERS_NOT_READY'),
   rateLimited('RATE_LIMITED'),
   internalError('INTERNAL_ERROR'),
 

@@ -48,16 +48,6 @@
   "@screenProfile": {
     "description": "Title of the profile screen."
   },
-  "screenRoom": "Room {id}",
-  "@screenRoom": {
-    "description": "Title of a room lobby.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "demo"
-      }
-    }
-  },
   "screenMatch": "Match {id}",
   "@screenMatch": {
     "description": "Title of a match table.",
@@ -565,5 +555,297 @@
   "profileLanguageValue": "العربية · English",
   "@profileLanguageValue": {
     "description": "Trailing text of the language row: both languages by their own name."
+  },
+  "lobbyTitle": "{name}'s room",
+  "@lobbyTitle": {
+    "description": "Lobby title: the host's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbySeated": "{count} of 4 seated",
+  "@lobbySeated": {
+    "description": "How many seats a player or a bot holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lobbyCode": "Code",
+  "@lobbyCode": {
+    "description": "Label before the room code."
+  },
+  "lobbyCopyCode": "Copy code",
+  "@lobbyCopyCode": {
+    "description": "Tooltip of the copy button next to the room code."
+  },
+  "lobbyCodeCopied": "Code copied",
+  "@lobbyCodeCopied": {
+    "description": "Snack bar after copying the room code."
+  },
+  "lobbyReady": "Ready",
+  "@lobbyReady": {
+    "description": "Under a player who is ready."
+  },
+  "lobbyNotReady": "Not ready yet",
+  "@lobbyNotReady": {
+    "description": "Under a player who is not ready."
+  },
+  "lobbyHost": "Host",
+  "@lobbyHost": {
+    "description": "Under the host's seat."
+  },
+  "lobbyYou": "You",
+  "@lobbyYou": {
+    "description": "Marks the signed-in player's seat."
+  },
+  "lobbyBotEasy": "Easy bot",
+  "@lobbyBotEasy": {
+    "description": "A seat held by an easy bot."
+  },
+  "lobbyBotNormal": "Bot",
+  "@lobbyBotNormal": {
+    "description": "A seat held by a normal bot."
+  },
+  "lobbyBotHard": "Hard bot",
+  "@lobbyBotHard": {
+    "description": "A seat held by a hard bot."
+  },
+  "lobbyEmptySeat": "Empty seat",
+  "@lobbyEmptySeat": {
+    "description": "An empty seat (screen reader)."
+  },
+  "lobbyAddBot": "Add a bot",
+  "@lobbyAddBot": {
+    "description": "Host action on an empty seat."
+  },
+  "lobbyAddEasyBot": "Add an easy bot",
+  "@lobbyAddEasyBot": {
+    "description": "Host action on an empty seat."
+  },
+  "lobbySitHere": "Sit here",
+  "@lobbySitHere": {
+    "description": "Move to this empty seat."
+  },
+  "lobbyRemoveBot": "Remove bot",
+  "@lobbyRemoveBot": {
+    "description": "Host action on a bot's seat."
+  },
+  "lobbyKick": "Remove {name} from the room",
+  "@lobbyKick": {
+    "description": "Host action on a player's seat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyInviteFriends": "Invite friends",
+  "@lobbyInviteFriends": {
+    "description": "Button that opens the invite sheet."
+  },
+  "lobbyVoiceNote": "Voice chat opens by itself when the game starts. You can mute your mic or the call any time.",
+  "@lobbyVoiceNote": {
+    "description": "Note about voice chat under the seats."
+  },
+  "lobbyWaitingFor": "Waiting for {names} to be ready",
+  "@lobbyWaitingFor": {
+    "description": "Status line for the host: who is not ready.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyEmptyGetBots": "Empty seats get a bot",
+  "@lobbyEmptyGetBots": {
+    "description": "Status line: empty seats are filled with bots on start."
+  },
+  "lobbyAllReady": "Everyone is ready",
+  "@lobbyAllReady": {
+    "description": "Status line when the host can start."
+  },
+  "lobbyWaitingForHost": "Waiting for {name} to start",
+  "@lobbyWaitingForHost": {
+    "description": "Status line for a guest who is ready.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyPressReady": "Press Ready when you're set",
+  "@lobbyPressReady": {
+    "description": "Status line for a guest who is not ready."
+  },
+  "lobbyStart": "Start game",
+  "@lobbyStart": {
+    "description": "Host button that starts the match."
+  },
+  "lobbyImReady": "I'm ready",
+  "@lobbyImReady": {
+    "description": "Guest button to become ready."
+  },
+  "lobbyCancelReady": "Not ready",
+  "@lobbyCancelReady": {
+    "description": "Guest button to stop being ready."
+  },
+  "lobbyLeave": "Leave room",
+  "@lobbyLeave": {
+    "description": "Tooltip of the leave button."
+  },
+  "lobbyLeaveTitle": "Leave this room?",
+  "@lobbyLeaveTitle": {
+    "description": "Confirm dialog title."
+  },
+  "lobbyLeaveBody": "Your seat opens up for someone else.",
+  "@lobbyLeaveBody": {
+    "description": "Confirm dialog body for a guest."
+  },
+  "lobbyLeaveHostBody": "You're the host. Another player becomes host, and the room closes if nobody is left.",
+  "@lobbyLeaveHostBody": {
+    "description": "Confirm dialog body for the host."
+  },
+  "lobbyLeaveConfirm": "Leave",
+  "@lobbyLeaveConfirm": {
+    "description": "Confirm button of the leave dialog."
+  },
+  "lobbyKicked": "The host removed you from the room.",
+  "@lobbyKicked": {
+    "description": "Shown after being kicked."
+  },
+  "lobbyClosed": "The room closed.",
+  "@lobbyClosed": {
+    "description": "Shown when the room closed."
+  },
+  "lobbyReplaced": "A bot took your seat because you weren't ready in time.",
+  "@lobbyReplaced": {
+    "description": "Shown after missing a rematch."
+  },
+  "lobbyNowHost": "You're the host now.",
+  "@lobbyNowHost": {
+    "description": "Shown when the host role passes to the player."
+  },
+  "lobbyReconnecting": "Reconnecting…",
+  "@lobbyReconnecting": {
+    "description": "Banner while the room socket reconnects."
+  },
+  "lobbyLoadFailed": "Couldn't open this room.",
+  "@lobbyLoadFailed": {
+    "description": "Error when the lobby can't load."
+  },
+  "lobbyBackHome": "Back home",
+  "@lobbyBackHome": {
+    "description": "Button back to Home."
+  },
+  "lobbyMatchStarting": "The game is starting…",
+  "@lobbyMatchStarting": {
+    "description": "Shown while opening the match."
+  },
+  "inviteSheetEmpty": "Add friends first, then invite them here.",
+  "@inviteSheetEmpty": {
+    "description": "Invite sheet with no friends."
+  },
+  "inviteSheetSend": "{count, plural, =1{Invite 1 friend} other{Invite {count} friends}}",
+  "@inviteSheetSend": {
+    "description": "Send button of the invite sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSheetInRoom": "In this room",
+  "@inviteSheetInRoom": {
+    "description": "A friend who already sits in the room."
+  },
+  "inviteSheetLimit": "You can invite up to 10 at once.",
+  "@inviteSheetLimit": {
+    "description": "Shown when the selection limit is reached."
+  },
+  "invitesSent": "{count, plural, =1{Invite sent} other{{count} invites sent}}",
+  "@invitesSent": {
+    "description": "Snack after inviting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeInviteFrom": "{name} invited you to a room",
+  "@homeInviteFrom": {
+    "description": "An invitation on Home and in the banner.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeInviteAccept": "Join",
+  "@homeInviteAccept": {
+    "description": "Accept an invitation."
+  },
+  "homeInviteDecline": "Decline",
+  "@homeInviteDecline": {
+    "description": "Decline an invitation."
+  },
+  "inviteLater": "Later",
+  "@inviteLater": {
+    "description": "Dismiss the invitation banner."
+  },
+  "joinCodeTitle": "Join with a code",
+  "@joinCodeTitle": {
+    "description": "Join-with-code dialog title."
+  },
+  "joinCodeHint": "6 letters and numbers",
+  "@joinCodeHint": {
+    "description": "Hint of the room code field."
+  },
+  "joinCodeInvalid": "A room code is 6 letters and numbers.",
+  "@joinCodeInvalid": {
+    "description": "Code field error."
+  },
+  "roomErrorNotFound": "No room with that code.",
+  "@roomErrorNotFound": {
+    "description": "Join failed: unknown code."
+  },
+  "roomErrorFull": "That room is full.",
+  "@roomErrorFull": {
+    "description": "Join failed: room full."
+  },
+  "roomErrorStarted": "That game already started.",
+  "@roomErrorStarted": {
+    "description": "Join failed: room playing."
+  },
+  "roomErrorAlreadyIn": "You're already in another room.",
+  "@roomErrorAlreadyIn": {
+    "description": "Create or join failed: player is in another room."
+  },
+  "roomLeaveOther": "Leave it and continue",
+  "@roomLeaveOther": {
+    "description": "Action: leave the other room and retry."
+  },
+  "roomErrorSeatTaken": "Someone just took that seat.",
+  "@roomErrorSeatTaken": {
+    "description": "Sit or add bot failed."
+  },
+  "roomErrorNotReady": "Everyone has to be ready first.",
+  "@roomErrorNotReady": {
+    "description": "Start failed."
+  },
+  "roomErrorNotFriends": "You can only invite friends.",
+  "@roomErrorNotFriends": {
+    "description": "Invite failed."
+  },
+  "roomErrorNotHost": "Only the host can do that.",
+  "@roomErrorNotHost": {
+    "description": "Host-only action failed."
+  },
+  "roomErrorInviteGone": "This invite is no longer open.",
+  "@roomErrorInviteGone": {
+    "description": "Accepting an invitation that expired."
   }
 }

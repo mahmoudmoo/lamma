@@ -15,8 +15,11 @@ import 'package:lamma/features/auth/domain/username_rules.dart';
 import 'package:lamma/features/friends/data/friends_api.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
+import 'package:lamma/features/rooms/data/rooms_api.dart';
+import 'package:lamma/features/rooms/data/rooms_events.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
+import 'fake_rooms.dart';
 
 /// [SecureStore] in memory.
 class MemorySecureStore implements SecureStore {
@@ -65,8 +68,16 @@ class FakeBackend {
   late final accountApi = _FakeAccountApi(this);
   late final friendsApi = FakeFriendsApi(this);
 
-  /// Every socket the app opens; tests play the server's events through them.
-  final sockets = FakeSocketFactory();
+  /// Rooms, lobbies and invitations (LAM-57), over REST and the `/rooms` socket.
+  late final rooms = FakeRoomsServer(this);
+
+  /// Every socket the app opens; tests play the server's events through them. `/rooms` sockets
+  /// are answered by [rooms].
+  late final sockets = FakeSocketFactory(
+    onCreate: (socket) {
+      if (socket.url.path == roomsNamespace) rooms.attach(socket);
+    },
+  );
 
   /// Overrides that put this backend, a scriptable socket and an in-memory keystore behind the
   /// app.
@@ -75,6 +86,7 @@ class FakeBackend {
     authApiProvider.overrideWithValue(authApi),
     accountApiProvider.overrideWithValue(accountApi),
     friendsApiProvider.overrideWithValue(friendsApi),
+    roomsApiProvider.overrideWithValue(rooms.api),
     realtimeSocketFactoryProvider.overrideWithValue(sockets.call),
     accessTokenReaderOverride,
   ];
@@ -87,6 +99,10 @@ class FakeBackend {
 
   /// The signed-in player.
   Me get currentUser => _current.me;
+
+  /// The account with [id], if seeded.
+  Me? accountById(String id) =>
+      accounts.values.map((account) => account.me).where((me) => me.id == id).firstOrNull;
 
   /// Registers an account directly, as if the player had signed up earlier.
   Me seed({
@@ -322,7 +338,9 @@ class FakeFriendsApi extends FriendsApi {
     return request.id;
   }
 
-  bool areFriends(Me a, Me b) => _friendships.containsKey(_pair(a.id, b.id));
+  bool areFriends(Me a, Me b) => areFriendIds(a.id, b.id);
+
+  bool areFriendIds(String a, String b) => _friendships.containsKey(_pair(a, b));
 
   bool hasRequest(Me from, Me to) => _requests.any((r) => r.from == from.id && r.to == to.id);
 

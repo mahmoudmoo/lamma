@@ -9,9 +9,15 @@ import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/friends/application/friends_controller.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
+import 'package:lamma/features/rooms/application/invites_controller.dart';
+import 'package:lamma/features/rooms/data/rooms_api.dart';
+import 'package:lamma/features/rooms/domain/rooms_models.dart';
+import 'package:lamma/features/rooms/presentation/join_code_dialog.dart';
+import 'package:lamma/features/rooms/presentation/room_entry.dart';
+import 'package:lamma/features/rooms/presentation/room_messages.dart';
 
-/// Home (prototype `m-home`, LAM-52): who you are, the play card, the invites inbox and the
-/// friends who are online now. Creating and joining rooms arrives with LAM-60.
+/// Home (prototype `m-home`, LAM-52): who you are, the play card (open a room or join one by code,
+/// LAM-60), the live invites inbox and the friends who are online now.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -60,19 +66,7 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 18),
             const _PlayCard(),
             _Heading(l10n.homeInvites),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: LammaColors.surface,
-                border: Border.all(color: LammaColors.line),
-                borderRadius: BorderRadius.circular(LammaRadii.card),
-              ),
-              child: Text(
-                l10n.homeNoInvites,
-                key: const Key('home-no-invites'),
-                style: const TextStyle(fontSize: 14, color: LammaColors.muted, height: 1.5),
-              ),
-            ),
+            const _Invites(),
             _Heading(
               l10n.homeFriendsOnline,
               action: TextButton(
@@ -114,8 +108,30 @@ class _Heading extends StatelessWidget {
   }
 }
 
-class _PlayCard extends StatelessWidget {
+class _PlayCard extends ConsumerStatefulWidget {
   const _PlayCard();
+
+  @override
+  ConsumerState<_PlayCard> createState() => _PlayCardState();
+}
+
+class _PlayCardState extends ConsumerState<_PlayCard> {
+  bool _busy = false;
+
+  Future<void> _open(Future<String> Function() open) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await enterRoom(context, ref, open);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _newRoom() => _open(() async => (await ref.read(roomsApiProvider).create()).id);
+
+  Future<void> _joinWithCode() async {
+    final code = await showJoinCodeDialog(context);
+    if (code == null || !mounted) return;
+    await _open(() async => (await ref.read(roomsApiProvider).joinByCode(code)).id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,13 +152,12 @@ class _PlayCard extends StatelessWidget {
             style: const TextStyle(color: Color(0xFFCFE3DA), fontSize: 14, height: 1.6),
           ),
           const SizedBox(height: 14),
-          // Disabled until rooms land in the app (LAM-60).
           Row(
             children: [
               Expanded(
                 child: FilledButton.icon(
                   key: const Key('home-new-room'),
-                  onPressed: null,
+                  onPressed: _busy ? null : _newRoom,
                   icon: const Icon(Icons.add, size: 18),
                   label: Text(l10n.homeNewRoom),
                   style: FilledButton.styleFrom(
@@ -155,16 +170,113 @@ class _PlayCard extends StatelessWidget {
               const SizedBox(width: 10),
               OutlinedButton(
                 key: const Key('home-join-code'),
-                onPressed: null,
+                onPressed: _busy ? null : _joinWithCode,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.white,
                   disabledForegroundColor: Colors.white70,
                   side: const BorderSide(color: Color(0xFF5E9C86)),
                 ),
                 child: Text(l10n.homeJoinWithCode),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Invites extends ConsumerWidget {
+  const _Invites();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final invites = ref.watch(invitesControllerProvider).valueOrNull ?? const <RoomInvite>[];
+    if (invites.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: LammaColors.surface,
+          border: Border.all(color: LammaColors.line),
+          borderRadius: BorderRadius.circular(LammaRadii.card),
+        ),
+        child: Text(
+          l10n.homeNoInvites,
+          key: const Key('home-no-invites'),
+          style: const TextStyle(fontSize: 14, color: LammaColors.muted, height: 1.5),
+        ),
+      );
+    }
+    return RowsCard(
+      children: [
+        for (final invite in invites)
+          InviteRow(key: ValueKey('invite-row-${invite.roomId}'), invite: invite),
+      ],
+    );
+  }
+}
+
+/// One invitation in the inbox: who sent it, Decline and Join.
+class InviteRow extends ConsumerStatefulWidget {
+  const InviteRow({required this.invite, super.key});
+
+  final RoomInvite invite;
+
+  @override
+  ConsumerState<InviteRow> createState() => _InviteRowState();
+}
+
+class _InviteRowState extends ConsumerState<InviteRow> {
+  bool _busy = false;
+
+  Future<void> _accept() async {
+    setState(() => _busy = true);
+    final invites = ref.read(invitesControllerProvider.notifier);
+    await enterRoom(context, ref, () async => (await invites.accept(widget.invite)).id);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _decline() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(invitesControllerProvider.notifier).decline(widget.invite);
+    } on Object catch (error) {
+      if (mounted) showSnack(context, roomFailureText(context.l10n, error));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final from = widget.invite.from;
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Avatar(userId: from.id, name: from.displayName, imageUrl: from.avatarUrl, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.homeInviteFrom(from.displayName),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.4),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            key: Key('invite-decline-${widget.invite.roomId}'),
+            onPressed: _busy ? null : _decline,
+            child: Text(l10n.homeInviteDecline),
+          ),
+          FilledButton(
+            key: Key('invite-accept-${widget.invite.roomId}'),
+            onPressed: _busy ? null : _accept,
+            child: Text(l10n.homeInviteAccept),
           ),
         ],
       ),
