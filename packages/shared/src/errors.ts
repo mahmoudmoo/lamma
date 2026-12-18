@@ -17,6 +17,10 @@ export const ErrorCode = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   /** 401 on refresh: the refresh token is unknown, expired, revoked or was reused. Sign in again. */
   SESSION_EXPIRED: 'SESSION_EXPIRED',
+  /** 409 on `PUT /me/profile`: another player already has this username (case-insensitive). */
+  USERNAME_TAKEN: 'USERNAME_TAKEN',
+  /** 429 on `PUT /me/profile`: the username was already changed within the last 30 days. */
+  USERNAME_COOLDOWN: 'USERNAME_COOLDOWN',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

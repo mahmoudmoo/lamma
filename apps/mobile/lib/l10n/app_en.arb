@@ -67,5 +67,171 @@
         "example": "demo"
       }
     }
+  },
+  "authContinueWithGoogle": "Continue with Google",
+  "@authContinueWithGoogle": {
+    "description": "Google button on the sign-in screen (disabled until LAM-48)."
+  },
+  "authOr": "or",
+  "@authOr": {
+    "description": "Divider between the Google button and the email form."
+  },
+  "authEmailLabel": "Email",
+  "@authEmailLabel": {
+    "description": "Label of the email field."
+  },
+  "authEmailHint": "name@example.com",
+  "@authEmailHint": {
+    "description": "Placeholder of the email field."
+  },
+  "authPasswordLabel": "Password",
+  "@authPasswordLabel": {
+    "description": "Label of the password field."
+  },
+  "authPasswordHint": "At least 8 characters",
+  "@authPasswordHint": {
+    "description": "Placeholder of the password field."
+  },
+  "authShowPassword": "Show password",
+  "@authShowPassword": {
+    "description": "Screen-reader label of the show-password toggle."
+  },
+  "authHidePassword": "Hide password",
+  "@authHidePassword": {
+    "description": "Screen-reader label of the hide-password toggle."
+  },
+  "authSignInAction": "Sign in",
+  "@authSignInAction": {
+    "description": "Submit button in sign-in mode."
+  },
+  "authSignUpAction": "Create account",
+  "@authSignUpAction": {
+    "description": "Submit button in sign-up mode."
+  },
+  "authNoAccount": "Don't have an account? ",
+  "@authNoAccount": {
+    "description": "Text before the link that switches to sign-up."
+  },
+  "authCreateAccountLink": "Create one",
+  "@authCreateAccountLink": {
+    "description": "Link that switches the form to sign-up."
+  },
+  "authHaveAccount": "Already have an account? ",
+  "@authHaveAccount": {
+    "description": "Text before the link that switches to sign-in."
+  },
+  "authSignInLink": "Sign in",
+  "@authSignInLink": {
+    "description": "Link that switches the form to sign-in."
+  },
+  "authEmailInvalid": "Enter a valid email address",
+  "@authEmailInvalid": {
+    "description": "Validation error of the email field."
+  },
+  "authPasswordTooShort": "Use at least 8 characters",
+  "@authPasswordTooShort": {
+    "description": "Validation error: password shorter than 8."
+  },
+  "authPasswordTooLong": "Use at most 72 characters",
+  "@authPasswordTooLong": {
+    "description": "Validation error: password longer than 72."
+  },
+  "authErrorInvalidCredentials": "Wrong email or password",
+  "@authErrorInvalidCredentials": {
+    "description": "Server error on sign-in."
+  },
+  "authErrorEmailTaken": "There is already an account with this email",
+  "@authErrorEmailTaken": {
+    "description": "Server error on sign-up."
+  },
+  "authErrorRateLimited": "Too many attempts. Try again in a minute.",
+  "@authErrorRateLimited": {
+    "description": "Server error: rate limited."
+  },
+  "errorNetwork": "Can't reach the server. Check your connection and try again.",
+  "@errorNetwork": {
+    "description": "Generic network failure message."
+  },
+  "errorGeneric": "Something went wrong. Please try again.",
+  "@errorGeneric": {
+    "description": "Generic failure message."
+  },
+  "onboardingStep": "Step 2 of 3",
+  "@onboardingStep": {
+    "description": "Progress label on the onboarding screen."
+  },
+  "onboardingTitle": "Choose your name on Lamma",
+  "@onboardingTitle": {
+    "description": "Headline of the onboarding screen."
+  },
+  "onboardingSubtitle": "Your friends will search for this name to add you and invite you to rooms.",
+  "@onboardingSubtitle": {
+    "description": "Explains why the username matters."
+  },
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Label of the username field."
+  },
+  "usernameChecking": "Checking…",
+  "@usernameChecking": {
+    "description": "Shown while the availability check runs."
+  },
+  "usernameAvailable": "Name is available",
+  "@usernameAvailable": {
+    "description": "Availability result: free."
+  },
+  "usernameTaken": "Someone already has this name",
+  "@usernameTaken": {
+    "description": "Availability result: taken."
+  },
+  "usernameReserved": "This name is reserved",
+  "@usernameReserved": {
+    "description": "Availability result: reserved."
+  },
+  "usernameInvalid": "Use 3–20 letters, digits, _ or .",
+  "@usernameInvalid": {
+    "description": "Availability result: not a valid username."
+  },
+  "usernameCheckFailed": "Couldn't check the name. Try again.",
+  "@usernameCheckFailed": {
+    "description": "The availability check failed (network)."
+  },
+  "usernameCooldown": "You changed your username recently. You can change it again later.",
+  "@usernameCooldown": {
+    "description": "Server error: username change cooldown."
+  },
+  "usernameSuggestions": "Suggestions:",
+  "@usernameSuggestions": {
+    "description": "Label before the suggested usernames."
+  },
+  "displayNameLabel": "Name shown at the table",
+  "@displayNameLabel": {
+    "description": "Label of the display-name field."
+  },
+  "displayNameRequired": "Enter a name",
+  "@displayNameRequired": {
+    "description": "Validation error: empty display name."
+  },
+  "usernameRules": "3–20 characters: lowercase English letters, digits, _ and . — you can change it once every 30 days.",
+  "@usernameRules": {
+    "description": "Rules note under the onboarding form."
+  },
+  "onboardingContinue": "Continue",
+  "@onboardingContinue": {
+    "description": "Submit button of the onboarding screen."
+  },
+  "profileSignOut": "Sign out",
+  "@profileSignOut": {
+    "description": "Sign-out button on the profile screen."
+  },
+  "profileSignedInAs": "Signed in as {name}",
+  "@profileSignedInAs": {
+    "description": "Who is signed in, on the profile screen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "nour.s"
+      }
+    }
   }
 }

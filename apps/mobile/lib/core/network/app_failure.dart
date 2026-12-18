@@ -11,6 +11,11 @@ enum AppErrorCode {
   forbidden('FORBIDDEN'),
   notFound('NOT_FOUND'),
   conflict('CONFLICT'),
+  emailTaken('EMAIL_TAKEN'),
+  invalidCredentials('INVALID_CREDENTIALS'),
+  sessionExpired('SESSION_EXPIRED'),
+  usernameTaken('USERNAME_TAKEN'),
+  usernameCooldown('USERNAME_COOLDOWN'),
   rateLimited('RATE_LIMITED'),
   internalError('INTERNAL_ERROR'),
 

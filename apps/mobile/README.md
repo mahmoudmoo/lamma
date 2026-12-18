@@ -6,7 +6,10 @@ Android + web client. Not a pnpm workspace: run everything from the repo root wi
 - `lib/app` — root widget, theme (prototype tokens from `docs/design/README.md`), routes, router
 - `lib/core` — `ApiClient` (dio → typed `AppFailure`), `RealtimeClient` (Socket.IO with token
   handshake, backoff reconnect, typed events), locale controller, secure storage, shared widgets
-- `lib/features/<feature>/{data,domain,presentation}` — one folder per feature
+- `lib/features/<feature>/{data,domain,application,presentation}` — one folder per feature
+  (`auth`: sign-in/up, onboarding, session with refresh-on-401; `profile`: placeholder until LAM-50)
+- `integration_test/` — Chrome journeys against the real API: `pnpm db:test:up && pnpm build &&
+  pnpm mobile:integration` (needs a chromedriver that matches Chrome; set `CHROMEDRIVER_PATH`)
 - `lib/l10n` — `app_en.arb` (template) and `app_ar.arb`; generated Dart in `lib/l10n/gen` is
   committed and refreshed by `pnpm mobile:gen`
 

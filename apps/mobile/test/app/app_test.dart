@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/l10n/locale_controller.dart';
+import 'package:lamma/features/auth/data/refresh_token_storage.dart';
+import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/startup/presentation/splash_screen.dart';
 
+import '../helpers/fake_backend.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
@@ -32,8 +35,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SplashScreen), findsNothing);
-      expect(find.text('Sign in'), findsOneWidget);
-      expect(find.text('This screen is coming soon.'), findsOneWidget);
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     });
   });
 
@@ -45,14 +48,14 @@ void main() {
       await tester.tap(find.byKey(const Key('language-switch')));
       await tester.pumpAndSettle();
 
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
-      expect(directionAt(tester, find.text('تسجيل الدخول')), TextDirection.rtl);
+      expect(find.widgetWithText(FilledButton, 'دخول'), findsOneWidget);
+      expect(directionAt(tester, find.byType(SignInScreen)), TextDirection.rtl);
       expect(container.read(sharedPreferencesProvider).getString(localePreferenceKey), 'ar');
 
       await tester.tap(find.byKey(const Key('language-switch')));
       await tester.pumpAndSettle();
-      expect(find.text('Sign in'), findsOneWidget);
-      expect(directionAt(tester, find.text('Sign in')), TextDirection.ltr);
+      expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+      expect(directionAt(tester, find.byType(SignInScreen)), TextDirection.ltr);
     });
 
     testWidgets('a saved language wins over the device language', (tester) async {
@@ -62,14 +65,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     });
   });
 
   group('placeholder routes', () {
     for (final locale in const [Locale('en'), Locale('ar')]) {
-      testWidgets('every route is reachable from sign-in (${locale.languageCode})', (tester) async {
-        await tester.pumpLammaApp(deviceLocale: locale);
+      testWidgets('every route is reachable from home (${locale.languageCode})', (tester) async {
+        final backend =
+            FakeBackend()
+              ..seed(email: 'nour@lamma.example', password: 'pw-12345678', username: 'nour');
+        final store = MemorySecureStore();
+        store.values[RefreshTokenStorage.key] = backend.issueRefreshToken();
+        await tester.pumpLammaApp(deviceLocale: locale, backend: backend, store: store);
         await tester.pumpAndSettle();
         final ar = locale.languageCode == 'ar';
 
@@ -84,9 +92,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        await open(ar ? 'اختار اسم المستخدم' : 'Pick a username');
-        await back();
-        await open(ar ? 'الرئيسية' : 'Home');
+        expect(find.widgetWithText(AppBar, ar ? 'الرئيسية' : 'Home'), findsOneWidget);
         await open(ar ? 'الأصحاب' : 'Friends');
         await back();
         await open(ar ? 'البروفايل' : 'Profile');

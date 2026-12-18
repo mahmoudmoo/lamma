@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/brand_mark.dart';
 
@@ -20,16 +19,7 @@ class SplashScreen extends StatelessWidget {
               children: [
                 BrandMark(wordmark: l10n.brandWordmark),
                 const SizedBox(height: 8),
-                Text(
-                  l10n.brandWordmark,
-                  style: const TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
-                    fontWeight: FontWeight.w700,
-                    fontSize: 56,
-                    height: 1.2,
-                    color: LammaColors.felt,
-                  ),
-                ),
+                BrandWordmark(l10n.brandWordmark),
                 const SizedBox(height: 6),
                 Text(
                   l10n.appTagline,

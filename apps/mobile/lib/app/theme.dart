@@ -26,6 +26,11 @@ abstract final class LammaRadii {
   static const sheet = 24.0;
 }
 
+OutlineInputBorder _inputBorder(Color color, {double width = 1}) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(12),
+  borderSide: BorderSide(color: color, width: width),
+);
+
 /// Builds the light Material 3 theme for [locale].
 ///
 /// The primary font follows the language (IBM Plex Sans Arabic for Arabic, Inter otherwise) with
@@ -107,6 +112,17 @@ ThemeData buildAppTheme(Locale locale) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(LammaRadii.sheet)),
       ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: LammaColors.surface,
+      contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 14),
+      border: _inputBorder(LammaColors.line),
+      enabledBorder: _inputBorder(LammaColors.line),
+      focusedBorder: _inputBorder(LammaColors.felt, width: 2),
+      errorBorder: _inputBorder(LammaColors.redSuit),
+      focusedErrorBorder: _inputBorder(LammaColors.redSuit, width: 2),
+      errorStyle: const TextStyle(color: LammaColors.redSuit, fontSize: 13),
     ),
     dividerTheme: const DividerThemeData(color: LammaColors.line),
     snackBarTheme: SnackBarThemeData(

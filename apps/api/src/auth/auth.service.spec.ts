@@ -17,6 +17,7 @@ const player: UserRecord = {
   username: null,
   displayName: 'nour.s',
   avatarUrl: null,
+  usernameChangedAt: null,
 };
 
 const storedToken: StoredRefreshToken = {

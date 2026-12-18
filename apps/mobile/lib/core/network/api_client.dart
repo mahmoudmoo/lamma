@@ -64,6 +64,9 @@ class ApiClient {
   Future<T> post<T>(String path, {required JsonDecoder<T> decode, Object? body}) =>
       _send(() => _dio.post<Object?>(path, data: body), decode);
 
+  Future<T> put<T>(String path, {required JsonDecoder<T> decode, Object? body}) =>
+      _send(() => _dio.put<Object?>(path, data: body), decode);
+
   Future<T> patch<T>(String path, {required JsonDecoder<T> decode, Object? body}) =>
       _send(() => _dio.patch<Object?>(path, data: body), decode);
 
@@ -100,8 +103,8 @@ class ApiClient {
   );
 }
 
-/// Auth interceptors for [apiClientProvider]. Empty until the auth feature (LAM-49) overrides it
-/// with the bearer-token / refresh interceptor, so the network layer never imports auth state.
+/// Auth interceptors for [apiClientProvider]. Empty here; the auth feature overrides it with the
+/// bearer-token / refresh interceptor, so the network layer never imports auth state.
 final authInterceptorsProvider = Provider<List<Interceptor>>((ref) => const []);
 
 /// The app's shared REST client.
