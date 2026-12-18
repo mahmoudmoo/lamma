@@ -13,6 +13,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         authInterceptorsOverride,
+        accessTokenReaderOverride,
       ],
       child: const LammaApp(),
     ),

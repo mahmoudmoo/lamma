@@ -25,6 +25,8 @@ void main() {
         final username = 'it_${locale.languageCode}_${stamp % 100000000}';
         const password = 'a-long-test-password';
         final store = MemorySecureStore();
+        // Home greets the player by name.
+        final home = find.byKey(const Key('home-name'));
 
         await TestApp.launch(tester, deviceLocale: locale, store: store);
         expect(find.widgetWithText(FilledButton, l10n.authSignInAction), findsOneWidget);
@@ -49,14 +51,14 @@ void main() {
         await tester.tap(find.byKey(const Key('onboarding-continue')));
 
         // Home.
-        await pumpUntilFound(tester, find.widgetWithText(AppBar, l10n.screenHome));
+        await pumpUntilFound(tester, home);
 
         // Closing and reopening the app restores the session from the stored refresh token.
         await TestApp.launch(tester, deviceLocale: locale, store: store);
-        await pumpUntilFound(tester, find.widgetWithText(AppBar, l10n.screenHome));
+        await pumpUntilFound(tester, home);
 
-        // Sign out from the profile placeholder.
-        await tester.tap(find.widgetWithText(OutlinedButton, l10n.screenProfile));
+        // Sign out from the profile tab.
+        await tester.tap(find.byKey(const Key('nav-profile')));
         await tester.pumpAndSettle();
         expect(find.text(l10n.profileSignedInAs(username)), findsOneWidget);
         await tester.tap(find.byKey(const Key('sign-out-button')));
@@ -66,7 +68,7 @@ void main() {
         await tester.enterText(find.byKey(const Key('email-field')), email);
         await tester.enterText(find.byKey(const Key('password-field')), password);
         await tester.tap(find.byKey(const Key('submit-button')));
-        await pumpUntilFound(tester, find.widgetWithText(AppBar, l10n.screenHome));
+        await pumpUntilFound(tester, home);
       },
     );
   }
