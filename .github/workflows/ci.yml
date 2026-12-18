@@ -126,6 +126,22 @@ jobs:
     name: mobile
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Postgres for the Chrome journeys (scripts/mobile-integration.mjs migrates it and starts the
+    # built API against it). Same version and port as `docker compose up db-test`.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lamma
+          POSTGRES_PASSWORD: lamma
+          POSTGRES_DB: lamma_test
+        ports:
+          - 5443:5432
+        options: >-
+          --health-cmd "pg_isready -U lamma -d lamma_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-flutter
@@ -138,8 +154,15 @@ jobs:
       # lines in lib/** (generated files and main.dart excluded).
       - name: Widget and unit tests with coverage gate
         run: pnpm mobile:test
-      # Placeholder until LAM-49 adds the Chrome journeys against the API started in this job.
-      - name: Integration tests (Chrome)
+      # Journeys in apps/mobile/integration_test run on Chrome through `flutter drive` against the
+      # real API (built here) and the Postgres service. The runner image ships Chrome and a matching
+      # chromedriver. Node dependencies are installed only for the API, not for Flutter.
+      - uses: ./.github/actions/setup-workspace
+        with:
+          turbo-cache-key: mobile
+      - name: Build API for the integration tests
+        run: pnpm turbo run build --filter=@lamma/api
+      - name: Integration tests (Chrome, real API)
         run: pnpm mobile:integration
       - name: Upload coverage report
         if: ${{ !cancelled() }}

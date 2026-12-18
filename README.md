@@ -50,27 +50,28 @@ outside production, so a fresh clone runs without setup. Every variable is liste
 
 ## Scripts
 
-| Script                  | What it does                                                     |
-| ----------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`              | Run the API in watch mode                                        |
-| `pnpm build`            | Build every package                                              |
-| `pnpm lint`             | ESLint (`eslint-plugin-security`), Prettier, ARB key parity      |
-| `pnpm typecheck`        | `tsc --noEmit` in every workspace                                |
-| `pnpm test`             | Unit tests with coverage gates (engine ≥ 95 %, API ≥ 85 % lines) |
-| `pnpm test:integration` | API integration tests (Supertest, Socket.IO, Testcontainers PG)  |
-| `pnpm format`           | Format with Prettier                                             |
-| `pnpm db:up` / `:down`  | Start / stop the dev Postgres (`docker-compose.yml`)             |
-| `pnpm db:migrate`       | Apply migrations (`prisma migrate deploy`)                       |
-| `pnpm db:migrate:dev`   | Create a migration from `apps/api/prisma/schema.prisma`          |
-| `pnpm db:seed`          | Seed the demo data                                               |
-| `pnpm db:studio`        | Prisma Studio                                                    |
-| `pnpm db:test:up`       | Fixed-port test Postgres (optional, see `TEST_DATABASE_URL`)     |
-| `pnpm mobile:gen`       | gen-l10n + build_runner (generated files are committed)          |
-| `pnpm mobile:analyze`   | `flutter analyze` (very_good_analysis, zero issues)              |
-| `pnpm mobile:format`    | `dart format --set-exit-if-changed` (100 columns)                |
-| `pnpm mobile:test`      | Flutter tests with coverage gate (≥ 80 % lines on `lib/**`)      |
-| `pnpm mobile:run:web`   | Flutter web dev server on http://localhost:5000 (`API_URL` env)  |
-| `pnpm mobile:build:*`   | `build:web` (release) and `build:apk` (debug APK)                |
+| Script                    | What it does                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                | Run the API in watch mode                                                                                     |
+| `pnpm build`              | Build every package                                                                                           |
+| `pnpm lint`               | ESLint (`eslint-plugin-security`), Prettier, ARB key parity                                                   |
+| `pnpm typecheck`          | `tsc --noEmit` in every workspace                                                                             |
+| `pnpm test`               | Unit tests with coverage gates (engine ≥ 95 %, API ≥ 85 % lines)                                              |
+| `pnpm test:integration`   | API integration tests (Supertest, Socket.IO, Testcontainers PG)                                               |
+| `pnpm format`             | Format with Prettier                                                                                          |
+| `pnpm db:up` / `:down`    | Start / stop the dev Postgres (`docker-compose.yml`)                                                          |
+| `pnpm db:migrate`         | Apply migrations (`prisma migrate deploy`)                                                                    |
+| `pnpm db:migrate:dev`     | Create a migration from `apps/api/prisma/schema.prisma`                                                       |
+| `pnpm db:seed`            | Seed the demo data                                                                                            |
+| `pnpm db:studio`          | Prisma Studio                                                                                                 |
+| `pnpm db:test:up`         | Fixed-port test Postgres (optional, see `TEST_DATABASE_URL`)                                                  |
+| `pnpm mobile:gen`         | gen-l10n + build_runner (generated files are committed)                                                       |
+| `pnpm mobile:analyze`     | `flutter analyze` (very_good_analysis, zero issues)                                                           |
+| `pnpm mobile:format`      | `dart format --set-exit-if-changed` (100 columns)                                                             |
+| `pnpm mobile:test`        | Flutter tests with coverage gate (≥ 80 % lines on `lib/**`)                                                   |
+| `pnpm mobile:integration` | Chrome journeys (`flutter drive`) against the built API + `db-test`; needs chromedriver (`CHROMEDRIVER_PATH`) |
+| `pnpm mobile:run:web`     | Flutter web dev server on http://localhost:5000 (`API_URL` env)                                               |
+| `pnpm mobile:build:*`     | `build:web` (release) and `build:apk` (debug APK)                                                             |
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) with the scopes of
 Engineering Standards §4; a Husky hook enforces it.
