@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lamma/core/realtime/realtime_socket.dart';
 
 /// Scriptable [RealtimeSocket]: tests drive the server side with [serverConnect],
@@ -9,6 +11,14 @@ class FakeRealtimeSocket implements RealtimeSocket {
   final Map<String, Object?> auth;
 
   final emitted = <(String, Object?)>[];
+
+  /// Answers `emitWithAck`: returns the ack, or [noAnswer] to leave the request hanging.
+  Object? Function(String event, Object? data)? onRequest;
+
+  /// Acks that [onRequest] chose not to answer yet, in order.
+  final pendingAcks = <(String, Object?, void Function(Object?))>[];
+
+  static const noAnswer = Object();
   final _handlers = <String, void Function(Object?)>{};
   late void Function() _onConnect;
   late void Function(String) _onDisconnect;
@@ -29,6 +39,18 @@ class FakeRealtimeSocket implements RealtimeSocket {
 
   @override
   void emit(String event, Object? data) => emitted.add((event, data));
+
+  @override
+  void emitWithAck(String event, Object? data, void Function(Object? ack) onAck) {
+    emitted.add((event, data));
+    final answer = onRequest == null ? noAnswer : onRequest!(event, data);
+    if (identical(answer, noAnswer)) {
+      pendingAcks.add((event, data, onAck));
+    } else {
+      // Socket.IO delivers acks asynchronously.
+      scheduleMicrotask(() => onAck(answer));
+    }
+  }
 
   @override
   void on(String event, void Function(Object? data) handler) => _handlers[event] = handler;
@@ -53,13 +75,23 @@ class FakeRealtimeSocket implements RealtimeSocket {
 
 /// Records every socket a client creates.
 class FakeSocketFactory {
+  FakeSocketFactory({this.onCreate});
+
+  /// Called with each new socket, before the client registers its handlers.
+  final void Function(FakeRealtimeSocket socket)? onCreate;
+
   final sockets = <FakeRealtimeSocket>[];
 
-  FakeRealtimeSocket get last => sockets.last;
+  /// The newest socket of the main namespace (not the lobby's `/rooms` one).
+  FakeRealtimeSocket get last => sockets.lastWhere((socket) => socket.url.path != '/rooms');
+
+  /// The newest `/rooms` socket.
+  FakeRealtimeSocket get lastRooms => sockets.lastWhere((socket) => socket.url.path == '/rooms');
 
   RealtimeSocket call(Uri url, Map<String, Object?> auth) {
     final socket = FakeRealtimeSocket(url, auth);
     sockets.add(socket);
+    onCreate?.call(socket);
     return socket;
   }
 }

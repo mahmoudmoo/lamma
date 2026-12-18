@@ -46,11 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenProfile => 'Profile';
 
   @override
-  String screenRoom(String id) {
-    return 'Room $id';
-  }
-
-  @override
   String screenMatch(String id) {
     return 'Match $id';
   }
@@ -352,4 +347,223 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String lobbyTitle(String name) {
+    return '$name\'s room';
+  }
+
+  @override
+  String lobbySeated(int count) {
+    return '$count of 4 seated';
+  }
+
+  @override
+  String get lobbyCode => 'Code';
+
+  @override
+  String get lobbyCopyCode => 'Copy code';
+
+  @override
+  String get lobbyCodeCopied => 'Code copied';
+
+  @override
+  String get lobbyReady => 'Ready';
+
+  @override
+  String get lobbyNotReady => 'Not ready yet';
+
+  @override
+  String get lobbyHost => 'Host';
+
+  @override
+  String get lobbyYou => 'You';
+
+  @override
+  String get lobbyBotEasy => 'Easy bot';
+
+  @override
+  String get lobbyBotNormal => 'Bot';
+
+  @override
+  String get lobbyBotHard => 'Hard bot';
+
+  @override
+  String get lobbyEmptySeat => 'Empty seat';
+
+  @override
+  String get lobbyAddBot => 'Add a bot';
+
+  @override
+  String get lobbyAddEasyBot => 'Add an easy bot';
+
+  @override
+  String get lobbySitHere => 'Sit here';
+
+  @override
+  String get lobbyRemoveBot => 'Remove bot';
+
+  @override
+  String lobbyKick(String name) {
+    return 'Remove $name from the room';
+  }
+
+  @override
+  String get lobbyInviteFriends => 'Invite friends';
+
+  @override
+  String get lobbyVoiceNote =>
+      'Voice chat opens by itself when the game starts. You can mute your mic or the call any time.';
+
+  @override
+  String lobbyWaitingFor(String names) {
+    return 'Waiting for $names to be ready';
+  }
+
+  @override
+  String get lobbyEmptyGetBots => 'Empty seats get a bot';
+
+  @override
+  String get lobbyAllReady => 'Everyone is ready';
+
+  @override
+  String lobbyWaitingForHost(String name) {
+    return 'Waiting for $name to start';
+  }
+
+  @override
+  String get lobbyPressReady => 'Press Ready when you\'re set';
+
+  @override
+  String get lobbyStart => 'Start game';
+
+  @override
+  String get lobbyImReady => 'I\'m ready';
+
+  @override
+  String get lobbyCancelReady => 'Not ready';
+
+  @override
+  String get lobbyLeave => 'Leave room';
+
+  @override
+  String get lobbyLeaveTitle => 'Leave this room?';
+
+  @override
+  String get lobbyLeaveBody => 'Your seat opens up for someone else.';
+
+  @override
+  String get lobbyLeaveHostBody =>
+      'You\'re the host. Another player becomes host, and the room closes if nobody is left.';
+
+  @override
+  String get lobbyLeaveConfirm => 'Leave';
+
+  @override
+  String get lobbyKicked => 'The host removed you from the room.';
+
+  @override
+  String get lobbyClosed => 'The room closed.';
+
+  @override
+  String get lobbyReplaced => 'A bot took your seat because you weren\'t ready in time.';
+
+  @override
+  String get lobbyNowHost => 'You\'re the host now.';
+
+  @override
+  String get lobbyReconnecting => 'Reconnecting…';
+
+  @override
+  String get lobbyLoadFailed => 'Couldn\'t open this room.';
+
+  @override
+  String get lobbyBackHome => 'Back home';
+
+  @override
+  String get lobbyMatchStarting => 'The game is starting…';
+
+  @override
+  String get inviteSheetEmpty => 'Add friends first, then invite them here.';
+
+  @override
+  String inviteSheetSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Invite $count friends',
+      one: 'Invite 1 friend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteSheetInRoom => 'In this room';
+
+  @override
+  String get inviteSheetLimit => 'You can invite up to 10 at once.';
+
+  @override
+  String invitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invites sent',
+      one: 'Invite sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeInviteFrom(String name) {
+    return '$name invited you to a room';
+  }
+
+  @override
+  String get homeInviteAccept => 'Join';
+
+  @override
+  String get homeInviteDecline => 'Decline';
+
+  @override
+  String get inviteLater => 'Later';
+
+  @override
+  String get joinCodeTitle => 'Join with a code';
+
+  @override
+  String get joinCodeHint => '6 letters and numbers';
+
+  @override
+  String get joinCodeInvalid => 'A room code is 6 letters and numbers.';
+
+  @override
+  String get roomErrorNotFound => 'No room with that code.';
+
+  @override
+  String get roomErrorFull => 'That room is full.';
+
+  @override
+  String get roomErrorStarted => 'That game already started.';
+
+  @override
+  String get roomErrorAlreadyIn => 'You\'re already in another room.';
+
+  @override
+  String get roomLeaveOther => 'Leave it and continue';
+
+  @override
+  String get roomErrorSeatTaken => 'Someone just took that seat.';
+
+  @override
+  String get roomErrorNotReady => 'Everyone has to be ready first.';
+
+  @override
+  String get roomErrorNotFriends => 'You can only invite friends.';
+
+  @override
+  String get roomErrorNotHost => 'Only the host can do that.';
+
+  @override
+  String get roomErrorInviteGone => 'This invite is no longer open.';
 }

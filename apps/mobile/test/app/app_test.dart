@@ -8,6 +8,7 @@ import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
+import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/features/startup/presentation/splash_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
@@ -111,7 +112,10 @@ void main() {
 
           final router = container.read(routerProvider)..go(AppRoutes.room('demo'));
           await tester.pumpAndSettle();
-          expect(find.widgetWithText(AppBar, l10n.screenRoom('demo')), findsOneWidget);
+          // Not a member of this room: the lobby says so and offers the way back.
+          expect(find.byType(LobbyScreen), findsOneWidget);
+          expect(find.byKey(const Key('lobby-load-failed')), findsOneWidget);
+          expect(find.byType(NavigationBar), findsNothing);
           router.go(AppRoutes.match('demo'));
           await tester.pumpAndSettle();
           expect(find.widgetWithText(AppBar, l10n.screenMatch('demo')), findsOneWidget);
