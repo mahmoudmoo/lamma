@@ -11,6 +11,7 @@ import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/voice/presentation/voice_controls.dart';
 
 /// Where a seat sits on screen, seen from the player (always at the bottom, GAME_RULES §1:
 /// seats go clockwise, so the next seat is on the left). Not mirrored in Arabic.
@@ -25,12 +26,16 @@ class SeatAvatar extends StatelessWidget {
     required this.seat,
     this.size = 52,
     this.ring = true,
+    this.speaking = false,
     super.key,
   });
 
   final TableState table;
   final int seat;
   final double size;
+
+  /// The player is talking in the voice call: the ring turns bright green.
+  final bool speaking;
 
   /// The felt-coloured ring (gold on the seat to move); off on light screens.
   final bool ring;
@@ -47,7 +52,15 @@ class SeatAvatar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: turn ? LammaColors.gold : LammaColors.feltDark, width: 3),
+        border: Border.all(
+          color:
+              speaking
+                  ? LammaColors.speaking
+                  : turn
+                  ? LammaColors.gold
+                  : LammaColors.feltDark,
+          width: 3,
+        ),
       ),
       child: avatar,
     );
@@ -90,8 +103,12 @@ class SeatPanel extends StatelessWidget {
     this.bubbleBelow = false,
     this.muted = false,
     this.onLongPress,
+    this.voice = SeatVoice.none,
     super.key,
   });
+
+  /// How the seat shows in the voice call.
+  final SeatVoice voice;
 
   final TableState table;
   final int seat;
@@ -126,7 +143,33 @@ class SeatPanel extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              SeatAvatar(table: table, seat: seat),
+              Semantics(
+                label: switch (voice) {
+                  SeatVoice.speaking => l10n.voiceSpeaking(seatName(l10n, table, seat)),
+                  SeatVoice.micMuted => l10n.voiceMicOff(seatName(l10n, table, seat)),
+                  SeatVoice.notInCall => l10n.voiceNotInCall(seatName(l10n, table, seat)),
+                  _ => null,
+                },
+                child: SeatAvatar(table: table, seat: seat, speaking: voice == SeatVoice.speaking),
+              ),
+              if (voice == SeatVoice.micMuted || voice == SeatVoice.notInCall)
+                PositionedDirectional(
+                  start: -4,
+                  bottom: -2,
+                  child: CircleAvatar(
+                    key: ValueKey('seat-voice-${voice.name}-$seat'),
+                    radius: 11,
+                    backgroundColor:
+                        voice == SeatVoice.micMuted ? LammaColors.redSuit : LammaColors.feltDark,
+                    child: Icon(
+                      voice == SeatVoice.micMuted
+                          ? Icons.mic_off_rounded
+                          : Icons.headset_off_rounded,
+                      size: 13,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               if (muted)
                 const PositionedDirectional(
                   end: -4,

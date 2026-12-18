@@ -8,6 +8,7 @@ import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
+import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
 import 'package:lamma/features/chat/presentation/chat_sheet.dart';
@@ -22,6 +23,9 @@ import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/voice/application/voice_controller.dart';
+import 'package:lamma/features/voice/domain/voice_models.dart';
+import 'package:lamma/features/voice/presentation/voice_controls.dart';
 
 /// The card table (`m-table-call`, `m-table-play`, `m-round-score`): the player at the bottom with
 /// their hand, the other three seats around the felt, the move panels, the round's result and the
@@ -49,6 +53,10 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   /// move panel's buttons while the player tries again.
   String? _notice;
   Timer? _noticeTimer;
+
+  /// The match whose table already joined the call by itself (the player agreed at an earlier
+  /// table). Once per match, so "Not now" and a failed call stay as they are.
+  String? _voiceAutoJoinedFor;
 
   /// The last chat message of each seat, shown over it for [TableScreenBubbles.time].
   final _bubbles = <int, String>{};
@@ -143,6 +151,14 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final async = ref.watch(provider);
     final table = async.valueOrNull;
     if (table != null) {
+      final consent = ref.watch(voicePrefsProvider.select((p) => p.consent));
+      final phase = ref.watch(voiceControllerProvider(table.roomId).select((v) => v.phase));
+      if ((consent ?? false) && phase == VoicePhase.off && _voiceAutoJoinedFor != widget.matchId) {
+        _voiceAutoJoinedFor = widget.matchId;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(joinVoice(context, ref, table.roomId));
+        });
+      }
       ref.listen(chatControllerProvider(table.roomId), (previous, next) {
         final before = previous?.valueOrNull?.messages;
         final message = next.valueOrNull?.messages.lastOrNull;
@@ -205,6 +221,30 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                   player.seat,
             },
             onSeatLongPress: (seat) => _toggleMute(table, seat),
+            voices: {
+              for (final player in table.players)
+                if (!player.isBot)
+                  player.seat: seatVoiceOf(
+                    ref.watch(voiceControllerProvider(table.roomId)),
+                    player.userId,
+                  ),
+            },
+            myId: ref.watch(sessionControllerProvider).user?.id,
+          ),
+        ),
+        Positioned(
+          top: 64,
+          left: 0,
+          right: 0,
+          child: SafeArea(
+            bottom: false,
+            child:
+                ref.watch(voicePrefsProvider.select((p) => p.consent)) == null
+                    ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: VoiceConsentCard(roomId: table.roomId),
+                    )
+                    : VoiceBanner(roomId: table.roomId),
           ),
         ),
         if (showScore)
@@ -281,7 +321,13 @@ class _Felt extends StatelessWidget {
     required this.bubbles,
     required this.muted,
     required this.onSeatLongPress,
+    required this.voices,
+    required this.myId,
   });
+
+  /// How each human seat shows in the voice call.
+  final Map<int, SeatVoice> voices;
+  final String? myId;
 
   final TableState table;
   final VoidCallback onLeave;
@@ -345,8 +391,14 @@ class _Felt extends StatelessWidget {
                     bubbleBelow: sideOf(seat, me) == TableSide.top,
                     muted: muted.contains(seat),
                     onLongPress: () => onSeatLongPress(seat),
+                    voice: voices[seat] ?? SeatVoice.none,
                   ),
                 ),
+              PositionedDirectional(
+                start: 8,
+                bottom: 8,
+                child: VoiceButtons(roomId: table.roomId, myId: myId),
+              ),
               if (bubbles[me] != null)
                 Align(
                   alignment: Alignment.bottomCenter,
