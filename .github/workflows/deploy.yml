@@ -1,0 +1,154 @@
+# Continuous deployment (LAM-46, Engineering Standards §9): every commit on `main` whose CI run
+# passed goes live. Order matters: database migrations first, then the API, then the clients that
+# talk to it. docs/deploy.md lists every secret and how to roll back.
+#
+# Until all the deploy secrets are set (see docs/deploy.md), the `preflight` job says which ones are
+# missing and every other job is skipped, so the workflow stays green on a repo with no accounts.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# One deploy at a time, in commit order; a newer commit waits rather than cancelling a deploy
+# that is halfway through its migrations.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: preflight
+    # Only a successful CI run of a push to main (never a pull request's run).
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
+    steps:
+      - name: Check deploy secrets
+        id: secrets
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID_APP: ${{ secrets.VERCEL_PROJECT_ID_APP }}
+        run: |
+          missing=()
+          for name in RENDER_DEPLOY_HOOK_URL RENDER_API_URL DIRECT_URL VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID_APP; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Deploy skipped"
+              echo "These repository secrets are not set yet: ${missing[*]}."
+              echo "See docs/deploy.md."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  api:
+    name: api
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    # Migrations plus a Render build and a cold start (Standards §9: 10 min health timeout).
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: ./.github/actions/setup-workspace
+        with:
+          turbo-cache-key: deploy
+      # Migrations run against Neon's direct (non-pooled) endpoint before the new API starts, so the
+      # new code never meets an old schema. They are additive by convention (docs/deploy.md).
+      - name: Apply database migrations
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+          NODE_ENV: production
+        run: pnpm --filter @lamma/api db:migrate
+      - name: Trigger the Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        # Render's deploy hook takes the commit to build as `ref`.
+        run: curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${SHA}" > /dev/null
+      - name: Wait until /health reports this commit
+        env:
+          RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/wait-for-health.mjs "${RENDER_API_URL%/}/health" "$SHA" 600
+
+  web:
+    name: web
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: ./.github/actions/setup-flutter
+      - name: Flutter web build
+        env:
+          API_URL: ${{ secrets.RENDER_API_URL }}
+        run: pnpm mobile:build:web
+      # A prebuilt static deploy: Vercel only serves the files, it builds nothing.
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_APP }}
+        run: npx --yes vercel@69.5.1 deploy apps/mobile/build/web --prod --yes --token "$VERCEL_TOKEN"
+
+  apk:
+    name: apk
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      # Moves the `latest` tag and replaces the APK on its release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: ./.github/actions/setup-flutter
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile/android/*.gradle*
+            apps/mobile/android/app/*.gradle*
+            apps/mobile/android/gradle/wrapper/gradle-wrapper.properties
+      # Debug-signed until release signing lands (LAM-66).
+      - name: Android APK
+        env:
+          API_URL: ${{ secrets.RENDER_API_URL }}
+        run: pnpm mobile:build:apk
+      - name: Publish to the rolling `latest` release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          cp apps/mobile/build/app/outputs/flutter-apk/app-debug.apk lamma.apk
+          git tag -f latest "$SHA"
+          git push -f origin refs/tags/latest
+          if ! gh release view latest > /dev/null 2>&1; then
+            gh release create latest --prerelease --title "Lamma (latest)" \
+              --notes "The newest build of main. Debug-signed until release signing lands."
+          fi
+          gh release upload latest lamma.apk --clobber
