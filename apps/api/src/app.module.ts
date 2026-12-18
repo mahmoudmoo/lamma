@@ -12,6 +12,7 @@ import { HttpThrottlerGuard } from './common/throttler/http-throttler.guard';
 import { AppConfigService } from './config/app-config.service';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { FriendsModule } from './friends/friends.module';
 import { HealthModule } from './health/health.module';
 import { UsersModule } from './users/users.module';
 
@@ -40,6 +41,7 @@ import { UsersModule } from './users/users.module';
     HealthModule,
     AuthModule,
     UsersModule,
+    FriendsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },

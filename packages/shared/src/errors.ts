@@ -21,6 +21,14 @@ export const ErrorCode = {
   USERNAME_TAKEN: 'USERNAME_TAKEN',
   /** 429 on `PUT /me/profile`: the username was already changed within the last 30 days. */
   USERNAME_COOLDOWN: 'USERNAME_COOLDOWN',
+  /** 400 on `POST /friend-requests`: a player cannot befriend themselves. */
+  CANNOT_BEFRIEND_SELF: 'CANNOT_BEFRIEND_SELF',
+  /** 409 on `POST /friend-requests`: the two players are already friends. */
+  ALREADY_FRIENDS: 'ALREADY_FRIENDS',
+  /** 409 on `POST /friend-requests`: the caller already has a pending request to this player. */
+  REQUEST_EXISTS: 'REQUEST_EXISTS',
+  /** 409 on `POST /friend-requests`: too many pending outgoing requests; cancel some first. */
+  TOO_MANY_PENDING_REQUESTS: 'TOO_MANY_PENDING_REQUESTS',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

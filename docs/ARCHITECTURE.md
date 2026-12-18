@@ -173,3 +173,29 @@ CHECK constraints and the expression index are hand-written at the end of the in
   tables (`useTestDatabase()` in `apps/api/test/db.ts`); rows come from the factories in
   `apps/api/test/factories`. Set `TEST_DATABASE_URL` to use the compose `db-test` (port 5443)
   instead.
+
+## Friends API (LAM-51)
+
+Every route needs a signed-in player (`Authorization: Bearer`, 401 otherwise) and validates its
+input with the Zod schemas in `packages/shared/src/friends.ts` (400 `VALIDATION_ERROR`). The acting
+player always comes from the access token; ids in paths and bodies only name the other player.
+
+| Method | Path                           | Body / query                                      | Result                                                                                                                                                                                                                                                                               |
+| ------ | ------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/users/search`                | `?q=` username prefix, 2-20 chars of `[a-z0-9_.]` | 200 up to 20 `{ id, username, displayName, avatarUrl, relation }`, alphabetical, never yourself or players still onboarding · 429 `RATE_LIMITED` past 30 searches/min/player                                                                                                         |
+| POST   | `/friend-requests`             | `{ toUserId }`                                    | 201 `{ status: 'PENDING', request }` · 200 `{ status: 'ACCEPTED', friend }` when they had already asked you · 400 `CANNOT_BEFRIEND_SELF` · 403 while you have no username · 404 unknown player · 409 `ALREADY_FRIENDS` / `REQUEST_EXISTS` / `TOO_MANY_PENDING_REQUESTS` (50 pending) |
+| GET    | `/friend-requests`             | `?box=incoming\|outgoing`                         | 200 pending requests `{ id, direction, user, createdAt }`, newest first                                                                                                                                                                                                              |
+| POST   | `/friend-requests/:id/accept`  |                                                   | 200 the new friend · 404 unless it is a pending request sent to you                                                                                                                                                                                                                  |
+| POST   | `/friend-requests/:id/decline` |                                                   | 204 · 404 as above                                                                                                                                                                                                                                                                   |
+| DELETE | `/friend-requests/:id`         |                                                   | 204 cancels your pending request · 404 for anyone else's                                                                                                                                                                                                                             |
+| GET    | `/friends`                     |                                                   | 200 `{ id, username, displayName, avatarUrl, since, presence }`, alphabetical                                                                                                                                                                                                        |
+| DELETE | `/friends/:userId`             |                                                   | 204 · 404 when not friends                                                                                                                                                                                                                                                           |
+
+- `relation` is `NONE`, `FRIEND`, `REQUEST_SENT` (you asked them) or `REQUEST_RECEIVED` (they asked
+  you). `presence` reads `OFFLINE` until the presence gateway fills it (LAM-52).
+- A declined request may be sent again: the `(fromId, toId)` row is re-opened with a fresh date.
+- Every write on a pair of players runs in one transaction under a Postgres advisory lock on the
+  ordered pair, so crossed requests sent at the same moment become exactly one friendship.
+- Socket events, delivered to the player's `user:<id>` room once LAM-52 wires presence (logged only
+  until then): `friend:request` (payload: the request, direction `INCOMING`) to the receiver, and
+  `friend:accepted` (payload: the friend who accepted) to the original sender.
