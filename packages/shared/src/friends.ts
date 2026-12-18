@@ -53,7 +53,7 @@ export const UserSearchResultSchema = PublicUserSchema.extend({
 });
 export type UserSearchResult = z.infer<typeof UserSearchResultSchema>;
 
-/** Where a friend is. Every friend reads `OFFLINE` until presence lands (LAM-52). */
+/** Where a friend is: connected, waiting in a lobby, playing a match, or away. */
 export const PresenceStatus = {
   ONLINE: 'ONLINE',
   IN_ROOM: 'IN_ROOM',
@@ -105,8 +105,8 @@ export const FriendRequestIdParamSchema = z.object({ id: z.uuid() });
 export const FriendUserIdParamSchema = z.object({ userId: z.uuid() });
 
 /**
- * Socket events the friends API sends to a player's own `user:<id>` room (delivered once presence
- * wires the room, LAM-52).
+ * Socket events the friends API sends to a player's own `user:<id>` room on the main namespace
+ * (the presence gateway's connections).
  */
 export const FriendEvent = {
   /** Payload {@link FriendRequest} (direction `INCOMING`): someone asked to be your friend. */

@@ -17,6 +17,7 @@ import {
 
 import { FriendsRepository, type PublicUserRecord } from '../friends/friends.repository';
 import { RoomStatus } from '../generated/prisma/client';
+import { PresenceService } from '../presence/presence.service';
 import { isEmptySeat, toLobbyState } from './lobby-state';
 import { RoomCodeGenerator } from './room-code';
 import { RoomsEvents } from './rooms.events';
@@ -101,6 +102,7 @@ export class RoomsService {
     private readonly friends: FriendsRepository,
     private readonly events: RoomsEvents,
     private readonly codes: RoomCodeGenerator,
+    private readonly presence: PresenceService,
   ) {}
 
   /**
@@ -111,7 +113,7 @@ export class RoomsService {
    */
   async create(userId: string): Promise<CreateRoomResult> {
     await this.requirePlayer(userId);
-    return this.rooms.transaction(async (tx) => {
+    const created = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
       if ((await tx.openRoomIdOf(userId)) !== null) {
         throw alreadyInRoom();
@@ -120,6 +122,8 @@ export class RoomsService {
       const id = await tx.createRoom(userId, code, { ...DEFAULT_ROOM_RULES });
       return { id, code };
     });
+    this.presenceChanged([userId]);
+    return created;
   }
 
   /**
@@ -153,6 +157,7 @@ export class RoomsService {
       return this.seatPlayer(tx, userId, roomId);
     });
     this.events.state(state);
+    this.presenceChanged([userId]);
     return state;
   }
 
@@ -180,6 +185,7 @@ export class RoomsService {
       return this.seatPlayer(tx, userId, roomId);
     });
     this.events.state(state);
+    this.presenceChanged([userId]);
     return state;
   }
 
@@ -285,6 +291,7 @@ export class RoomsService {
       await tx.setSeat(room.id, target.seat, { kind: 'EMPTY' });
       return () => {
         this.events.kicked(targetId, room.id);
+        this.presenceChanged([targetId]);
       };
     });
   }
@@ -323,6 +330,7 @@ export class RoomsService {
       // TODO(LAM-59): hand the seated table to the match engine.
       return () => {
         this.events.matchStarting(room.id, matchId);
+        this.presenceChanged(room.seats.flatMap((seat) => seat.userId ?? []));
       };
     });
   }
@@ -368,9 +376,16 @@ export class RoomsService {
       this.events.detach(userId, outcome.roomId);
       this.events.state(outcome.state);
     }
+    this.presenceChanged([userId]);
   }
 
-  // TODO(LAM-52): switch the player's presence to IN_ROOM / back to ONLINE on join and leave.
+  /**
+   * Friends see IN_ROOM / IN_MATCH / ONLINE follow these players. Not awaited: the room change
+   * is already committed and presence never fails it.
+   */
+  private presenceChanged(userIds: readonly string[]): void {
+    void this.presence.refresh(userIds);
+  }
 
   /** The caller's public profile; only players with a username can play in rooms. */
   private async requirePlayer(userId: string): Promise<PublicUserRecord> {

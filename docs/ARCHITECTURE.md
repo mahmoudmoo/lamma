@@ -203,13 +203,13 @@ player always comes from the access token; ids in paths and bodies only name the
 | DELETE | `/friends/:userId`             |                                                   | 204 · 404 when not friends                                                                                                                                                                                                                                                           |
 
 - `relation` is `NONE`, `FRIEND`, `REQUEST_SENT` (you asked them) or `REQUEST_RECEIVED` (they asked
-  you). `presence` reads `OFFLINE` until the presence gateway fills it (LAM-52).
+  you). `presence` is the friend's live status (see Presence below).
 - A declined request may be sent again: the `(fromId, toId)` row is re-opened with a fresh date.
 - Every write on a pair of players runs in one transaction under a Postgres advisory lock on the
   ordered pair, so crossed requests sent at the same moment become exactly one friendship.
-- Socket events, delivered to the player's `user:<id>` room once LAM-52 wires presence (logged only
-  until then): `friend:request` (payload: the request, direction `INCOMING`) to the receiver, and
-  `friend:accepted` (payload: the friend who accepted) to the original sender.
+- Socket events on the main namespace, to the player's own `user:<id>` channel only:
+  `friend:request` (payload: the request, direction `INCOMING`) to the receiver, and
+  `friend:accepted` (payload: the friend who accepted, with their presence) to the original sender.
 
 ## Rooms and lobby (LAM-58)
 
@@ -273,7 +273,8 @@ leaves or is kicked. So only members ever hear a room's events.
 - Every change runs in one transaction behind Postgres advisory locks: the player's lock first when
   they create or join (one open room each), then the room's lock. Nothing takes a player lock after
   a room lock, so the order can't deadlock. Events go out only after the commit.
-- Presence switches to `IN_ROOM` once the presence gateway exists (LAM-52).
+- Creating, joining, being kicked, starting and leaving re-read the players' presence, so friends
+  see `IN_ROOM`, `IN_MATCH` and `ONLINE` follow the lobby.
 
 ```mermaid
 sequenceDiagram
@@ -312,3 +313,29 @@ sequenceDiagram
     WS-->>H: room:state, then match:starting { matchId }
     WS-->>G: room:state, then match:starting { matchId }
 ```
+
+## Presence (LAM-52)
+
+The presence gateway lives on the main namespace `/`. The handshake checks the access token like
+every namespace (`LammaIoAdapter`); a connection without a valid one gets `connect_error`
+`UNAUTHORIZED`. Clients send nothing here: each connection joins its player's `user:<id>` channel
+and listens.
+
+| Event               | To                        | Payload                             |
+| ------------------- | ------------------------- | ----------------------------------- |
+| `presence:snapshot` | the new connection only   | `{ friends: [{ userId, status }] }` |
+| `presence:update`   | each friend's own channel | `{ userId, status }`                |
+| `friend:request`    | the receiver              | the request (Friends API above)     |
+| `friend:accepted`   | the original sender       | the friend who accepted             |
+
+- `status` is `ONLINE`, `IN_ROOM` (seated in a lobby), `IN_MATCH` (seated in a playing room) or
+  `OFFLINE`.
+- A player is present while any of their connections is open (phone and browser count together),
+  and for 20 seconds after the last one closes, so a reconnect never flashes offline to friends.
+- Friends hear an update only when the status they see changes. The friend list is read at the
+  moment of each change, so only current friends hear it, and a non-friend never does.
+- The activity comes from the database: read on connect (so a restart or a reconnect lands in the
+  right state) and again whenever the rooms service says a player joined, left or started.
+- State is held in memory. That fits the single v1 instance (Standards §9); every client reconnects
+  after a restart, which rebuilds it. Scaling out needs the Socket.IO Redis adapter and a shared
+  store (ADR at that point).
