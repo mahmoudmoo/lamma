@@ -13,7 +13,6 @@ import {
   type Friend,
   type FriendRequest,
   MAX_PENDING_FRIEND_REQUESTS,
-  PresenceStatus,
   type SendFriendRequestResult,
   USER_SEARCH_LIMIT,
   UserRelation,
@@ -21,6 +20,7 @@ import {
 } from '@lamma/shared';
 
 import { FriendRequestStatus } from '../generated/prisma/client';
+import { PresenceService } from '../presence/presence.service';
 import { FriendsNotifier } from './friends.notifier';
 import { FriendsRepository, type PublicUserRecord, type Relations } from './friends.repository';
 import { UserSearchLimiter } from './user-search.limiter';
@@ -35,11 +35,6 @@ function publicUser(user: PublicUserRecord) {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
   };
-}
-
-function toFriend(user: PublicUserRecord, since: Date): Friend {
-  // TODO(LAM-52): fill presence from the presence gateway.
-  return { ...publicUser(user), since: since.toISOString(), presence: PresenceStatus.OFFLINE };
 }
 
 function relationOf(userId: string, relations: Relations): UserRelation {
@@ -73,6 +68,7 @@ export class FriendsService {
     private readonly friends: FriendsRepository,
     private readonly notifier: FriendsNotifier,
     private readonly searchLimiter: UserSearchLimiter,
+    private readonly presence: PresenceService,
   ) {}
 
   /**
@@ -161,8 +157,8 @@ export class FriendsService {
     });
 
     if (outcome.accepted) {
-      this.notifier.requestAccepted(target.id, toFriend(self, outcome.since));
-      return { status: 'ACCEPTED', friend: toFriend(target, outcome.since) };
+      this.notifier.requestAccepted(target.id, this.toFriend(self, outcome.since));
+      return { status: 'ACCEPTED', friend: this.toFriend(target, outcome.since) };
     }
     const createdAt = outcome.request.createdAt.toISOString();
     this.notifier.requestReceived(target.id, {
@@ -226,8 +222,8 @@ export class FriendsService {
       return (await tx.friendshipSince(me, sender.id)) ?? tx.createFriendship(me, sender.id);
     });
 
-    this.notifier.requestAccepted(sender.id, toFriend(self, since));
-    return toFriend(sender, since);
+    this.notifier.requestAccepted(sender.id, this.toFriend(self, since));
+    return this.toFriend(sender, since);
   }
 
   /** Declines a pending request sent to the caller (404 rules as {@link accept}). */
@@ -247,7 +243,7 @@ export class FriendsService {
   /** The caller's friends, alphabetically. */
   async listFriends(principal: AuthPrincipal): Promise<Friend[]> {
     const rows = await this.friends.listFriends(principal.userId);
-    return rows.map((row) => toFriend(row.user, row.since));
+    return rows.map((row) => this.toFriend(row.user, row.since));
   }
 
   /**
@@ -265,5 +261,13 @@ export class FriendsService {
     if (!removed) {
       throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: 'Not your friend' });
     }
+  }
+
+  private toFriend(user: PublicUserRecord, since: Date): Friend {
+    return {
+      ...publicUser(user),
+      since: since.toISOString(),
+      presence: this.presence.statusOf(user.id),
+    };
   }
 }

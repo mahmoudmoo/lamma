@@ -1,10 +1,11 @@
 import { HttpException } from '@nestjs/common';
 
-import { MAX_PENDING_FRIEND_REQUESTS } from '@lamma/shared';
+import { MAX_PENDING_FRIEND_REQUESTS, type PresenceStatus } from '@lamma/shared';
 
 import { FriendRequestStatus } from '../generated/prisma/client';
 import { FriendsService } from './friends.service';
 
+import type { PresenceService } from '../presence/presence.service';
 import type { FriendsNotifier } from './friends.notifier';
 import type { FriendsRepository, FriendsTx, PublicUserRecord } from './friends.repository';
 import type { UserSearchLimiter } from './user-search.limiter';
@@ -55,12 +56,14 @@ function setup() {
   };
   const notifier = { requestReceived: jest.fn(), requestAccepted: jest.fn() };
   const limiter = { tryAcquire: jest.fn().mockReturnValue(true) };
+  const presence = { statusOf: jest.fn<PresenceStatus, [string]>().mockReturnValue('OFFLINE') };
   const service = new FriendsService(
     repository as unknown as FriendsRepository,
     notifier as unknown as FriendsNotifier,
     limiter as unknown as UserSearchLimiter,
+    presence as unknown as PresenceService,
   );
-  return { tx, repository, notifier, limiter, service, principal: { userId: ME } };
+  return { tx, repository, notifier, limiter, presence, service, principal: { userId: ME } };
 }
 
 async function rejection(promise: Promise<unknown>): Promise<{ status: number; code: string }> {
@@ -372,6 +375,17 @@ describe('FriendsService (unit)', () => {
       await expect(service.listFriends(principal)).resolves.toEqual([
         { ...user(NOUR, 'nour'), since: SINCE.toISOString(), presence: 'OFFLINE' },
       ]);
+    });
+
+    it("shows each friend's live presence", async () => {
+      const { service, repository, presence, principal } = setup();
+      repository.listFriends.mockResolvedValue([{ user: user(NOUR, 'nour'), since: SINCE }]);
+      presence.statusOf.mockReturnValue('IN_MATCH');
+
+      await expect(service.listFriends(principal)).resolves.toEqual([
+        expect.objectContaining({ id: NOUR, presence: 'IN_MATCH' }),
+      ]);
+      expect(presence.statusOf).toHaveBeenCalledWith(NOUR);
     });
   });
 

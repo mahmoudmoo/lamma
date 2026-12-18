@@ -7,6 +7,7 @@ import { RoomCodeGenerator } from './room-code';
 import { RoomsService } from './rooms.service';
 
 import type { FriendsRepository, PublicUserRecord } from '../friends/friends.repository';
+import type { PresenceService } from '../presence/presence.service';
 import type { RoomsEvents } from './rooms.events';
 import type {
   RoomRecord,
@@ -198,6 +199,7 @@ function setup(codes: string[] = ['NEWONE']) {
     closed: jest.fn(),
     matchStarting: jest.fn(),
   };
+  const presence = { refresh: jest.fn().mockResolvedValue(undefined) };
   const queue = [...codes];
   const generator = new RoomCodeGenerator();
   jest.spyOn(generator, 'next').mockImplementation(() => queue.shift() ?? 'LASTONE');
@@ -206,8 +208,9 @@ function setup(codes: string[] = ['NEWONE']) {
     friends as unknown as FriendsRepository,
     events as unknown as RoomsEvents,
     generator,
+    presence as unknown as PresenceService,
   );
-  return { db, repository, friends, events, generator, service };
+  return { db, repository, friends, events, generator, presence, service };
 }
 
 async function rejection(promise: Promise<unknown>): Promise<{ status: number; code: string }> {
@@ -673,5 +676,40 @@ describe('RoomsService', () => {
     room.seats.pop();
 
     await expect(service.sit(HOST, 3)).rejects.toThrow('has no seat 3');
+  });
+  describe('presence', () => {
+    it('re-reads presence for whoever joined, was kicked, started playing or left', async () => {
+      const { db, presence, service } = setup();
+      await service.create(HOST);
+      expect(presence.refresh).toHaveBeenLastCalledWith([HOST]);
+
+      await service.joinByCode(NOUR, 'NEWONE');
+      expect(presence.refresh).toHaveBeenLastCalledWith([NOUR]);
+
+      await service.kick(HOST, NOUR);
+      expect(presence.refresh).toHaveBeenLastCalledWith([NOUR]);
+
+      db.invites.set(`room-1:${SAM}`, HOST);
+      await service.respondToInvite(SAM, 'room-1', true);
+      expect(presence.refresh).toHaveBeenLastCalledWith([SAM]);
+
+      await service.setReady(SAM, true);
+      await service.start(HOST);
+      expect(presence.refresh).toHaveBeenLastCalledWith([HOST, SAM]);
+
+      await service.leave(SAM);
+      expect(presence.refresh).toHaveBeenLastCalledWith([SAM]);
+    });
+
+    it('leaves presence alone when nobody came or went', async () => {
+      const { db, presence, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY]);
+
+      await service.setReady(NOUR, true);
+      await service.addBot(HOST, 2, 'EASY');
+      await service.respondToInvite(SAM, ROOM, false);
+
+      expect(presence.refresh).not.toHaveBeenCalled();
+    });
   });
 });
