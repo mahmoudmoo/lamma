@@ -92,6 +92,8 @@ export type RoundResult = z.infer<typeof RoundResultSchema>;
 /** `GET /matches/:id`, for the match's players only. */
 export const MatchDetailSchema = z.object({
   id: z.uuid(),
+  /** The room it was played in: its lobby is where the players go back for a rematch. */
+  roomId: z.uuid(),
   startedAt: z.iso.datetime(),
   /** Null while the match is still being played. */
   endedAt: z.iso.datetime().nullable(),

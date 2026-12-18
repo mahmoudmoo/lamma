@@ -504,9 +504,9 @@ void main() {
             ],
           ),
         );
-        expect(find.text(l10n.tableMatchOver), findsOneWidget);
+        expect(find.text(l10n.resultsYouWon), findsOneWidget);
         expect(find.byKey(const ValueKey('standing-2')), findsOneWidget);
-        expect(find.text('120'), findsOneWidget);
+        expect(find.text(l10n.resultsNameTotal(l10n.tableYou, '120')), findsOneWidget);
         await tester.tap(find.byKey(const Key('match-back-home')));
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);

@@ -14,6 +14,8 @@ export interface MatchSeatRow {
 
 export interface MatchRow {
   id: string;
+  /** The room the match was played in; its lobby is where a rematch starts. */
+  roomId: string;
   startedAt: Date;
   endedAt: Date | null;
   finalScores: unknown;
@@ -40,6 +42,7 @@ export interface HistoryCursor {
 
 const MATCH_SELECT = {
   id: true,
+  roomId: true,
   startedAt: true,
   endedAt: true,
   finalScores: true,

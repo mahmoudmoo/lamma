@@ -32,6 +32,9 @@ abstract final class RoomsEvents {
   static const leave = RealtimeEvent<void>('room:leave', encode: _empty, decode: _clientOnly);
   static const start = RealtimeEvent<void>('room:start', encode: _empty, decode: _clientOnly);
 
+  /// Host, after a finished match: the same table plays again (LAM-62).
+  static const rematch = RealtimeEvent<void>('room:rematch', encode: _empty, decode: _clientOnly);
+
   // Server → client.
   static const state = RealtimeEvent<LobbyState>(
     'room:state',

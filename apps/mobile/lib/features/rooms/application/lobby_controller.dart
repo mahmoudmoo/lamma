@@ -84,6 +84,10 @@ class LobbyController extends AutoDisposeFamilyAsyncNotifier<LobbyView, String> 
   /// Host: starts the match; `match:starting` then opens it for everyone.
   Future<void> start() => _act(RoomsEvents.start, null);
 
+  /// Host, after a finished match: the same table plays again (LAM-62). The others get a short
+  /// time to press Ready; the match starts once they all have, or with bots in their seats.
+  Future<void> rematch() => _act(RoomsEvents.rematch, null);
+
   /// Invites friends ([userIds], at most [maxInvitesPerEvent]) to this room.
   Future<void> invite(List<String> userIds) => _act(RoomsEvents.invite, userIds);
 

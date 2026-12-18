@@ -14,7 +14,7 @@ import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/auth/domain/username_rules.dart';
 import 'package:lamma/features/friends/data/friends_api.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
-import 'package:lamma/features/match/data/match_api.dart';
+import 'package:lamma/features/history/data/history_api.dart';
 import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
@@ -94,7 +94,7 @@ class FakeBackend {
     accountApiProvider.overrideWithValue(accountApi),
     friendsApiProvider.overrideWithValue(friendsApi),
     roomsApiProvider.overrideWithValue(rooms.api),
-    matchApiProvider.overrideWithValue(match.api),
+    historyApiProvider.overrideWithValue(match.api),
     realtimeSocketFactoryProvider.overrideWithValue(sockets.call),
     accessTokenReaderOverride,
   ];

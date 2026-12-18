@@ -94,6 +94,7 @@ describe('match history', () => {
 
     const detail = {
       id: ID,
+      roomId: ID,
       startedAt: AT,
       endedAt: null,
       players: PLAYERS,

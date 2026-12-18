@@ -8,6 +8,8 @@ import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
+import 'package:lamma/features/history/presentation/history_screen.dart';
+import 'package:lamma/features/history/presentation/match_detail_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
@@ -67,6 +69,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/room/:id',
         builder: (context, state) => LobbyScreen(roomId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.history,
+        builder: (context, state) => const HistoryScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) => MatchDetailScreen(matchId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: '/match/:id',

@@ -13,6 +13,7 @@ import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/action_panels.dart';
+import 'package:lamma/features/match/presentation/results_view.dart';
 import 'package:lamma/features/match/presentation/score_views.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
@@ -134,7 +135,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   Widget _table(TableState table) {
     final view = table.view;
     if (view.status == MatchStatus.ended) {
-      return MatchOverView(table: table, onHome: () => context.go(AppRoutes.home));
+      return ResultsView(table: table);
     }
     final connection = ref.watch(matchConnectionProvider).valueOrNull;
     final reconnecting = connection != null && connection != RealtimeStatus.connected;

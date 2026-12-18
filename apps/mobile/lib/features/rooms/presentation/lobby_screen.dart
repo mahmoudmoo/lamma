@@ -11,6 +11,8 @@ import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
+import 'package:lamma/features/match/presentation/table_parts.dart';
+import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/lobby_controller.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/invite_friends_sheet.dart';
@@ -295,6 +297,22 @@ class _LobbyBody extends ConsumerWidget {
               l10n.lobbyReconnecting,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+        if (lobby.rematchUntil != null)
+          Container(
+            key: const Key('lobby-rematch'),
+            width: double.infinity,
+            color: LammaColors.gold,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+            child: Countdown(
+              until: lobby.rematchUntil,
+              builder:
+                  (context, left) => Text(
+                    l10n.lobbyRematch(clockText(left)),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
             ),
           ),
         Expanded(

@@ -146,7 +146,7 @@ describe('Match history (integration)', () => {
       .set('Authorization', nour.auth)
       .expect(200);
     const detail = MatchDetailSchema.parse(res.body);
-    expect(detail).toMatchObject({ id: match.id, mySeat: 1, standings: RANKING });
+    expect(detail).toMatchObject({ id: match.id, roomId: room.id, mySeat: 1, standings: RANKING });
     expect(detail.rounds.map((r) => r.number)).toEqual([1, 2]);
     expect(detail.rounds[1]).toMatchObject({ deckOrder: null, salt: null, scores: null });
     const [scored] = detail.rounds;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/core/network/app_failure.dart';
@@ -75,6 +76,9 @@ class FakeRoomsServer {
 
   void readyAs(Me user, {bool ready = true}) => _handle(user.id, 'room:ready', {'ready': ready});
 
+  /// [host] asks for a rematch after the room's match (LAM-62).
+  void rematchAs(Me host) => _handle(host.id, 'room:rematch', const {});
+
   void leaveAs(Me user) => _handle(user.id, 'room:leave', const {});
 
   /// [from] invites [to] to [roomId]; the app hears of it at once when [to] is signed in.
@@ -106,6 +110,7 @@ class FakeRoomsServer {
       'code': room.code,
       'status': room.status.wire,
       'hostId': room.hostId,
+      if (room.rematchUntil != null) 'rematchUntil': room.rematchUntil!.toIso8601String(),
       'seats': [
         for (var i = 0; i < seatCount; i++)
           switch (room.seats[i]) {
@@ -201,6 +206,7 @@ class FakeRoomsServer {
       case 'room:ready':
         final room = member();
         (room.seats[room.seatIndexOf(userId)]! as _Human).ready = data['ready'] as bool;
+        if (room.rematchUntil != null && _allReady(room)) return _begin(room);
       case 'room:leave':
         final room = _roomOf(userId);
         if (room == null) return null;
@@ -215,21 +221,14 @@ class FakeRoomsServer {
         return null;
       case 'room:start':
         final room = hostOnly();
-        final notReady = room.seats.whereType<_Human>().where(
-          (h) => !h.ready && h.userId != room.hostId,
-        );
-        if (notReady.isNotEmpty) throw _failure(AppErrorCode.playersNotReady);
-        for (var i = 0; i < seatCount; i++) {
-          room.seats[i] ??= BotLevel.normal;
-        }
-        room.status = RoomStatus.playing;
+        if (!_allReady(room)) throw _failure(AppErrorCode.playersNotReady);
+        return _begin(room);
+      case 'room:rematch':
+        final room = hostOnly();
+        if (!room.playedMatch) throw _failure(AppErrorCode.notFound);
+        if (_allReady(room)) return _begin(room);
+        room.rematchUntil ??= clock.now().toUtc().add(const Duration(seconds: 30));
         _broadcast(room.id);
-        final matchId = 'match-${++_counter}';
-        if (room.hasHuman(_me)) {
-          scheduleMicrotask(
-            () => socket?.serverSends('match:starting', {'roomId': room.id, 'matchId': matchId}),
-          );
-        }
         return room.toLobby(_public);
       default:
         throw _failure(AppErrorCode.unknown);
@@ -237,6 +236,39 @@ class FakeRoomsServer {
     final room = _roomOf(userId) ?? rooms[roomId];
     _broadcast(room!.id);
     return room.toLobby(_public);
+  }
+
+  bool _allReady(FakeRoom room) =>
+      room.seats.whereType<_Human>().every((h) => h.ready || h.userId == room.hostId);
+
+  LobbyState _begin(FakeRoom room) {
+    for (var i = 0; i < seatCount; i++) {
+      room.seats[i] ??= BotLevel.normal;
+    }
+    room
+      ..status = RoomStatus.playing
+      ..rematchUntil = null;
+    _broadcast(room.id);
+    final matchId = 'match-${++_counter}';
+    if (room.hasHuman(_me)) {
+      scheduleMicrotask(
+        () => socket?.serverSends('match:starting', {'roomId': room.id, 'matchId': matchId}),
+      );
+    }
+    return room.toLobby(_public);
+  }
+
+  /// [roomId]'s match ended: the room is a lobby again with the same seats, and nobody but the
+  /// host is ready (LAM-62).
+  void finishMatch(String roomId) {
+    final room =
+        _room(roomId)
+          ..status = RoomStatus.lobby
+          ..playedMatch = true;
+    for (final human in room.seats.whereType<_Human>()) {
+      human.ready = false;
+    }
+    _broadcast(roomId);
   }
 
   FakeRoom _create(String userId) {
@@ -330,6 +362,12 @@ class FakeRoom {
   String hostId;
   RoomStatus status = RoomStatus.lobby;
 
+  /// Set by the host's `room:rematch` (LAM-62).
+  DateTime? rematchUntil;
+
+  /// The room has finished a match, so its host may ask for a rematch.
+  bool playedMatch = false;
+
   /// null = empty, [_Human] = a player, [BotLevel] = a bot.
   final seats = List<Object?>.filled(seatCount, null);
 
@@ -342,6 +380,7 @@ class FakeRoom {
     code: code,
     status: status,
     hostId: hostId,
+    rematchUntil: rematchUntil,
     seats: [
       for (var i = 0; i < seatCount; i++)
         switch (seats[i]) {

@@ -1244,10 +1244,6 @@
   "@tableRoundColumn": {
     "description": "Score sheet: round column."
   },
-  "tableMatchOver": "Match over",
-  "@tableMatchOver": {
-    "description": "Title once the last round is scored."
-  },
   "tableLeaveTitle": "Leave the match?",
   "@tableLeaveTitle": {
     "description": "Leave confirmation title."
@@ -1276,5 +1272,195 @@
   "tablePending": "Sending…",
   "@tablePending": {
     "description": "Shown while a move waits for its answer."
+  },
+  "lobbyRematch": "Rematch · {time} left to press Ready",
+  "@lobbyRematch": {
+    "description": "Banner while the host's rematch waits for players to be ready.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsOver": "Match over · {count, plural, =1{1 round} other{{count} rounds}}",
+  "@resultsOver": {
+    "description": "Line above the winner on the results screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsYouWon": "You won!",
+  "@resultsYouWon": {
+    "description": "Results title when the player alone came first."
+  },
+  "resultsWon": "{names} won!",
+  "@resultsWon": {
+    "description": "Results title: who came first.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsTie": "Tie for first: {names}",
+  "@resultsTie": {
+    "description": "Results title when several players share first place.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsAnd": "{first} and {second}",
+  "@resultsAnd": {
+    "description": "Joins the last two names in a list.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsNameTotal": "{name} · {total}",
+  "@resultsNameTotal": {
+    "description": "Name and final total under a podium avatar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsBestRound": "Your best round",
+  "@resultsBestRound": {
+    "description": "Stat card label."
+  },
+  "resultsBestRoundValue": "Round {number} · {points}",
+  "@resultsBestRoundValue": {
+    "description": "Stat card value: the round and its points.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsMadeIt": "Made your number",
+  "@resultsMadeIt": {
+    "description": "Stat card label: rounds where the player took what they said."
+  },
+  "resultsMadeItValue": "{made} of {total}",
+  "@resultsMadeItValue": {
+    "description": "Stat card value.",
+    "placeholders": {
+      "made": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsRematch": "Rematch with the same group",
+  "@resultsRematch": {
+    "description": "Host's button: play again with the same table."
+  },
+  "resultsBackToRoom": "Back to the room",
+  "@resultsBackToRoom": {
+    "description": "Guest's button: go back to the room's lobby."
+  },
+  "resultsHome": "Home",
+  "@resultsHome": {
+    "description": "Button to go home."
+  },
+  "profileHistory": "Match history",
+  "@profileHistory": {
+    "description": "Profile row that opens the match history."
+  },
+  "historyTitle": "Match history",
+  "@historyTitle": {
+    "description": "Match history screen title."
+  },
+  "historyEmpty": "No finished matches yet",
+  "@historyEmpty": {
+    "description": "Empty history title."
+  },
+  "historyEmptyBody": "Your matches show up here once they end.",
+  "@historyEmptyBody": {
+    "description": "Empty history body."
+  },
+  "historyLoadFailed": "Couldn't load your matches.",
+  "@historyLoadFailed": {
+    "description": "History failed to load."
+  },
+  "historyLoadMore": "Show more",
+  "@historyLoadMore": {
+    "description": "Button that loads the next page of matches."
+  },
+  "historyPlace": "Place {place}",
+  "@historyPlace": {
+    "description": "The player's place in a past match.",
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMatchTitle": "Match details",
+  "@historyMatchTitle": {
+    "description": "Match detail screen title."
+  },
+  "historyStandings": "Final standings",
+  "@historyStandings": {
+    "description": "Section title on the match detail."
+  },
+  "historyUnfinished": "This match didn't reach its end.",
+  "@historyUnfinished": {
+    "description": "Shown for an abandoned or live match."
+  },
+  "historyRounds": "Round by round",
+  "@historyRounds": {
+    "description": "Section title on the match detail."
+  },
+  "historyRoundTitle": "Round {number}",
+  "@historyRoundTitle": {
+    "description": "A round's title on the match detail.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "historyAllPassed": "Everyone passed",
+  "@historyAllPassed": {
+    "description": "A round where nobody called."
+  },
+  "historySaid": "Said",
+  "@historySaid": {
+    "description": "Column: the seat's number for the round."
+  },
+  "historyTook": "Took",
+  "@historyTook": {
+    "description": "Column: tricks the seat took."
+  },
+  "historyPoints": "Points",
+  "@historyPoints": {
+    "description": "Column: points the seat got in the round."
+  },
+  "historyCheckDeal": "Check the deal",
+  "@historyCheckDeal": {
+    "description": "Button that checks a round's deal against its code."
+  },
+  "historyNotRevealed": "This deal wasn't revealed.",
+  "@historyNotRevealed": {
+    "description": "A round with no revealed deal to check."
   }
 }
