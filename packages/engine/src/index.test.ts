@@ -1,21 +1,37 @@
-import { assert, integer, property } from 'fast-check';
+import * as engine from './index';
+import * as testing from './testing';
 
-import { DECK_SIZE, HAND_SIZE, SEAT_COUNT } from './index';
-
-describe('GAME_RULES §1–§2 table constants', () => {
-  it('deals the whole deck: four seats of 13 cards', () => {
-    expect(SEAT_COUNT).toBe(4);
-    expect(HAND_SIZE).toBe(13);
-    expect(SEAT_COUNT * HAND_SIZE).toBe(DECK_SIZE);
+describe('Engineering Standards §10 — fair-dealing guards', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  // Wires fast-check into the engine suite; real property tests arrive with LAM-54.
-  it('maps every deck position to exactly one seat', () => {
-    assert(
-      property(integer({ min: 0, max: DECK_SIZE - 1 }), (position) => {
-        const seat = Math.floor(position / HAND_SIZE);
-        return seat >= 0 && seat < SEAT_COUNT;
-      }),
-    );
+  // The static guard is the `no-restricted-properties` rule in eslint.config.mjs (CI lint job).
+  // This runtime guard proves no engine code path reaches the non-crypto PRNG, even indirectly.
+  it('never calls the non-crypto Math PRNG while shuffling, dealing, committing or sorting', () => {
+    const prng = jest.spyOn(Math, 'random');
+    const rng = new engine.CryptoRng();
+    let dealer: engine.Seat = 0;
+    for (let round = 0; round < 8; round++) {
+      const deck = engine.shuffle(engine.createDeck(), rng);
+      const { commitment, salt } = engine.commitDeck(deck);
+      const hands = engine.deal(deck, dealer);
+      hands.forEach((hand) => engine.sortHand(hand, 'spades'));
+      expect(engine.verifyDeck(deck, salt, commitment)).toBe(true);
+      dealer = engine.nextDealer(dealer);
+    }
+    engine.resolveRuleConfig({ rounds: 13 });
+    expect(prng).not.toHaveBeenCalled();
+  });
+
+  it('does not export the seeded RNG from the production entry', () => {
+    expect(Object.keys(engine)).not.toContain('SeededRng');
+    expect(Object.keys(testing)).toEqual(['SeededRng']);
+  });
+
+  it('exports the production building blocks', () => {
+    for (const name of ['CryptoRng', 'shuffle', 'deal', 'commitDeck', 'verifyDeck', 'sortHand']) {
+      expect(Object.keys(engine)).toContain(name);
+    }
   });
 });

@@ -1,0 +1,5 @@
+/**
+ * Test-only entry (`@lamma/engine/testing`): deterministic helpers for unit tests, simulations and
+ * bot replays. Never import this from production code — a seeded RNG makes every deal predictable.
+ */
+export { SeededRng } from './testing/seeded-rng';

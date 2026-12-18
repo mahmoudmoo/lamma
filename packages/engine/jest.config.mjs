@@ -10,7 +10,7 @@ const config = {
   transform: {
     '^.+\\.ts$': ['@swc/jest', { jsc: { target: 'es2022' }, module: { type: 'commonjs' } }],
   },
-  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts', '!src/test-utils.ts'],
   coverageThreshold: {
     global: { lines: 95, branches: 90, functions: 95, statements: 95 },
   },

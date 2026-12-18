@@ -18,6 +18,21 @@
 3. Cards are dealt 13 each. Each seat receives only its own hand.
 4. When the round ends the server reveals `deckOrder` and `salt`; clients can recompute the hash.
 
+**Byte format** (implemented by `commitDeck` / `verifyDeck` in `packages/engine`, mirrored as
+`DECK_FORMAT` and the Zod schemas in `packages/shared/src/deck.ts` for the Flutter client):
+
+- A card is an id **0–51** = `suitIndex × 13 + (rank − 2)`, with suits ♣ 0, ♦ 1, ♥ 2, ♠ 3 and ranks
+  2 … 14 (J 11, Q 12, K 13, A 14).
+- `deckOrder` is the 52 ids in deck order; position 0 is dealt first, to the player after the dealer,
+  then one card each clockwise (§2.3).
+- The hashed message is **84 bytes**: the 52 ids as one byte each, followed by the **32 raw salt bytes**
+  (fresh from `crypto.randomBytes` every round).
+- `commitment = sha256(message)`. Commitment and salt travel as **64 lowercase hex characters** each.
+- A client accepts the deal only if `deckOrder` holds 52 distinct ids and the recomputed hash equals the
+  commitment it received before bidding.
+- Test vector: `deckOrder = 0, 1, …, 51`, salt bytes `00 01 02 … 1f` →
+  `ae0500e5b5ab9dca0c49a0d5c15ab8102475090856a95317fed57a87f5ff94c7`.
+
 ## 3. Call phase (the "call" / bidding)
 
 1. Starting after the dealer, each player in turn either **passes** or **calls** a number of tricks + a trump

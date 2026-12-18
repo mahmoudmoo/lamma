@@ -210,6 +210,9 @@ importers:
       '@types/jest':
         specifier: ^30
         version: 30.0.0
+      '@types/node':
+        specifier: ^22
+        version: 22.20.8
       eslint:
         specifier: ^10
         version: 10.17.0(jiti@2.7.0)
@@ -244,6 +247,9 @@ importers:
       '@types/jest':
         specifier: ^30
         version: 30.0.0
+      '@types/node':
+        specifier: ^22
+        version: 22.20.8
       eslint:
         specifier: ^10
         version: 10.17.0(jiti@2.7.0)
