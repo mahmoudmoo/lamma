@@ -8,6 +8,7 @@ export * from './health';
 export * from './rooms';
 export * from './rules';
 export * from './username';
+export * from './stickers';
 export * from './voice';
 export * from './presence';
 export * from './match';

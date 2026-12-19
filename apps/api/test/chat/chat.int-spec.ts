@@ -16,15 +16,28 @@ import {
   ROOMS_NAMESPACE,
   RoomAckSchema,
   RoomClientEvent,
+  BUILT_IN_STICKERS,
+  STICKER_RATE_LIMIT,
+  StickerClientEvent,
+  StickerSendAckSchema,
+  StickerServerEvent,
+  StickerShownSchema,
   type ChatHistoryAck,
   type ChatSendAck,
+  type StickerSendAck,
 } from '@lamma/shared';
 
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
 import { TokenService } from '../../src/auth/token.service';
 import { useTestDatabase } from '../db';
-import { createChatMessage, createUser } from '../factories';
+import {
+  createChatMessage,
+  createFriendship,
+  createSticker,
+  createUser,
+  seedBuiltInStickers,
+} from '../factories';
 
 import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'node:http';
@@ -40,7 +53,7 @@ interface Player {
   token: string;
 }
 
-function failCode(ack: ChatSendAck | ChatHistoryAck): string {
+function failCode(ack: ChatSendAck | ChatHistoryAck | StickerSendAck): string {
   if (ack.ok) {
     throw new Error(`expected the action to fail, got ${JSON.stringify(ack)}`);
   }
@@ -111,6 +124,16 @@ describe('Room chat (integration)', () => {
 
   async function history(socket: ClientSocket, payload: unknown): Promise<ChatHistoryAck> {
     return ChatHistoryAckSchema.parse(await socket.emitWithAck(ChatClientEvent.HISTORY, payload));
+  }
+
+  async function sticker(socket: ClientSocket, payload: unknown): Promise<StickerSendAck> {
+    return StickerSendAckSchema.parse(await socket.emitWithAck(StickerClientEvent.SEND, payload));
+  }
+
+  function recordStickers(socket: ClientSocket): unknown[] {
+    const heard: unknown[] = [];
+    socket.on(StickerServerEvent.SHOWN, (payload: unknown) => heard.push(payload));
+    return heard;
   }
 
   function record(socket: ClientSocket): unknown[] {
@@ -239,5 +262,91 @@ describe('Room chat (integration)', () => {
 
     await quiet();
     expect(guestHeard.map((m) => ChatMessageSchema.parse(m).body)).toEqual(['لعبة حلوة']);
+  });
+
+  describe('stickers', () => {
+    const BUILT_IN = BUILT_IN_STICKERS[0];
+
+    beforeEach(async () => {
+      await seedBuiltInStickers(db.prisma);
+    });
+
+    it('a built-in sticker is a chat message and pops over the sender at every seat', async () => {
+      const { room, host, hostSocket, guestSocket, strangerSocket } = await table();
+      const guestChat = record(guestSocket);
+      const guestShown = recordStickers(guestSocket);
+      const hostShown = recordStickers(hostSocket);
+      const strangerShown = recordStickers(strangerSocket);
+
+      const ack = await sticker(hostSocket, { roomId: room.id, stickerId: BUILT_IN.id });
+      if (!ack.ok) {
+        throw new Error(`sticker failed: ${JSON.stringify(ack)}`);
+      }
+      expect(ack.message).toMatchObject({
+        userId: host.id,
+        body: '',
+        sticker: { id: BUILT_IN.id, key: BUILT_IN.key, url: null, animated: false },
+        stickerSent: true,
+      });
+
+      await quiet();
+      const shown = { roomId: room.id, userId: host.id, stickerId: BUILT_IN.id, key: BUILT_IN.key };
+      expect(guestShown.map((p) => StickerShownSchema.parse(p))).toEqual([{ ...shown, url: null }]);
+      expect(hostShown).toHaveLength(1);
+      expect(strangerShown).toEqual([]);
+      expect(guestChat.map((m) => ChatMessageSchema.parse(m))).toEqual([ack.message]);
+
+      const page = await history(guestSocket, { roomId: room.id });
+      expect(page.ok && page.messages.map((m) => m.sticker?.key)).toEqual([BUILT_IN.key]);
+    });
+
+    it("sends my own and my friends' stickers, never a stranger's, and only as a member", async () => {
+      const { room, host, guest, hostSocket, stranger, strangerSocket } = await table();
+      const mine = await createSticker(db.prisma, { ownerId: host.id });
+      const friends = await createSticker(db.prisma, { ownerId: guest.id });
+      const strangers = await createSticker(db.prisma, { ownerId: stranger.id });
+      await createFriendship(db.prisma, host.id, guest.id);
+
+      for (const stickerId of [mine.id, friends.id]) {
+        expect((await sticker(hostSocket, { roomId: room.id, stickerId })).ok).toBe(true);
+      }
+      for (const stickerId of [strangers.id, randomUUID()]) {
+        expect(failCode(await sticker(hostSocket, { roomId: room.id, stickerId }))).toBe(
+          'NOT_FOUND',
+        );
+      }
+      expect(
+        failCode(await sticker(strangerSocket, { roomId: room.id, stickerId: BUILT_IN.id })),
+      ).toBe('NOT_FOUND');
+      expect(failCode(await sticker(hostSocket, { roomId: room.id, stickerId: 'x' }))).toBe(
+        'VALIDATION_ERROR',
+      );
+      await expect(db.prisma.chatMessage.count({ where: { roomId: room.id } })).resolves.toBe(2);
+    });
+
+    it(`lets a player send ${String(STICKER_RATE_LIMIT)} stickers in 10 s and refuses the next`, async () => {
+      const { room, guestSocket } = await table();
+      for (let i = 0; i < STICKER_RATE_LIMIT; i++) {
+        expect((await sticker(guestSocket, { roomId: room.id, stickerId: BUILT_IN.id })).ok).toBe(
+          true,
+        );
+      }
+      expect(
+        failCode(await sticker(guestSocket, { roomId: room.id, stickerId: BUILT_IN.id })),
+      ).toBe('RATE_LIMITED');
+      expect((await send(guestSocket, { roomId: room.id, body: 'still talking' })).ok).toBe(true);
+    });
+
+    it('keeps the message when its sticker is deleted, marked as a sticker that was sent', async () => {
+      const { room, host, hostSocket, guestSocket } = await table();
+      const mine = await createSticker(db.prisma, { ownerId: host.id });
+      expect((await sticker(hostSocket, { roomId: room.id, stickerId: mine.id })).ok).toBe(true);
+      await db.prisma.sticker.delete({ where: { id: mine.id } });
+
+      const page = await history(guestSocket, { roomId: room.id });
+      expect(page.ok && page.messages).toEqual([
+        expect.objectContaining({ body: '', sticker: null, stickerSent: true }),
+      ]);
+    });
   });
 });

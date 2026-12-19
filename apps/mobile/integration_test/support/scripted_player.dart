@@ -8,6 +8,7 @@ import 'package:lamma/features/auth/data/auth_api.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/friends/data/friends_api.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
+import 'package:lamma/features/stickers/data/stickers_api.dart';
 
 /// A second player the journey drives in code, against the same real API: signs up through REST
 /// and plays the lobby over its own `/rooms` socket, using the app's own API classes.
@@ -45,6 +46,8 @@ class ScriptedPlayer {
   }
 
   FriendsApi get friends => FriendsApi(_client);
+
+  StickersApi get stickers => StickersApi(_client);
 
   /// The lobby socket, connected.
   Future<RoomsSocket> rooms() async {

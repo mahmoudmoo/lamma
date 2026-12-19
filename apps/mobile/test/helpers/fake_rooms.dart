@@ -8,6 +8,7 @@ import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
+import 'package:lamma/features/stickers/domain/sticker_models.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
 import 'fake_backend.dart';
@@ -43,7 +44,9 @@ class FakeRoomsServer {
     this.socket = socket;
     socket.onRequest = (event, data) {
       received.add((event, data));
-      if (event.startsWith('chat:')) return _chat(event, (data ?? const {}) as Map);
+      if (event.startsWith('chat:') || event == 'sticker:send') {
+        return _chat(event, (data ?? const {}) as Map);
+      }
       try {
         final state = _handle(_me, event, (data ?? const {}) as Map);
         return {'ok': true, 'state': state == null ? null : lobbyJson(state.id)};
@@ -73,11 +76,20 @@ class FakeRoomsServer {
   String? refuseChat;
 
   final _chatSends = <DateTime>[];
+  final _stickerSends = <DateTime>[];
   var _chatCounter = 0;
 
   /// [user] says [body] in [roomId]; the app hears it when it follows the room.
   void sayAs(Me user, String roomId, String body) {
     final message = _store(user.id, roomId, body);
+    if (_room(roomId).hasHuman(_me)) socket?.serverSends('chat:message', message);
+  }
+
+  /// [user] sends the sticker [stickerId] in [roomId]; it pops over their seat when the app
+  /// follows the room.
+  void stickerAs(Me user, String roomId, String stickerId) {
+    final sticker = _backend.stickers.find(stickerId);
+    final message = _store(user.id, roomId, '', sticker: sticker, stickerSent: true);
     if (_room(roomId).hasHuman(_me)) socket?.serverSends('chat:message', message);
   }
 
@@ -88,7 +100,13 @@ class FakeRoomsServer {
     }
   }
 
-  Map<String, Object?> _store(String userId, String roomId, String body) {
+  Map<String, Object?> _store(
+    String userId,
+    String roomId,
+    String body, {
+    Sticker? sticker,
+    bool stickerSent = false,
+  }) {
     final n = ++_chatCounter;
     final message = <String, Object?>{
       'id': 'msg-$n',
@@ -96,6 +114,16 @@ class FakeRoomsServer {
       'userId': userId,
       'body': body,
       'createdAt': _epoch.add(Duration(seconds: n)).toIso8601String(),
+      'sticker':
+          sticker == null
+              ? null
+              : {
+                'id': sticker.id,
+                'key': sticker.key,
+                'url': sticker.url,
+                'animated': sticker.animated,
+              },
+      'stickerSent': stickerSent || sticker != null,
     };
     chats.putIfAbsent(roomId, () => []).add(message);
     return message;
@@ -115,6 +143,17 @@ class FakeRoomsServer {
       return refuse('NOT_FOUND');
     }
     final messages = chats[roomId] ?? const [];
+    if (event == 'sticker:send') {
+      final now = clock.now();
+      _stickerSends.removeWhere((at) => now.difference(at) >= const Duration(seconds: 10));
+      if (_stickerSends.length >= 5) return refuse('RATE_LIMITED');
+      final sticker = _backend.stickers.find(data['stickerId'] as String);
+      if (sticker == null || !_backend.stickers.visible(_me, sticker)) return refuse('NOT_FOUND');
+      _stickerSends.add(now);
+      final message = _store(_me, roomId, '', sticker: sticker);
+      scheduleMicrotask(() => socket?.serverSends('chat:message', message));
+      return {'ok': true, 'message': message};
+    }
     if (event == 'chat:send') {
       final now = clock.now();
       _chatSends.removeWhere((at) => now.difference(at) >= const Duration(seconds: 10));

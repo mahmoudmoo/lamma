@@ -6,7 +6,14 @@ const ME = '11111111-1111-4111-8111-111111111111';
 const ROOM = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const MSG = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const AT = new Date('2026-12-18T18:00:00.000Z');
-const SELECT = { id: true, roomId: true, userId: true, body: true, createdAt: true };
+const SELECT = {
+  id: true,
+  roomId: true,
+  userId: true,
+  body: true,
+  sticker: { select: { id: true, key: true, url: true, animated: true } },
+  createdAt: true,
+};
 
 function setup() {
   const prisma = {
@@ -38,6 +45,16 @@ describe('ChatRepository', () => {
     await expect(repository.create(ROOM, ME, 'hi')).resolves.toEqual({ id: MSG });
     expect(prisma.chatMessage.create).toHaveBeenCalledWith({
       data: { roomId: ROOM, userId: ME, body: 'hi' },
+      select: SELECT,
+    });
+  });
+
+  it('stores a sticker message with an empty body', async () => {
+    const { prisma, repository } = setup();
+    const sticker = '1a3a0000-0000-4000-8000-000000000101';
+    await repository.createSticker(ROOM, ME, sticker);
+    expect(prisma.chatMessage.create).toHaveBeenCalledWith({
+      data: { roomId: ROOM, userId: ME, body: '', stickerId: sticker },
       select: SELECT,
     });
   });

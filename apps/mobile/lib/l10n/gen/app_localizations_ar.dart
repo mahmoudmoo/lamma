@@ -1129,4 +1129,125 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceNotificationText => 'إنت في مكالمة الترابيزة.';
+
+  @override
+  String get stickersOpen => 'الستيكرات';
+
+  @override
+  String get stickersTabPack => 'قفشات لمّة';
+
+  @override
+  String get stickersTabMine => 'ستيكراتي';
+
+  @override
+  String get stickersTabFriends => 'بتوع الشلة';
+
+  @override
+  String get stickersMineEmpty => 'لسه معندكش ستيكرات بتاعتك. ضيف صورة من موبايلك.';
+
+  @override
+  String get stickersFriendsEmpty => 'الستيكرات اللي الشلة بيضيفوها بتظهر هنا.';
+
+  @override
+  String get stickersAdd => 'اعمل ستيكر من صورة عندك';
+
+  @override
+  String get stickersRateLimited => 'ستيكرات كتير ورا بعض. استنى ثواني.';
+
+  @override
+  String stickersQuota(int count) {
+    return 'عندك $count ستيكر، وده أقصى عدد. امسح واحد علشان تضيف غيره.';
+  }
+
+  @override
+  String get stickersTooLarge => 'الصورة دي أكبر من 2 ميجا. اختار صورة أصغر.';
+
+  @override
+  String get stickersUnsupported => 'استخدم صورة PNG أو WebP أو GIF.';
+
+  @override
+  String get stickersLoadFailed => 'مقدرناش نحمّل الستيكرات. جرّب تاني.';
+
+  @override
+  String get stickersRetry => 'جرّب تاني';
+
+  @override
+  String get stickersDelete => 'امسح';
+
+  @override
+  String get stickersDeleteConfirm => 'تمسح الستيكر ده من ستيكراتك؟';
+
+  @override
+  String get stickersSave => 'احفظه في ستيكراتي';
+
+  @override
+  String get stickersSaved => 'اتحفظ في ستيكراتك.';
+
+  @override
+  String get stickerRemoved => 'الستيكر اتمسح';
+
+  @override
+  String get stickersCropTitle => 'ظبّط الستيكر جوه المربع';
+
+  @override
+  String get stickersCropHint => 'قرّب وحرّك علشان تختار اللي يظهر.';
+
+  @override
+  String get stickersCropUse => 'استخدمه';
+
+  @override
+  String get stickerCustom => 'ستيكر';
+
+  @override
+  String get stickerSahbakBaak => 'صاحبك باعك';
+
+  @override
+  String get stickerElTarneebFein => 'الطرنيب فين؟';
+
+  @override
+  String get stickerDashYaMoallem => 'داش يا معلم';
+
+  @override
+  String get stickerEhElLeabDah => 'إيه اللعب ده';
+
+  @override
+  String get stickerWith => 'ويذ!';
+
+  @override
+  String get stickerOverWalaUnder => 'أوفر ولا أندر؟';
+
+  @override
+  String get stickerMestanniEh => 'مستني إيه؟';
+
+  @override
+  String get stickerKhallikGamed => 'خلّيك جامد';
+
+  @override
+  String get stickerYallaBesoraa => 'يلا بسرعة';
+
+  @override
+  String get stickerLaabaHelwa => 'لعبة حلوة';
+
+  @override
+  String get stickerMaalesh => 'معلش';
+
+  @override
+  String get stickerKasbaneen => 'كسبانين';
+
+  @override
+  String get stickerHazzWehesh => 'حظ وحش';
+
+  @override
+  String get stickerAkhadtaha => 'أخدتها!';
+
+  @override
+  String get stickerSabrakAlayya => 'صبرك عليا';
+
+  @override
+  String get stickerElKotsheena => 'الكتشينة';
+
+  @override
+  String stickerSentBy(String name) {
+    return '$name بعت ستيكر';
+  }
 }

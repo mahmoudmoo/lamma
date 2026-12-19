@@ -1,3 +1,5 @@
+import { BUILT_IN_PACK_KEY, BUILT_IN_STICKERS } from '@lamma/shared';
+
 import { nextSequence } from './sequence';
 
 import type {
@@ -47,5 +49,18 @@ export function createSticker(
       ...source,
       ...overrides,
     },
+  });
+}
+
+/**
+ * The built-in pack as the LAM-65 migration seeds it. Every test starts from an empty database,
+ * so a test that needs the pack puts it back with this.
+ */
+export async function seedBuiltInStickers(prisma: PrismaClient): Promise<void> {
+  const pack = await prisma.stickerPack.create({
+    data: { key: BUILT_IN_PACK_KEY, nameEn: 'Lamma jokes', nameAr: 'قفشات لمّة', builtIn: true },
+  });
+  await prisma.sticker.createMany({
+    data: BUILT_IN_STICKERS.map(({ id, key }) => ({ id, key, packId: pack.id })),
   });
 }

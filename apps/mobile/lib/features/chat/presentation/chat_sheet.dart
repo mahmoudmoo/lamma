@@ -9,6 +9,10 @@ import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
+import 'package:lamma/features/stickers/application/stickers_controller.dart';
+import 'package:lamma/features/stickers/domain/sticker_models.dart';
+import 'package:lamma/features/stickers/presentation/sticker_image.dart';
+import 'package:lamma/features/stickers/presentation/sticker_sheet.dart';
 
 /// The message for a failed chat action. Branches on the code, never on the message.
 String chatFailureText(AppLocalizations l10n, Object? error) {
@@ -97,6 +101,9 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
   bool _sending = false;
   String? _error;
 
+  /// A short confirmation (a sticker saved), shown where errors show.
+  String? _notice;
+
   @override
   void dispose() {
     _input.dispose();
@@ -108,6 +115,7 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
     setState(() {
       _sending = true;
       _error = null;
+      _notice = null;
     });
     try {
       await ref.read(chatControllerProvider(widget.roomId).notifier).send(text);
@@ -119,6 +127,39 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
       setState(() {
         _sending = false;
         _error = chatFailureText(context.l10n, error);
+      });
+    }
+  }
+
+  /// Long press on someone's uploaded sticker: "Save to my stickers".
+  Future<void> _offerSave(Sticker sticker) async {
+    final l10n = context.l10n;
+    final save = await showModalBottomSheet<bool>(
+      context: context,
+      builder:
+          (context) => SafeArea(
+            child: ListTile(
+              key: const Key('chat-sticker-save'),
+              leading: const Icon(Icons.bookmark_add_outlined),
+              title: Text(l10n.stickersSave),
+              onTap: () => Navigator.of(context).pop(true),
+            ),
+          ),
+    );
+    if (save != true || !mounted) return;
+    try {
+      await ref.read(stickersControllerProvider.notifier).save(sticker.id);
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _notice = context.l10n.stickersSaved;
+        });
+      }
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _notice = null;
+        _error = stickerFailureText(context.l10n, error);
       });
     }
   }
@@ -206,6 +247,10 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
                               message: message,
                               mine: message.userId == myId,
                               member: widget.members[message.userId],
+                              onSaveSticker:
+                                  message.userId != myId && message.sticker?.url != null
+                                      ? () => unawaited(_offerSave(message.sticker!))
+                                      : null,
                             ),
                           );
                         },
@@ -243,6 +288,15 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
                   key: const Key('chat-error'),
                   style: const TextStyle(fontSize: 13, color: LammaColors.redSuit),
                 ),
+              )
+            else if (_notice != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 18, 6),
+                child: Text(
+                  _notice!,
+                  key: const Key('chat-notice'),
+                  style: const TextStyle(fontSize: 13, color: LammaColors.felt),
+                ),
               ),
             DecoratedBox(
               decoration: const BoxDecoration(
@@ -255,6 +309,8 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
                   padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 18, 10),
                   child: Row(
                     children: [
+                      StickerButton(roomId: widget.roomId, onDark: false),
+                      const SizedBox(width: 4),
                       Expanded(
                         child: TextField(
                           key: const Key('chat-input'),
@@ -295,15 +351,24 @@ class _ChatSheetState extends ConsumerState<ChatSheet> {
 /// One message: the player's own at the end in green; others at the start with their picture and
 /// name. The body is plain text, never links or markup.
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, required this.mine, required this.member});
+  const _Bubble({
+    required this.message,
+    required this.mine,
+    required this.member,
+    this.onSaveSticker,
+  });
 
   final ChatMessage message;
   final bool mine;
   final ChatMember? member;
 
+  /// Long press on the sticker offers to save it (someone else's uploaded sticker only).
+  final VoidCallback? onSaveSticker;
+
   @override
   Widget build(BuildContext context) {
     final name = member?.name ?? context.l10n.tablePlayer;
+    if (message.stickerSent) return _sticker(context, name);
     const radius = Radius.circular(16);
     const tail = Radius.circular(4);
     final bubble = Container(
@@ -353,6 +418,56 @@ class _Bubble extends StatelessWidget {
           const SizedBox(width: 8),
         ],
         Flexible(child: bubble),
+      ],
+    );
+  }
+}
+
+extension on _Bubble {
+  /// A sticker message: the sticker itself without a bubble, or a note that it was deleted.
+  Widget _sticker(BuildContext context, String name) {
+    final sticker = message.sticker;
+    final body = Column(
+      key: ValueKey('chat-message-${message.id}'),
+      crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!mine)
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: LammaColors.felt,
+            ),
+          ),
+        if (sticker != null)
+          GestureDetector(
+            key: ValueKey('chat-sticker-${message.id}'),
+            onLongPress: onSaveSticker,
+            child: StickerImage(sticker: sticker, size: 110),
+          )
+        else
+          Text(
+            context.l10n.stickerRemoved,
+            key: ValueKey('chat-sticker-removed-${message.id}'),
+            style: const TextStyle(
+              fontSize: 13,
+              fontStyle: FontStyle.italic,
+              color: LammaColors.muted,
+            ),
+          ),
+      ],
+    );
+    return Row(
+      mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (!mine) ...[
+          Avatar(userId: message.userId, name: name, imageUrl: member?.avatarUrl, size: 30),
+          const SizedBox(width: 8),
+        ],
+        Flexible(child: body),
       ],
     );
   }

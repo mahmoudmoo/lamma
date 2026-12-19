@@ -14,8 +14,13 @@ import {
   ChatServerEvent,
   ErrorCode,
   ROOMS_NAMESPACE,
+  StickerClientEvent,
+  StickerSendPayloadSchema,
+  StickerServerEvent,
   type ChatHistoryAck,
   type ChatSendAck,
+  type StickerSendAck,
+  type StickerShown,
 } from '@lamma/shared';
 
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
@@ -52,6 +57,27 @@ export class ChatGateway {
     return this.run(socket, ChatSendPayloadSchema, payload, async (userId, { roomId, body }) => {
       const message = await this.chat.send(userId, roomId, body);
       this.server.to(roomChannel(roomId)).emit(ChatServerEvent.MESSAGE, message);
+      return { ok: true, message };
+    });
+  }
+
+  /** LAM-65: a sticker at the table, stored in the chat and shown over the sender's seat. */
+  @SubscribeMessage(StickerClientEvent.SEND)
+  sendSticker(
+    @ConnectedSocket() socket: Socket,
+    @MessageBody() payload: unknown,
+  ): Promise<StickerSendAck> {
+    return this.run(socket, StickerSendPayloadSchema, payload, async (userId, data) => {
+      const message = await this.chat.sendSticker(userId, data.roomId, data.stickerId);
+      const channel = this.server.to(roomChannel(data.roomId));
+      channel.emit(ChatServerEvent.MESSAGE, message);
+      channel.emit(StickerServerEvent.SHOWN, {
+        roomId: message.roomId,
+        userId,
+        stickerId: data.stickerId,
+        key: message.sticker?.key ?? null,
+        url: message.sticker?.url ?? null,
+      } satisfies StickerShown);
       return { ok: true, message };
     });
   }

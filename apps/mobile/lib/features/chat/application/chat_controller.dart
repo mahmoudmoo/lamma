@@ -8,6 +8,7 @@ import 'package:lamma/features/chat/data/chat_events.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/stickers/data/sticker_events.dart';
 
 /// A room's chat as the app shows it.
 @immutable
@@ -102,6 +103,17 @@ class ChatController extends AutoDisposeFamilyAsyncNotifier<ChatState, String> {
     await realtime.whenConnected();
     final message = decodeChatSendAck(
       await realtime.request(ChatEvents.send, (roomId: _roomId, body: text)),
+    );
+    _add([message], live: false);
+  }
+
+  /// Sends a sticker the player can see (`RATE_LIMITED` past 5 in 10 s, `NOT_FOUND` for one that
+  /// is gone). It comes back as a chat message, which pops it over the player's own seat.
+  Future<void> sendSticker(String stickerId) async {
+    final realtime = ref.read(roomsRealtimeClientProvider);
+    await realtime.whenConnected();
+    final message = decodeChatSendAck(
+      await realtime.request(StickerEvents.send, (roomId: _roomId, stickerId: stickerId)),
     );
     _add([message], live: false);
   }

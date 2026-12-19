@@ -2,11 +2,18 @@ import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestj
 
 import { CHAT_HISTORY_PAGE_SIZE, ErrorCode, type ChatMessage } from '@lamma/shared';
 
+import { StickerSendLimiter } from '../stickers/sticker-send.limiter';
+import { StickersService } from '../stickers/stickers.service';
 import { ChatLimiter } from './chat.limiter';
 import { ChatRepository, type ChatRecord } from './chat.repository';
 
 function toMessage(record: ChatRecord): ChatMessage {
-  return { ...record, createdAt: record.createdAt.toISOString() };
+  return {
+    ...record,
+    // A text body is never empty, so an empty one was a sticker, maybe deleted since.
+    stickerSent: record.sticker !== null || record.body === '',
+    createdAt: record.createdAt.toISOString(),
+  };
 }
 
 /** The same answer as for a missing room, so a stranger can't tell which rooms exist. */
@@ -23,6 +30,8 @@ export class ChatService {
   constructor(
     private readonly chat: ChatRepository,
     private readonly limiter: ChatLimiter,
+    private readonly stickers: StickersService,
+    private readonly stickerLimiter: StickerSendLimiter,
   ) {}
 
   /**
@@ -31,6 +40,27 @@ export class ChatService {
    * @throws HttpException 429 `RATE_LIMITED` past 10 messages in 10 s.
    * @throws NotFoundException when the player doesn't sit in the open room.
    */
+  /**
+   * Sends a sticker the player can see (built-in, theirs or a friend's) as a chat message.
+   *
+   * @throws HttpException 429 `RATE_LIMITED` past 5 stickers in 10 s.
+   * @throws NotFoundException when the player doesn't sit in the open room, or can't see the
+   *   sticker.
+   */
+  async sendSticker(userId: string, roomId: string, stickerId: string): Promise<ChatMessage> {
+    if (!this.stickerLimiter.tryAcquire(userId)) {
+      throw new HttpException(
+        { code: ErrorCode.RATE_LIMITED, message: 'Too many stickers, wait a few seconds' },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    await this.requireMember(roomId, userId);
+    if ((await this.stickers.visible(userId, stickerId)) === null) {
+      throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: 'Sticker not found' });
+    }
+    return toMessage(await this.chat.createSticker(roomId, userId, stickerId));
+  }
+
   async send(userId: string, roomId: string, body: string): Promise<ChatMessage> {
     if (!this.limiter.tryAcquire(userId)) {
       throw new HttpException(

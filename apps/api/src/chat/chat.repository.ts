@@ -8,10 +8,18 @@ export interface ChatRecord {
   roomId: string;
   userId: string;
   body: string;
+  sticker: { id: string; key: string | null; url: string | null; animated: boolean } | null;
   createdAt: Date;
 }
 
-const CHAT_SELECT = { id: true, roomId: true, userId: true, body: true, createdAt: true } as const;
+const CHAT_SELECT = {
+  id: true,
+  roomId: true,
+  userId: true,
+  body: true,
+  sticker: { select: { id: true, key: true, url: true, animated: true } },
+  createdAt: true,
+} as const;
 
 @Injectable()
 export class ChatRepository {
@@ -28,6 +36,14 @@ export class ChatRepository {
 
   create(roomId: string, userId: string, body: string): Promise<ChatRecord> {
     return this.prisma.chatMessage.create({ data: { roomId, userId, body }, select: CHAT_SELECT });
+  }
+
+  /** A sticker message (LAM-65): empty body, the sticker attached. */
+  createSticker(roomId: string, userId: string, stickerId: string): Promise<ChatRecord> {
+    return this.prisma.chatMessage.create({
+      data: { roomId, userId, body: '', stickerId },
+      select: CHAT_SELECT,
+    });
   }
 
   /** When the room's message `id` was written, or null when the room has no such message. */
