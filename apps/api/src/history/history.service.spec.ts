@@ -1,6 +1,8 @@
 import { HttpException } from '@nestjs/common';
 
-import { HistoryService } from './history.service';
+import { STANDARD_SCORING_RULES } from '@lamma/shared';
+
+import { HistoryService, rulesOf } from './history.service';
 
 import type { HistoryRepository, MatchRow, RoundRow } from './history.repository';
 
@@ -138,7 +140,7 @@ describe('HistoryService', () => {
   it('shows a match round by round to its players only', async () => {
     const { repository, service } = setup();
     repository.findForPlayer
-      .mockResolvedValueOnce({ ...match(), rounds: [SCORED, DEALT] })
+      .mockResolvedValueOnce({ ...match(), rounds: [SCORED, DEALT], snapshot: null })
       .mockResolvedValueOnce(null);
 
     await expect(service.get(ME, M1)).resolves.toEqual({
@@ -173,6 +175,7 @@ describe('HistoryService', () => {
           scores: null,
         },
       ],
+      rules: null,
     });
     expect(repository.findForPlayer).toHaveBeenCalledWith(M1, ME);
     await expect(rejection(service.get(YOU, M1))).resolves.toEqual({
@@ -186,6 +189,7 @@ describe('HistoryService', () => {
     repository.findForPlayer.mockResolvedValueOnce({
       ...match({ endedAt: null, finalScores: null }),
       rounds: [DEALT],
+      snapshot: null,
     });
 
     await expect(service.get(ME, M1)).resolves.toMatchObject({ endedAt: null, standings: null });
@@ -193,8 +197,41 @@ describe('HistoryService', () => {
 
   it('fails loudly when the player is missing from the match it was found by', async () => {
     const { repository, service } = setup();
-    repository.findForPlayer.mockResolvedValueOnce({ ...match(), rounds: [] });
+    repository.findForPlayer.mockResolvedValueOnce({ ...match(), rounds: [], snapshot: null });
 
     await expect(service.get(YOU.replace('2', '3'), M1)).rejects.toThrow('not in match');
+  });
+});
+
+describe('rulesOf', () => {
+  const config = {
+    rounds: 9,
+    minCall: 5,
+    maxCall: 13,
+    dashCallEnabled: false,
+    maxDashCallsPerRound: 1,
+    allPass: 'dealerMustCall',
+    riskRule: false,
+    turnTimeoutMs: 45_000,
+    scoring: { ...STANDARD_SCORING_RULES, dashCall: 70 },
+  };
+
+  it('reads the rules a match started with from its engine state', () => {
+    expect(rulesOf({ config, status: 'IN_ROUND' })).toEqual({
+      rounds: 9,
+      minCall: 5,
+      dashCall: false,
+      maxDashCallsPerRound: 1,
+      turnSeconds: 45,
+      allPass: 'dealerMustCall',
+      riskRule: false,
+      scoring: { ...STANDARD_SCORING_RULES, dashCall: 70 },
+    });
+  });
+
+  it('gives null for a missing or unreadable state', () => {
+    expect(rulesOf(undefined)).toBeNull();
+    expect(rulesOf({ config: { ...config, rounds: 'x' } })).toBeNull();
+    expect(rulesOf({ config: { ...config, turnTimeoutMs: 12_000 } })).toBeNull();
   });
 });

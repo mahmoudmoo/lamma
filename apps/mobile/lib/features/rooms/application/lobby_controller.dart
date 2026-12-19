@@ -7,6 +7,7 @@ import 'package:lamma/core/realtime/realtime_event.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 
 /// What the lobby screen shows: the room, and whether the player has to go elsewhere.
 @immutable
@@ -87,6 +88,9 @@ class LobbyController extends AutoDisposeFamilyAsyncNotifier<LobbyView, String> 
   /// Host, after a finished match: the same table plays again (LAM-62). The others get a short
   /// time to press Ready; the match starts once they all have, or with bots in their seats.
   Future<void> rematch() => _act(RoomsEvents.rematch, null);
+
+  /// Host, in the lobby: the house rules for the next match. Everyone's Ready is cleared.
+  Future<void> setRules(RoomRules rules) => _act(RoomsEvents.setRules, rules);
 
   /// Invites friends ([userIds], at most [maxInvitesPerEvent]) to this room.
   Future<void> invite(List<String> userIds) => _act(RoomsEvents.invite, userIds);

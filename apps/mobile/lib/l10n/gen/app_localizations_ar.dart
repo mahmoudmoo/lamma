@@ -1250,4 +1250,155 @@ class AppLocalizationsAr extends AppLocalizations {
   String stickerSentBy(String name) {
     return '$name بعت ستيكر';
   }
+
+  @override
+  String get rulesTitle => 'قوانين اللعب';
+
+  @override
+  String get rulesStandard => 'القوانين الأساسية';
+
+  @override
+  String get rulesHouse => 'قوانين الشلة';
+
+  @override
+  String rulesSummaryRounds(int count) {
+    return '$count دور';
+  }
+
+  @override
+  String rulesSummaryMinCall(int count) {
+    return 'أقل كول $count';
+  }
+
+  @override
+  String get rulesSummaryDashOn => 'داش كول ✓';
+
+  @override
+  String get rulesSummaryDashOff => 'داش كول ✗';
+
+  @override
+  String get rulesSectionMatch => 'الماتش';
+
+  @override
+  String get rulesSectionCall => 'الكول';
+
+  @override
+  String get rulesSectionEstimation => 'التقدير';
+
+  @override
+  String get rulesSectionScoring => 'الحساب';
+
+  @override
+  String get rulesRounds => 'عدد الأدوار';
+
+  @override
+  String get rulesTurnTimer => 'وقت الدور';
+
+  @override
+  String rulesSeconds(int count) {
+    return '$count ث';
+  }
+
+  @override
+  String get rulesMinCall => 'أقل كول';
+
+  @override
+  String get rulesDashCall => 'مسموح بالداش كول';
+
+  @override
+  String get rulesMaxDash => 'أقصى داش كول في الدور';
+
+  @override
+  String get rulesAllPass => 'لو الكل باس';
+
+  @override
+  String get rulesAllPassRedeal => 'يتوزع تاني';
+
+  @override
+  String get rulesAllPassDealer => 'الموزع لازم يكول';
+
+  @override
+  String get rulesRiskRule => 'قاعدة الريسك: التقديرات ماتكملش 13';
+
+  @override
+  String get rulesExactBase => 'جاب اللي قاله بالظبط';
+
+  @override
+  String get rulesCallerBonus => 'زيادة الكولر';
+
+  @override
+  String get rulesWithBonus => 'زيادة الويذ';
+
+  @override
+  String get rulesDashMadeUnder => 'داش نجح أندر';
+
+  @override
+  String get rulesDashMadeOver => 'داش نجح أوفر';
+
+  @override
+  String get rulesDashMissedUnder => 'داش وقع أندر';
+
+  @override
+  String get rulesDashMissedOver => 'داش وقع أوفر';
+
+  @override
+  String get rulesDashCallPoints => 'الداش كول';
+
+  @override
+  String get rulesOnlyWinner => 'واحد بس جاب';
+
+  @override
+  String get rulesOnlyLoser => 'واحد بس وقع';
+
+  @override
+  String get rulesBigCallFrom => 'الكول الكبير من (لمّات)';
+
+  @override
+  String get rulesBigCallTimes => 'مضاعف الكول الكبير';
+
+  @override
+  String rulesIncrease(String label) {
+    return 'زوّد: $label';
+  }
+
+  @override
+  String rulesDecrease(String label) {
+    return 'قلّل: $label';
+  }
+
+  @override
+  String get rulesReset => 'رجّع القوانين الأساسية';
+
+  @override
+  String get rulesSaveDefault => 'احفظها كقوانيني';
+
+  @override
+  String get rulesSave => 'احفظ القوانين';
+
+  @override
+  String get rulesSaved => 'القوانين اتحفظت.';
+
+  @override
+  String get rulesHostOnly => 'صاحب الأوضة بس اللي بيغيّر القوانين.';
+
+  @override
+  String get rulesClearsReady => 'الحفظ بيخلّي الكل يستعد من الأول.';
+
+  @override
+  String get rulesLoadFailed => 'مقدرناش نحمّل القوانين. جرّب تاني.';
+
+  @override
+  String get rulesRetry => 'جرّب تاني';
+
+  @override
+  String get rulesLink => 'القوانين';
+
+  @override
+  String get rulesUnknown => 'مش قادرين نعرض قوانين الماتش ده.';
+
+  @override
+  String get profileHouseRules => 'قوانين شلتي';
+
+  @override
+  String get profileHouseRulesHint => 'الأوض اللي بتفتحها بتبدأ بيها.';
 }

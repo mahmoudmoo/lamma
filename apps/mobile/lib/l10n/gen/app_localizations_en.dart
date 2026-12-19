@@ -1250,4 +1250,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String stickerSentBy(String name) {
     return '$name sent a sticker';
   }
+
+  @override
+  String get rulesTitle => 'Game rules';
+
+  @override
+  String get rulesStandard => 'Standard rules';
+
+  @override
+  String get rulesHouse => 'House rules';
+
+  @override
+  String rulesSummaryRounds(int count) {
+    return '$count rounds';
+  }
+
+  @override
+  String rulesSummaryMinCall(int count) {
+    return 'min call $count';
+  }
+
+  @override
+  String get rulesSummaryDashOn => 'Dash Call ✓';
+
+  @override
+  String get rulesSummaryDashOff => 'Dash Call ✗';
+
+  @override
+  String get rulesSectionMatch => 'Match';
+
+  @override
+  String get rulesSectionCall => 'Call';
+
+  @override
+  String get rulesSectionEstimation => 'Estimation';
+
+  @override
+  String get rulesSectionScoring => 'Scoring';
+
+  @override
+  String get rulesRounds => 'Rounds';
+
+  @override
+  String get rulesTurnTimer => 'Time per turn';
+
+  @override
+  String rulesSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get rulesMinCall => 'Lowest call';
+
+  @override
+  String get rulesDashCall => 'Dash Call allowed';
+
+  @override
+  String get rulesMaxDash => 'Most Dash Calls in a round';
+
+  @override
+  String get rulesAllPass => 'When everyone passes';
+
+  @override
+  String get rulesAllPassRedeal => 'Deal again';
+
+  @override
+  String get rulesAllPassDealer => 'Dealer must call';
+
+  @override
+  String get rulesRiskRule => 'Risk rule: estimates can\'t add up to 13';
+
+  @override
+  String get rulesExactBase => 'Made it exactly';
+
+  @override
+  String get rulesCallerBonus => 'Caller bonus';
+
+  @override
+  String get rulesWithBonus => 'With bonus';
+
+  @override
+  String get rulesDashMadeUnder => 'Dash made, under';
+
+  @override
+  String get rulesDashMadeOver => 'Dash made, over';
+
+  @override
+  String get rulesDashMissedUnder => 'Dash missed, under';
+
+  @override
+  String get rulesDashMissedOver => 'Dash missed, over';
+
+  @override
+  String get rulesDashCallPoints => 'Dash Call';
+
+  @override
+  String get rulesOnlyWinner => 'Only one made it';
+
+  @override
+  String get rulesOnlyLoser => 'Only one missed';
+
+  @override
+  String get rulesBigCallFrom => 'Big call from (tricks)';
+
+  @override
+  String get rulesBigCallTimes => 'Big call multiplier';
+
+  @override
+  String rulesIncrease(String label) {
+    return 'More: $label';
+  }
+
+  @override
+  String rulesDecrease(String label) {
+    return 'Less: $label';
+  }
+
+  @override
+  String get rulesReset => 'Reset to standard rules';
+
+  @override
+  String get rulesSaveDefault => 'Save as my default';
+
+  @override
+  String get rulesSave => 'Save rules';
+
+  @override
+  String get rulesSaved => 'Rules saved.';
+
+  @override
+  String get rulesHostOnly => 'Only the host changes the rules.';
+
+  @override
+  String get rulesClearsReady => 'Saving asks everyone to get ready again.';
+
+  @override
+  String get rulesLoadFailed => 'Couldn\'t load the rules. Try again.';
+
+  @override
+  String get rulesRetry => 'Try again';
+
+  @override
+  String get rulesLink => 'Rules';
+
+  @override
+  String get rulesUnknown => 'The rules of this match can\'t be shown.';
+
+  @override
+  String get profileHouseRules => 'My group\'s rules';
+
+  @override
+  String get profileHouseRulesHint => 'New rooms you open start with these.';
 }

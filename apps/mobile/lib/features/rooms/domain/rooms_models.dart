@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 
 /// Seats at a Lamma table (`SEAT_COUNT` in `packages/shared`).
 const seatCount = 4;
@@ -126,6 +127,7 @@ class LobbyState {
     required this.status,
     required this.hostId,
     required this.seats,
+    this.rules = RoomRules.standard,
     this.rematchUntil,
   });
 
@@ -140,6 +142,7 @@ class LobbyState {
       status: RoomStatus.parse(map['status'] as String),
       hostId: map['hostId'] as String,
       seats: List.unmodifiable(seats),
+      rules: RoomRules.fromJson(map['rules']),
       rematchUntil:
           map['rematchUntil'] == null ? null : DateTime.parse(map['rematchUntil'] as String),
     );
@@ -152,6 +155,9 @@ class LobbyState {
 
   /// Always [seatCount] seats, by seat number.
   final List<LobbySeat> seats;
+
+  /// The house rules the next match will be played by (LAM-68).
+  final RoomRules rules;
 
   /// While the host's rematch waits (LAM-62): players not ready by then give their seat to a bot.
   final DateTime? rematchUntil;

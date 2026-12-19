@@ -437,6 +437,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(const Key('deal-verified')), findsOneWidget);
+        expect(find.byKey(const Key('rules-link')), findsOneWidget);
         expect(find.text(l10n.tableNextRound(4)), findsOneWidget);
         await tester.pump(const Duration(seconds: 2));
         expect(find.text(l10n.tableNextRound(2)), findsOneWidget);

@@ -19,6 +19,7 @@ import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/rules/data/rules_api.dart';
 import 'package:lamma/features/stickers/data/sticker_cropper.dart';
 import 'package:lamma/features/stickers/data/sticker_picker.dart';
 import 'package:lamma/features/stickers/data/stickers_api.dart';
@@ -29,6 +30,7 @@ import 'package:lamma/features/voice/data/voice_transport.dart';
 import '../core/realtime/fake_realtime_socket.dart';
 import 'fake_match.dart';
 import 'fake_rooms.dart';
+import 'fake_rules.dart';
 import 'fake_stickers.dart';
 import 'fake_voice.dart';
 
@@ -88,6 +90,9 @@ class FakeBackend {
   /// The table's voice call (LAM-64): passes and calls in memory.
   late final voice = FakeVoiceServer();
 
+  /// Players' default house rules (LAM-68).
+  late final rules = FakeRulesServer(me: () => currentUser.id);
+
   /// Stickers (LAM-65): the built-in pack, players' own and their friends'.
   late final stickers = FakeStickerServer(
     me: () => currentUser.id,
@@ -121,6 +126,7 @@ class FakeBackend {
     voiceTransportFactoryProvider.overrideWithValue(voice.create),
     callKeepAliveProvider.overrideWithValue(voice.keepAlive),
     stickersApiProvider.overrideWithValue(stickers.api),
+    rulesApiProvider.overrideWithValue(rules.api),
     stickerPickerProvider.overrideWithValue(stickers.picker),
     stickerCropperProvider.overrideWithValue(stickers.cropper),
     accessTokenReaderOverride,

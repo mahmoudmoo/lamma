@@ -100,10 +100,14 @@ export class HistoryRepository {
   async findForPlayer(
     matchId: string,
     userId: string,
-  ): Promise<(MatchRow & { rounds: RoundRow[] }) | null> {
+  ): Promise<(MatchRow & { rounds: RoundRow[]; snapshot: { state: unknown } | null }) | null> {
     return this.prisma.match.findFirst({
       where: { id: matchId, players: { some: { userId } } },
-      select: { ...MATCH_SELECT, rounds: { select: ROUND_SELECT, orderBy: { number: 'asc' } } },
+      select: {
+        ...MATCH_SELECT,
+        rounds: { select: ROUND_SELECT, orderBy: { number: 'asc' } },
+        snapshot: { select: { state: true } },
+      },
     });
   }
 }

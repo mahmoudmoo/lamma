@@ -1786,5 +1786,218 @@
         "type": "String"
       }
     }
+  },
+  "rulesTitle": "Game rules",
+  "@rulesTitle": {
+    "description": "Title of the house rules sheet."
+  },
+  "rulesStandard": "Standard rules",
+  "@rulesStandard": {
+    "description": "Badge: the rules are the standard ones."
+  },
+  "rulesHouse": "House rules",
+  "@rulesHouse": {
+    "description": "Badge: the rules were changed."
+  },
+  "rulesSummaryRounds": "{count} rounds",
+  "@rulesSummaryRounds": {
+    "description": "Rules summary: rounds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesSummaryMinCall": "min call {count}",
+  "@rulesSummaryMinCall": {
+    "description": "Rules summary: lowest call.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesSummaryDashOn": "Dash Call ✓",
+  "@rulesSummaryDashOn": {
+    "description": "Rules summary: Dash Call allowed."
+  },
+  "rulesSummaryDashOff": "Dash Call ✗",
+  "@rulesSummaryDashOff": {
+    "description": "Rules summary: Dash Call not allowed."
+  },
+  "rulesSectionMatch": "Match",
+  "@rulesSectionMatch": {
+    "description": "Rules section."
+  },
+  "rulesSectionCall": "Call",
+  "@rulesSectionCall": {
+    "description": "Rules section."
+  },
+  "rulesSectionEstimation": "Estimation",
+  "@rulesSectionEstimation": {
+    "description": "Rules section."
+  },
+  "rulesSectionScoring": "Scoring",
+  "@rulesSectionScoring": {
+    "description": "Rules section."
+  },
+  "rulesRounds": "Rounds",
+  "@rulesRounds": {
+    "description": "Rule label."
+  },
+  "rulesTurnTimer": "Time per turn",
+  "@rulesTurnTimer": {
+    "description": "Rule label."
+  },
+  "rulesSeconds": "{count} s",
+  "@rulesSeconds": {
+    "description": "Seconds, short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesMinCall": "Lowest call",
+  "@rulesMinCall": {
+    "description": "Rule label."
+  },
+  "rulesDashCall": "Dash Call allowed",
+  "@rulesDashCall": {
+    "description": "Rule label."
+  },
+  "rulesMaxDash": "Most Dash Calls in a round",
+  "@rulesMaxDash": {
+    "description": "Rule label."
+  },
+  "rulesAllPass": "When everyone passes",
+  "@rulesAllPass": {
+    "description": "Rule label."
+  },
+  "rulesAllPassRedeal": "Deal again",
+  "@rulesAllPassRedeal": {
+    "description": "All-pass option."
+  },
+  "rulesAllPassDealer": "Dealer must call",
+  "@rulesAllPassDealer": {
+    "description": "All-pass option."
+  },
+  "rulesRiskRule": "Risk rule: estimates can't add up to 13",
+  "@rulesRiskRule": {
+    "description": "Rule label."
+  },
+  "rulesExactBase": "Made it exactly",
+  "@rulesExactBase": {
+    "description": "Scoring label."
+  },
+  "rulesCallerBonus": "Caller bonus",
+  "@rulesCallerBonus": {
+    "description": "Scoring label."
+  },
+  "rulesWithBonus": "With bonus",
+  "@rulesWithBonus": {
+    "description": "Scoring label."
+  },
+  "rulesDashMadeUnder": "Dash made, under",
+  "@rulesDashMadeUnder": {
+    "description": "Scoring label."
+  },
+  "rulesDashMadeOver": "Dash made, over",
+  "@rulesDashMadeOver": {
+    "description": "Scoring label."
+  },
+  "rulesDashMissedUnder": "Dash missed, under",
+  "@rulesDashMissedUnder": {
+    "description": "Scoring label."
+  },
+  "rulesDashMissedOver": "Dash missed, over",
+  "@rulesDashMissedOver": {
+    "description": "Scoring label."
+  },
+  "rulesDashCallPoints": "Dash Call",
+  "@rulesDashCallPoints": {
+    "description": "Scoring label."
+  },
+  "rulesOnlyWinner": "Only one made it",
+  "@rulesOnlyWinner": {
+    "description": "Scoring label."
+  },
+  "rulesOnlyLoser": "Only one missed",
+  "@rulesOnlyLoser": {
+    "description": "Scoring label."
+  },
+  "rulesBigCallFrom": "Big call from (tricks)",
+  "@rulesBigCallFrom": {
+    "description": "Scoring label."
+  },
+  "rulesBigCallTimes": "Big call multiplier",
+  "@rulesBigCallTimes": {
+    "description": "Scoring label."
+  },
+  "rulesIncrease": "More: {label}",
+  "@rulesIncrease": {
+    "description": "Stepper button tooltip.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesDecrease": "Less: {label}",
+  "@rulesDecrease": {
+    "description": "Stepper button tooltip.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesReset": "Reset to standard rules",
+  "@rulesReset": {
+    "description": "Button."
+  },
+  "rulesSaveDefault": "Save as my default",
+  "@rulesSaveDefault": {
+    "description": "Switch in the room's rules sheet."
+  },
+  "rulesSave": "Save rules",
+  "@rulesSave": {
+    "description": "Button."
+  },
+  "rulesSaved": "Rules saved.",
+  "@rulesSaved": {
+    "description": "After saving."
+  },
+  "rulesHostOnly": "Only the host changes the rules.",
+  "@rulesHostOnly": {
+    "description": "Read-only note for guests."
+  },
+  "rulesClearsReady": "Saving asks everyone to get ready again.",
+  "@rulesClearsReady": {
+    "description": "Note for the host."
+  },
+  "rulesLoadFailed": "Couldn't load the rules. Try again.",
+  "@rulesLoadFailed": {
+    "description": "Error."
+  },
+  "rulesRetry": "Try again",
+  "@rulesRetry": {
+    "description": "Retry button."
+  },
+  "rulesLink": "Rules",
+  "@rulesLink": {
+    "description": "Link that shows the rules a match was played by."
+  },
+  "rulesUnknown": "The rules of this match can't be shown.",
+  "@rulesUnknown": {
+    "description": "Match rules unavailable."
+  },
+  "profileHouseRules": "My group's rules",
+  "@profileHouseRules": {
+    "description": "Profile row."
+  },
+  "profileHouseRulesHint": "New rooms you open start with these.",
+  "@profileHouseRulesHint": {
+    "description": "Profile row subtitle."
   }
 }

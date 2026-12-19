@@ -6,6 +6,7 @@ import 'package:lamma/features/history/presentation/history_screen.dart';
 import 'package:lamma/features/history/presentation/match_detail_screen.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fake_backend.dart';
@@ -196,6 +197,38 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('history-m-1')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('match-unfinished')), findsOneWidget);
+
+        // Its rules can't be read: the link says so.
+        await tester.tap(find.byKey(const Key('rules-link')));
+        await tester.pump();
+        expect(find.text(l10n.rulesUnknown), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      });
+
+      testWidgets('the rules a match was played by', (tester) async {
+        backend.match
+          ..history.add(summary('m-1'))
+          ..details['m-1'] = MatchDetail(
+            id: 'm-1',
+            roomId: 'room-1',
+            startedAt: DateTime.utc(2026, 12, 18, 19),
+            endedAt: null,
+            players: samplePlayers(),
+            standings: null,
+            mySeat: 0,
+            rounds: const [],
+            rules: const RoomRules(rounds: 9, dashCall: false),
+          );
+        await openHistory(tester);
+        await tester.tap(find.byKey(const ValueKey('history-m-1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('rules-link')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('rules-sheet')), findsOneWidget);
+        expect(tester.widget<Text>(find.byKey(const Key('rules-rounds-value'))).data, '9');
+        expect(find.text(l10n.rulesHouse), findsOneWidget);
+        expect(find.byKey(const Key('rules-save')), findsNothing);
+        expect(find.byKey(const Key('rules-maxDash-value')), findsNothing);
       });
 
       testWidgets('a match that fails to load can be tried again', (tester) async {

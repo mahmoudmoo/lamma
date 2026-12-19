@@ -2228,6 +2228,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} sent a sticker'**
   String stickerSentBy(String name);
+
+  /// Title of the house rules sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Game rules'**
+  String get rulesTitle;
+
+  /// Badge: the rules are the standard ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard rules'**
+  String get rulesStandard;
+
+  /// Badge: the rules were changed.
+  ///
+  /// In en, this message translates to:
+  /// **'House rules'**
+  String get rulesHouse;
+
+  /// Rules summary: rounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rounds'**
+  String rulesSummaryRounds(int count);
+
+  /// Rules summary: lowest call.
+  ///
+  /// In en, this message translates to:
+  /// **'min call {count}'**
+  String rulesSummaryMinCall(int count);
+
+  /// Rules summary: Dash Call allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call ✓'**
+  String get rulesSummaryDashOn;
+
+  /// Rules summary: Dash Call not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call ✗'**
+  String get rulesSummaryDashOff;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get rulesSectionMatch;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get rulesSectionCall;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimation'**
+  String get rulesSectionEstimation;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring'**
+  String get rulesSectionScoring;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get rulesRounds;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per turn'**
+  String get rulesTurnTimer;
+
+  /// Seconds, short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String rulesSeconds(int count);
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest call'**
+  String get rulesMinCall;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call allowed'**
+  String get rulesDashCall;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Dash Calls in a round'**
+  String get rulesMaxDash;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'When everyone passes'**
+  String get rulesAllPass;
+
+  /// All-pass option.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal again'**
+  String get rulesAllPassRedeal;
+
+  /// All-pass option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer must call'**
+  String get rulesAllPassDealer;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk rule: estimates can\'t add up to 13'**
+  String get rulesRiskRule;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Made it exactly'**
+  String get rulesExactBase;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller bonus'**
+  String get rulesCallerBonus;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'With bonus'**
+  String get rulesWithBonus;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash made, under'**
+  String get rulesDashMadeUnder;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash made, over'**
+  String get rulesDashMadeOver;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash missed, under'**
+  String get rulesDashMissedUnder;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash missed, over'**
+  String get rulesDashMissedOver;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call'**
+  String get rulesDashCallPoints;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one made it'**
+  String get rulesOnlyWinner;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one missed'**
+  String get rulesOnlyLoser;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Big call from (tricks)'**
+  String get rulesBigCallFrom;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Big call multiplier'**
+  String get rulesBigCallTimes;
+
+  /// Stepper button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More: {label}'**
+  String rulesIncrease(String label);
+
+  /// Stepper button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Less: {label}'**
+  String rulesDecrease(String label);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to standard rules'**
+  String get rulesReset;
+
+  /// Switch in the room's rules sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as my default'**
+  String get rulesSaveDefault;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rules'**
+  String get rulesSave;
+
+  /// After saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules saved.'**
+  String get rulesSaved;
+
+  /// Read-only note for guests.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host changes the rules.'**
+  String get rulesHostOnly;
+
+  /// Note for the host.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving asks everyone to get ready again.'**
+  String get rulesClearsReady;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the rules. Try again.'**
+  String get rulesLoadFailed;
+
+  /// Retry button.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get rulesRetry;
+
+  /// Link that shows the rules a match was played by.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rulesLink;
+
+  /// Match rules unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules of this match can\'t be shown.'**
+  String get rulesUnknown;
+
+  /// Profile row.
+  ///
+  /// In en, this message translates to:
+  /// **'My group\'s rules'**
+  String get profileHouseRules;
+
+  /// Profile row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New rooms you open start with these.'**
+  String get profileHouseRulesHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

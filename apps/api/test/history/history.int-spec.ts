@@ -3,14 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
-import { commitDeck, verifyDeck } from '@lamma/engine';
+import { DEFAULT_RULE_CONFIG, commitDeck, verifyDeck } from '@lamma/engine';
 import { ApiErrorSchema, MatchDetailSchema, MatchHistoryPageSchema } from '@lamma/shared';
 
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
 import { TokenService } from '../../src/auth/token.service';
 import { useTestDatabase } from '../db';
-import { createMatch, createRoom, createRound, createUser } from '../factories';
+import { createGameSnapshot, createMatch, createRoom, createRound, createUser } from '../factories';
 
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
@@ -141,12 +141,25 @@ describe('Match history (integration)', () => {
       scores: [13, 15, -1, -4],
     });
 
+    // The rules it started with, as the engine kept them (LAM-68).
+    await createGameSnapshot(db.prisma, match.id, {
+      state: {
+        config: {
+          ...DEFAULT_RULE_CONFIG,
+          scoring: { ...DEFAULT_RULE_CONFIG.scoring },
+          rounds: 9,
+          turnTimeoutMs: 45_000,
+        },
+      },
+    });
+
     const res = await http()
       .get(`/matches/${match.id}`)
       .set('Authorization', nour.auth)
       .expect(200);
     const detail = MatchDetailSchema.parse(res.body);
     expect(detail).toMatchObject({ id: match.id, roomId: room.id, mySeat: 1, standings: RANKING });
+    expect(detail.rules).toMatchObject({ rounds: 9, turnSeconds: 45, minCall: 4, dashCall: true });
     expect(detail.rounds.map((r) => r.number)).toEqual([1, 2]);
     expect(detail.rounds[1]).toMatchObject({ deckOrder: null, salt: null, scores: null });
     const [scored] = detail.rounds;
