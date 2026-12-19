@@ -28,6 +28,7 @@ enum AppErrorCode {
   matchNotFound('MATCH_NOT_FOUND'),
   notInMatch('NOT_IN_MATCH'),
   rateLimited('RATE_LIMITED'),
+  stickerQuotaExceeded('STICKER_QUOTA_EXCEEDED'),
   internalError('INTERNAL_ERROR'),
 
   /// No response at all: offline, DNS, refused connection, timeout, CORS rejection, or a

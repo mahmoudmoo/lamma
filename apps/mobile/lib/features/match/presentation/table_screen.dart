@@ -23,6 +23,7 @@ import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/stickers/presentation/sticker_sheet.dart';
 import 'package:lamma/features/voice/application/voice_controller.dart';
 import 'package:lamma/features/voice/domain/voice_models.dart';
 import 'package:lamma/features/voice/presentation/voice_controls.dart';
@@ -41,7 +42,7 @@ class TableScreen extends ConsumerStatefulWidget {
 
 /// Chat bubbles over the seats.
 abstract final class TableScreenBubbles {
-  /// How long a chat message shows over its sender's seat.
+  /// How long a chat message or a sticker shows over its sender's seat.
   static const time = Duration(seconds: 3);
 }
 
@@ -58,8 +59,8 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   /// table). Once per match, so "Not now" and a failed call stay as they are.
   String? _voiceAutoJoinedFor;
 
-  /// The last chat message of each seat, shown over it for [TableScreenBubbles.time].
-  final _bubbles = <int, String>{};
+  /// The last chat message (or sticker) of each seat, shown over it for [TableScreenBubbles.time].
+  final _bubbles = <int, ChatMessage>{};
   final _bubbleTimers = <int, Timer>{};
 
   @override
@@ -71,9 +72,9 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     super.dispose();
   }
 
-  void _flash(int seat, String body) {
+  void _flash(int seat, ChatMessage message) {
     _bubbleTimers[seat]?.cancel();
-    setState(() => _bubbles[seat] = body);
+    setState(() => _bubbles[seat] = message);
     _bubbleTimers[seat] = Timer(TableScreenBubbles.time, () {
       if (mounted) setState(() => _bubbles.remove(seat));
     });
@@ -166,7 +167,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         if (ref.read(chatMutesProvider).contains(message.userId)) return;
         final now = ref.read(provider).valueOrNull ?? table;
         final seat = now.players.where((p) => p.userId == message.userId).firstOrNull?.seat;
-        if (seat != null) _flash(seat, message.body);
+        if (seat != null) _flash(seat, message);
       });
     }
     return PopScope(
@@ -333,8 +334,8 @@ class _Felt extends StatelessWidget {
   final VoidCallback onLeave;
   final ValueChanged<MatchAction> onAct;
 
-  /// Chat messages showing over their seats.
-  final Map<int, String> bubbles;
+  /// Chat messages and stickers showing over their seats.
+  final Map<int, ChatMessage> bubbles;
 
   /// Seats whose chat the player hid.
   final Set<int> muted;
@@ -404,7 +405,7 @@ class _Felt extends StatelessWidget {
                   alignment: Alignment.bottomCenter,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: ChatBubble(key: ValueKey('seat-bubble-$me'), text: bubbles[me]!),
+                    child: SeatBubble(seat: me, message: bubbles[me]!),
                   ),
                 ),
               Align(
@@ -526,6 +527,8 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 6),
+          StickerButton(roomId: table.roomId),
           const SizedBox(width: 6),
           ChatButton(roomId: table.roomId, members: chatMembersOf(l10n, table)),
           const SizedBox(width: 6),

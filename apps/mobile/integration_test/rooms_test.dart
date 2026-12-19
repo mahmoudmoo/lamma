@@ -5,8 +5,10 @@ import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/data/chat_events.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
+import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
+import 'package:lamma/features/stickers/data/sticker_events.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import 'support/memory_secure_store.dart';
@@ -148,5 +150,35 @@ void main() {
     expect(reply.body, 'Thanks, you too');
     expect(reply.roomId, invite.roomId);
     await pumpUntilFound(tester, find.text('Thanks, you too'));
+
+    // LAM-65: stickers in the match. The host sends a built-in one from the sticker sheet and the
+    // friend gets it live; the friend's sticker pops over the friend's seat on the host's table.
+    Navigator.of(tester.element(find.byKey(const Key('chat-sheet')))).pop();
+    await tester.pumpAndSettle();
+    final pack = (await friend.stickers.list()).builtIn;
+    expect(pack, hasLength(16));
+    final stickerHeard = friendRooms.client
+      .on(ChatEvents.message)
+      .firstWhere((message) => message.userId == host.me.id && message.stickerSent)..ignore();
+    await tester.tap(find.byKey(const Key('sticker-open')));
+    await pumpUntilFound(tester, find.byKey(ValueKey('sticker-${pack[2].id}')));
+    await tester.tap(find.byKey(ValueKey('sticker-${pack[2].id}')));
+    final hostSticker = await stickerHeard.timeout(const Duration(seconds: 20));
+    expect(hostSticker.sticker?.key, pack[2].key);
+
+    final friendSeat =
+        app.container
+            .read(tableControllerProvider(started.matchId))
+            .value!
+            .players
+            .firstWhere((player) => player.userId == friend.me.id)
+            .seat;
+    decodeChatSendAck(
+      await friendRooms.client.request(StickerEvents.send, (
+        roomId: invite.roomId,
+        stickerId: pack[0].id,
+      )),
+    );
+    await pumpUntilFound(tester, find.byKey(ValueKey('seat-sticker-$friendSeat')));
   });
 }

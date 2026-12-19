@@ -19,6 +19,9 @@ import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/stickers/data/sticker_cropper.dart';
+import 'package:lamma/features/stickers/data/sticker_picker.dart';
+import 'package:lamma/features/stickers/data/stickers_api.dart';
 import 'package:lamma/features/voice/data/call_keep_alive.dart';
 import 'package:lamma/features/voice/data/voice_api.dart';
 import 'package:lamma/features/voice/data/voice_transport.dart';
@@ -26,6 +29,7 @@ import 'package:lamma/features/voice/data/voice_transport.dart';
 import '../core/realtime/fake_realtime_socket.dart';
 import 'fake_match.dart';
 import 'fake_rooms.dart';
+import 'fake_stickers.dart';
 import 'fake_voice.dart';
 
 /// [SecureStore] in memory.
@@ -84,6 +88,16 @@ class FakeBackend {
   /// The table's voice call (LAM-64): passes and calls in memory.
   late final voice = FakeVoiceServer();
 
+  /// Stickers (LAM-65): the built-in pack, players' own and their friends'.
+  late final stickers = FakeStickerServer(
+    me: () => currentUser.id,
+    friendsOf:
+        (userId) => {
+          for (final account in accounts.values)
+            if (friendsApi.areFriendIds(userId, account.me.id)) account.me.id,
+        },
+  );
+
   /// Every socket the app opens; tests play the server's events through them. `/rooms` sockets
   /// are answered by [rooms].
   late final sockets = FakeSocketFactory(
@@ -106,6 +120,9 @@ class FakeBackend {
     voiceApiProvider.overrideWithValue(voice.api),
     voiceTransportFactoryProvider.overrideWithValue(voice.create),
     callKeepAliveProvider.overrideWithValue(voice.keepAlive),
+    stickersApiProvider.overrideWithValue(stickers.api),
+    stickerPickerProvider.overrideWithValue(stickers.picker),
+    stickerCropperProvider.overrideWithValue(stickers.cropper),
     accessTokenReaderOverride,
   ];
 

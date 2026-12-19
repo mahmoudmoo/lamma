@@ -49,6 +49,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The built-in sticker pack (LAM-65): original artwork, drawn by scripts/render-stickers.mjs.
+  assets:
+    - assets/stickers/
   # No `generate: true`: gen-l10n output is committed and regenerated only by `pnpm mobile:gen`,
   # so a fresh `flutter pub get` never rewrites it outside the checked 100-column format.
 

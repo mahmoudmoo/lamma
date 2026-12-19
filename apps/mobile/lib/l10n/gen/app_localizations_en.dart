@@ -1128,4 +1128,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceNotificationText => 'You\'re in the table\'s voice call.';
+
+  @override
+  String get stickersOpen => 'Stickers';
+
+  @override
+  String get stickersTabPack => 'Lamma pack';
+
+  @override
+  String get stickersTabMine => 'My stickers';
+
+  @override
+  String get stickersTabFriends => 'Friends\'';
+
+  @override
+  String get stickersMineEmpty =>
+      'You have no stickers of your own yet. Add a picture from your phone.';
+
+  @override
+  String get stickersFriendsEmpty => 'Stickers your friends add show here.';
+
+  @override
+  String get stickersAdd => 'Make a sticker from a photo';
+
+  @override
+  String get stickersRateLimited => 'Too many stickers at once. Wait a few seconds.';
+
+  @override
+  String stickersQuota(int count) {
+    return 'You already have $count stickers, the most you can keep. Delete one to add another.';
+  }
+
+  @override
+  String get stickersTooLarge => 'That picture is over 2 MB. Pick a smaller one.';
+
+  @override
+  String get stickersUnsupported => 'Use a PNG, WebP or GIF picture.';
+
+  @override
+  String get stickersLoadFailed => 'Couldn\'t load the stickers. Try again.';
+
+  @override
+  String get stickersRetry => 'Try again';
+
+  @override
+  String get stickersDelete => 'Delete';
+
+  @override
+  String get stickersDeleteConfirm => 'Delete this sticker from your stickers?';
+
+  @override
+  String get stickersSave => 'Save to my stickers';
+
+  @override
+  String get stickersSaved => 'Saved to your stickers.';
+
+  @override
+  String get stickerRemoved => 'Sticker removed';
+
+  @override
+  String get stickersCropTitle => 'Fit your sticker in the square';
+
+  @override
+  String get stickersCropHint => 'Pinch and drag to choose what shows.';
+
+  @override
+  String get stickersCropUse => 'Use this';
+
+  @override
+  String get stickerCustom => 'Sticker';
+
+  @override
+  String get stickerSahbakBaak => 'Your partner sold you out';
+
+  @override
+  String get stickerElTarneebFein => 'Where\'s the trump?';
+
+  @override
+  String get stickerDashYaMoallem => 'Dash, boss';
+
+  @override
+  String get stickerEhElLeabDah => 'What kind of play is this?';
+
+  @override
+  String get stickerWith => 'With!';
+
+  @override
+  String get stickerOverWalaUnder => 'Over or under?';
+
+  @override
+  String get stickerMestanniEh => 'What are you waiting for?';
+
+  @override
+  String get stickerKhallikGamed => 'Stay strong';
+
+  @override
+  String get stickerYallaBesoraa => 'Hurry up';
+
+  @override
+  String get stickerLaabaHelwa => 'Nice play';
+
+  @override
+  String get stickerMaalesh => 'Never mind';
+
+  @override
+  String get stickerKasbaneen => 'We\'re winning';
+
+  @override
+  String get stickerHazzWehesh => 'Bad luck';
+
+  @override
+  String get stickerAkhadtaha => 'Got it!';
+
+  @override
+  String get stickerSabrakAlayya => 'Give me a moment';
+
+  @override
+  String get stickerElKotsheena => 'The cards';
+
+  @override
+  String stickerSentBy(String name) {
+    return '$name sent a sticker';
+  }
 }

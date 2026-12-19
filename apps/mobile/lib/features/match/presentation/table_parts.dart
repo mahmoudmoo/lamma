@@ -6,11 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/avatar.dart';
+import 'package:lamma/features/chat/domain/chat_models.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/stickers/presentation/sticker_image.dart';
 import 'package:lamma/features/voice/presentation/voice_controls.dart';
 
 /// Where a seat sits on screen, seen from the player (always at the bottom, GAME_RULES §1:
@@ -113,8 +115,8 @@ class SeatPanel extends StatelessWidget {
   final TableState table;
   final int seat;
 
-  /// The seat's latest chat message, shown over it for a moment.
-  final String? bubble;
+  /// The seat's latest chat message or sticker, shown over it for a moment.
+  final ChatMessage? bubble;
 
   /// Shows [bubble] under the seat (the top seat, which has no room above it).
   final bool bubbleBelow;
@@ -133,7 +135,7 @@ class SeatPanel extends StatelessWidget {
     final status = round.seats[seat];
     final calling = round.phase == RoundPhase.calling;
     final highlighted = calling && status.lastCall != null && !status.passed;
-    final text = bubble;
+    final message = bubble;
     final panel = SizedBox(
       key: ValueKey('seat-$seat'),
       width: 108,
@@ -221,15 +223,37 @@ class SeatPanel extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           panel,
-          if (text != null)
+          if (message != null)
             Positioned(
-              top: bubbleBelow ? null : -36,
-              bottom: bubbleBelow ? -36 : null,
-              child: ChatBubble(key: ValueKey('seat-bubble-$seat'), text: text),
+              top: bubbleBelow ? null : (message.stickerSent ? -112 : -36),
+              bottom: bubbleBelow ? (message.stickerSent ? -112 : -36) : null,
+              child: SeatBubble(seat: seat, message: message, sender: seatName(l10n, table, seat)),
             ),
         ],
       ),
     );
+  }
+}
+
+/// What flashes over a seat: a chat message's one line, or a sticker growing in.
+class SeatBubble extends StatelessWidget {
+  const SeatBubble({required this.seat, required this.message, this.sender, super.key});
+
+  final int seat;
+  final ChatMessage message;
+
+  /// Who sent it, named under a sticker (not under the player's own).
+  final String? sender;
+
+  @override
+  Widget build(BuildContext context) {
+    final sticker = message.sticker;
+    if (message.stickerSent) {
+      return sticker == null
+          ? const SizedBox.shrink()
+          : StickerBubble(key: ValueKey('seat-sticker-$seat'), sticker: sticker, sender: sender);
+    }
+    return ChatBubble(key: ValueKey('seat-bubble-$seat'), text: message.body);
   }
 }
 

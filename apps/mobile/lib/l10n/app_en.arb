@@ -1620,5 +1620,171 @@
   "voiceNotificationText": "You're in the table's voice call.",
   "@voiceNotificationText": {
     "description": "Text of the ongoing-call notification on Android."
+  },
+  "stickersOpen": "Stickers",
+  "@stickersOpen": {
+    "description": "Opens the sticker sheet at the table or in the chat."
+  },
+  "stickersTabPack": "Lamma pack",
+  "@stickersTabPack": {
+    "description": "Tab: the built-in sticker pack."
+  },
+  "stickersTabMine": "My stickers",
+  "@stickersTabMine": {
+    "description": "Tab: the player's own stickers."
+  },
+  "stickersTabFriends": "Friends'",
+  "@stickersTabFriends": {
+    "description": "Tab: the player's friends' stickers."
+  },
+  "stickersMineEmpty": "You have no stickers of your own yet. Add a picture from your phone.",
+  "@stickersMineEmpty": {
+    "description": "Empty My stickers tab."
+  },
+  "stickersFriendsEmpty": "Stickers your friends add show here.",
+  "@stickersFriendsEmpty": {
+    "description": "Empty Friends' tab."
+  },
+  "stickersAdd": "Make a sticker from a photo",
+  "@stickersAdd": {
+    "description": "Tile that picks a picture to make a sticker."
+  },
+  "stickersRateLimited": "Too many stickers at once. Wait a few seconds.",
+  "@stickersRateLimited": {
+    "description": "Sending stickers too fast (5 in 10 s)."
+  },
+  "stickersQuota": "You already have {count} stickers, the most you can keep. Delete one to add another.",
+  "@stickersQuota": {
+    "description": "Sticker quota reached.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickersTooLarge": "That picture is over 2 MB. Pick a smaller one.",
+  "@stickersTooLarge": {
+    "description": "Upload over 2 MB."
+  },
+  "stickersUnsupported": "Use a PNG, WebP or GIF picture.",
+  "@stickersUnsupported": {
+    "description": "Upload is not a usable picture."
+  },
+  "stickersLoadFailed": "Couldn't load the stickers. Try again.",
+  "@stickersLoadFailed": {
+    "description": "Sticker list failed."
+  },
+  "stickersRetry": "Try again",
+  "@stickersRetry": {
+    "description": "Retry loading stickers."
+  },
+  "stickersDelete": "Delete",
+  "@stickersDelete": {
+    "description": "Confirms deleting a sticker."
+  },
+  "stickersDeleteConfirm": "Delete this sticker from your stickers?",
+  "@stickersDeleteConfirm": {
+    "description": "Delete dialog."
+  },
+  "stickersSave": "Save to my stickers",
+  "@stickersSave": {
+    "description": "Long-press action on a sticker in the chat."
+  },
+  "stickersSaved": "Saved to your stickers.",
+  "@stickersSaved": {
+    "description": "After saving a sticker."
+  },
+  "stickerRemoved": "Sticker removed",
+  "@stickerRemoved": {
+    "description": "A chat message whose sticker was deleted by its owner."
+  },
+  "stickersCropTitle": "Fit your sticker in the square",
+  "@stickersCropTitle": {
+    "description": "Crop screen title."
+  },
+  "stickersCropHint": "Pinch and drag to choose what shows.",
+  "@stickersCropHint": {
+    "description": "Crop screen hint."
+  },
+  "stickersCropUse": "Use this",
+  "@stickersCropUse": {
+    "description": "Crop screen confirm."
+  },
+  "stickerCustom": "Sticker",
+  "@stickerCustom": {
+    "description": "Label of a sticker the players added."
+  },
+  "stickerSahbakBaak": "Your partner sold you out",
+  "@stickerSahbakBaak": {
+    "description": "Built-in sticker."
+  },
+  "stickerElTarneebFein": "Where's the trump?",
+  "@stickerElTarneebFein": {
+    "description": "Built-in sticker."
+  },
+  "stickerDashYaMoallem": "Dash, boss",
+  "@stickerDashYaMoallem": {
+    "description": "Built-in sticker."
+  },
+  "stickerEhElLeabDah": "What kind of play is this?",
+  "@stickerEhElLeabDah": {
+    "description": "Built-in sticker."
+  },
+  "stickerWith": "With!",
+  "@stickerWith": {
+    "description": "Built-in sticker."
+  },
+  "stickerOverWalaUnder": "Over or under?",
+  "@stickerOverWalaUnder": {
+    "description": "Built-in sticker."
+  },
+  "stickerMestanniEh": "What are you waiting for?",
+  "@stickerMestanniEh": {
+    "description": "Built-in sticker."
+  },
+  "stickerKhallikGamed": "Stay strong",
+  "@stickerKhallikGamed": {
+    "description": "Built-in sticker."
+  },
+  "stickerYallaBesoraa": "Hurry up",
+  "@stickerYallaBesoraa": {
+    "description": "Built-in sticker."
+  },
+  "stickerLaabaHelwa": "Nice play",
+  "@stickerLaabaHelwa": {
+    "description": "Built-in sticker."
+  },
+  "stickerMaalesh": "Never mind",
+  "@stickerMaalesh": {
+    "description": "Built-in sticker."
+  },
+  "stickerKasbaneen": "We're winning",
+  "@stickerKasbaneen": {
+    "description": "Built-in sticker."
+  },
+  "stickerHazzWehesh": "Bad luck",
+  "@stickerHazzWehesh": {
+    "description": "Built-in sticker."
+  },
+  "stickerAkhadtaha": "Got it!",
+  "@stickerAkhadtaha": {
+    "description": "Built-in sticker."
+  },
+  "stickerSabrakAlayya": "Give me a moment",
+  "@stickerSabrakAlayya": {
+    "description": "Built-in sticker."
+  },
+  "stickerElKotsheena": "The cards",
+  "@stickerElKotsheena": {
+    "description": "Built-in sticker."
+  },
+  "stickerSentBy": "{name} sent a sticker",
+  "@stickerSentBy": {
+    "description": "Caption under a sticker popping over a seat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

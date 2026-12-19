@@ -1994,6 +1994,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re in the table\'s voice call.'**
   String get voiceNotificationText;
+
+  /// Opens the sticker sheet at the table or in the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickersOpen;
+
+  /// Tab: the built-in sticker pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma pack'**
+  String get stickersTabPack;
+
+  /// Tab: the player's own stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'My stickers'**
+  String get stickersTabMine;
+
+  /// Tab: the player's friends' stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends\''**
+  String get stickersTabFriends;
+
+  /// Empty My stickers tab.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no stickers of your own yet. Add a picture from your phone.'**
+  String get stickersMineEmpty;
+
+  /// Empty Friends' tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers your friends add show here.'**
+  String get stickersFriendsEmpty;
+
+  /// Tile that picks a picture to make a sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a sticker from a photo'**
+  String get stickersAdd;
+
+  /// Sending stickers too fast (5 in 10 s).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many stickers at once. Wait a few seconds.'**
+  String get stickersRateLimited;
+
+  /// Sticker quota reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have {count} stickers, the most you can keep. Delete one to add another.'**
+  String stickersQuota(int count);
+
+  /// Upload over 2 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'That picture is over 2 MB. Pick a smaller one.'**
+  String get stickersTooLarge;
+
+  /// Upload is not a usable picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a PNG, WebP or GIF picture.'**
+  String get stickersUnsupported;
+
+  /// Sticker list failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the stickers. Try again.'**
+  String get stickersLoadFailed;
+
+  /// Retry loading stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get stickersRetry;
+
+  /// Confirms deleting a sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get stickersDelete;
+
+  /// Delete dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this sticker from your stickers?'**
+  String get stickersDeleteConfirm;
+
+  /// Long-press action on a sticker in the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my stickers'**
+  String get stickersSave;
+
+  /// After saving a sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your stickers.'**
+  String get stickersSaved;
+
+  /// A chat message whose sticker was deleted by its owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker removed'**
+  String get stickerRemoved;
+
+  /// Crop screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit your sticker in the square'**
+  String get stickersCropTitle;
+
+  /// Crop screen hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch and drag to choose what shows.'**
+  String get stickersCropHint;
+
+  /// Crop screen confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this'**
+  String get stickersCropUse;
+
+  /// Label of a sticker the players added.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker'**
+  String get stickerCustom;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner sold you out'**
+  String get stickerSahbakBaak;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Where\'s the trump?'**
+  String get stickerElTarneebFein;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash, boss'**
+  String get stickerDashYaMoallem;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of play is this?'**
+  String get stickerEhElLeabDah;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'With!'**
+  String get stickerWith;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Over or under?'**
+  String get stickerOverWalaUnder;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you waiting for?'**
+  String get stickerMestanniEh;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay strong'**
+  String get stickerKhallikGamed;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurry up'**
+  String get stickerYallaBesoraa;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice play'**
+  String get stickerLaabaHelwa;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Never mind'**
+  String get stickerMaalesh;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re winning'**
+  String get stickerKasbaneen;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad luck'**
+  String get stickerHazzWehesh;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it!'**
+  String get stickerAkhadtaha;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Give me a moment'**
+  String get stickerSabrakAlayya;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'The cards'**
+  String get stickerElKotsheena;
+
+  /// Caption under a sticker popping over a seat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent a sticker'**
+  String stickerSentBy(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
