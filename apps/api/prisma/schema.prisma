@@ -286,11 +286,15 @@ model ChatMessage {
   id        String   @id @default(uuid()) @db.Uuid
   roomId    String   @db.Uuid
   userId    String   @db.Uuid
+  /// Empty for a sticker message (LAM-65).
   body      String
+  /// The sticker sent (LAM-65); set to null when its owner deletes it.
+  stickerId String?  @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sticker Sticker? @relation(fields: [stickerId], references: [id], onDelete: SetNull)
 
   @@index([roomId, createdAt])
 }
@@ -313,12 +317,17 @@ model Sticker {
   packId      String?  @db.Uuid
   ownerId     String?  @db.Uuid
   groupRoomId String?  @db.Uuid
-  url         String
+  /// A built-in sticker's artwork name in the app (LAM-65); null for uploaded ones.
+  key         String?  @unique
+  /// The stored WebP of an uploaded sticker; null for built-in ones, which ship with the app.
+  url         String?
+  animated    Boolean  @default(false)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
 
-  pack      StickerPack? @relation(fields: [packId], references: [id], onDelete: Cascade)
-  owner     User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  groupRoom Room?        @relation(fields: [groupRoomId], references: [id], onDelete: Cascade)
+  pack         StickerPack?  @relation(fields: [packId], references: [id], onDelete: Cascade)
+  owner        User?         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  groupRoom    Room?         @relation(fields: [groupRoomId], references: [id], onDelete: Cascade)
+  chatMessages ChatMessage[]
 
   @@index([packId])
   @@index([ownerId, createdAt])

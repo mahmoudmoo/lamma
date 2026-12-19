@@ -36,11 +36,26 @@ export const ChatHistoryPayloadSchema = z.object({
 });
 export type ChatHistoryPayload = z.infer<typeof ChatHistoryPayloadSchema>;
 
+/** The sticker a chat message carries (LAM-65); null once its owner deleted it. */
+export const ChatStickerSchema = z.object({
+  id: z.uuid(),
+  key: z.string().nullable(),
+  url: z.string().nullable(),
+  animated: z.boolean(),
+});
+export type ChatSticker = z.infer<typeof ChatStickerSchema>;
+
+/**
+ * A text line (`body`, `sticker` null) or a sticker (`body` empty). `stickerSent` says a sticker
+ * was sent, so a message whose sticker was deleted since shows as "sticker removed".
+ */
 export const ChatMessageSchema = z.object({
   id: z.uuid(),
   roomId: z.uuid(),
   userId: z.uuid(),
   body: z.string(),
+  sticker: ChatStickerSchema.nullable(),
+  stickerSent: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;

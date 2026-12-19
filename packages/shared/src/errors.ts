@@ -47,6 +47,8 @@ export const ErrorCode = {
   PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
   /** 415: the upload is not a format the API accepts (avatars: JPEG, PNG, WebP or GIF). */
   UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
+  /** 409 on `POST /stickers`: the player already owns 50 custom stickers; delete some first. */
+  STICKER_QUOTA_EXCEEDED: 'STICKER_QUOTA_EXCEEDED',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

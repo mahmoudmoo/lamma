@@ -15,6 +15,8 @@ const MESSAGE = {
   roomId: ROOM,
   userId: USER,
   body: 'يلا بسرعة',
+  sticker: null,
+  stickerSent: false,
   createdAt: '2026-12-18T18:00:00.000Z',
 };
 
