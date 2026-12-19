@@ -19,6 +19,8 @@ import 'package:lamma/features/rooms/application/lobby_controller.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/invite_friends_sheet.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
+import 'package:lamma/features/rules/data/rules_api.dart';
+import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
 /// A room's lobby (prototype `Lobby`, LAM-60): the code to share, four seats, invites, ready and
 /// start. Kicks, a closed room and the match starting move the player on by themselves.
@@ -395,6 +397,8 @@ class _LobbyBody extends ConsumerWidget {
                 label: Text(l10n.lobbyInviteFriends),
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               ),
+              const SizedBox(height: 12),
+              _RulesCard(lobby: lobby, myId: myId),
               const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,6 +417,81 @@ class _LobbyBody extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The room's house rules at a glance (LAM-68). The host edits them before the match; the
+/// others read them.
+class _RulesCard extends ConsumerWidget {
+  const _RulesCard({required this.lobby, required this.myId});
+
+  final LobbyState lobby;
+  final String myId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final editable = lobby.isHost(myId) && lobby.status == RoomStatus.lobby;
+    return Material(
+      color: LammaColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(LammaRadii.control),
+        side: const BorderSide(color: LammaColors.line),
+      ),
+      child: InkWell(
+        key: const Key('lobby-rules'),
+        borderRadius: BorderRadius.circular(LammaRadii.control),
+        onTap:
+            () => unawaited(
+              showRulesSheet(
+                context,
+                rules: lobby.rules,
+                offerDefault: editable,
+                note: editable ? l10n.rulesClearsReady : l10n.rulesHostOnly,
+                onSave:
+                    editable
+                        ? (rules, {required asDefault}) async {
+                          await ref
+                              .read(lobbyControllerProvider(lobby.id).notifier)
+                              .setRules(rules);
+                          if (asDefault) await ref.read(rulesApiProvider).saveDefault(rules);
+                        }
+                        : null,
+              ),
+            ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(Icons.rule_rounded, color: LammaColors.felt),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.rulesTitle,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      rulesSummary(l10n, lobby.rules),
+                      key: const Key('lobby-rules-summary'),
+                      style: const TextStyle(fontSize: 13, color: LammaColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+              RulesBadge(rules: lobby.rules),
+              Icon(
+                editable ? Icons.edit_outlined : Icons.chevron_right_rounded,
+                size: 20,
+                color: LammaColors.muted,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

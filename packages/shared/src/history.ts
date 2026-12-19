@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { PublicUserSchema } from './friends';
 import { CardIdSchema, TrumpSchema } from './match';
 import { SeatedBotLevelSchema, SeatSchema } from './rooms';
+import { RoomRulesSchema } from './rules';
 
 /** Matches per `GET /matches` page unless `limit` says otherwise, and the most it may ask for. */
 export const MATCH_HISTORY_PAGE_SIZE = 20;
@@ -102,5 +103,7 @@ export const MatchDetailSchema = z.object({
   standings: z.array(StandingSchema).length(4).nullable(),
   mySeat: SeatSchema,
   rounds: z.array(RoundResultSchema),
+  /** The house rules it was played by (LAM-68); null when they can no longer be read. */
+  rules: RoomRulesSchema.nullable(),
 });
 export type MatchDetail = z.infer<typeof MatchDetailSchema>;

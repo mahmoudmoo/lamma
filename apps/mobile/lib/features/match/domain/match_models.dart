@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 
 Map<String, dynamic> _map(Object? json) => json! as Map<String, dynamic>;
 List<Object?> _list(Object? json) => json! as List<Object?>;
@@ -337,7 +338,12 @@ class Standing {
 /// The house rules a match plays by (only what the table shows).
 @immutable
 class TableRules {
-  const TableRules({required this.rounds, required this.riskRule, required this.turnTimeout});
+  const TableRules({
+    required this.rounds,
+    required this.riskRule,
+    required this.turnTimeout,
+    this.all = RoomRules.standard,
+  });
 
   factory TableRules.fromJson(Object? json) {
     final map = _map(json);
@@ -345,12 +351,16 @@ class TableRules {
       rounds: map['rounds'] as int,
       riskRule: map['riskRule'] as bool,
       turnTimeout: Duration(milliseconds: map['turnTimeoutMs'] as int),
+      all: RoomRules.fromEngineConfig(map),
     );
   }
 
   final int rounds;
   final bool riskRule;
   final Duration turnTimeout;
+
+  /// Every house rule of the match (LAM-68), for the rules sheet.
+  final RoomRules all;
 }
 
 /// The round as one seat sees it: its own hand and the public state.

@@ -10,6 +10,7 @@ import {
   RoundResultSchema,
   StandingSchema,
 } from './history';
+import { DEFAULT_ROOM_RULES } from './rules';
 
 const ID = '7d1b2c64-34a8-4c5e-9a2f-3f2a9b8c1d10';
 const USER = { id: ID, username: 'ali', displayName: 'Ali', avatarUrl: null };
@@ -101,7 +102,10 @@ describe('match history', () => {
       standings: null,
       mySeat: 0,
       rounds: [scored, dealt],
+      rules: DEFAULT_ROOM_RULES,
     };
     expect(MatchDetailSchema.parse(detail)).toEqual(detail);
+    expect(MatchDetailSchema.parse({ ...detail, rules: null }).rules).toBeNull();
+    expect(MatchDetailSchema.safeParse({ ...detail, rules: undefined }).success).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 
 Map<String, dynamic> _map(Object? json) => json! as Map<String, dynamic>;
 List<Object?> _list(Object? json) => json! as List<Object?>;
@@ -136,6 +137,7 @@ class MatchDetail {
     required this.standings,
     required this.mySeat,
     required this.rounds,
+    this.rules,
   });
 
   factory MatchDetail.fromJson(Object? json) {
@@ -151,10 +153,14 @@ class MatchDetail {
       mySeat: map['mySeat'] as int,
       rounds: [for (final round in _list(map['rounds'])) HistoryRound.fromJson(round)]
         ..sort((a, b) => a.number.compareTo(b.number)),
+      rules: map['rules'] == null ? null : RoomRules.fromJson(map['rules']),
     );
   }
 
   final String id;
+
+  /// The house rules it was played by (LAM-68); null when they can't be read.
+  final RoomRules? rules;
 
   /// The room it was played in, where a rematch starts.
   final String roomId;

@@ -15,6 +15,7 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/profile/application/avatar_controller.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/profile/presentation/profile_sheets.dart';
+import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
 /// The player's own profile (prototype `Profile`): picture, name and username, the rows that edit
 /// them, the language and sign-out.
@@ -72,6 +73,11 @@ class ProfileScreen extends ConsumerWidget {
                   key: const Key('profile-history'),
                   label: l10n.profileHistory,
                   onTap: () => unawaited(context.push(AppRoutes.history)),
+                ),
+                _ProfileRow(
+                  key: const Key('profile-house-rules'),
+                  label: l10n.profileHouseRules,
+                  onTap: () => unawaited(showDefaultRulesSheet(context)),
                 ),
                 _ProfileRow(
                   key: const Key('profile-language'),

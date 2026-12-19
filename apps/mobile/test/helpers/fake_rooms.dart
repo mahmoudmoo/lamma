@@ -8,6 +8,7 @@ import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 import 'package:lamma/features/stickers/domain/sticker_models.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
@@ -219,6 +220,7 @@ class FakeRoomsServer {
       'code': room.code,
       'status': room.status.wire,
       'hostId': room.hostId,
+      'rules': room.rules.toJson(),
       if (room.rematchUntil != null) 'rematchUntil': room.rematchUntil!.toIso8601String(),
       'seats': [
         for (var i = 0; i < seatCount; i++)
@@ -328,6 +330,12 @@ class FakeRoomsServer {
         if (room.hostId == userId) room.hostId = humans.first.userId;
         _broadcast(room.id);
         return null;
+      case 'room:setRules':
+        final room = hostOnly();
+        room.rules = RoomRules.fromJson(data['ruleConfig']);
+        for (final human in room.seats.whereType<_Human>()) {
+          human.ready = false;
+        }
       case 'room:start':
         final room = hostOnly();
         if (!_allReady(room)) throw _failure(AppErrorCode.playersNotReady);
@@ -384,8 +392,10 @@ class FakeRoomsServer {
     _maybeFail();
     if (_roomOf(userId) != null) throw _failure(AppErrorCode.alreadyInRoom);
     final n = ++_counter;
-    final room = FakeRoom('room-$n', 'CODE${n.toString().padLeft(2, '0')}', userId)
-      ..seats[0] = _Human(userId);
+    final room =
+        FakeRoom('room-$n', 'CODE${n.toString().padLeft(2, '0')}', userId)
+          ..seats[0] = _Human(userId)
+          ..rules = _backend.rules.defaults[userId] ?? RoomRules.standard;
     rooms[room.id] = room;
     return room;
   }
@@ -477,6 +487,9 @@ class FakeRoom {
   /// The room has finished a match, so its host may ask for a rematch.
   bool playedMatch = false;
 
+  /// The house rules for the next match (LAM-68).
+  RoomRules rules = RoomRules.standard;
+
   /// null = empty, [_Human] = a player, [BotLevel] = a bot.
   final seats = List<Object?>.filled(seatCount, null);
 
@@ -489,6 +502,7 @@ class FakeRoom {
     code: code,
     status: status,
     hostId: hostId,
+    rules: rules,
     rematchUntil: rematchUntil,
     seats: [
       for (var i = 0; i < seatCount; i++)

@@ -6,6 +6,7 @@ import 'package:lamma/features/match/domain/deal_check.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
 /// "Round 3 of 18 · Trump ♠ · Over +1": the round being scored, as the score sheet's first line.
 InlineSpan roundSummary(AppLocalizations l10n, TableState table, int roundNumber) {
@@ -82,7 +83,11 @@ class RoundScoreView extends StatelessWidget {
               ],
               const SizedBox(height: 4),
               DealCheckCard(reveal: record.reveal),
-              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: RulesLink(rules: table.view.rules.all),
+              ),
+              const SizedBox(height: 8),
               Container(
                 key: const Key('round-score-next'),
                 height: 52,

@@ -9,6 +9,7 @@ import 'package:lamma/features/history/presentation/history_screen.dart';
 import 'package:lamma/features/match/domain/deal_check.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
 /// One past match (LAM-62): the final standings, then every round with its call, what each seat
 /// said and took, the points, and a check of the deal against the code shown before the call.
@@ -22,7 +23,13 @@ class MatchDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final detail = ref.watch(matchDetailProvider(matchId));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyMatchTitle)),
+      appBar: AppBar(
+        title: Text(l10n.historyMatchTitle),
+        actions: [
+          if (detail.valueOrNull case final match?) RulesLink(rules: match.rules),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error:

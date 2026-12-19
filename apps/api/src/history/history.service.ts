@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   ErrorCode,
+  RoomRulesSchema,
   RoundResultSchema,
   StandingSchema,
   type MatchDetail,
@@ -10,6 +11,7 @@ import {
   type MatchHistoryQuery,
   type MatchSeat,
   type MatchSummary,
+  type RoomRules,
   type RoundResult,
   type Standing,
 } from '@lamma/shared';
@@ -97,6 +99,43 @@ function roundOf(round: RoundRow): RoundResult {
  * Match history (LAM-62): a player's finished matches, and any match they played round by round,
  * with each round's commitment and reveal so the app can check the deal.
  */
+/** The engine's rules as stored in a match's snapshot. */
+const StoredConfigSchema = z.object({
+  config: z.object({
+    rounds: z.number(),
+    minCall: z.number(),
+    dashCallEnabled: z.boolean(),
+    maxDashCallsPerRound: z.number(),
+    allPass: z.enum(['redeal', 'dealerMustCall']),
+    riskRule: z.boolean(),
+    turnTimeoutMs: z.number(),
+    scoring: z.unknown(),
+  }),
+});
+
+/**
+ * The house rules a match was played by (LAM-68), read from the engine state it kept: the rules it
+ * started with, never the room's rules now. Null when the snapshot is gone or unreadable.
+ */
+export function rulesOf(state: unknown): RoomRules | null {
+  const stored = StoredConfigSchema.safeParse(state);
+  if (!stored.success) {
+    return null;
+  }
+  const { config } = stored.data;
+  const rules = RoomRulesSchema.safeParse({
+    rounds: config.rounds,
+    minCall: config.minCall,
+    dashCall: config.dashCallEnabled,
+    maxDashCallsPerRound: config.maxDashCallsPerRound,
+    turnSeconds: config.turnTimeoutMs / 1000,
+    allPass: config.allPass,
+    riskRule: config.riskRule,
+    scoring: config.scoring,
+  });
+  return rules.success ? rules.data : null;
+}
+
 @Injectable()
 export class HistoryService {
   constructor(private readonly history: HistoryRepository) {}
@@ -135,6 +174,7 @@ export class HistoryService {
       standings: standingsOf(match),
       mySeat: seatOf(match, userId),
       rounds: match.rounds.map(roundOf),
+      rules: rulesOf(match.snapshot?.state),
     };
   }
 

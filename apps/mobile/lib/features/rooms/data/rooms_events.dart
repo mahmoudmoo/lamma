@@ -1,6 +1,7 @@
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/core/realtime/realtime_event.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
+import 'package:lamma/features/rules/domain/room_rules.dart';
 
 /// Socket.IO namespace of the lobby (`ROOMS_NAMESPACE`).
 const roomsNamespace = '/rooms';
@@ -34,6 +35,13 @@ abstract final class RoomsEvents {
 
   /// Host, after a finished match: the same table plays again (LAM-62).
   static const rematch = RealtimeEvent<void>('room:rematch', encode: _empty, decode: _clientOnly);
+
+  /// Host, in the lobby: the house rules for the next match (LAM-68). Clears every Ready.
+  static const setRules = RealtimeEvent<RoomRules>(
+    'room:setRules',
+    encode: _rules,
+    decode: _clientOnly,
+  );
 
   // Server → client.
   static const state = RealtimeEvent<LobbyState>(
@@ -95,6 +103,7 @@ Object? _addBot(({int seat, BotLevel level}) bot) => {'seat': bot.seat, 'level':
 Object? _userId(String userId) => {'userId': userId};
 Object? _ready(bool ready) => {'ready': ready};
 Object? _empty(void _) => const <String, Object?>{};
+Object? _rules(RoomRules rules) => {'ruleConfig': rules.toJson()};
 
 String _decodeRoomId(Object? json) => (json! as Map<String, dynamic>)['roomId'] as String;
 
