@@ -2,6 +2,7 @@ import { ConflictException, HttpException, Logger } from '@nestjs/common';
 
 import { DEFAULT_ROOM_RULES, ErrorCode, type LobbyState } from '@lamma/shared';
 
+import { LobbyLimiter } from './lobby.limiter';
 import { RoomsGateway, ackErrorOf } from './rooms.gateway';
 
 import type { RoomsEvents } from './rooms.events';
@@ -12,7 +13,7 @@ const ME = '11111111-1111-4111-8111-111111111111';
 const ROOM = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const STATE = { id: ROOM } as LobbyState;
 
-function setup(userId: string | null = ME) {
+function setup(userId: string | null = ME, limiter = new LobbyLimiter()) {
   const service = {
     get: jest.fn().mockResolvedValue(STATE),
     invite: jest.fn().mockResolvedValue(undefined),
@@ -35,6 +36,7 @@ function setup(userId: string | null = ME) {
   const gateway = new RoomsGateway(
     service as unknown as RoomsService,
     events as unknown as RoomsEvents,
+    limiter,
   );
   return { service, events, socket, asSocket: socket as unknown as Socket, gateway };
 }
@@ -183,5 +185,53 @@ describe('ackErrorOf', () => {
 
   it('is null for anything else', () => {
     expect(ackErrorOf(new Error('x'))).toBeNull();
+  });
+
+  describe('lobby rate limit (LAM-67)', () => {
+    it('refuses the 21st lobby event within 10 s without reaching the service', async () => {
+      const now = jest.fn(() => 1_000);
+      const { gateway, service, asSocket } = setup(ME, new LobbyLimiter(now));
+
+      for (let i = 0; i < 20; i += 1) {
+        await expect(gateway.sit(asSocket, { seat: 1 })).resolves.toMatchObject({ ok: true });
+      }
+      await expect(gateway.invite(asSocket, { userIds: [ROOM] })).resolves.toEqual({
+        ok: false,
+        error: { code: ErrorCode.RATE_LIMITED, message: expect.any(String) as string },
+      });
+      expect(service.sit).toHaveBeenCalledTimes(20);
+      expect(service.invite).not.toHaveBeenCalled();
+
+      now.mockReturnValue(11_001);
+      await expect(gateway.invite(asSocket, { userIds: [ROOM] })).resolves.toEqual({ ok: true });
+    });
+
+    it('counts the budget per player, not per connection', async () => {
+      const limiter = new LobbyLimiter(() => 1_000);
+      const first = setup(ME, limiter);
+      const second = setup(ME, limiter);
+      const other = setup('22222222-2222-4222-8222-222222222222', limiter);
+
+      for (let i = 0; i < 20; i += 1) {
+        await first.gateway.ready(first.asSocket, { ready: true });
+      }
+      await expect(second.gateway.ready(second.asSocket, { ready: true })).resolves.toMatchObject({
+        ok: false,
+        error: { code: ErrorCode.RATE_LIMITED },
+      });
+      await expect(other.gateway.ready(other.asSocket, { ready: true })).resolves.toMatchObject({
+        ok: true,
+      });
+    });
+
+    it('does not spend the budget on a malformed payload or an anonymous socket', async () => {
+      const limiter = new LobbyLimiter(() => 1_000);
+      const { gateway, asSocket } = setup(ME, limiter);
+      for (let i = 0; i < 25; i += 1) {
+        await gateway.sit(asSocket, { seat: 9 });
+      }
+      await expect(gateway.sit(asSocket, { seat: 1 })).resolves.toMatchObject({ ok: true });
+      expect(limiter.trackedKeys).toBe(1);
+    });
   });
 });

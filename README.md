@@ -5,9 +5,75 @@ invite friends, and bots fill the empty seats. Dealing is fair and provably rand
 shuffles one deck with a CSPRNG, commits to it before bidding, and every player only ever sees their
 own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and English**.
 
-> Status: foundation (milestone M0). Product rules: [docs/GAME_RULES.md](docs/GAME_RULES.md).
-> Engineering standards: [docs/ENGINEERING.md](docs/ENGINEERING.md).
-> CI gates and branch protection: [docs/ci.md](docs/ci.md).
+> Status: the game is feature complete (rooms, bots, the full Estimation rules, voice, chat,
+> stickers, house rules, match history) and waits for its first deploy. Product rules:
+> [docs/GAME_RULES.md](docs/GAME_RULES.md). Engineering standards:
+> [docs/ENGINEERING.md](docs/ENGINEERING.md). Security review: [docs/SECURITY.md](docs/SECURITY.md).
+
+**Live:** the web app, the API and the Android APK get their links here after the first deploy
+([docs/deploy.md](docs/deploy.md)).
+
+## Features
+
+- **Rooms with friends:** add friends by username, see who is online, open a room and invite them
+  or share a six-character code. Empty seats take easy or normal bots.
+- **The whole game:** calls, Dash Call, With, estimations, the risk rule, trumps and scoring, 18
+  rounds, a turn clock (a bot plays for you when it runs out) and reconnects that pick up where
+  you were.
+- **House rules:** before the start, the host can change the rounds, the minimum call, Dash Call,
+  the turn time and the scoring; everyone sees the rules of the match they are in.
+- **Talk while you play:** voice through LiveKit with mic and call mute, text chat with quick
+  phrases, and stickers (a built-in pack plus your own, made from a photo).
+- **After the match:** results with places, a rematch in one tap, and the full history of every
+  match, round by round.
+- **Arabic and English:** right-to-left layout in Arabic, both languages everywhere.
+
+## Screenshots
+
+|         | English                                                                       | العربية                                                                      |
+| ------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Home    | <img src="docs/screenshots/lam-52/home-en.png" width="220" alt="Home">        | <img src="docs/screenshots/lam-52/home-ar.png" width="220" alt="الرئيسية">   |
+| Room    | <img src="docs/screenshots/lam-60/lobby-en.png" width="220" alt="Room lobby"> | <img src="docs/screenshots/lam-60/lobby-ar.png" width="220" alt="الأوضة">    |
+| Table   | <img src="docs/screenshots/lam-61/play-en.png" width="220" alt="Game table">  | <img src="docs/screenshots/lam-63/table-ar.png" width="220" alt="الترابيزة"> |
+| Results | <img src="docs/screenshots/lam-62/results-en.png" width="220" alt="Results">  | <img src="docs/screenshots/lam-62/results-ar.png" width="220" alt="النتيجة"> |
+
+More, per feature, in [docs/screenshots](docs/screenshots).
+
+## How fairness works
+
+Nobody can see another player's cards, and nobody, not even the server, can change the deal once
+calling starts:
+
+1. **One shuffle on the server.** The server shuffles one deck with a cryptographic random number
+   generator and deals 13 cards to each seat.
+2. **A sealed promise first.** Before anyone calls, every player gets a fingerprint of the deck:
+   `sha256(deck order + a random 32-byte salt)`. The fingerprint reveals nothing about the cards,
+   but only that exact deck and salt produce it.
+3. **Each player sees only their own hand.** The server sends every seat its own view; other
+   hands, the deck and the salt never leave the server during the round. Bots get the same view as
+   people.
+4. **Open the seal after the round.** The server reveals the deck order and the salt, and the app
+   recomputes the fingerprint. If anything changed, the round shows as not matching its code.
+
+The byte format is in [GAME_RULES.md](docs/GAME_RULES.md) and the threats it answers are in
+[SECURITY.md](docs/SECURITY.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    app["Flutter app<br/>Android + web"] -- "REST (HTTPS)" --> api
+    app -- "Socket.IO<br/>rooms, match, chat, presence" --> api
+    app -- "WebRTC audio" --> livekit["LiveKit Cloud"]
+    api["NestJS API<br/>gateways + engine + bots"] -- Prisma --> db[("PostgreSQL 16<br/>Neon")]
+    api -- "voice tokens" --> livekit
+    api -- "pictures, stickers" --> blob["Vercel Blob"]
+    api -- "ID token check" --> google["Google sign-in"]
+```
+
+The rules engine (`packages/engine`) is pure TypeScript with no I/O, so the server, the bots and
+the tests run the same code. The data model and the realtime events are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Stack
 
