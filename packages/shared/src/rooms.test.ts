@@ -5,6 +5,8 @@ const {
   BotLevelSchema,
   CreateRoomResultSchema,
   JoinRoomBodySchema,
+  LOBBY_ACTION_RATE_LIMIT,
+  LOBBY_ACTION_RATE_WINDOW_MS,
   LobbySeatSchema,
   LobbyStateSchema,
   MAX_INVITES_PER_EVENT,
@@ -60,6 +62,10 @@ describe('room constants', () => {
     expect(ROOMS_NAMESPACE).toBe('/rooms');
     expect(MAX_INVITES_PER_EVENT).toBe(10);
     expect(REMATCH_SECONDS).toBe(30);
+  });
+
+  it('allows 20 lobby events per player in 10 s (LAM-67)', () => {
+    expect([LOBBY_ACTION_RATE_LIMIT, LOBBY_ACTION_RATE_WINDOW_MS]).toEqual([20, 10_000]);
   });
 
   it('names every event in the documented contract', () => {

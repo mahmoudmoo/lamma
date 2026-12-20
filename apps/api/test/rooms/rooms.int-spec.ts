@@ -372,6 +372,23 @@ describe('Rooms and lobby (integration)', () => {
   });
 
   describe('lobby events', () => {
+    it('refuses a burst of more than 20 lobby events in 10 s from one player (LAM-67)', async () => {
+      const { room } = await hostedLobby();
+      const { who, socket } = await guest(room.code, room.id);
+      const second = await connect(who);
+
+      // room:join above spent one; 19 more fill the budget, across two connections.
+      const acks = await Promise.all(
+        Array.from({ length: 19 }, (_, i) =>
+          act(i % 2 === 0 ? socket : second, RoomClientEvent.READY, { ready: i % 2 === 0 }),
+        ),
+      );
+      expect(acks.every((ack) => ack.ok)).toBe(true);
+      expect(failCode(await act(second, RoomClientEvent.READY, { ready: true }))).toBe(
+        'RATE_LIMITED',
+      );
+    });
+
     it('a non-member can neither subscribe to a room nor hear its events', async () => {
       const { room, socket } = await hostedLobby();
       const stranger = await player();
