@@ -4,9 +4,10 @@ This is the threat model for the Lamma API (LAM-67). Each threat lists the contr
 and the test that proves the control. It follows Engineering Standards §10. A control with no test
 is a finding, not a control.
 
-Status as of the review on 2026-12-18 (main at `4b04d29`). The sticker and profile picture uploads
-(LAM-50, LAM-65) and Google sign-in (LAM-48) are not built yet; their rows say what the code must
-do and get their tests with those issues.
+First review on 2026-12-18 (main at `4b04d29`). Second pass on 2026-12-20, after the profile
+picture and sticker uploads (LAM-50, LAM-65), Google sign-in (LAM-48), chat, voice and house rules
+were built: every gateway and endpoint was read again against §10, and each row below names the
+tests that prove it today.
 
 ## Threats, controls and proofs
 
@@ -94,43 +95,62 @@ do and get their tests with those issues.
 ### 9. Chat abuse
 
 - **Threat:** spam, oversized messages, or reading another room's chat.
-- **Control:** members only; 1 to 300 characters after trimming; 10 messages per 10 s per player,
-  checked before the database is touched.
+- **Control:** members only; 1 to 300 characters after trimming; 10 messages and 5 stickers per
+  10 s per player, checked before the database is touched; a player can send only built-in
+  stickers, their own and their friends'.
 - **Proof:** `test/chat/chat.int-spec.ts` › "members hear each other, and a stranger can neither
   write, read nor overhear", "refuses bad payloads and stores nothing", "lets a player send 10
-  messages in 10 s and refuses the 11th".
+  messages in 10 s and refuses the 11th", "sends my own and my friends' stickers, never a
+  stranger's, and only as a member", "lets a player send 5 stickers in 10 s and refuses the next".
 
 ### 10. Account takeover
 
-- **Threat:** password guessing, credential stuffing, stolen refresh tokens, account enumeration.
-- **Control:** argon2id hashes; 5 auth attempts a minute per IP; the same message for a wrong
-  password and an unknown email; access tokens last 15 minutes; refresh tokens are stored hashed,
-  rotated on every use, and a reused one revokes its whole family.
+- **Threat:** password guessing, credential stuffing, stolen refresh tokens, account enumeration,
+  and pre-hijacking (someone registers a player's email with a password before the player first
+  signs in with Google, and keeps that password afterwards).
+- **Control:** argon2id hashes; 5 auth attempts a minute per IP (Google sign-in included); the
+  same message for a wrong password and an unknown email; access tokens last 15 minutes; refresh
+  tokens are stored hashed, rotated on every use, and a reused one revokes its whole family.
+  Lamma never proves who chose a password, so when Google links an existing account by its
+  verified email, the password is removed and every older session ends in the same transaction.
+  **Added by the second pass.**
 - **Proof:** `test/auth/auth.int-spec.ts` › "401 INVALID_CREDENTIALS with the same message…",
   "401 on reuse of a rotated token, and the whole family is revoked", "answers 429 RATE_LIMITED after
   5 attempts per minute from one IP"; `test/auth/repositories.int-spec.ts` › "lets exactly one of
-  two concurrent rotations of the same token win".
+  two concurrent rotations of the same token win"; `test/auth/google.int-spec.ts` › "links Google
+  to an existing email account and ends what the unproven password could do".
 
-### 11. Malicious uploads (avatars: LAM-50; stickers not built yet: LAM-65)
+### 11. Malicious uploads (profile pictures and stickers)
 
 - **Threat:** files that are not images, oversized files, images that exploit decoders, EXIF that
-  leaks location.
-- **Control the upload code must have:** JPEG/PNG/WebP/GIF checked by magic bytes, at most 2 MB,
-  re-encoded with `sharp` (EXIF stripped), 256 px avatars and 512 px stickers, 50 custom stickers
-  per player, 10 uploads a minute per player.
-- **Avatars today:** all of the above, plus a 4096 × 4096 decode limit against decompression bombs
-  and a check that sharp decodes the file as the format its first bytes claim
-  (`users/avatar/avatar-image.ts`, `avatar.service.ts`).
+  leaks location, or a player filling the storage.
+- **Control:** at most 2 MB; the format is read from the first bytes, and sharp must decode the
+  file as that format (JPEG, PNG, WebP or GIF for pictures; PNG, WebP or GIF for stickers); a
+  4096 × 4096 decode limit against decompression bombs; re-encoded to WebP with EXIF stripped, 256
+  px pictures and 512 px stickers; 50 custom stickers per player; 10 uploads a minute per player.
+  Files are stored under the player's id with a random name, never the name the client sent.
 - **Proof:** `test/users/avatar.int-spec.ts` (200 per format without EXIF, 413, 415 for an SVG
-  that claims to be a PNG, 400, 401, 429) and `avatar-image.spec.ts` (polyglot, bomb, wrong format).
-  Stickers get theirs in LAM-65.
+  that claims to be a PNG, 400, 401, 429), `avatar-image.spec.ts` (polyglot, bomb, wrong format);
+  `test/stickers/stickers.int-spec.ts` › "400 without a file, 413 over 2 MB, 415 for a JPEG or a
+  non-image", "409 once a player has 50 stickers"; `sticker-image.spec.ts` › "drops EXIF",
+  "refuses bytes that are not the image they claim to be"; `stickers.service.spec.ts` › "allows 10
+  uploads a minute".
 
-### 12. Google sign-in (not built yet: LAM-48)
+### 12. Forged Google sign-in
 
-- **Control the code must have:** verify the ID token's signature, `iss`, `aud` (our client IDs
-  only), `exp` and `email_verified` with `google-auth-library`; never trust an email or name the
-  client sends.
-- **Proof:** the verifier tests named in LAM-48.
+- **Threat:** a client sends a forged or foreign ID token, or an email and name of its choosing,
+  to sign in as someone else.
+- **Control:** `google-auth-library` checks the token's signature, `iss`, `aud` (our client ids
+  only) and `exp`; `email_verified` must be true; the body carries only the token. A Google account
+  is found by its `sub`, and linking by email is refused when the account already has another
+  Google account (a recycled address). The test-only fake verifier is refused at boot outside
+  `NODE_ENV=test`.
+- **Proof:** `src/auth/google/google-auth-library.verifier.spec.ts` (bad audience, expired, wrong
+  issuer, wrong key); `test/auth/google.int-spec.ts` › "never takes the email or name from the
+  body", "409 GOOGLE_ACCOUNT_CONFLICT and nothing linked when the email has another Google
+  account", "401 GOOGLE_TOKEN_INVALID for a token that fails verification", "403
+  GOOGLE_EMAIL_UNVERIFIED, and no account is created or linked"; `src/config/env.schema.spec.ts` ›
+  "allows the fake verifier only when NODE_ENV=test".
 
 ### 13. Information leaks in errors and logs
 
@@ -139,20 +159,34 @@ do and get their tests with those issues.
 - **Proof:** `src/common/filters/all-exceptions.filter.spec.ts`; the masked email in
   `src/auth/auth.service.spec.ts`.
 
+### 14. Flooding the lobby
+
+- **Threat:** a client resends invitations, or flips seats, bots and Ready, as fast as the socket
+  allows, to spam friends or load the database.
+- **Control:** at most 20 lobby events per 10 s per player, counted per user id across
+  connections and checked after validation, before the service runs; a refused event is answered
+  `RATE_LIMITED`. **Added by the second pass.**
+- **Proof:** `src/rooms/rooms.gateway.spec.ts` › "refuses the 21st lobby event within 10 s without
+  reaching the service", "counts the budget per player, not per connection";
+  `test/rooms/rooms.int-spec.ts` › "refuses a burst of more than 20 lobby events in 10 s from one
+  player".
+
 ## Review findings
 
-| Finding                                                                                                                                         | Severity | Status                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------- |
-| `match:action` had no rate limit (Standards §10 asks for 5/s)                                                                                   | Medium   | Fixed in this review (threat 4)                                           |
-| Lobby events (`room:invite` and others) have no per-player rate limit, so a player can resend invitations to their friends many times           | Low      | Open; only friends receive them and each pair keeps one stored invitation |
-| Development-only dependencies have 9 moderate and 1 low advisories (`glob`, `minimatch` and `uuid` under jest, testcontainers and the Nest CLI) | Low      | Accepted; none ships, `pnpm audit --prod` finds nothing                   |
+| Finding                                                                                                                                         | Severity | Status                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------- |
+| `match:action` had no rate limit (Standards §10 asks for 5/s)                                                                                   | Medium   | Fixed in this review (threat 4)                                     |
+| Lobby events (`room:invite` and others) have no per-player rate limit, so a player can resend invitations to their friends many times           | Low      | Fixed in the second pass (threat 14)                                |
+| Google linking kept a password that Lamma never proved belonged to the email's owner (account pre-hijacking)                                    | High     | Fixed in the second pass, before Google sign-in shipped (threat 10) |
+| Development-only dependencies have 9 moderate and 1 low advisories (`glob`, `minimatch` and `uuid` under jest, testcontainers and the Nest CLI) | Low      | Accepted; none ships, `pnpm audit --prod` finds nothing             |
 
 ## Checks not done yet
 
 - **Gitleaks scan of the whole history:** CI's `security` job runs gitleaks on the commits each PR
-  and each push to `main` adds, and `pnpm audit --audit-level=high`. A one-time scan of every
-  commit since the start has not been run yet.
+  and each push to `main` adds, and `pnpm audit --audit-level=high`. The weekly
+  `secret-scan.yml` workflow (Mondays, or by hand from the Actions tab) scans every commit; its
+  first run is the one-time scan of the history.
 - **CodeQL findings:** the CodeQL check passes on every PR; the alert list needs repository admin
-  access to read.
-- **Load test on staging:** waits on the Render deploy (LAM-46). The local result is in
+  access to read, so the owner reads it under Security → Code scanning.
+- **Load test on staging:** waits on the live API (LAM-46). The local result is in
   [testing.md](testing.md).

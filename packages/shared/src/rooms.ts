@@ -97,6 +97,13 @@ export type RoomInvite = z.infer<typeof RoomInviteSchema>;
 /** Socket.IO namespace of the lobby. */
 export const ROOMS_NAMESPACE = '/rooms';
 
+/**
+ * Lobby events a player may send (LAM-67): 20 per 10 s, counted per player across connections.
+ * A refused event is answered with `RATE_LIMITED` and never reaches the database.
+ */
+export const LOBBY_ACTION_RATE_LIMIT = 20;
+export const LOBBY_ACTION_RATE_WINDOW_MS = 10_000;
+
 /** Client → server lobby events. Each is answered by a {@link RoomAck}. */
 export const RoomClientEvent = {
   JOIN: 'room:join',

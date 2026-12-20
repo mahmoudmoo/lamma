@@ -14,7 +14,10 @@ import tseslint from 'typescript-eslint';
 export function base({ tsconfigRootDir }) {
   return tseslint.config(
     {
-      ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**'],
+      // tsup writes a temporary `tsup.config.bundled_*.mjs` next to its config while it builds.
+      // Turbo can build a package (for a dependant's lint) while the same package's lint is
+      // listing files, and ESLint then fails reading a file that was deleted meanwhile.
+      ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/tsup.config.bundled_*'],
     },
     js.configs.recommended,
     ...tseslint.configs.strictTypeChecked,

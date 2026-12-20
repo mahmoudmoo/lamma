@@ -28,6 +28,7 @@ import {
 
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
 import { socketAuth } from '../auth/ws/socket-auth';
+import { LobbyLimiter } from './lobby.limiter';
 import { RoomsEvents, userChannel } from './rooms.events';
 import { RoomsService } from './rooms.service';
 
@@ -59,6 +60,8 @@ export function ackErrorOf(error: unknown): AckError | null {
  * (LammaIoAdapter) and `WsAuthGuard` re-checks it on every event. Every payload is Zod-validated
  * and every event is answered with a {@link RoomAck}; failures never reach other players.
  *
+ * Each player gets {@link LobbyLimiter}'s budget of valid events, checked before the service runs.
+ *
  * Identity comes only from the token. Each connection joins its player's own channel on connect
  * (for invitations and kicks) and a room's channel only after `room:join` proves membership.
  */
@@ -70,6 +73,7 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
   constructor(
     private readonly rooms: RoomsService,
     private readonly events: RoomsEvents,
+    private readonly limiter: LobbyLimiter,
   ) {}
 
   afterInit(server: Namespace): void {
@@ -190,6 +194,12 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
     if (!parsed.success) {
       const message = parsed.error.issues.map((issue) => issue.message).join('; ');
       return { ok: false, error: { code: ErrorCode.VALIDATION_ERROR, message } };
+    }
+    if (!this.limiter.tryAcquire(userId)) {
+      return {
+        ok: false,
+        error: { code: ErrorCode.RATE_LIMITED, message: 'Too many lobby actions, slow down' },
+      };
     }
     try {
       const state = await work(userId, parsed.data);
