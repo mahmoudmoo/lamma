@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/brand_mark.dart';
+import 'package:lamma/core/widgets/google_logo.dart';
 import 'package:lamma/core/widgets/language_switch.dart';
 import 'package:lamma/features/auth/application/sign_in_controller.dart';
+import 'package:lamma/features/auth/data/google_auth_client.dart';
 import 'package:lamma/features/auth/presentation/auth_validators.dart';
 import 'package:lamma/features/auth/presentation/failure_text.dart';
 import 'package:lamma/features/auth/presentation/labeled_field.dart';
 
 /// Sign-in and sign-up on one screen (prototype `m-signin`): email + password with a mode
-/// toggle, and a Google button slot that LAM-48 turns on.
+/// toggle, and "Continue with Google" (LAM-48): the app's own button on Android, Google's button
+/// on the web, and a visibly disabled button with the reason when the build has no client id.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
@@ -24,9 +29,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
   bool _showPassword = false;
   bool _validateLive = false;
+  StreamSubscription<String>? _googleTokens;
+
+  @override
+  void initState() {
+    super.initState();
+    // On the web Google draws its own button; the ID token arrives on this stream instead of
+    // from a tap handler of ours.
+    final google = ref.read(googleAuthClientProvider);
+    if (google.isEnabled && !google.supportsButtonTap) {
+      final controller = ref.read(signInControllerProvider.notifier);
+      _googleTokens = google.idTokens.listen(
+        controller.exchangeGoogleToken,
+        onError: controller.showGoogleFailure,
+      );
+    }
+  }
 
   @override
   void dispose() {
+    unawaited(_googleTokens?.cancel());
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -74,13 +96,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ).textTheme.bodyLarge?.copyWith(color: muted, height: 1.6),
                     ),
                     const SizedBox(height: 32),
-                    OutlinedButton.icon(
-                      key: const Key('google-button'),
-                      // Disabled slot: Google sign-in arrives with LAM-48.
-                      onPressed: null,
-                      icon: const Icon(Icons.account_circle_outlined, size: 20),
-                      label: Text(l10n.authContinueWithGoogle),
-                    ),
+                    _GoogleSignIn(submitting: state.submitting),
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -213,6 +229,53 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Continue with Google" in the shape this build supports.
+class _GoogleSignIn extends ConsumerWidget {
+  const _GoogleSignIn({required this.submitting});
+
+  final bool submitting;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final google = ref.watch(googleAuthClientProvider);
+
+    if (google.isEnabled && !google.supportsButtonTap) {
+      // Web: Google's own (GIS) button, localized like the app.
+      return Center(
+        key: const Key('google-web-button'),
+        child: google.webButton(locale: Localizations.localeOf(context).languageCode),
+      );
+    }
+
+    final button = OutlinedButton.icon(
+      key: const Key('google-button'),
+      onPressed:
+          google.isEnabled && !submitting
+              ? ref.read(signInControllerProvider.notifier).continueWithGoogle
+              : null,
+      icon: Opacity(opacity: google.isEnabled ? 1 : 0.4, child: const GoogleLogo()),
+      label: Text(l10n.authContinueWithGoogle),
+    );
+    if (google.isEnabled) return button;
+
+    // No client id in this build: say why instead of a button that silently does nothing.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        button,
+        const SizedBox(height: 6),
+        Text(
+          l10n.authGoogleNotConfigured,
+          key: const Key('google-unavailable'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+        ),
+      ],
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/app_failure.dart';
@@ -89,5 +91,79 @@ void main() {
     await Future.wait([first, second]);
 
     expect(backend.validRefreshTokens, hasLength(1), reason: 'only one login happened');
+  });
+
+  group('Continue with Google', () {
+    setUp(() => backend.google.isEnabled = true);
+
+    test('exchanges the ID token for a session; a new player needs onboarding', () async {
+      backend.google.nextIdToken = 'google:new@gmail.example';
+      final subscription = container.listen(signInControllerProvider, (_, _) {});
+      addTearDown(subscription.close);
+
+      await controller().continueWithGoogle();
+
+      expect(backend.googleTokens, ['google:new@gmail.example']);
+      expect(container.read(sessionControllerProvider).needsOnboarding, isTrue);
+      expect(state().submitting, isFalse);
+      expect(state().error, isNull);
+    });
+
+    test('a closed picker calls nothing and shows no error', () async {
+      backend.google.nextIdToken = null;
+
+      await controller().continueWithGoogle();
+
+      expect(backend.googleTokens, isEmpty);
+      expect(container.read(sessionControllerProvider).isSignedIn, isFalse);
+      expect(state().error, isNull);
+      expect(state().submitting, isFalse);
+    });
+
+    test('a Google failure on the device becomes its error code', () async {
+      backend.google.nextFailure = const AppFailure(code: AppErrorCode.googleMisconfigured);
+
+      await controller().continueWithGoogle();
+
+      expect(state().error, AppErrorCode.googleMisconfigured);
+      expect(backend.googleTokens, isEmpty);
+    });
+
+    test('the API rejecting the token becomes its error code', () async {
+      backend.failNext = const AppFailure(code: AppErrorCode.googleEmailUnverified);
+
+      await controller().continueWithGoogle();
+
+      expect(state().error, AppErrorCode.googleEmailUnverified);
+      expect(container.read(sessionControllerProvider).isSignedIn, isFalse);
+    });
+
+    test('a second tap while Google is open is ignored', () async {
+      final gate = Completer<void>();
+      backend.google.signInGate = gate;
+
+      final first = controller().continueWithGoogle();
+      expect(state().submitting, isTrue);
+      await controller().continueWithGoogle();
+      gate.complete();
+      await first;
+
+      expect(backend.google.signInCalls, 1);
+    });
+
+    test("web: a token from Google's button signs in", () async {
+      await controller().exchangeGoogleToken('google:web@gmail.example');
+
+      expect(container.read(sessionControllerProvider).isSignedIn, isTrue);
+    });
+
+    test('web: a button failure shows its code, anything else the generic Google error', () {
+      controller().showGoogleFailure(const AppFailure(code: AppErrorCode.googleInterrupted));
+      expect(state().error, AppErrorCode.googleInterrupted);
+
+      controller().showGoogleFailure(StateError('popup blocked'));
+      expect(state().error, AppErrorCode.googleUnavailable);
+      expect(state().submitting, isFalse);
+    });
   });
 }

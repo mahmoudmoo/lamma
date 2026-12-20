@@ -66,6 +66,9 @@ export function apiEnv({ base, apiPort, webPort, databaseUrl }) {
     RATE_LIMIT_PER_MINUTE: '10000',
     // Public local-development placeholder, same as .env.example. Never a real secret.
     JWT_SECRET: base.JWT_SECRET ?? 'dev-secret-dev-secret-dev-secret-dev-secret',
+    // Google sign-in journeys send unsigned test tokens (`fake-google.<claims>`); the API refuses
+    // this verifier outside NODE_ENV=test, so it can never reach a real deployment.
+    GOOGLE_TOKEN_VERIFIER: 'fake',
     VOICE_PROVIDER: 'fake',
     STORAGE_PROVIDER: 'fake',
   };

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/app_failure.dart';
+import 'package:lamma/core/widgets/google_logo.dart';
 import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
@@ -20,6 +23,14 @@ Future<AppLocalizations> _open(WidgetTester tester, Locale locale, {FakeBackend?
 Future<void> _fill(WidgetTester tester, {String email = '', String password = ''}) async {
   await tester.enterText(find.byKey(const Key('email-field')), email);
   await tester.enterText(find.byKey(const Key('password-field')), password);
+}
+
+/// The screen scrolls on short phones and the mode toggle sits at the bottom.
+Future<void> _tapToggle(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(const Key('auth-mode-toggle')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('auth-mode-toggle')));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _tapSubmit(WidgetTester tester) async {
@@ -62,12 +73,166 @@ void main() {
         expect(email.textDirection, TextDirection.ltr);
       });
 
-      testWidgets('the Google button is a disabled slot', (tester) async {
-        final l10n = await _open(tester, locale);
+      group('Continue with Google', () {
+        Future<void> tapGoogle(WidgetTester tester) async {
+          await tester.tap(find.byKey(const Key('google-button')));
+          await tester.pumpAndSettle();
+        }
 
-        final button = tester.widget<OutlinedButton>(find.byKey(const Key('google-button')));
-        expect(button.onPressed, isNull);
-        expect(find.text(l10n.authContinueWithGoogle), findsOneWidget);
+        testWidgets('without a client id the button is disabled and says why', (tester) async {
+          final l10n = await _open(tester, locale);
+
+          final button = tester.widget<OutlinedButton>(find.byKey(const Key('google-button')));
+          expect(button.onPressed, isNull);
+          expect(find.text(l10n.authContinueWithGoogle), findsOneWidget);
+          expect(find.text(l10n.authGoogleNotConfigured), findsOneWidget);
+          expect(find.byType(GoogleLogo), findsOneWidget);
+        });
+
+        testWidgets('a new Google player lands on onboarding', (tester) async {
+          final backend = FakeBackend();
+          backend.google
+            ..isEnabled = true
+            ..nextIdToken = 'google:new@gmail.example';
+          final l10n = await _open(tester, locale, backend: backend);
+          expect(find.text(l10n.authGoogleNotConfigured), findsNothing);
+
+          await tapGoogle(tester);
+
+          expect(backend.googleTokens, ['google:new@gmail.example']);
+          expect(find.byType(OnboardingScreen), findsOneWidget);
+        });
+
+        testWidgets('a returning Google player lands on Home', (tester) async {
+          final backend =
+              FakeBackend()
+                ..seed(email: 'back@gmail.example', password: '', username: 'back_again');
+          backend.google
+            ..isEnabled = true
+            ..nextIdToken = 'google:back@gmail.example';
+          await _open(tester, locale, backend: backend);
+
+          await tapGoogle(tester);
+
+          expect(find.byKey(const Key('home-name')), findsOneWidget);
+        });
+
+        testWidgets("closing Google's picker is not an error", (tester) async {
+          final backend = FakeBackend();
+          backend.google
+            ..isEnabled = true
+            ..nextIdToken = null;
+          await _open(tester, locale, backend: backend);
+
+          await tapGoogle(tester);
+
+          expect(backend.google.signInCalls, 1);
+          expect(backend.googleTokens, isEmpty);
+          expect(find.byKey(const Key('auth-error')), findsNothing);
+          final button = tester.widget<OutlinedButton>(find.byKey(const Key('google-button')));
+          expect(button.onPressed, isNotNull);
+        });
+
+        testWidgets('the button is disabled while Google is open', (tester) async {
+          final backend = FakeBackend();
+          backend.google
+            ..isEnabled = true
+            ..signInGate = Completer<void>();
+          await _open(tester, locale, backend: backend);
+
+          await tester.tap(find.byKey(const Key('google-button')));
+          await tester.pump();
+
+          OutlinedButton button() =>
+              tester.widget<OutlinedButton>(find.byKey(const Key('google-button')));
+          expect(button().onPressed, isNull);
+          expect(
+            tester.widget<FilledButton>(find.byKey(const Key('submit-button'))).onPressed,
+            isNull,
+          );
+          backend.google.signInGate!.complete();
+          await tester.pumpAndSettle();
+          expect(find.byType(OnboardingScreen), findsOneWidget);
+        });
+
+        for (final (failure, text) in <(AppFailure, String Function(AppLocalizations))>[
+          (
+            const AppFailure(code: AppErrorCode.googleMisconfigured),
+            (l) => l.authErrorGoogleMisconfigured,
+          ),
+          (
+            const AppFailure(code: AppErrorCode.googleInterrupted),
+            (l) => l.authErrorGoogleInterrupted,
+          ),
+          (const AppFailure(code: AppErrorCode.googleUnavailable), (l) => l.authErrorGoogleFailed),
+        ]) {
+          testWidgets('a device-side ${failure.code.name} failure is shown', (tester) async {
+            final backend = FakeBackend();
+            backend.google
+              ..isEnabled = true
+              ..nextFailure = failure;
+            final l10n = await _open(tester, locale, backend: backend);
+
+            await tapGoogle(tester);
+
+            expect(find.text(text(l10n)), findsOneWidget);
+            expect(find.byType(SignInScreen), findsOneWidget);
+          });
+        }
+
+        for (final (code, text) in <(AppErrorCode, String Function(AppLocalizations))>[
+          (AppErrorCode.googleTokenInvalid, (l) => l.authErrorGoogleFailed),
+          (AppErrorCode.googleEmailUnverified, (l) => l.authErrorGoogleEmailUnverified),
+          (AppErrorCode.googleSignInDisabled, (l) => l.authErrorGoogleDisabled),
+          (AppErrorCode.googleAccountConflict, (l) => l.authErrorGoogleConflict),
+          (AppErrorCode.network, (l) => l.errorNetwork),
+        ]) {
+          testWidgets('the API answer ${code.name} is shown', (tester) async {
+            final backend = FakeBackend()..failNext = AppFailure(code: code);
+            backend.google.isEnabled = true;
+            final l10n = await _open(tester, locale, backend: backend);
+
+            await tapGoogle(tester);
+
+            expect(find.text(text(l10n)), findsOneWidget);
+            expect(find.byType(SignInScreen), findsOneWidget);
+          });
+        }
+
+        testWidgets('on the web Google draws its button and its token signs in', (tester) async {
+          final backend = FakeBackend();
+          backend.google
+            ..isEnabled = true
+            ..supportsButtonTap = false;
+          await _open(tester, locale, backend: backend);
+
+          expect(find.byKey(const Key('google-button')), findsNothing);
+          expect(find.byKey(const Key('google-web-button')), findsOneWidget);
+          // Google's button is localized like the app.
+          expect(find.byKey(ValueKey('fake-gis-button-$lang')), findsOneWidget);
+
+          backend.google.emitWebToken('google:web@gmail.example');
+          await tester.pumpAndSettle();
+
+          expect(backend.googleTokens, ['google:web@gmail.example']);
+          expect(find.byType(OnboardingScreen), findsOneWidget);
+        });
+
+        testWidgets("a failure of Google's web button is shown", (tester) async {
+          final backend = FakeBackend();
+          backend.google
+            ..isEnabled = true
+            ..supportsButtonTap = false;
+          final l10n = await _open(tester, locale, backend: backend);
+
+          backend.google.emitWebError(const AppFailure(code: AppErrorCode.googleMisconfigured));
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.authErrorGoogleMisconfigured), findsOneWidget);
+
+          backend.google.emitWebError(StateError('popup blocked'));
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.authErrorGoogleFailed), findsOneWidget);
+        });
       });
 
       testWidgets('an empty form shows field errors and sends nothing', (tester) async {
@@ -170,8 +335,7 @@ void main() {
         final backend = FakeBackend();
         final l10n = await _open(tester, locale, backend: backend);
 
-        await tester.tap(find.byKey(const Key('auth-mode-toggle')));
-        await tester.pumpAndSettle();
+        await _tapToggle(tester);
         expect(find.widgetWithText(FilledButton, l10n.authSignUpAction), findsOneWidget);
         expect(find.text(l10n.authSignInLink), findsOneWidget);
 
@@ -185,8 +349,7 @@ void main() {
       testWidgets('sign-up with a used email shows "already an account"', (tester) async {
         final backend = FakeBackend()..seed(email: 'used@lamma.example', password: 'pw-12345678');
         final l10n = await _open(tester, locale, backend: backend);
-        await tester.tap(find.byKey(const Key('auth-mode-toggle')));
-        await tester.pumpAndSettle();
+        await _tapToggle(tester);
 
         await _fill(tester, email: 'used@lamma.example', password: 'pw-12345678');
         await _tapSubmit(tester);
@@ -196,11 +359,9 @@ void main() {
 
       testWidgets('toggling back to sign-in works', (tester) async {
         final l10n = await _open(tester, locale);
-        await tester.tap(find.byKey(const Key('auth-mode-toggle')));
-        await tester.pumpAndSettle();
+        await _tapToggle(tester);
 
-        await tester.tap(find.byKey(const Key('auth-mode-toggle')));
-        await tester.pumpAndSettle();
+        await _tapToggle(tester);
 
         expect(find.widgetWithText(FilledButton, l10n.authSignInAction), findsOneWidget);
       });

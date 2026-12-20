@@ -4,7 +4,7 @@
  * workspace, and PowerShell and bash disagree on `cd`, `&&` and env syntax, so every task is a
  * list of commands spawned from Node with `apps/mobile` as the working directory.
  *
- * `API_URL` (env) is forwarded as a `--dart-define`; extra CLI args are passed to the main command,
+ * `API_URL` and, when set, `GOOGLE_WEB_CLIENT_ID` (env) are forwarded as `--dart-define`s; extra CLI args are passed to the main command,
  * e.g. `pnpm mobile:test test/app`.
  */
 import { spawnSync } from 'node:child_process';
@@ -14,8 +14,15 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mobileDir = join(root, 'apps', 'mobile');
 const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-/** `--dart-define`s for every build/run task. */
-const defines = [`--dart-define=API_URL=${apiUrl}`];
+/**
+ * `--dart-define`s for every build/run task. The Google web client id is a public identifier, not a
+ * secret; without it the app shows "Continue with Google" disabled, with the reason.
+ */
+const googleWebClientId = process.env.GOOGLE_WEB_CLIENT_ID?.trim();
+const defines = [
+  `--dart-define=API_URL=${apiUrl}`,
+  ...(googleWebClientId ? [`--dart-define=GOOGLE_WEB_CLIENT_ID=${googleWebClientId}`] : []),
+];
 /** Fixed port so the API's CORS allow-list (`CORS_ORIGINS`) can name the Flutter web origin. */
 const webPort = process.env.MOBILE_WEB_PORT ?? '5000';
 

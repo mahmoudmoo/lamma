@@ -2,8 +2,11 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
 import { UsersModule } from '../users/users.module';
+import { AuthIdentityRepository } from './auth-identity.repository';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { googleTokenVerifierProvider } from './google/google-verifier.provider';
+import { GoogleAuthService } from './google-auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { WsAuthGuard } from './guards/ws-auth.guard';
 import { PasswordHasher } from './password-hasher';
@@ -16,6 +19,9 @@ import { SocketAuthenticator } from './ws/socket-auth';
   controllers: [AuthController],
   providers: [
     AuthService,
+    GoogleAuthService,
+    AuthIdentityRepository,
+    googleTokenVerifierProvider,
     PasswordHasher,
     TokenService,
     RefreshTokenRepository,

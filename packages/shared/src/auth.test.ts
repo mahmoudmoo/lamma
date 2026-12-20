@@ -2,6 +2,7 @@ import {
   AUTH_EXPIRED_EVENT,
   AuthResponseSchema,
   EmailSchema,
+  GoogleSignInBodySchema,
   LoginBodySchema,
   MeSchema,
   PASSWORD_MAX_LENGTH,
@@ -69,6 +70,24 @@ describe('RefreshBodySchema', () => {
     'rejects %j',
     (body) => {
       expect(RefreshBodySchema.safeParse(body).success).toBe(false);
+    },
+  );
+});
+
+describe('GoogleSignInBodySchema', () => {
+  it('keeps only the ID token: a client-sent email is never trusted', () => {
+    expect(
+      GoogleSignInBodySchema.parse({
+        idToken: ' header.payload.sig ',
+        email: 'boss@lamma.example',
+      }),
+    ).toEqual({ idToken: 'header.payload.sig' });
+  });
+
+  it.each([[{}], [{ idToken: '' }], [{ idToken: '   ' }], [{ idToken: 'x'.repeat(4097) }]])(
+    'rejects %j',
+    (body) => {
+      expect(GoogleSignInBodySchema.safeParse(body).success).toBe(false);
     },
   );
 });

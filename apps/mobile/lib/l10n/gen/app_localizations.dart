@@ -165,7 +165,7 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get screenProfile;
 
-  /// Google button on the sign-in screen (disabled until LAM-48).
+  /// Google button on the sign-in screen (Android; on the web Google draws its own button).
   ///
   /// In en, this message translates to:
   /// **'Continue with Google'**
@@ -698,6 +698,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'@{username}'**
   String profileUsername(String username);
+
+  /// Under the disabled Google button when the build has no GOOGLE_WEB_CLIENT_ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t set up in this build yet. Use your email for now.'**
+  String get authGoogleNotConfigured;
+
+  /// Google sign-in failed on the device or the API rejected the token.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in didn\'t work. Please try again.'**
+  String get authErrorGoogleFailed;
+
+  /// The API refused a Google account whose email Google has not verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google account email isn\'t verified yet. Verify it with Google, then try again.'**
+  String get authErrorGoogleEmailUnverified;
+
+  /// The API has Google sign-in turned off (no client ids).
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available right now. Use your email and password.'**
+  String get authErrorGoogleDisabled;
+
+  /// The email's account is linked to another Google account.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already linked to a different Google account. Sign in with that one, or with your password.'**
+  String get authErrorGoogleConflict;
+
+  /// Google refused the app itself (OAuth client, signing key or consent screen mismatch); retrying won't help.
+  ///
+  /// In en, this message translates to:
+  /// **'Google didn\'t accept sign-in from this version of the app. Use your email and password for now.'**
+  String get authErrorGoogleMisconfigured;
+
+  /// Google's sign-in flow was interrupted before it finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in was interrupted. Please try again.'**
+  String get authErrorGoogleInterrupted;
 
   /// Label of the camera button on the profile picture.
   ///

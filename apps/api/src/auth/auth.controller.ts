@@ -5,10 +5,11 @@ import type { AuthResponse } from '@lamma/shared';
 import { AuthRateLimited } from './auth-rate-limit';
 import { AuthService } from './auth.service';
 import { Public } from './decorators/public.decorator';
-import { LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
+import { GoogleSignInDto, LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
+import { GoogleAuthService } from './google-auth.service';
 
 /**
- * Email + password session endpoints (bearer tokens in JSON bodies only, no cookies). HTTP only:
+ * Session endpoints (email + password, Google) (bearer tokens in JSON bodies only, no cookies). HTTP only:
  * every decision lives in `AuthService`. Bodies are validated by the global `ZodValidationPipe`
  * (400 `VALIDATION_ERROR`); every route is under the strict per-IP auth rate limit.
  */
@@ -16,7 +17,10 @@ import { LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
 @AuthRateLimited()
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly google: GoogleAuthService,
+  ) {}
 
   /** 201 tokens + user · 409 `EMAIL_TAKEN`. */
   @Post('register')
@@ -30,6 +34,16 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   login(@Body() body: LoginDto): Promise<AuthResponse> {
     return this.auth.login(body);
+  }
+
+  /**
+   * 200 tokens + user (`needsOnboarding` for a new player) · 401 `GOOGLE_TOKEN_INVALID` ·
+   * 403 `GOOGLE_EMAIL_UNVERIFIED` · 409 `GOOGLE_ACCOUNT_CONFLICT` · 503 `GOOGLE_SIGN_IN_DISABLED`.
+   */
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  googleSignIn(@Body() body: GoogleSignInDto): Promise<AuthResponse> {
+    return this.google.signIn(body);
   }
 
   /** 200 new pair · 401 `SESSION_EXPIRED` (unknown, expired, or reused: family revoked). */

@@ -145,6 +145,39 @@ void main() {
       expect(backend.loggedOut, [token]);
     });
 
+    test('signInWithGoogle adopts the session; a new player needs onboarding', () async {
+      await session().signInWithGoogle('google:new@gmail.example');
+
+      expect(state().isSignedIn, isTrue);
+      expect(state().needsOnboarding, isTrue);
+      expect(session().accessToken, isNotNull);
+      expect(store.values[RefreshTokenStorage.key], isNotNull);
+    });
+
+    test('signInWithGoogle of an already linked player skips onboarding', () async {
+      backend.seed(email: 'back@gmail.example', password: '', username: 'back_again');
+
+      await session().signInWithGoogle('google:back@gmail.example');
+
+      expect(state().needsOnboarding, isFalse);
+    });
+
+    test('signInWithGoogle with a rejected token throws and stays signed out', () async {
+      await expectLater(
+        session().signInWithGoogle('forged'),
+        throwsA(isA<AppFailure>().having((f) => f.code, 'code', AppErrorCode.googleTokenInvalid)),
+      );
+      expect(state().isSignedIn, isFalse);
+    });
+
+    test('signOut also forgets the Google account choice', () async {
+      await session().signInWithGoogle('google:new@gmail.example');
+
+      await session().signOut();
+
+      expect(backend.google.signOutCalls, 1);
+    });
+
     test('signOut still ends the local session when the server is unreachable', () async {
       await session().signUp(email: 'new@lamma.example', password: 'pw-12345678');
       backend.failNext = const AppFailure(code: AppErrorCode.network);
