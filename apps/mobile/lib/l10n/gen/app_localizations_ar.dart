@@ -346,6 +346,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get authGoogleNotConfigured =>
+      'الدخول بجوجل لسه مش متفعّل في النسخة دي. ادخل بالإيميل دلوقتي.';
+
+  @override
+  String get authErrorGoogleFailed => 'الدخول بجوجل ما نجحش. جرّب تاني.';
+
+  @override
+  String get authErrorGoogleEmailUnverified =>
+      'إيميل حساب جوجل بتاعك لسه مش متأكد. أكّده من جوجل وجرّب تاني.';
+
+  @override
+  String get authErrorGoogleDisabled => 'الدخول بجوجل مش متاح دلوقتي. ادخل بالإيميل وكلمة السر.';
+
+  @override
+  String get authErrorGoogleConflict => 'الإيميل ده مربوط بحساب جوجل تاني. ادخل بيه أو بكلمة السر.';
+
+  @override
+  String get authErrorGoogleMisconfigured =>
+      'جوجل مش قابل الدخول من النسخة دي من التطبيق. ادخل بالإيميل وكلمة السر دلوقتي.';
+
+  @override
+  String get authErrorGoogleInterrupted => 'الدخول بجوجل اتقطع. جرّب تاني.';
+
+  @override
   String get profileChangePhoto => 'غيّر الصورة';
 
   @override

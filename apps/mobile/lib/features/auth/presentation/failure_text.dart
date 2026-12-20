@@ -10,5 +10,11 @@ String authFailureText(AppLocalizations l10n, AppErrorCode code) => switch (code
   AppErrorCode.usernameCooldown => l10n.usernameCooldown,
   AppErrorCode.rateLimited => l10n.authErrorRateLimited,
   AppErrorCode.network => l10n.errorNetwork,
+  AppErrorCode.googleTokenInvalid || AppErrorCode.googleUnavailable => l10n.authErrorGoogleFailed,
+  AppErrorCode.googleEmailUnverified => l10n.authErrorGoogleEmailUnverified,
+  AppErrorCode.googleSignInDisabled => l10n.authErrorGoogleDisabled,
+  AppErrorCode.googleAccountConflict => l10n.authErrorGoogleConflict,
+  AppErrorCode.googleMisconfigured => l10n.authErrorGoogleMisconfigured,
+  AppErrorCode.googleInterrupted => l10n.authErrorGoogleInterrupted,
   _ => l10n.errorGeneric,
 };

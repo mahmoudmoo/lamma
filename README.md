@@ -114,6 +114,28 @@ The API reads `.env` (repo root or `apps/api`) and falls back to the documented 
 outside production, so a fresh clone runs without setup. Every variable is listed in
 [.env.example](.env.example).
 
+### Google sign-in (optional)
+
+"Continue with Google" needs OAuth client ids from Google Cloud. Without them the API answers
+`POST /auth/google` with 503 `GOOGLE_SIGN_IN_DISABLED` and the app shows the button disabled with
+the reason, while email sign-in keeps working. Tests never call Google (a fake verifier is used).
+
+1. Google Cloud console → **APIs & Services → OAuth consent screen**: app name "Lamma", External,
+   support email, and add yourself as a test user while the app is in testing.
+2. **Credentials → Create credentials → OAuth client ID → Web application**. Authorized JavaScript
+   origins: `http://localhost:5000` (`pnpm mobile:run:web`) and the deployed web origin. This is
+   the **web client id**.
+3. **Create credentials → OAuth client ID → Android**: package name `com.mahmoudmoo.lamma` and the
+   SHA-1 of the signing key: debug key `keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android`
+   (`~/.android/debug.keystore` on macOS/Linux); add a second Android client for the release
+   key's SHA-1 later. The app never uses this id directly: Google matches the APK by package +
+   SHA-1.
+4. Put the ids where they are read (public identifiers, not secrets):
+   - API: `GOOGLE_CLIENT_IDS=<web id>,<android id>` in `.env` locally and in Render.
+   - App: `GOOGLE_WEB_CLIENT_ID=<web id>` in the environment of `pnpm mobile:*` (forwarded as
+     `--dart-define`), and as a GitHub Actions secret for the deploy builds. On Android it is the
+     `serverClientId`, the audience of the ID token the API verifies.
+
 ## Scripts
 
 | Script                    | What it does                                                                                                  |

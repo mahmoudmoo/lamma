@@ -347,6 +347,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get authGoogleNotConfigured =>
+      'Google sign-in isn\'t set up in this build yet. Use your email for now.';
+
+  @override
+  String get authErrorGoogleFailed => 'Google sign-in didn\'t work. Please try again.';
+
+  @override
+  String get authErrorGoogleEmailUnverified =>
+      'Your Google account email isn\'t verified yet. Verify it with Google, then try again.';
+
+  @override
+  String get authErrorGoogleDisabled =>
+      'Google sign-in isn\'t available right now. Use your email and password.';
+
+  @override
+  String get authErrorGoogleConflict =>
+      'This email is already linked to a different Google account. Sign in with that one, or with your password.';
+
+  @override
+  String get authErrorGoogleMisconfigured =>
+      'Google didn\'t accept sign-in from this version of the app. Use your email and password for now.';
+
+  @override
+  String get authErrorGoogleInterrupted => 'Google sign-in was interrupted. Please try again.';
+
+  @override
   String get profileChangePhoto => 'Change photo';
 
   @override

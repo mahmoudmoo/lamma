@@ -40,6 +40,14 @@ export const RefreshTokenSchema = z.string().min(1).max(256);
 export const RefreshBodySchema = z.object({ refreshToken: RefreshTokenSchema });
 export type RefreshBody = z.infer<typeof RefreshBodySchema>;
 
+/**
+ * `POST /auth/google` body: the Google **ID token** only. Email and name are never taken from the
+ * client (Standards §10): the API reads them from the verified token. Unknown keys such as an
+ * `email` are stripped. Google ID tokens are ~1 KB; the bound keeps junk out before any crypto.
+ */
+export const GoogleSignInBodySchema = z.object({ idToken: z.string().trim().min(1).max(4096) });
+export type GoogleSignInBody = z.infer<typeof GoogleSignInBodySchema>;
+
 /** `GET /me` — the signed-in player. `needsOnboarding` is true until they pick a username. */
 export const MeSchema = z.object({
   id: z.uuid(),

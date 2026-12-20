@@ -26,6 +26,7 @@ class TestApp {
     WidgetTester tester, {
     Locale deviceLocale = const Locale('en'),
     SecureStore? store,
+    List<Override> overrides = const [],
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -35,6 +36,7 @@ class TestApp {
         deviceLocalesProvider.overrideWithValue([deviceLocale]),
         secureStoreProvider.overrideWithValue(store ?? MemorySecureStore()),
         authInterceptorsOverride,
+        ...overrides,
         // Same as main.dart: without it the sockets connect with no token and the server drops them.
         accessTokenReaderOverride,
       ],

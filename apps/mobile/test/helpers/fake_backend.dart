@@ -10,6 +10,7 @@ import 'package:lamma/core/storage/secure_store.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/auth/data/account_api.dart';
 import 'package:lamma/features/auth/data/auth_api.dart';
+import 'package:lamma/features/auth/data/google_auth_client.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/auth/domain/username_rules.dart';
 import 'package:lamma/features/friends/data/friends_api.dart';
@@ -28,6 +29,7 @@ import 'package:lamma/features/voice/data/voice_api.dart';
 import 'package:lamma/features/voice/data/voice_transport.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
+import 'fake_google.dart';
 import 'fake_match.dart';
 import 'fake_rooms.dart';
 import 'fake_rules.dart';
@@ -67,6 +69,12 @@ class FakeBackend {
 
   final availabilityQueries = <String>[];
   final loggedOut = <String>[];
+
+  /// Google on the device. Disabled by default, like a build without `GOOGLE_WEB_CLIENT_ID`.
+  final google = FakeGoogleAuthClient();
+
+  /// ID tokens `POST /auth/google` received.
+  final googleTokens = <String>[];
 
   /// Pictures uploaded, in order.
   final uploads = <Uint8List>[];
@@ -118,6 +126,7 @@ class FakeBackend {
     secureStoreProvider.overrideWithValue(store),
     authApiProvider.overrideWithValue(authApi),
     accountApiProvider.overrideWithValue(accountApi),
+    googleAuthClientProvider.overrideWithValue(google),
     friendsApiProvider.overrideWithValue(friendsApi),
     roomsApiProvider.overrideWithValue(rooms.api),
     historyApiProvider.overrideWithValue(match.api),
@@ -226,6 +235,24 @@ class _FakeAuthApi extends AuthApi {
       throw const AppFailure(code: AppErrorCode.invalidCredentials, statusCode: 401);
     }
     return _backend._session(account.me);
+  }
+
+  /// A fake ID token is `google:<email>` (the real API reads the email from a verified token).
+  /// A known email signs into that account (linking); a new one creates a player who still needs
+  /// onboarding.
+  @override
+  Future<AuthSession> google({required String idToken}) async {
+    _backend.googleTokens.add(idToken);
+    _backend._maybeFail();
+    if (!idToken.startsWith('google:')) {
+      throw const AppFailure(code: AppErrorCode.googleTokenInvalid, statusCode: 401);
+    }
+    final email = idToken.substring('google:'.length);
+    final account = _backend.accounts[email];
+    final me =
+        account?.me ??
+        _backend.seed(email: email, password: '', displayName: email.split('@').first);
+    return _backend._session(me);
   }
 
   @override

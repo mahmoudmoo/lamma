@@ -53,4 +53,14 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(48));
     }
   });
+
+  test('a disabled outlined button looks disabled', () {
+    final style = buildAppTheme(const Locale('en')).outlinedButtonTheme.style!;
+    const disabled = {WidgetState.disabled};
+
+    expect(style.backgroundColor!.resolve({}), LammaColors.surface);
+    expect(style.foregroundColor!.resolve({}), LammaColors.ink);
+    expect(style.backgroundColor!.resolve(disabled), Colors.transparent);
+    expect(style.foregroundColor!.resolve(disabled), isNot(LammaColors.ink));
+  });
 }

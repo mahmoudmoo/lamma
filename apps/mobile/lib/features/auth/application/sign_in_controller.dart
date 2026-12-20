@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
+import 'package:lamma/features/auth/data/google_auth_client.dart';
 
 enum AuthMode { signIn, signUp }
 
@@ -24,7 +25,8 @@ class SignInState {
       );
 }
 
-/// Drives the sign-in / sign-up form: mode toggle, submit and the server's answer. Navigation is
+/// Drives the sign-in / sign-up form: mode toggle, submit, "Continue with Google" and the server's
+/// answer. Navigation is
 /// not decided here: a successful submit changes the session and the router redirects.
 class SignInController extends AutoDisposeNotifier<SignInState> {
   bool _alive = true;
@@ -56,6 +58,39 @@ class SignInController extends AutoDisposeNotifier<SignInState> {
       error = failure.code;
     }
     // The screen may be gone already: a successful submit redirects away from it.
+    if (_alive) state = state.copyWith(submitting: false, error: error);
+  }
+
+  /// Android: the app's own button opens Google's account picker, then the ID token is exchanged
+  /// for a Lamma session. Closing the picker is not an error: the form just becomes usable again.
+  Future<void> continueWithGoogle() => _google(() async {
+    final idToken = await ref.read(googleAuthClientProvider).signIn();
+    if (idToken != null) {
+      await ref.read(sessionControllerProvider.notifier).signInWithGoogle(idToken);
+    }
+  });
+
+  /// Web: Google draws its own button and hands the ID token over (see [GoogleAuthClient.idTokens]).
+  Future<void> exchangeGoogleToken(String idToken) =>
+      _google(() => ref.read(sessionControllerProvider.notifier).signInWithGoogle(idToken));
+
+  /// Web: Google's own button failed (popup blocked, misconfigured client, ...).
+  void showGoogleFailure(Object error) {
+    state = state.copyWith(
+      submitting: false,
+      error: error is AppFailure ? error.code : AppErrorCode.googleUnavailable,
+    );
+  }
+
+  Future<void> _google(Future<void> Function() attempt) async {
+    if (state.submitting) return;
+    state = state.copyWith(submitting: true, clearError: true);
+    AppErrorCode? error;
+    try {
+      await attempt();
+    } on AppFailure catch (failure) {
+      error = failure.code;
+    }
     if (_alive) state = state.copyWith(submitting: false, error: error);
   }
 }

@@ -48,7 +48,7 @@ export interface ProfileUpdate {
   usernameChangedAt?: Date;
 }
 
-const USER_RECORD_SELECT = {
+export const USER_RECORD_SELECT = {
   id: true,
   email: true,
   passwordHash: true,

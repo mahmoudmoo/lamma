@@ -64,6 +64,28 @@ export const EnvSchema = z
     JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(10).max(3600).default(900),
     // Refresh-token lifetime; every refresh rotates the token and starts a new window.
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+    // OAuth client ids (web + Android) whose Google ID tokens the API accepts as `aud`. Optional
+    // so a deploy without them still boots: Google sign-in then answers 503
+    // GOOGLE_SIGN_IN_DISABLED while email sign-in keeps working.
+    GOOGLE_CLIENT_IDS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0),
+      )
+      .pipe(
+        z.array(
+          z.string().regex(/^[\w.-]+\.apps\.googleusercontent\.com$/, {
+            error: 'must be OAuth client ids ending in .apps.googleusercontent.com',
+          }),
+        ),
+      ),
+    // `fake` swaps Google's verifier for a deterministic test double (integration tests and the
+    // Flutter journeys). Refused outside NODE_ENV=test below: it would accept forged tokens.
+    GOOGLE_TOKEN_VERIFIER: z.enum(['google', 'fake']).default('google'),
     // Build identifier reported by GET /health. The deploy workflow sets it to the deployed
     // commit SHA; Render's own deploys expose RENDER_GIT_COMMIT.
     APP_VERSION: BuildId.optional(),
@@ -109,6 +131,17 @@ export const EnvSchema = z
         code: 'custom',
         path: [key],
         message: 'required when VOICE_PROVIDER=livekit',
+      });
+    }
+  })
+  .superRefine((env, ctx) => {
+    // Threat: the fake verifier trusts any well-formed token, i.e. anyone could sign in as anyone.
+    // Only the test harnesses may turn it on; dev and production always verify with Google.
+    if (env.GOOGLE_TOKEN_VERIFIER === 'fake' && env.NODE_ENV !== 'test') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_TOKEN_VERIFIER'],
+        message: 'can only be "fake" when NODE_ENV=test',
       });
     }
   })
