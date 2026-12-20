@@ -52,15 +52,29 @@ export class AuthIdentityRepository {
   }
 
   /**
-   * Links a Google account to an existing user. The password (if any) keeps working.
+   * Links a Google account to an existing user, in one transaction with two more writes:
+   *
+   * - the password is removed, and
+   * - every refresh token the account had is revoked.
+   *
+   * Lamma never verified that whoever chose the password owns the email; Google just did. Without
+   * this, someone who registered the address first could keep a way into the account after its
+   * real owner signs in with Google (account pre-hijacking, LAM-67). The owner keeps Google.
    *
    * @throws IdentityConflictError when this `sub` was linked concurrently.
    */
   async linkGoogle(userId: string, subject: string): Promise<void> {
     try {
-      await this.prisma.authIdentity.create({
-        data: { userId, provider: GOOGLE_PROVIDER, subject },
-      });
+      await this.prisma.$transaction([
+        this.prisma.authIdentity.create({
+          data: { userId, provider: GOOGLE_PROVIDER, subject },
+        }),
+        this.prisma.user.update({ where: { id: userId }, data: { passwordHash: null } }),
+        this.prisma.refreshToken.updateMany({
+          where: { userId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        }),
+      ]);
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new IdentityConflictError();

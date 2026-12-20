@@ -12,9 +12,19 @@ function setup() {
     count: jest.fn().mockResolvedValue(0),
     create: jest.fn().mockResolvedValue({}),
   };
-  const user = { create: jest.fn().mockResolvedValue({ id: 'u1' }) };
-  const repository = new AuthIdentityRepository({ authIdentity, user } as unknown as PrismaService);
-  return { authIdentity, user, repository };
+  const user = {
+    create: jest.fn().mockResolvedValue({ id: 'u1' }),
+    update: jest.fn().mockResolvedValue({ id: 'u1' }),
+  };
+  const refreshToken = { updateMany: jest.fn().mockResolvedValue({ count: 0 }) };
+  const $transaction = jest.fn((ops: Promise<unknown>[]) => Promise.all(ops));
+  const repository = new AuthIdentityRepository({
+    authIdentity,
+    user,
+    refreshToken,
+    $transaction,
+  } as unknown as PrismaService);
+  return { authIdentity, user, refreshToken, $transaction, repository };
 }
 
 describe('AuthIdentityRepository (unit)', () => {
@@ -45,13 +55,22 @@ describe('AuthIdentityRepository (unit)', () => {
     });
   });
 
-  it('links a Google account to an existing user', async () => {
-    const { authIdentity, repository } = setup();
+  it('links a Google account, drops the unproven password and ends older sessions, together', async () => {
+    const { authIdentity, user, refreshToken, $transaction, repository } = setup();
 
     await repository.linkGoogle('u1', 'sub-1');
 
+    expect($transaction).toHaveBeenCalledTimes(1);
     expect(authIdentity.create).toHaveBeenCalledWith({
       data: { userId: 'u1', provider: 'google', subject: 'sub-1' },
+    });
+    expect(user.update).toHaveBeenCalledWith({
+      where: { id: 'u1' },
+      data: { passwordHash: null },
+    });
+    expect(refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'u1', revokedAt: null },
+      data: { revokedAt: expect.any(Date) as Date },
     });
   });
 

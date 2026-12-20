@@ -41,7 +41,9 @@ export function displayNameFrom(claims: GoogleClaims): string {
  * name sent by the client. A Google account is identified by its `sub`, so a token signs into the
  * player that `sub` is linked to whatever email it carries now. Linking by email happens only when
  * Google vouches for the email (`email_verified`) and the account has no other Google account
- * linked, so a recycled address cannot take over an existing link.
+ * linked, so a recycled address cannot take over an existing link. Linking also removes the
+ * account's password and ends its other sessions, because Lamma never proved who chose that
+ * password (see `AuthIdentityRepository.linkGoogle`).
  */
 @Injectable()
 export class GoogleAuthService {

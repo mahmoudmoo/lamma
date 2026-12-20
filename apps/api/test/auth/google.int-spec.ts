@@ -153,11 +153,18 @@ describe('POST /auth/google (integration)', () => {
   });
 
   describe('account linking', () => {
-    it('links Google to an existing email account; the password still works', async () => {
+    it('links Google to an existing email account and ends what the unproven password could do (LAM-67)', async () => {
+      // Lamma never checked that whoever chose this password owns the address; Google just did.
+      // Someone could have registered the address first to wait for its owner (pre-hijacking).
       const existing = await createUser(db.prisma, {
         email: nour.email,
         passwordHash: await new PasswordHasher().hash(PASSWORD),
       });
+      const before = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: nour.email, password: PASSWORD })
+        .expect(200);
+      const { refreshToken } = AuthResponseSchema.parse(before.body);
 
       const res = await google({ idToken: fakeGoogleToken(nour) }).expect(200);
 
@@ -169,9 +176,16 @@ describe('POST /auth/google (integration)', () => {
       await expect(
         db.prisma.authIdentity.findFirstOrThrow({ where: { userId: existing.id } }),
       ).resolves.toMatchObject({ subject: nour.sub });
-      await request(app.getHttpServer())
+      const login = await request(app.getHttpServer())
         .post('/auth/login')
         .send({ email: nour.email, password: PASSWORD })
+        .expect(401);
+      expect(errorCode(login.body)).toBe('INVALID_CREDENTIALS');
+      await request(app.getHttpServer()).post('/auth/refresh').send({ refreshToken }).expect(401);
+      // The session Google just started keeps working.
+      await request(app.getHttpServer())
+        .post('/auth/refresh')
+        .send({ refreshToken: AuthResponseSchema.parse(res.body).refreshToken })
         .expect(200);
     });
 
