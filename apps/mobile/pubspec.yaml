@@ -26,9 +26,11 @@ dependencies:
   intl: ^0.19.0
   json_annotation: ^4.9.0
   livekit_client: ^2.6.4
+  qr_flutter: ^4.1.0
   riverpod_annotation: ^2.6.1
   shared_preferences: ^2.5.3
   socket_io_client: ^3.1.2
+  url_launcher: ^6.3.2
 
 # livekit_client allows connectivity_plus ^7; 7.1 and later need androidx.core 1.18, which needs
 # compileSdk 36 and Android Gradle plugin 8.9.1 (we build with Flutter 3.29.3's 35 and AGP 8.7).

@@ -11,6 +11,9 @@ abstract final class AppRoutes {
   static const friends = '/friends';
   static const profile = '/profile';
 
+  /// How to download and install the Android app (LAM-66). Open to everyone.
+  static const install = '/install';
+
   /// A room's lobby (invite friends, fill seats with bots).
   static String room(String id) => '/room/${Uri.encodeComponent(id)}';
 
@@ -26,6 +29,7 @@ abstract final class AppRoutes {
 
 /// Route guard used by go_router's `redirect`; returns where to go instead, or `null` to stay.
 ///
+/// - The install page is open in every state, even while the app starts.
 /// - While the app starts only the splash shows.
 /// - Signed out: only sign-in.
 /// - Signed in without a username: only onboarding.
@@ -37,6 +41,7 @@ String? redirectFor({
   required SessionState session,
   required String location,
 }) {
+  if (location == AppRoutes.install) return null;
   if (startup.isLoading) return location == AppRoutes.splash ? null : AppRoutes.splash;
   if (!session.isSignedIn) return location == AppRoutes.signIn ? null : AppRoutes.signIn;
   if (session.needsOnboarding) {

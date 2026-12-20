@@ -8,7 +8,10 @@ Every commit on `main` whose CI run passed goes live through `.github/workflows/
 3. `scripts/wait-for-health.mjs` polls `GET /health` until `version` is that commit (10 minutes at
    most). Render sets `RENDER_GIT_COMMIT`, which the API reports when `APP_VERSION` is unset.
 4. Flutter web is built with `API_URL` and deployed to Vercel as static files.
-5. A debug-signed APK replaces the one on the rolling GitHub Release `latest`.
+5. A release APK, signed with the release key once the `ANDROID_*` secrets exist (checked with
+   `apksigner`) and with the debug key before that, replaces the one on the rolling GitHub Release
+   `latest`. Its versionCode is the workflow's run number. The install page (`/install` on the web
+   app) links to it.
 
 Until every GitHub secret below is set, the workflow's `preflight` job lists the missing ones in its
 summary and skips the rest, so nothing turns red.
@@ -30,29 +33,40 @@ Never paste a secret into a chat, an issue or a commit: set each one in the dash
 3. **Vercel:** project `lamma-app` with no build step (the workflow uploads the built files). Copy
    the team id (`VERCEL_ORG_ID`), the project id and a token.
 4. **GitHub → Settings → Secrets and variables → Actions:** add the six repository secrets below.
-5. Add the Vercel domain (for example `https://lamma-app.vercel.app`) to `CORS_ORIGINS` on Render,
+5. **Android release key (LAM-66):** create it once on your own computer and keep the file and
+   its passwords somewhere safe; a lost key means players must uninstall to update.
+   ```sh
+   keytool -genkeypair -v -keystore lamma-release.jks -alias lamma -keyalg RSA -keysize 4096 -validity 10000
+   base64 -w0 lamma-release.jks   # macOS: base64 -i lamma-release.jks
+   ```
+   Add the base64 text as `ANDROID_KEYSTORE_BASE64`, plus `ANDROID_KEY_ALIAS` (`lamma`),
+   `ANDROID_STORE_PASSWORD` and `ANDROID_KEY_PASSWORD`. Then add the key's SHA-1
+   (`keytool -list -v -keystore lamma-release.jks -alias lamma`) to the Android OAuth client in
+   Google Cloud, next to the debug one, so Google sign-in works in the release APK.
+6. Add the Vercel domain (for example `https://lamma-app.vercel.app`) to `CORS_ORIGINS` on Render,
    or the web app can't reach the API.
 
 ## Where each variable lives
 
-| Variable                                                                              | Where            | What it is                                                   |
-| ------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------ |
-| `NODE_ENV`                                                                            | Render           | `production`                                                 |
-| `DATABASE_URL`                                                                        | Render           | Neon pooled connection string                                |
-| `CORS_ORIGINS`                                                                        | Render           | The Vercel origin(s), comma-separated, exact                 |
-| `JWT_SECRET`                                                                          | Render           | At least 32 random characters, generated in Render           |
-| `JWT_ACCESS_TTL_SECONDS`, `REFRESH_TOKEN_TTL_DAYS`                                    | Render           | Leave unset for the defaults (15 min, 30 days)               |
-| `RATE_LIMIT_PER_MINUTE`, `AUTH_RATE_LIMIT_PER_MINUTE`, `SEARCH_RATE_LIMIT_PER_MINUTE` | Render           | Leave unset for the defaults                                 |
-| `LOG_LEVEL`                                                                           | Render           | `info`                                                       |
-| `VOICE_PROVIDER`                                                                      | Render           | `livekit`                                                    |
-| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                | Render           | From the LiveKit Cloud project                               |
-| `STORAGE_PROVIDER`                                                                    | Render           | `vercel-blob`                                                |
-| `BLOB_READ_WRITE_TOKEN`                                                               | Render           | From the Vercel Blob store (read-write token)                |
-| `PORT`, `RENDER_GIT_COMMIT`                                                           | Render sets them | Not set by hand                                              |
-| `DIRECT_URL`                                                                          | GitHub secret    | Neon direct connection string, for migrations                |
-| `RENDER_DEPLOY_HOOK_URL`                                                              | GitHub secret    | Render deploy hook URL                                       |
-| `RENDER_API_URL`                                                                      | GitHub secret    | Public API URL, for example `https://lamma-api.onrender.com` |
-| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_APP`                              | GitHub secrets   | Vercel token, team id and project id                         |
+| Variable                                                                                         | Where                     | What it is                                                                                      |
+| ------------------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                                                       | Render                    | `production`                                                                                    |
+| `DATABASE_URL`                                                                                   | Render                    | Neon pooled connection string                                                                   |
+| `CORS_ORIGINS`                                                                                   | Render                    | The Vercel origin(s), comma-separated, exact                                                    |
+| `JWT_SECRET`                                                                                     | Render                    | At least 32 random characters, generated in Render                                              |
+| `JWT_ACCESS_TTL_SECONDS`, `REFRESH_TOKEN_TTL_DAYS`                                               | Render                    | Leave unset for the defaults (15 min, 30 days)                                                  |
+| `RATE_LIMIT_PER_MINUTE`, `AUTH_RATE_LIMIT_PER_MINUTE`, `SEARCH_RATE_LIMIT_PER_MINUTE`            | Render                    | Leave unset for the defaults                                                                    |
+| `LOG_LEVEL`                                                                                      | Render                    | `info`                                                                                          |
+| `VOICE_PROVIDER`                                                                                 | Render                    | `livekit`                                                                                       |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                           | Render                    | From the LiveKit Cloud project                                                                  |
+| `STORAGE_PROVIDER`                                                                               | Render                    | `vercel-blob`                                                                                   |
+| `BLOB_READ_WRITE_TOKEN`                                                                          | Render                    | From the Vercel Blob store (read-write token)                                                   |
+| `PORT`, `RENDER_GIT_COMMIT`                                                                      | Render sets them          | Not set by hand                                                                                 |
+| `DIRECT_URL`                                                                                     | GitHub secret             | Neon direct connection string, for migrations                                                   |
+| `RENDER_DEPLOY_HOOK_URL`                                                                         | GitHub secret             | Render deploy hook URL                                                                          |
+| `RENDER_API_URL`                                                                                 | GitHub secret             | Public API URL, for example `https://lamma-api.onrender.com`                                    |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_APP`                                         | GitHub secrets            | Vercel token, team id and project id                                                            |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD` | GitHub secrets (optional) | The release keystore (base64) and its alias and passwords; without them the APK is debug-signed |
 
 `.env.example` documents every API variable and its local default.
 

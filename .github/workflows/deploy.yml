@@ -134,21 +134,60 @@ jobs:
             apps/mobile/android/*.gradle*
             apps/mobile/android/app/*.gradle*
             apps/mobile/android/gradle/wrapper/gradle-wrapper.properties
-      # Debug-signed until release signing lands (LAM-66).
-      - name: Android APK
+      # LAM-66 — with the four ANDROID_* secrets the APK is signed with the release key, and
+      # apksigner proves it; without them it is the same release build signed with the debug key.
+      - name: Release keystore
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "No release keystore yet: the APK is signed with the debug key." >> "$GITHUB_STEP_SUMMARY"
+            echo "path=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          keystore="$RUNNER_TEMP/release.jks"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          digest=$(keytool -exportcert -keystore "$keystore" -storepass "$ANDROID_STORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" | sha256sum | cut -d' ' -f1)
+          echo "path=$keystore" >> "$GITHUB_OUTPUT"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Android release APK
         env:
           API_URL: ${{ secrets.RENDER_API_URL }}
-        run: pnpm mobile:build:apk
+          BUILD_NUMBER: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: pnpm mobile:build:apk:release
+      - name: APK is signed with the release key
+        if: steps.keystore.outputs.path != ''
+        run: node scripts/check-apk.mjs signer apps/mobile/build/app/outputs/flutter-apk/app-release.apk "${{ steps.keystore.outputs.sha256 }}"
+      - name: APK permissions audit
+        run: node scripts/check-apk.mjs permissions apps/mobile/build/app/outputs/flutter-apk/app-release.apk apps/mobile/android/permissions.txt
       - name: Publish to the rolling `latest` release
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          SIGNED: ${{ steps.keystore.outputs.path != '' }}
+          RUN: ${{ github.run_number }}
         run: |
-          cp apps/mobile/build/app/outputs/flutter-apk/app-debug.apk lamma.apk
+          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk lamma.apk
+          if [ "$SIGNED" = "true" ]; then key="the release key"; else key="the debug key (no release keystore yet)"; fi
+          cat > notes.md <<NOTES
+          The newest build of \`main\` (${SHA:0:7}, build ${RUN}), signed with ${key}.
+
+          Download **lamma.apk** below on your Android phone and open it. The install page in the web
+          app explains how to allow installs from your browser, in Arabic and English.
+          NOTES
           git tag -f latest "$SHA"
           git push -f origin refs/tags/latest
-          if ! gh release view latest > /dev/null 2>&1; then
-            gh release create latest --prerelease --title "Lamma (latest)" \
-              --notes "The newest build of main. Debug-signed until release signing lands."
+          if gh release view latest > /dev/null 2>&1; then
+            gh release edit latest --notes-file notes.md
+          else
+            gh release create latest --prerelease --title "Lamma (latest)" --notes-file notes.md
           fi
           gh release upload latest lamma.apk --clobber

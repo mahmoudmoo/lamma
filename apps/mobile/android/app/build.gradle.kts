@@ -1,3 +1,9 @@
+// LAM-66 release signing. CI decodes the keystore from the ANDROID_KEYSTORE_BASE64 secret and
+// passes its path and passwords as environment variables; without them (local builds, PRs) a
+// release build falls back to the debug key, so it still builds but can't replace a release
+// install. Nothing secret is read from a file in the repository.
+val releaseKeystore: String? = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -30,10 +36,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("ANDROID_STORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Debug-signed until the release keystore arrives from CI secrets (deploy issue).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                if (releaseKeystore != null) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
         }
     }
 }

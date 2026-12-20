@@ -1,0 +1,22 @@
+# Every permission the release APK may ask for (LAM-66). CI's `build` job fails when the APK asks
+# for anything else: `node scripts/check-apk.mjs permissions <apk> apps/mobile/android/permissions.txt`.
+# Add a line only with the reason next to it.
+
+# REST API and Socket.IO.
+android.permission.INTERNET
+# Socket.IO and LiveKit notice when the network comes back.
+android.permission.ACCESS_NETWORK_STATE
+
+# Voice (LAM-64): the microphone, audio routing to speakers and headsets, Bluetooth headsets, and
+# the foreground service that keeps the call going in the background.
+android.permission.RECORD_AUDIO
+android.permission.MODIFY_AUDIO_SETTINGS
+android.permission.BLUETOOTH
+android.permission.BLUETOOTH_CONNECT
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_MICROPHONE
+
+# Added by androidx.core for receivers registered at runtime; it guards the app's own broadcasts.
+com.mahmoudmoo.lamma.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+
+# Pictures (profile, stickers) come from the system photo picker, which needs no permission.

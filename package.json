@@ -32,7 +32,8 @@
     "mobile:integration": "node scripts/mobile-integration.mjs",
     "mobile:run:web": "node scripts/mobile.mjs run:web",
     "mobile:build:web": "node scripts/mobile.mjs build:web",
-    "mobile:build:apk": "node scripts/mobile.mjs build:apk"
+    "mobile:build:apk": "node scripts/mobile.mjs build:apk",
+    "mobile:build:apk:release": "node scripts/mobile.mjs build:apk:release"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

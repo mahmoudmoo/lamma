@@ -11,6 +11,7 @@ import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/history/presentation/history_screen.dart';
 import 'package:lamma/features/history/presentation/match_detail_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/install/presentation/install_screen.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
@@ -41,6 +42,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
       GoRoute(path: AppRoutes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(path: AppRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
+      GoRoute(path: AppRoutes.install, builder: (context, state) => const InstallScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [

@@ -2552,6 +2552,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rooms you open start with these.'**
   String get profileHouseRulesHint;
+
+  /// The install page's heading (/install).
+  ///
+  /// In en, this message translates to:
+  /// **'Get Lamma on your Android phone'**
+  String get installTitle;
+
+  /// Button that downloads the Android app file.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the APK'**
+  String get installDownload;
+
+  /// Under the download button.
+  ///
+  /// In en, this message translates to:
+  /// **'For Android 6 and newer. On an iPhone or a computer, play in the browser.'**
+  String get installAndroidOnly;
+
+  /// Under the QR code of the download link.
+  ///
+  /// In en, this message translates to:
+  /// **'On a computer? Scan this with your phone\'s camera to download it there.'**
+  String get installScan;
+
+  /// Heading above the install steps.
+  ///
+  /// In en, this message translates to:
+  /// **'How to install it'**
+  String get installStepsTitle;
+
+  /// The number in a step's circle.
+  ///
+  /// In en, this message translates to:
+  /// **'{number}'**
+  String installStepNumber(int number);
+
+  /// Install step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open lamma.apk from your notifications or the Downloads folder once it has downloaded.'**
+  String get installStep1;
+
+  /// Install step 2: allowing installs from outside the Play Store.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android stops you, tap Settings and allow your browser to install unknown apps, then go back.'**
+  String get installStep2;
+
+  /// Install step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Install, then open Lamma and sign in.'**
+  String get installStep3;
+
+  /// Install step 4: updating.
+  ///
+  /// In en, this message translates to:
+  /// **'To update, download the new file and install it the same way. Your account and friends stay.'**
+  String get installStep4;
+
+  /// What the app asks permission for.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma asks for the microphone only for the voice call, and keeps a notification while a call is on.'**
+  String get installPermissions;
+
+  /// Button to the web app's sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Play in the browser instead'**
+  String get installPlayWeb;
+
+  /// Snack bar when the browser can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the download. Copy this link into your browser: {url}'**
+  String installOpenFailed(String url);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
