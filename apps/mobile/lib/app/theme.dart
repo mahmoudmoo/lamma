@@ -17,6 +17,9 @@ abstract final class LammaColors {
   static const gold = Color(0xFFE2A33B);
   static const redSuit = Color(0xFFC2332B);
   static const success = Color(0xFF0F7A4F);
+
+  /// The ring around a player who is talking in the voice call.
+  static const speaking = Color(0xFF5BE39A);
 }
 
 /// Corner radii from the prototype: 12–16 px controls and cards, 24 px sheets.
@@ -66,6 +69,16 @@ ThemeData buildAppTheme(Locale locale) {
     visualDensity: VisualDensity.standard,
   );
 
+  // Component styles that set a TextStyle of their own do not inherit ThemeData.fontFamily, so
+  // they name the bundled faces too (otherwise buttons and tabs fall back to the platform font).
+  TextStyle font({double? fontSize, FontWeight? fontWeight, Color? color}) => TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: fallback,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+  );
+
   const minButtonSize = WidgetStatePropertyAll(Size(48, 48));
   final controlShape = WidgetStatePropertyAll(
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(LammaRadii.control)),
@@ -83,9 +96,7 @@ ThemeData buildAppTheme(Locale locale) {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(48, 52)),
         shape: controlShape,
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+        textStyle: WidgetStatePropertyAll(font(fontSize: 16, fontWeight: FontWeight.w600)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -132,13 +143,17 @@ ThemeData buildAppTheme(Locale locale) {
       focusedBorder: _inputBorder(LammaColors.felt, width: 2),
       errorBorder: _inputBorder(LammaColors.redSuit),
       focusedErrorBorder: _inputBorder(LammaColors.redSuit, width: 2),
-      errorStyle: const TextStyle(color: LammaColors.redSuit, fontSize: 13),
+      errorStyle: font(color: LammaColors.redSuit, fontSize: 13),
     ),
     dividerTheme: const DividerThemeData(color: LammaColors.line),
+    tabBarTheme: TabBarThemeData(
+      labelStyle: font(fontSize: 14, fontWeight: FontWeight.w700),
+      unselectedLabelStyle: font(fontSize: 14),
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: LammaColors.ink,
-      contentTextStyle: const TextStyle(color: Colors.white),
+      contentTextStyle: font(color: Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LammaRadii.control)),
     ),
   );

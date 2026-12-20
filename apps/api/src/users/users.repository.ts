@@ -122,4 +122,26 @@ export class UsersRepository {
       throw error;
     }
   }
+
+  /**
+   * Swaps the avatar URL and returns the one it replaced, in one transaction so two uploads at once
+   * each get back the URL they really replaced (and none is orphaned in storage).
+   *
+   * @returns null when the account no longer exists.
+   */
+  replaceAvatarUrl(
+    userId: string,
+    avatarUrl: string | null,
+  ): Promise<{ previous: string | null } | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<{ avatarUrl: string | null }[]>`
+        SELECT "avatarUrl" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+      const row = rows[0];
+      if (row === undefined) {
+        return null;
+      }
+      await tx.user.update({ where: { id: userId }, data: { avatarUrl } });
+      return { previous: row.avatarUrl };
+    });
+  }
 }

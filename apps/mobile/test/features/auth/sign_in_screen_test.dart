@@ -6,6 +6,7 @@ import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/core/widgets/google_logo.dart';
 import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
+import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fake_backend.dart';
@@ -109,11 +110,11 @@ void main() {
           backend.google
             ..isEnabled = true
             ..nextIdToken = 'google:back@gmail.example';
-          final l10n = await _open(tester, locale, backend: backend);
+          await _open(tester, locale, backend: backend);
 
           await tapGoogle(tester);
 
-          expect(find.widgetWithText(AppBar, l10n.screenHome), findsOneWidget);
+          expect(find.byKey(const Key('home-name')), findsOneWidget);
         });
 
         testWidgets("closing Google's picker is not an error", (tester) async {
@@ -319,13 +320,13 @@ void main() {
         final backend =
             FakeBackend()
               ..seed(email: 'a@lamma.example', password: 'right-password', username: 'a_player');
-        final l10n = await _open(tester, locale, backend: backend);
+        await _open(tester, locale, backend: backend);
 
         await _fill(tester, email: 'a@lamma.example', password: 'right-password');
         await _tapSubmit(tester);
 
         expect(find.byType(SignInScreen), findsNothing);
-        expect(find.widgetWithText(AppBar, l10n.screenHome), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
       });
 
       testWidgets('the toggle switches to sign-up and a new account lands on onboarding', (

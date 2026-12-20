@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/core/network/app_failure.dart';
+import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/auth/data/account_api.dart';
 import 'package:lamma/features/auth/data/auth_api.dart';
 import 'package:lamma/features/auth/data/auth_interceptor.dart';
@@ -73,6 +74,21 @@ class SessionController extends Notifier<SessionState> {
         .read(accountApiProvider)
         .updateProfile(username: username, displayName: displayName);
     state = SessionState(user: me);
+  }
+
+  /// Uploads a new picture for the signed-in player. Throws [AppFailure] (too big, not an image,
+  /// network, ...).
+  Future<void> uploadAvatar(Uint8List bytes, {void Function(double sent)? onProgress}) async {
+    final url = await ref.read(accountApiProvider).uploadAvatar(bytes, onProgress: onProgress);
+    final user = state.user;
+    if (user != null) state = SessionState(user: user.withAvatar(url));
+  }
+
+  /// Removes the signed-in player's picture. Throws [AppFailure].
+  Future<void> removeAvatar() async {
+    await ref.read(accountApiProvider).removeAvatar();
+    final user = state.user;
+    if (user != null) state = SessionState(user: user.withAvatar(null));
   }
 
   /// Signs out on this device. The server call is best effort: the local session ends either way.
@@ -151,4 +167,11 @@ final Override authInterceptorsOverride = authInterceptorsProvider.overrideWith(
       refresh: session.refreshAccessToken,
     ),
   ];
+});
+
+/// Gives the realtime handshake the session's access token (read again for every attempt, so a
+/// reconnect after a refresh uses the new one). The app's root scope includes it.
+final Override accessTokenReaderOverride = accessTokenReaderProvider.overrideWith((ref) {
+  final session = ref.read(sessionControllerProvider.notifier);
+  return () async => session.accessToken;
 });

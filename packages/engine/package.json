@@ -38,7 +38,8 @@
     "dev": "tsup --watch",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "jest --coverage"
+    "test": "jest --coverage",
+    "simulate": "tsup --silent && node scripts/simulate.mjs"
   },
   "devDependencies": {
     "@lamma/config": "workspace:^",

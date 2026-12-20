@@ -29,6 +29,34 @@ export const ErrorCode = {
   GOOGLE_SIGN_IN_DISABLED: 'GOOGLE_SIGN_IN_DISABLED',
   /** 409 on `POST /auth/google`: the email's account is already linked to another Google account. */
   GOOGLE_ACCOUNT_CONFLICT: 'GOOGLE_ACCOUNT_CONFLICT',
+  /** 400 on `POST /friend-requests`: a player cannot befriend themselves. */
+  CANNOT_BEFRIEND_SELF: 'CANNOT_BEFRIEND_SELF',
+  /** 409 on `POST /friend-requests`: the two players are already friends. */
+  ALREADY_FRIENDS: 'ALREADY_FRIENDS',
+  /** 409 on `POST /friend-requests`: the caller already has a pending request to this player. */
+  REQUEST_EXISTS: 'REQUEST_EXISTS',
+  /** 409 on `POST /friend-requests`: too many pending outgoing requests; cancel some first. */
+  TOO_MANY_PENDING_REQUESTS: 'TOO_MANY_PENDING_REQUESTS',
+  /** 409: the player already sits in another open room (lobby or match). Leave it first. */
+  ALREADY_IN_ROOM: 'ALREADY_IN_ROOM',
+  /** 409 on join: every seat holds a player. */
+  ROOM_FULL: 'ROOM_FULL',
+  /** 409: the room's match already started (or the room closed); the lobby can't change. */
+  ROOM_STARTED: 'ROOM_STARTED',
+  /** 403: only the room's host may do this. */
+  NOT_HOST: 'NOT_HOST',
+  /** 409 on sit / add bot: the seat is not empty. */
+  SEAT_TAKEN: 'SEAT_TAKEN',
+  /** 403 on invite: you can only invite your friends. */
+  NOT_FRIENDS: 'NOT_FRIENDS',
+  /** 409 on start: a player has not pressed Ready yet. */
+  PLAYERS_NOT_READY: 'PLAYERS_NOT_READY',
+  /** 413: the upload is bigger than allowed (avatars: 2 MB). */
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  /** 415: the upload is not a format the API accepts (avatars: JPEG, PNG, WebP or GIF). */
+  UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
+  /** 409 on `POST /stickers`: the player already owns 50 custom stickers; delete some first. */
+  STICKER_QUOTA_EXCEEDED: 'STICKER_QUOTA_EXCEEDED',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

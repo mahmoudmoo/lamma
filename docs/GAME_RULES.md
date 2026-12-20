@@ -52,8 +52,9 @@
    how many tricks they will take, from 0 up to the Caller's number.
 2. Estimating the **same number** as the Caller is a **With**.
 3. Estimating **0** is a **Dash**.
-4. **Risk rule:** the last player to estimate may **not** choose a number that makes the sum of all
-   estimates equal **13**. (The server simply refuses it; the UI disables that button.)
+4. **Risk rule** ⚙️ (on): the last player to estimate may **not** choose a number that makes the sum of
+   all estimates equal **13**. (The server simply refuses it; the UI disables that button.) A room that
+   turns it off allows a total of exactly 13, which scores like Under (§6).
 5. If the total is > 13 the round is **Over**, if < 13 it is **Under** — shown on the table, used in scoring.
 
 ## 5. Play

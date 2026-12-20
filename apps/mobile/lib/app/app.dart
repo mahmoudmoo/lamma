@@ -5,6 +5,8 @@ import 'package:lamma/app/router.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/l10n/locale_controller.dart';
+import 'package:lamma/features/auth/application/realtime_link.dart';
+import 'package:lamma/features/rooms/presentation/invite_banner.dart';
 
 /// Root widget. The locale comes from [localeControllerProvider]; `MaterialApp` derives the text
 /// direction from it, so Arabic is RTL everywhere without per-screen code.
@@ -14,6 +16,8 @@ class LammaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeControllerProvider);
+    ref.watch(realtimeLinkProvider);
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
@@ -26,7 +30,12 @@ class LammaApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: buildAppTheme(locale),
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
+      builder:
+          (context, child) => InviteBannerHost(
+            navigatorContext: () => router.routerDelegate.navigatorKey.currentContext,
+            child: child ?? const SizedBox.shrink(),
+          ),
     );
   }
 }

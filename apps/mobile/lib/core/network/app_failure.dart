@@ -16,6 +16,17 @@ enum AppErrorCode {
   sessionExpired('SESSION_EXPIRED'),
   usernameTaken('USERNAME_TAKEN'),
   usernameCooldown('USERNAME_COOLDOWN'),
+  payloadTooLarge('PAYLOAD_TOO_LARGE'),
+  unsupportedMediaType('UNSUPPORTED_MEDIA_TYPE'),
+  alreadyInRoom('ALREADY_IN_ROOM'),
+  roomFull('ROOM_FULL'),
+  roomStarted('ROOM_STARTED'),
+  notHost('NOT_HOST'),
+  seatTaken('SEAT_TAKEN'),
+  notFriends('NOT_FRIENDS'),
+  playersNotReady('PLAYERS_NOT_READY'),
+  matchNotFound('MATCH_NOT_FOUND'),
+  notInMatch('NOT_IN_MATCH'),
   rateLimited('RATE_LIMITED'),
 
   /// 401 on Google sign-in: the API rejected the Google ID token.
@@ -29,6 +40,7 @@ enum AppErrorCode {
 
   /// 409 on Google sign-in: the email's account is linked to a different Google account.
   googleAccountConflict('GOOGLE_ACCOUNT_CONFLICT'),
+  stickerQuotaExceeded('STICKER_QUOTA_EXCEEDED'),
   internalError('INTERNAL_ERROR'),
 
   /// No response at all: offline, DNS, refused connection, timeout, CORS rejection, or a

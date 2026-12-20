@@ -347,6 +347,82 @@ void main() {
     });
   });
 
+  group('requests with an answer', () {
+    test('request sends the payload and completes with the ack', () {
+      fakeAsync((async) {
+        final client = build();
+        unawaited(client.connect());
+        async.flushMicrotasks();
+        sockets.last
+          ..onRequest = ((event, data) => {'echo': data})
+          ..serverConnect();
+
+        Object? answer;
+        unawaited(client.request(counter, 3).then((value) => answer = value));
+        async.flushMicrotasks();
+
+        final (name, data) = sockets.last.emitted.single;
+        expect(name, 'test:counter');
+        expect(data, {'n': 3});
+        expect(answer, {
+          'echo': {'n': 3},
+        });
+      });
+    });
+
+    test('request fails at once when not connected, and after a timeout without an answer', () {
+      fakeAsync((async) {
+        final client = build();
+        Object? offline;
+        client.request(counter, 1).catchError((Object e) => offline = e);
+        async.flushMicrotasks();
+        expect(offline, isA<AppFailure>().having((f) => f.code, 'code', AppErrorCode.network));
+
+        unawaited(client.connect());
+        async.flushMicrotasks();
+        sockets.last.serverConnect();
+        Object? timedOut;
+        client
+            .request(counter, 2, timeout: const Duration(seconds: 2))
+            .catchError((Object e) => timedOut = e);
+        async.elapse(const Duration(seconds: 1));
+        expect(timedOut, isNull);
+        expect(sockets.last.pendingAcks, hasLength(1));
+        async.elapse(const Duration(seconds: 2));
+        expect(timedOut, isA<AppFailure>().having((f) => f.code, 'code', AppErrorCode.network));
+        // A late ack is ignored.
+        sockets.last.pendingAcks.single.$3({'late': true});
+      });
+    });
+
+    test('whenConnected waits for the connection, or gives up offline', () {
+      fakeAsync((async) {
+        final client = build();
+        var ready = false;
+        unawaited(client.whenConnected().then((_) => ready = true));
+        unawaited(client.connect());
+        async.flushMicrotasks();
+        expect(ready, isFalse);
+        sockets.last.serverConnect();
+        async.flushMicrotasks();
+        expect(ready, isTrue);
+
+        var again = false;
+        unawaited(client.whenConnected().then((_) => again = true));
+        async.flushMicrotasks();
+        expect(again, isTrue, reason: 'already connected');
+
+        client.disconnect();
+        Object? offline;
+        client
+            .whenConnected(timeout: const Duration(seconds: 3))
+            .catchError((Object e) => offline = e);
+        async.elapse(const Duration(seconds: 4));
+        expect(offline, isA<AppFailure>().having((f) => f.message, 'message', 'Offline'));
+      });
+    });
+  });
+
   group('dispose', () {
     test('closes the streams and rejects further use', () async {
       final client = build();

@@ -1,0 +1,30 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lamma/core/network/api_client.dart';
+import 'package:lamma/features/rooms/domain/rooms_models.dart';
+
+/// The rooms REST API (LAM-57): open a room, join one by code, read a lobby, list invitations.
+/// Everything that changes a lobby afterwards goes over the `/rooms` socket (`RoomsEvents`).
+class RoomsApi {
+  RoomsApi(this._client);
+
+  final ApiClient _client;
+
+  /// Opens a room with the caller as host in seat 0. 409 `ALREADY_IN_ROOM` while they sit in one.
+  Future<CreatedRoom> create() => _client.post('/rooms', decode: CreatedRoom.fromJson);
+
+  /// Takes a seat in the room [code] opens. 404 unknown code; 409 full, started or already in one.
+  Future<LobbyState> joinByCode(String code) =>
+      _client.post('/rooms/join', body: {'code': code}, decode: LobbyState.fromJson);
+
+  /// The lobby of a room the caller sits in (404 otherwise).
+  Future<LobbyState> get(String roomId) =>
+      _client.get('/rooms/${Uri.encodeComponent(roomId)}', decode: LobbyState.fromJson);
+
+  /// Pending invitations to lobbies that still take players, newest first.
+  Future<List<RoomInvite>> invites() => _client.get(
+    '/invites',
+    decode: (json) => [for (final item in json! as List<Object?>) RoomInvite.fromJson(item)],
+  );
+}
+
+final roomsApiProvider = Provider<RoomsApi>((ref) => RoomsApi(ref.watch(apiClientProvider)));

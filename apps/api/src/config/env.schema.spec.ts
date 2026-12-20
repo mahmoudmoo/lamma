@@ -14,11 +14,15 @@ describe('validateEnv', () => {
       LOG_LEVEL: 'info',
       RATE_LIMIT_PER_MINUTE: 120,
       AUTH_RATE_LIMIT_PER_MINUTE: 5,
+      SEARCH_RATE_LIMIT_PER_MINUTE: 30,
       JWT_SECRET,
       JWT_ACCESS_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_DAYS: 30,
       GOOGLE_CLIENT_IDS: [],
       GOOGLE_TOKEN_VERIFIER: 'google',
+      VOICE_PROVIDER: 'fake',
+      STORAGE_PROVIDER: 'fake',
+      AVATAR_UPLOAD_RATE_LIMIT_PER_MINUTE: 10,
       TRUST_PROXY_HOPS: 0,
       APP_VERSION: undefined,
     });
@@ -127,17 +131,22 @@ describe('validateEnv', () => {
     );
   });
 
-  it('parses the token lifetimes and the auth rate limit', () => {
+  it('parses the token lifetimes and the auth and search rate limits', () => {
     const env = validateEnv({
       ...minimal,
       JWT_ACCESS_TTL_SECONDS: '60',
       REFRESH_TOKEN_TTL_DAYS: '7',
       AUTH_RATE_LIMIT_PER_MINUTE: '10',
+      SEARCH_RATE_LIMIT_PER_MINUTE: '12',
     });
 
     expect(env.JWT_ACCESS_TTL_SECONDS).toBe(60);
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(7);
     expect(env.AUTH_RATE_LIMIT_PER_MINUTE).toBe(10);
+    expect(env.SEARCH_RATE_LIMIT_PER_MINUTE).toBe(12);
+    expect(() => validateEnv({ ...minimal, SEARCH_RATE_LIMIT_PER_MINUTE: '0' })).toThrow(
+      /SEARCH_RATE_LIMIT_PER_MINUTE/,
+    );
     expect(() => validateEnv({ ...minimal, JWT_ACCESS_TTL_SECONDS: '5' })).toThrow(
       /JWT_ACCESS_TTL_SECONDS/,
     );
@@ -146,5 +155,42 @@ describe('validateEnv', () => {
   it('trusts one proxy hop only on Render', () => {
     expect(validateEnv({ ...minimal, RENDER: 'true' }).TRUST_PROXY_HOPS).toBe(1);
     expect(validateEnv({ ...minimal, RENDER: 'yes' }).TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('keeps avatars in memory unless Vercel Blob has its token', () => {
+    expect(validateEnv(minimal)).toMatchObject({ STORAGE_PROVIDER: 'fake' });
+    expect(() => validateEnv({ ...minimal, STORAGE_PROVIDER: 'vercel-blob' })).toThrow(
+      /BLOB_READ_WRITE_TOKEN: required when STORAGE_PROVIDER=vercel-blob/,
+    );
+    expect(
+      validateEnv({ ...minimal, STORAGE_PROVIDER: 'vercel-blob', BLOB_READ_WRITE_TOKEN: 'tok' }),
+    ).toMatchObject({ STORAGE_PROVIDER: 'vercel-blob', BLOB_READ_WRITE_TOKEN: 'tok' });
+    expect(() => validateEnv({ ...minimal, STORAGE_PROVIDER: 's3' })).toThrow(/STORAGE_PROVIDER/);
+  });
+
+  it('runs voice with the fake provider unless LiveKit is fully configured', () => {
+    expect(validateEnv(minimal)).toMatchObject({ VOICE_PROVIDER: 'fake' });
+    expect(() => validateEnv({ ...minimal, VOICE_PROVIDER: 'livekit' })).toThrow(
+      /LIVEKIT_URL: required[\s\S]*LIVEKIT_API_KEY: required[\s\S]*LIVEKIT_API_SECRET: required/,
+    );
+    const secret = 's'.repeat(32);
+    expect(
+      validateEnv({
+        ...minimal,
+        VOICE_PROVIDER: 'livekit',
+        LIVEKIT_URL: 'wss://lamma.livekit.cloud',
+        LIVEKIT_API_KEY: 'APIkey',
+        LIVEKIT_API_SECRET: secret,
+      }),
+    ).toMatchObject({ VOICE_PROVIDER: 'livekit', LIVEKIT_API_KEY: 'APIkey' });
+    expect(() => validateEnv({ ...minimal, LIVEKIT_URL: 'https://lamma.livekit.cloud' })).toThrow(
+      /LIVEKIT_URL/,
+    );
+    expect(() => validateEnv({ ...minimal, LIVEKIT_API_SECRET: 'short-secret' })).toThrow(
+      /LIVEKIT_API_SECRET: must be at least 32 characters/,
+    );
+    expect(() => validateEnv({ ...minimal, LIVEKIT_API_SECRET: 'short-secret' })).not.toThrow(
+      /short-secret/,
+    );
   });
 });

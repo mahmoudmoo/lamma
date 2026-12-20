@@ -9,6 +9,8 @@ environment:
   flutter: 3.29.3
 
 dependencies:
+  clock: ^1.1.1
+  crypto: ^3.0.6
   dio: ^5.11.1
   flutter:
     sdk: flutter
@@ -20,11 +22,19 @@ dependencies:
   go_router: ^17.0.0
   google_sign_in: ^7.2.0
   google_sign_in_web: ^1.1.0
+  image_picker: ^1.2.1
   intl: ^0.19.0
   json_annotation: ^4.9.0
+  livekit_client: ^2.6.4
   riverpod_annotation: ^2.6.1
   shared_preferences: ^2.5.3
   socket_io_client: ^3.1.2
+
+# livekit_client allows connectivity_plus ^7; 7.1 and later need androidx.core 1.18, which needs
+# compileSdk 36 and Android Gradle plugin 8.9.1 (we build with Flutter 3.29.3's 35 and AGP 8.7).
+# 7.0.0 has the same Dart API without that dependency. Drop this when Flutter and AGP are bumped.
+dependency_overrides:
+  connectivity_plus: 7.0.0
 
 dev_dependencies:
   build_runner: ^2.5.4
@@ -41,6 +51,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The built-in sticker pack (LAM-65): original artwork, drawn by scripts/render-stickers.mjs.
+  assets:
+    - assets/stickers/
   # No `generate: true`: gen-l10n output is committed and regenerated only by `pnpm mobile:gen`,
   # so a fresh `flutter pub get` never rewrites it outside the checked 100-column format.
 
@@ -57,7 +70,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
-    # Lalezar: the logo wordmark only (prototype), never body text.
+    # Lalezar: the logo wordmark and the results title (prototype), never body text.
     - family: Lalezar
       fonts:
         - asset: assets/fonts/Lalezar-Regular.ttf

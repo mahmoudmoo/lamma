@@ -39,6 +39,9 @@ model User {
   usernameChangedAt DateTime? @db.Timestamptz(3)
   displayName       String
   avatarUrl         String?
+  /// The house rules this player's new rooms start with (LAM-68); null: the standard rules.
+  /// Validated by `RoomRulesSchema` on the way in and out.
+  defaultRuleConfig Json?
   createdAt         DateTime  @default(now()) @db.Timestamptz(3)
 
   identities       AuthIdentity[]
@@ -49,6 +52,9 @@ model User {
   friendshipsAsB   Friendship[]    @relation("FriendshipUserB")
   hostedRooms      Room[]
   seats            RoomSeat[]
+  matchSeats       MatchPlayer[]
+  sentRoomInvites  RoomInvite[]    @relation("RoomInviteFrom")
+  roomInvites      RoomInvite[]    @relation("RoomInviteTo")
   chatMessages     ChatMessage[]
   ownedStickers    Sticker[]
 }
@@ -144,18 +150,22 @@ enum BotLevel {
 }
 
 model Room {
-  id         String     @id @default(uuid()) @db.Uuid
+  id           String     @id @default(uuid()) @db.Uuid
   /// Short invite code shared with friends.
-  code       String     @unique
-  hostId     String     @db.Uuid
-  status     RoomStatus @default(LOBBY)
+  code         String     @unique
+  hostId       String     @db.Uuid
+  status       RoomStatus @default(LOBBY)
   /// The ⚙️ options of GAME_RULES.md chosen for this room (validated by packages/shared).
-  ruleConfig Json
-  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+  ruleConfig   Json
+  /// While set, the lobby is waiting on a rematch (LAM-62): players not ready by then give their
+  /// seat to a bot and the match starts.
+  rematchUntil DateTime?  @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
 
   host         User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
   seats        RoomSeat[]
+  invites      RoomInvite[]
   matches      Match[]
   chatMessages ChatMessage[]
   stickers     Sticker[]
@@ -183,6 +193,24 @@ model RoomSeat {
   @@index([userId])
 }
 
+/// A pending invitation to a room's lobby (LAM-58). One row per (room, invitee): inviting again
+/// refreshes it. Rows are deleted when answered, and with the room's lobby (start or close).
+model RoomInvite {
+  id        String   @id @default(uuid()) @db.Uuid
+  roomId    String   @db.Uuid
+  fromId    String   @db.Uuid
+  toId      String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  from User @relation("RoomInviteFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("RoomInviteTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, toId])
+  // "My pending invites".
+  @@index([toId])
+}
+
 model Match {
   id          String    @id @default(uuid()) @db.Uuid
   roomId      String    @db.Uuid
@@ -194,8 +222,27 @@ model Match {
   room     Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
   rounds   Round[]
   snapshot GameSnapshot?
+  players  MatchPlayer[]
 
   @@index([roomId, startedAt])
+}
+
+/// Who sat where when a match started (LAM-62): a player (userId) or a bot (botLevel). Kept as
+/// it was dealt, so a player who later left still sees the match in their history. The room's own
+/// seats change with the lobby; these rows never change.
+model MatchPlayer {
+  id       String    @id @default(uuid()) @db.Uuid
+  matchId  String    @db.Uuid
+  seat     Int       @db.SmallInt
+  userId   String?   @db.Uuid
+  botLevel BotLevel?
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([matchId, seat])
+  // "My matches".
+  @@index([userId])
 }
 
 /// One played round. `commitment` = sha256(deckOrder + salt), published before bidding; the deck
@@ -239,11 +286,15 @@ model ChatMessage {
   id        String   @id @default(uuid()) @db.Uuid
   roomId    String   @db.Uuid
   userId    String   @db.Uuid
+  /// Empty for a sticker message (LAM-65).
   body      String
+  /// The sticker sent (LAM-65); set to null when its owner deletes it.
+  stickerId String?  @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sticker Sticker? @relation(fields: [stickerId], references: [id], onDelete: SetNull)
 
   @@index([roomId, createdAt])
 }
@@ -266,12 +317,17 @@ model Sticker {
   packId      String?  @db.Uuid
   ownerId     String?  @db.Uuid
   groupRoomId String?  @db.Uuid
-  url         String
+  /// A built-in sticker's artwork name in the app (LAM-65); null for uploaded ones.
+  key         String?  @unique
+  /// The stored WebP of an uploaded sticker; null for built-in ones, which ship with the app.
+  url         String?
+  animated    Boolean  @default(false)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
 
-  pack      StickerPack? @relation(fields: [packId], references: [id], onDelete: Cascade)
-  owner     User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  groupRoom Room?        @relation(fields: [groupRoomId], references: [id], onDelete: Cascade)
+  pack         StickerPack?  @relation(fields: [packId], references: [id], onDelete: Cascade)
+  owner        User?         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  groupRoom    Room?         @relation(fields: [groupRoomId], references: [id], onDelete: Cascade)
+  chatMessages ChatMessage[]
 
   @@index([packId])
   @@index([ownerId, createdAt])

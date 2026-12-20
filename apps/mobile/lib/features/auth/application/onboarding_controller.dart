@@ -55,6 +55,12 @@ class OnboardingState {
 /// generation it was asked for, so a slow answer for "nou" can never overwrite the verdict for
 /// "nour". A name that cannot be valid is rejected locally without a request.
 class OnboardingController extends AutoDisposeNotifier<OnboardingState> {
+  /// [editing]: the profile's "change username" sheet. It starts from the current username,
+  /// unchecked, instead of a suggestion from the email.
+  OnboardingController({this.editing = false});
+
+  final bool editing;
+
   Timer? _debounce;
   int _generation = 0;
   bool _alive = true;
@@ -69,6 +75,9 @@ class OnboardingController extends AutoDisposeNotifier<OnboardingState> {
       _debounce?.cancel();
     });
     final user = ref.read(sessionControllerProvider).user;
+    if (editing) {
+      return OnboardingState(username: user?.username ?? '', displayName: user?.displayName ?? '');
+    }
     suggestionBase = UsernameRules.sanitize(user?.email?.split('@').first ?? '');
     final initial = UsernameRules.isWellFormed(suggestionBase) ? suggestionBase : '';
     if (initial.isNotEmpty) {
@@ -144,3 +153,10 @@ final AutoDisposeNotifierProvider<OnboardingController, OnboardingState>
 onboardingControllerProvider = NotifierProvider.autoDispose<OnboardingController, OnboardingState>(
   OnboardingController.new,
 );
+
+/// The profile's "change username" sheet: same live check and save as onboarding.
+final AutoDisposeNotifierProvider<OnboardingController, OnboardingState>
+usernameChangeControllerProvider =
+    NotifierProvider.autoDispose<OnboardingController, OnboardingState>(
+      () => OnboardingController(editing: true),
+    );

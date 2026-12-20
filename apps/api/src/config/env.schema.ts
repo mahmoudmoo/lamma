@@ -49,11 +49,14 @@ export const EnvSchema = z
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
     // Global request budget per client IP and minute (in-memory: v1 runs a single API instance,
-    // Standards §9). Auth has its own budget below; search and upload limits come with their features.
+    // Standards §9). Auth and search have their own budgets below; upload limits come with their feature.
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
     // Threat: credential stuffing and password brute force. Per-IP budget of each auth route
     // (register, login, refresh, logout) per minute (Standards §10: 5).
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(5),
+    // Threat: scraping the player list through search. Username searches per signed-in player and
+    // minute (Standards §10: 30), counted per user id, not per IP.
+    SEARCH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(30),
     // HS256 signing key of access tokens. Required, no default: a guessable key lets anyone mint
     // tokens for any user. 32+ random characters carry well over 128 bits of entropy.
     JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
@@ -89,6 +92,47 @@ export const EnvSchema = z
     RENDER_GIT_COMMIT: BuildId.optional(),
     // Set to "true" by the Render runtime, which sits exactly one proxy hop in front of the app.
     RENDER: z.string().optional(),
+    // Voice calls (LAM-64). `fake` signs tokens for a server that doesn't exist, so everything runs
+    // and is tested without LiveKit; `livekit` needs the three LIVEKIT_* values below.
+    VOICE_PROVIDER: z.enum(['fake', 'livekit']).default('fake'),
+    // The LiveKit Cloud project, e.g. wss://lamma-xxxx.livekit.cloud.
+    LIVEKIT_URL: z.url({ protocol: /^wss?$/, error: 'must be a ws:// or wss:// URL' }).optional(),
+    LIVEKIT_API_KEY: z.string().trim().min(1).optional(),
+    // Signs voice tokens; anyone holding it can join any call, so it lives only in Render.
+    LIVEKIT_API_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
+    // Avatar files (LAM-50). `fake` keeps them in memory, so tests and local runs need no account;
+    // `vercel-blob` needs BLOB_READ_WRITE_TOKEN below.
+    STORAGE_PROVIDER: z.enum(['fake', 'vercel-blob']).default('fake'),
+    // Read-write token of the Vercel Blob store; anyone holding it can replace any avatar, so it
+    // lives only in Render.
+    BLOB_READ_WRITE_TOKEN: z.string().trim().min(1).optional(),
+    // Threat: burning CPU on image decoding and filling storage. Avatar uploads per signed-in
+    // player and minute (Standards §10: 10), counted per user id.
+    AVATAR_UPLOAD_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(10),
+  })
+  .superRefine((env, ctx) => {
+    if (env.STORAGE_PROVIDER === 'vercel-blob' && env.BLOB_READ_WRITE_TOKEN === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BLOB_READ_WRITE_TOKEN'],
+        message: 'required when STORAGE_PROVIDER=vercel-blob',
+      });
+    }
+    if (env.VOICE_PROVIDER !== 'livekit') {
+      return;
+    }
+    const missing = Object.entries({
+      LIVEKIT_URL: env.LIVEKIT_URL,
+      LIVEKIT_API_KEY: env.LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET: env.LIVEKIT_API_SECRET,
+    }).filter(([, value]) => value === undefined);
+    for (const [key] of missing) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [key],
+        message: 'required when VOICE_PROVIDER=livekit',
+      });
+    }
   })
   .superRefine((env, ctx) => {
     // Threat: the fake verifier trusts any well-formed token, i.e. anyone could sign in as anyone.

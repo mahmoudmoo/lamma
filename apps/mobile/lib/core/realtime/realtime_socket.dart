@@ -12,6 +12,9 @@ abstract interface class RealtimeSocket {
 
   void emit(String event, Object? data);
 
+  /// Sends [data] as [event] and calls [onAck] with the server's acknowledgement.
+  void emitWithAck(String event, Object? data, void Function(Object? ack) onAck);
+
   void on(String event, void Function(Object? data) handler);
 
   void onConnect(void Function() handler);
@@ -57,6 +60,10 @@ class SocketIoRealtimeSocket implements RealtimeSocket {
 
   @override
   void emit(String event, Object? data) => _socket.emit(event, data);
+
+  @override
+  void emitWithAck(String event, Object? data, void Function(Object? ack) onAck) =>
+      _socket.emitWithAck(event, data, ack: onAck);
 
   @override
   void on(String event, void Function(Object? data) handler) => _socket.on(event, handler);

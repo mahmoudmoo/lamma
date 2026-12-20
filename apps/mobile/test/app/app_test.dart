@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lamma/app/router.dart';
+import 'package:lamma/app/routes.dart';
 import 'package:lamma/core/l10n/locale_controller.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
+import 'package:lamma/features/friends/presentation/friends_screen.dart';
+import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
+import 'package:lamma/features/profile/presentation/profile_screen.dart';
+import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/features/startup/presentation/splash_screen.dart';
 
 import '../helpers/fake_backend.dart';
@@ -69,41 +76,54 @@ void main() {
     });
   });
 
-  group('placeholder routes', () {
+  group('signed-in routes', () {
     for (final locale in const [Locale('en'), Locale('ar')]) {
-      testWidgets('every route is reachable from home (${locale.languageCode})', (tester) async {
-        final backend =
-            FakeBackend()
-              ..seed(email: 'nour@lamma.example', password: 'pw-12345678', username: 'nour');
-        final store = MemorySecureStore();
-        store.values[RefreshTokenStorage.key] = backend.issueRefreshToken();
-        await tester.pumpLammaApp(deviceLocale: locale, backend: backend, store: store);
-        await tester.pumpAndSettle();
-        final ar = locale.languageCode == 'ar';
-
-        Future<void> open(String label) async {
-          await tester.tap(find.widgetWithText(OutlinedButton, label));
+      testWidgets(
+        'the bottom bar reaches every tab, and rooms and matches open on top (${locale.languageCode})',
+        (tester) async {
+          final backend =
+              FakeBackend()
+                ..seed(email: 'nour@lamma.example', password: 'pw-12345678', username: 'nour');
+          final store = MemorySecureStore();
+          store.values[RefreshTokenStorage.key] = backend.issueRefreshToken();
+          final container = await tester.pumpLammaApp(
+            deviceLocale: locale,
+            backend: backend,
+            store: store,
+          );
           await tester.pumpAndSettle();
-          expect(find.widgetWithText(AppBar, label), findsOneWidget);
-        }
+          final ar = locale.languageCode == 'ar';
 
-        Future<void> back() async {
-          await tester.tap(find.byType(BackButton));
+          expect(find.byType(HomeScreen), findsOneWidget);
+          await tester.tap(find.byKey(const Key('nav-friends')));
           await tester.pumpAndSettle();
-        }
+          expect(find.byType(FriendsScreen), findsOneWidget);
+          await tester.tap(find.byKey(const Key('nav-profile')));
+          await tester.pumpAndSettle();
+          expect(find.byType(ProfileScreen), findsOneWidget);
+          await tester.tap(find.byKey(const Key('nav-home')));
+          await tester.pumpAndSettle();
+          expect(find.byType(HomeScreen), findsOneWidget);
 
-        expect(find.widgetWithText(AppBar, ar ? 'الرئيسية' : 'Home'), findsOneWidget);
-        await open(ar ? 'الأصحاب' : 'Friends');
-        await back();
-        await open(ar ? 'البروفايل' : 'Profile');
-        await back();
-        await open(ar ? 'أوضة demo' : 'Room demo');
-        await back();
-        await open(ar ? 'ماتش demo' : 'Match demo');
-        // The back arrow sits at the start edge: right in Arabic, left in English.
-        final backX = tester.getCenter(find.byType(BackButton)).dx;
-        expect(ar ? backX > 206 : backX < 206, isTrue);
-      });
+          // The first tab sits at the start edge: right in Arabic, left in English.
+          final homeX = tester.getCenter(find.byKey(const Key('nav-home'))).dx;
+          expect(ar ? homeX > 206 : homeX < 206, isTrue);
+
+          final router = container.read(routerProvider)..go(AppRoutes.room('demo'));
+          await tester.pumpAndSettle();
+          // Not a member of this room: the lobby says so and offers the way back.
+          expect(find.byType(LobbyScreen), findsOneWidget);
+          expect(find.byKey(const Key('lobby-load-failed')), findsOneWidget);
+          expect(find.byType(NavigationBar), findsNothing);
+          router.go(AppRoutes.match('demo'));
+          await tester.pumpAndSettle();
+          // A match the player has no seat at: the table says so and offers the way back.
+          expect(find.byType(TableScreen), findsOneWidget);
+          expect(find.byKey(const Key('table-load-failed')), findsOneWidget);
+          expect(find.byType(NavigationBar), findsNothing);
+          expect(find.byType(NavigationBar), findsNothing, reason: 'the table is full screen');
+        },
+      );
     }
   });
 }

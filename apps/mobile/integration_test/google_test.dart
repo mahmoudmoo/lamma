@@ -82,17 +82,18 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('onboarding-continue')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('onboarding-continue')));
-      await pumpUntilFound(tester, find.widgetWithText(AppBar, l10n.screenHome));
+      await pumpUntilFound(tester, find.byKey(const Key('home-name')));
 
       // Sign out, then Continue with Google again: the same account, onboarding already done.
-      await tester.tap(find.widgetWithText(OutlinedButton, l10n.screenProfile));
+      await tester.tap(find.byKey(const Key('nav-profile')));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.profileSignedInAs(username)), findsOneWidget);
+      final shown = tester.widget<Text>(find.byKey(const Key('profile-username')));
+      expect(shown.data, contains(username));
       await tester.tap(find.byKey(const Key('sign-out-button')));
       await pumpUntilFound(tester, find.byKey(const Key('google-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('google-button')));
-      await pumpUntilFound(tester, find.widgetWithText(AppBar, l10n.screenHome));
+      await pumpUntilFound(tester, find.byKey(const Key('home-name')));
     });
   }
 

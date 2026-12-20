@@ -1,0 +1,31 @@
+-- LAM-65: built-in stickers ship with the app (key, no url); uploaded ones have a url and may be
+-- animated. A chat message can carry a sticker; deleting the sticker keeps the message.
+ALTER TABLE "Sticker" ADD COLUMN "key" TEXT;
+ALTER TABLE "Sticker" ADD COLUMN "animated" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Sticker" ALTER COLUMN "url" DROP NOT NULL;
+CREATE UNIQUE INDEX "Sticker_key_key" ON "Sticker"("key");
+
+ALTER TABLE "ChatMessage" ADD COLUMN "stickerId" UUID;
+ALTER TABLE "ChatMessage" ADD CONSTRAINT "ChatMessage_stickerId_fkey" FOREIGN KEY ("stickerId") REFERENCES "Sticker"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- The built-in pack "قفشات لمّة", with the fixed ids of BUILT_IN_STICKERS (packages/shared).
+INSERT INTO "StickerPack" ("id", "key", "nameEn", "nameAr", "builtIn")
+VALUES ('1a3a0000-0000-4000-8000-000000000100', 'lamma', 'Lamma jokes', 'قفشات لمّة', true);
+
+INSERT INTO "Sticker" ("id", "packId", "key", "url") VALUES
+  ('1a3a0000-0000-4000-8000-000000000101', '1a3a0000-0000-4000-8000-000000000100', 'sahbak-baak', NULL),
+  ('1a3a0000-0000-4000-8000-000000000102', '1a3a0000-0000-4000-8000-000000000100', 'el-tarneeb-fein', NULL),
+  ('1a3a0000-0000-4000-8000-000000000103', '1a3a0000-0000-4000-8000-000000000100', 'dash-ya-moallem', NULL),
+  ('1a3a0000-0000-4000-8000-000000000104', '1a3a0000-0000-4000-8000-000000000100', 'eh-el-leab-dah', NULL),
+  ('1a3a0000-0000-4000-8000-000000000105', '1a3a0000-0000-4000-8000-000000000100', 'with', NULL),
+  ('1a3a0000-0000-4000-8000-000000000106', '1a3a0000-0000-4000-8000-000000000100', 'over-wala-under', NULL),
+  ('1a3a0000-0000-4000-8000-000000000107', '1a3a0000-0000-4000-8000-000000000100', 'mestanni-eh', NULL),
+  ('1a3a0000-0000-4000-8000-000000000108', '1a3a0000-0000-4000-8000-000000000100', 'khallik-gamed', NULL),
+  ('1a3a0000-0000-4000-8000-000000000109', '1a3a0000-0000-4000-8000-000000000100', 'yalla-besoraa', NULL),
+  ('1a3a0000-0000-4000-8000-000000000110', '1a3a0000-0000-4000-8000-000000000100', 'laaba-helwa', NULL),
+  ('1a3a0000-0000-4000-8000-000000000111', '1a3a0000-0000-4000-8000-000000000100', 'maalesh', NULL),
+  ('1a3a0000-0000-4000-8000-000000000112', '1a3a0000-0000-4000-8000-000000000100', 'kasbaneen', NULL),
+  ('1a3a0000-0000-4000-8000-000000000113', '1a3a0000-0000-4000-8000-000000000100', 'hazz-wehesh', NULL),
+  ('1a3a0000-0000-4000-8000-000000000114', '1a3a0000-0000-4000-8000-000000000100', 'akhadtaha', NULL),
+  ('1a3a0000-0000-4000-8000-000000000115', '1a3a0000-0000-4000-8000-000000000100', 'sabrak-alayya', NULL),
+  ('1a3a0000-0000-4000-8000-000000000116', '1a3a0000-0000-4000-8000-000000000100', 'el-kotsheena', NULL);

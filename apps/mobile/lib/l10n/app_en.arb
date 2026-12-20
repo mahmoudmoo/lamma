@@ -48,26 +48,6 @@
   "@screenProfile": {
     "description": "Title of the profile screen."
   },
-  "screenRoom": "Room {id}",
-  "@screenRoom": {
-    "description": "Title of a room lobby.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "demo"
-      }
-    }
-  },
-  "screenMatch": "Match {id}",
-  "@screenMatch": {
-    "description": "Title of a match table.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "demo"
-      }
-    }
-  },
   "authContinueWithGoogle": "Continue with Google",
   "@authContinueWithGoogle": {
     "description": "Google button on the sign-in screen (Android; on the web Google draws its own button)."
@@ -224,11 +204,249 @@
   "@profileSignOut": {
     "description": "Sign-out button on the profile screen."
   },
-  "profileSignedInAs": "Signed in as {name}",
-  "@profileSignedInAs": {
-    "description": "Who is signed in, on the profile screen.",
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation: home tab."
+  },
+  "navFriends": "Friends",
+  "@navFriends": {
+    "description": "Bottom navigation: friends tab."
+  },
+  "navProfile": "Me",
+  "@navProfile": {
+    "description": "Bottom navigation: profile tab."
+  },
+  "homeGreeting": "Hi",
+  "@homeGreeting": {
+    "description": "Greeting above the player's name on Home."
+  },
+  "homeHeroTitle": "Let's play Estimation",
+  "@homeHeroTitle": {
+    "description": "Title of the green card on Home."
+  },
+  "homeHeroBody": "Open a room and invite your friends — empty seats get a bot.",
+  "@homeHeroBody": {
+    "description": "Body of the green card on Home."
+  },
+  "homeNewRoom": "New room",
+  "@homeNewRoom": {
+    "description": "Button that creates a room (enabled by LAM-60)."
+  },
+  "homeJoinWithCode": "Join with code",
+  "@homeJoinWithCode": {
+    "description": "Button that joins a room by code (enabled by LAM-60)."
+  },
+  "homeInvites": "Invites",
+  "@homeInvites": {
+    "description": "Heading of the room invites section on Home."
+  },
+  "homeNoInvites": "No invites right now. When a friend invites you to a room, it shows up here.",
+  "@homeNoInvites": {
+    "description": "Empty invites inbox on Home."
+  },
+  "homeFriendsOnline": "Friends online",
+  "@homeFriendsOnline": {
+    "description": "Heading of the online friends strip on Home."
+  },
+  "homeSeeAll": "All",
+  "@homeSeeAll": {
+    "description": "Link from Home to the full friends list."
+  },
+  "homeNoFriendsOnline": "None of your friends is online right now.",
+  "@homeNoFriendsOnline": {
+    "description": "Shown when no friend is online."
+  },
+  "homeAddFriend": "Add",
+  "@homeAddFriend": {
+    "description": "Label under the add-friend circle on Home."
+  },
+  "homeBusyLegend": "Yellow dot = playing now",
+  "@homeBusyLegend": {
+    "description": "Legend under the online friends strip."
+  },
+  "friendsTabFriends": "Friends",
+  "@friendsTabFriends": {
+    "description": "Friends screen tab: the friends list."
+  },
+  "friendsTabRequests": "Requests",
+  "@friendsTabRequests": {
+    "description": "Friends screen tab: pending requests."
+  },
+  "friendsTabSearch": "Search",
+  "@friendsTabSearch": {
+    "description": "Friends screen tab: username search."
+  },
+  "presenceOnline": "Online",
+  "@presenceOnline": {
+    "description": "Friend status: connected."
+  },
+  "presenceInRoom": "In a room",
+  "@presenceInRoom": {
+    "description": "Friend status: waiting in a lobby."
+  },
+  "presenceInMatch": "In a match",
+  "@presenceInMatch": {
+    "description": "Friend status: playing."
+  },
+  "presenceOffline": "Offline",
+  "@presenceOffline": {
+    "description": "Friend status: not connected."
+  },
+  "friendsEmpty": "No friends yet. Search for your friends by username to add them.",
+  "@friendsEmpty": {
+    "description": "Empty friends list."
+  },
+  "friendsFindAction": "Find friends",
+  "@friendsFindAction": {
+    "description": "Button from the empty friends list to the search tab."
+  },
+  "friendsRemove": "Remove friend",
+  "@friendsRemove": {
+    "description": "Menu item that removes a friend."
+  },
+  "friendsRemoveConfirm": "Remove",
+  "@friendsRemoveConfirm": {
+    "description": "Confirm button of the remove-friend dialog."
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Cancel button of a dialog."
+  },
+  "actionRetry": "Try again",
+  "@actionRetry": {
+    "description": "Retry button after a failed load."
+  },
+  "friendsRemoveBody": "You will stop seeing each other online. You can add each other again later.",
+  "@friendsRemoveBody": {
+    "description": "Body of the remove-friend dialog."
+  },
+  "requestsIncoming": "Requests for you",
+  "@requestsIncoming": {
+    "description": "Heading of incoming friend requests."
+  },
+  "requestsOutgoing": "Sent",
+  "@requestsOutgoing": {
+    "description": "Heading of outgoing friend requests."
+  },
+  "requestsEmpty": "No friend requests right now.",
+  "@requestsEmpty": {
+    "description": "Empty requests tab."
+  },
+  "requestAccept": "Accept",
+  "@requestAccept": {
+    "description": "Accept a friend request."
+  },
+  "requestCancel": "Cancel request",
+  "@requestCancel": {
+    "description": "Withdraw a sent friend request."
+  },
+  "searchLabel": "Search by username",
+  "@searchLabel": {
+    "description": "Label of the username search field."
+  },
+  "searchHint": "Type at least 2 letters of a username.",
+  "@searchHint": {
+    "description": "Shown before enough is typed to search."
+  },
+  "searchInvalid": "Usernames only have English letters, digits, _ and .",
+  "@searchInvalid": {
+    "description": "Shown when the search text cannot be a username."
+  },
+  "relationAdd": "Add",
+  "@relationAdd": {
+    "description": "Search result button: send a friend request."
+  },
+  "relationRequested": "Requested",
+  "@relationRequested": {
+    "description": "Search result label: request already sent."
+  },
+  "relationFriends": "Friends",
+  "@relationFriends": {
+    "description": "Search result label: already friends."
+  },
+  "friendsErrorRateLimited": "Too many searches. Wait a moment and try again.",
+  "@friendsErrorRateLimited": {
+    "description": "Search failed: rate limited."
+  },
+  "friendsRemoveTitle": "Remove {name}?",
+  "@friendsRemoveTitle": {
+    "description": "Title of the remove-friend dialog.",
     "placeholders": {
       "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsMoreFor": "Options for {name}",
+  "@friendsMoreFor": {
+    "description": "Screen-reader label of a friend's menu button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "requestDecline": "Decline {name}'s request",
+  "@requestDecline": {
+    "description": "Screen-reader label of the decline button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Nour"
+      }
+    }
+  },
+  "friendsRequestSent": "Request sent to {name}",
+  "@friendsRequestSent": {
+    "description": "Snack bar after sending a request.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karma"
+      }
+    }
+  },
+  "friendsNowFriends": "You and {name} are friends now",
+  "@friendsNowFriends": {
+    "description": "Snack bar after a request is accepted.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Nour"
+      }
+    }
+  },
+  "searchResults": "{count, plural, =0{No one has a username starting with that} =1{1 result} other{{count} results}}",
+  "@searchResults": {
+    "description": "Number of search results.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "requestsBadge": "{count, plural, =1{1 friend request} other{{count} friend requests}}",
+  "@requestsBadge": {
+    "description": "Screen-reader text of the requests badge.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Confirms a dialog that saves an edit."
+  },
+  "profileUsername": "@{username}",
+  "@profileUsername": {
+    "description": "The player's username under their name on the profile screen.",
+    "placeholders": {
+      "username": {
         "type": "String",
         "example": "nour.s"
       }
@@ -261,5 +479,1553 @@
   "authErrorGoogleInterrupted": "Google sign-in was interrupted. Please try again.",
   "@authErrorGoogleInterrupted": {
     "description": "Google's sign-in flow was interrupted before it finished."
+  },
+  "profileChangePhoto": "Change photo",
+  "@profileChangePhoto": {
+    "description": "Label of the camera button on the profile picture."
+  },
+  "profilePhotoCamera": "Take a photo",
+  "@profilePhotoCamera": {
+    "description": "Choice in the photo sheet: open the camera."
+  },
+  "profilePhotoGallery": "Choose from your photos",
+  "@profilePhotoGallery": {
+    "description": "Choice in the photo sheet: open the gallery."
+  },
+  "profilePhotoRemove": "Remove photo",
+  "@profilePhotoRemove": {
+    "description": "Choice in the photo sheet: go back to the initial."
+  },
+  "profilePhotoPreviewTitle": "Your new photo",
+  "@profilePhotoPreviewTitle": {
+    "description": "Title of the dialog that previews a picked photo."
+  },
+  "profilePhotoPreviewNote": "Your friends see the square in the middle.",
+  "@profilePhotoPreviewNote": {
+    "description": "Note under the preview: the server keeps the centre square."
+  },
+  "profilePhotoUse": "Use this photo",
+  "@profilePhotoUse": {
+    "description": "Confirms the photo preview and uploads it."
+  },
+  "profilePhotoUploading": "Uploading {percent}%",
+  "@profilePhotoUploading": {
+    "description": "Progress while the photo uploads.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "profilePhotoTooLarge": "This photo is bigger than 2 MB. Pick a smaller one.",
+  "@profilePhotoTooLarge": {
+    "description": "Upload refused: file too large."
+  },
+  "profilePhotoUnsupported": "This file isn't a photo we can use. Pick a JPEG, PNG, WebP or GIF.",
+  "@profilePhotoUnsupported": {
+    "description": "Upload refused: not an image."
+  },
+  "profilePhotoRateLimited": "You changed your photo many times. Try again in a minute.",
+  "@profilePhotoRateLimited": {
+    "description": "Upload refused: rate limit."
+  },
+  "profilePhotoUpdated": "Photo updated",
+  "@profilePhotoUpdated": {
+    "description": "Snack bar after a successful upload."
+  },
+  "profilePhotoRemoved": "Photo removed",
+  "@profilePhotoRemoved": {
+    "description": "Snack bar after removing the photo."
+  },
+  "profileEditName": "Edit name",
+  "@profileEditName": {
+    "description": "Profile row that edits the display name."
+  },
+  "profileNameSaved": "Name saved",
+  "@profileNameSaved": {
+    "description": "Snack bar after saving the display name."
+  },
+  "profileUsernameRow": "Username",
+  "@profileUsernameRow": {
+    "description": "Profile row that changes the username."
+  },
+  "profileUsernameChange": "Change",
+  "@profileUsernameChange": {
+    "description": "Trailing action of the username row."
+  },
+  "profileUsernameTitle": "Change your username",
+  "@profileUsernameTitle": {
+    "description": "Title of the username change sheet."
+  },
+  "profileUsernameNote": "You can change it once every 30 days.",
+  "@profileUsernameNote": {
+    "description": "Rule under the username field."
+  },
+  "profileUsernameSaved": "Username changed",
+  "@profileUsernameSaved": {
+    "description": "Snack bar after changing the username."
+  },
+  "profileLanguage": "Language",
+  "@profileLanguage": {
+    "description": "Profile row that switches the language."
+  },
+  "profileLanguageValue": "العربية · English",
+  "@profileLanguageValue": {
+    "description": "Trailing text of the language row: both languages by their own name."
+  },
+  "lobbyTitle": "{name}'s room",
+  "@lobbyTitle": {
+    "description": "Lobby title: the host's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbySeated": "{count} of 4 seated",
+  "@lobbySeated": {
+    "description": "How many seats a player or a bot holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lobbyCode": "Code",
+  "@lobbyCode": {
+    "description": "Label before the room code."
+  },
+  "lobbyCopyCode": "Copy code",
+  "@lobbyCopyCode": {
+    "description": "Tooltip of the copy button next to the room code."
+  },
+  "lobbyCodeCopied": "Code copied",
+  "@lobbyCodeCopied": {
+    "description": "Snack bar after copying the room code."
+  },
+  "lobbyReady": "Ready",
+  "@lobbyReady": {
+    "description": "Under a player who is ready."
+  },
+  "lobbyNotReady": "Not ready yet",
+  "@lobbyNotReady": {
+    "description": "Under a player who is not ready."
+  },
+  "lobbyHost": "Host",
+  "@lobbyHost": {
+    "description": "Under the host's seat."
+  },
+  "lobbyYou": "You",
+  "@lobbyYou": {
+    "description": "Marks the signed-in player's seat."
+  },
+  "lobbyBotEasy": "Easy bot",
+  "@lobbyBotEasy": {
+    "description": "A seat held by an easy bot."
+  },
+  "lobbyBotNormal": "Bot",
+  "@lobbyBotNormal": {
+    "description": "A seat held by a normal bot."
+  },
+  "lobbyBotHard": "Hard bot",
+  "@lobbyBotHard": {
+    "description": "A seat held by a hard bot."
+  },
+  "lobbyEmptySeat": "Empty seat",
+  "@lobbyEmptySeat": {
+    "description": "An empty seat (screen reader)."
+  },
+  "lobbyAddBot": "Add a bot",
+  "@lobbyAddBot": {
+    "description": "Host action on an empty seat."
+  },
+  "lobbyAddEasyBot": "Add an easy bot",
+  "@lobbyAddEasyBot": {
+    "description": "Host action on an empty seat."
+  },
+  "lobbySitHere": "Sit here",
+  "@lobbySitHere": {
+    "description": "Move to this empty seat."
+  },
+  "lobbyRemoveBot": "Remove bot",
+  "@lobbyRemoveBot": {
+    "description": "Host action on a bot's seat."
+  },
+  "lobbyKick": "Remove {name} from the room",
+  "@lobbyKick": {
+    "description": "Host action on a player's seat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyInviteFriends": "Invite friends",
+  "@lobbyInviteFriends": {
+    "description": "Button that opens the invite sheet."
+  },
+  "lobbyVoiceNote": "Voice chat opens by itself when the game starts. You can mute your mic or the call any time.",
+  "@lobbyVoiceNote": {
+    "description": "Note about voice chat under the seats."
+  },
+  "lobbyWaitingFor": "Waiting for {names} to be ready",
+  "@lobbyWaitingFor": {
+    "description": "Status line for the host: who is not ready.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyEmptyGetBots": "Empty seats get a bot",
+  "@lobbyEmptyGetBots": {
+    "description": "Status line: empty seats are filled with bots on start."
+  },
+  "lobbyAllReady": "Everyone is ready",
+  "@lobbyAllReady": {
+    "description": "Status line when the host can start."
+  },
+  "lobbyWaitingForHost": "Waiting for {name} to start",
+  "@lobbyWaitingForHost": {
+    "description": "Status line for a guest who is ready.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyPressReady": "Press Ready when you're set",
+  "@lobbyPressReady": {
+    "description": "Status line for a guest who is not ready."
+  },
+  "lobbyStart": "Start game",
+  "@lobbyStart": {
+    "description": "Host button that starts the match."
+  },
+  "lobbyImReady": "I'm ready",
+  "@lobbyImReady": {
+    "description": "Guest button to become ready."
+  },
+  "lobbyCancelReady": "Not ready",
+  "@lobbyCancelReady": {
+    "description": "Guest button to stop being ready."
+  },
+  "lobbyLeave": "Leave room",
+  "@lobbyLeave": {
+    "description": "Tooltip of the leave button."
+  },
+  "lobbyLeaveTitle": "Leave this room?",
+  "@lobbyLeaveTitle": {
+    "description": "Confirm dialog title."
+  },
+  "lobbyLeaveBody": "Your seat opens up for someone else.",
+  "@lobbyLeaveBody": {
+    "description": "Confirm dialog body for a guest."
+  },
+  "lobbyLeaveHostBody": "You're the host. Another player becomes host, and the room closes if nobody is left.",
+  "@lobbyLeaveHostBody": {
+    "description": "Confirm dialog body for the host."
+  },
+  "lobbyLeaveConfirm": "Leave",
+  "@lobbyLeaveConfirm": {
+    "description": "Confirm button of the leave dialog."
+  },
+  "lobbyKicked": "The host removed you from the room.",
+  "@lobbyKicked": {
+    "description": "Shown after being kicked."
+  },
+  "lobbyClosed": "The room closed.",
+  "@lobbyClosed": {
+    "description": "Shown when the room closed."
+  },
+  "lobbyReplaced": "A bot took your seat because you weren't ready in time.",
+  "@lobbyReplaced": {
+    "description": "Shown after missing a rematch."
+  },
+  "lobbyNowHost": "You're the host now.",
+  "@lobbyNowHost": {
+    "description": "Shown when the host role passes to the player."
+  },
+  "lobbyReconnecting": "Reconnecting…",
+  "@lobbyReconnecting": {
+    "description": "Banner while the room socket reconnects."
+  },
+  "lobbyLoadFailed": "Couldn't open this room.",
+  "@lobbyLoadFailed": {
+    "description": "Error when the lobby can't load."
+  },
+  "lobbyBackHome": "Back home",
+  "@lobbyBackHome": {
+    "description": "Button back to Home."
+  },
+  "lobbyMatchStarting": "The game is starting…",
+  "@lobbyMatchStarting": {
+    "description": "Shown while opening the match."
+  },
+  "inviteSheetEmpty": "Add friends first, then invite them here.",
+  "@inviteSheetEmpty": {
+    "description": "Invite sheet with no friends."
+  },
+  "inviteSheetSend": "{count, plural, =1{Invite 1 friend} other{Invite {count} friends}}",
+  "@inviteSheetSend": {
+    "description": "Send button of the invite sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSheetInRoom": "In this room",
+  "@inviteSheetInRoom": {
+    "description": "A friend who already sits in the room."
+  },
+  "inviteSheetLimit": "You can invite up to 10 at once.",
+  "@inviteSheetLimit": {
+    "description": "Shown when the selection limit is reached."
+  },
+  "invitesSent": "{count, plural, =1{Invite sent} other{{count} invites sent}}",
+  "@invitesSent": {
+    "description": "Snack after inviting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeInviteFrom": "{name} invited you to a room",
+  "@homeInviteFrom": {
+    "description": "An invitation on Home and in the banner.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeInviteAccept": "Join",
+  "@homeInviteAccept": {
+    "description": "Accept an invitation."
+  },
+  "homeInviteDecline": "Decline",
+  "@homeInviteDecline": {
+    "description": "Decline an invitation."
+  },
+  "inviteLater": "Later",
+  "@inviteLater": {
+    "description": "Dismiss the invitation banner."
+  },
+  "joinCodeTitle": "Join with a code",
+  "@joinCodeTitle": {
+    "description": "Join-with-code dialog title."
+  },
+  "joinCodeHint": "6 letters and numbers",
+  "@joinCodeHint": {
+    "description": "Hint of the room code field."
+  },
+  "joinCodeInvalid": "A room code is 6 letters and numbers.",
+  "@joinCodeInvalid": {
+    "description": "Code field error."
+  },
+  "roomErrorNotFound": "No room with that code.",
+  "@roomErrorNotFound": {
+    "description": "Join failed: unknown code."
+  },
+  "roomErrorFull": "That room is full.",
+  "@roomErrorFull": {
+    "description": "Join failed: room full."
+  },
+  "roomErrorStarted": "That game already started.",
+  "@roomErrorStarted": {
+    "description": "Join failed: room playing."
+  },
+  "roomErrorAlreadyIn": "You're already in another room.",
+  "@roomErrorAlreadyIn": {
+    "description": "Create or join failed: player is in another room."
+  },
+  "roomLeaveOther": "Leave it and continue",
+  "@roomLeaveOther": {
+    "description": "Action: leave the other room and retry."
+  },
+  "roomErrorSeatTaken": "Someone just took that seat.",
+  "@roomErrorSeatTaken": {
+    "description": "Sit or add bot failed."
+  },
+  "roomErrorNotReady": "Everyone has to be ready first.",
+  "@roomErrorNotReady": {
+    "description": "Start failed."
+  },
+  "roomErrorNotFriends": "You can only invite friends.",
+  "@roomErrorNotFriends": {
+    "description": "Invite failed."
+  },
+  "roomErrorNotHost": "Only the host can do that.",
+  "@roomErrorNotHost": {
+    "description": "Host-only action failed."
+  },
+  "roomErrorInviteGone": "This invite is no longer open.",
+  "@roomErrorInviteGone": {
+    "description": "Accepting an invitation that expired."
+  },
+  "tableRound": "Round {current} of {total}",
+  "@tableRound": {
+    "description": "Header chip: round number and match length.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tableRoundShort": "Round {current}/{total}",
+  "@tableRoundShort": {
+    "description": "Header chip once the trump is set (less room).",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tableCalling": "Still calling",
+  "@tableCalling": {
+    "description": "Header chip during the call phase."
+  },
+  "tableTrump": "Trump {suit}",
+  "@tableTrump": {
+    "description": "Header chip: the round trump (a suit sign or Sans).",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "tableSans": "Sans",
+  "@tableSans": {
+    "description": "No trump (GAME_RULES §1)."
+  },
+  "tableOver": "Over +{count}",
+  "@tableOver": {
+    "description": "Header chip: estimates total more than 13 by count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableUnder": "Under −{count}",
+  "@tableUnder": {
+    "description": "Header chip: estimates total less than 13 by count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableExact": "Exactly 13",
+  "@tableExact": {
+    "description": "Header chip: estimates total exactly 13."
+  },
+  "tableScores": "Score sheet",
+  "@tableScores": {
+    "description": "Label of the score sheet button (icon only)."
+  },
+  "tableLeave": "Leave match",
+  "@tableLeave": {
+    "description": "Label of the leave button (icon only)."
+  },
+  "tablePassed": "Pass",
+  "@tablePassed": {
+    "description": "Seat badge and button: passed in the call phase."
+  },
+  "tableDashCall": "Dash Call",
+  "@tableDashCall": {
+    "description": "Seat badge and button: promised 0 tricks for the round."
+  },
+  "tableBadgeCaller": "Call {call} · took {won}",
+  "@tableBadgeCaller": {
+    "description": "Seat badge of the Caller once playing.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeWith": "With {count} · took {won}",
+  "@tableBadgeWith": {
+    "description": "Seat badge: estimated the same as the Caller.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeSaid": "Said {count} · took {won}",
+  "@tableBadgeSaid": {
+    "description": "Seat badge: their estimate and tricks taken.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeDash": "Dash · {won}",
+  "@tableBadgeDash": {
+    "description": "Seat badge: estimated 0.",
+    "placeholders": {
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeDashCall": "Dash Call · {won}",
+  "@tableBadgeDashCall": {
+    "description": "Seat badge: Dash Called.",
+    "placeholders": {
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tableBadgeWaiting": "…",
+  "@tableBadgeWaiting": {
+    "description": "Seat badge: has not estimated yet."
+  },
+  "tableAuto": "auto",
+  "@tableAuto": {
+    "description": "Seat badge: a bot plays for this player while they are away."
+  },
+  "tableBotName": "Bot {number}",
+  "@tableBotName": {
+    "description": "Name of a bot seat, numbered around the table.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tablePlayer": "Player",
+  "@tablePlayer": {
+    "description": "Name of a seat whose account is gone."
+  },
+  "tableYou": "You",
+  "@tableYou": {
+    "description": "The player themself."
+  },
+  "tableHighestCall": "Highest call so far",
+  "@tableHighestCall": {
+    "description": "Centre box in the call phase."
+  },
+  "tableNoCallYet": "No call yet",
+  "@tableNoCallYet": {
+    "description": "Centre box before anyone called."
+  },
+  "tableYourTurn": "Your turn · {time} left",
+  "@tableYourTurn": {
+    "description": "Under the hand: it is the player's move.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tableYourTurnFollow": "Your turn — play {suit} · {time}",
+  "@tableYourTurnFollow": {
+    "description": "Under the hand: must follow the led suit.",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tableTheirTurn": "{name}'s turn · {time}",
+  "@tableTheirTurn": {
+    "description": "Under the hand: whose move it is.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tableCallTitle": "Make your call",
+  "@tableCallTitle": {
+    "description": "Title of the call panel."
+  },
+  "tableMustBeat": "Must beat {call}",
+  "@tableMustBeat": {
+    "description": "Call panel hint: the highest call so far.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "tableMinCall": "At least {count}",
+  "@tableMinCall": {
+    "description": "Call panel hint before any call.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableTricks": "tricks",
+  "@tableTricks": {
+    "description": "Unit under the number of tricks."
+  },
+  "tableFewer": "Fewer",
+  "@tableFewer": {
+    "description": "Stepper button (icon only)."
+  },
+  "tableMore": "More",
+  "@tableMore": {
+    "description": "Stepper button (icon only)."
+  },
+  "tableCallButton": "Call {call}",
+  "@tableCallButton": {
+    "description": "Main button of the call panel.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "tableEstimateTitle": "Your estimate",
+  "@tableEstimateTitle": {
+    "description": "Title of the estimation panel."
+  },
+  "tableEstimateHint": "{name} called {call}",
+  "@tableEstimateHint": {
+    "description": "Estimation panel hint: the contract.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "tableWith": "With",
+  "@tableWith": {
+    "description": "Label under the estimate equal to the call."
+  },
+  "tableDash": "Dash",
+  "@tableDash": {
+    "description": "Label under the estimate 0."
+  },
+  "tableRiskRule": "The last estimate can't make the total exactly 13.",
+  "@tableRiskRule": {
+    "description": "Why one estimate is disabled (risk rule)."
+  },
+  "tableMoveRefused": "That move didn't go through. Try again.",
+  "@tableMoveRefused": {
+    "description": "A move the server refused or did not answer."
+  },
+  "tableRedeal": "Everyone passed. New deal coming.",
+  "@tableRedeal": {
+    "description": "Shown when all four passed."
+  },
+  "tableRoundResult": "Round result",
+  "@tableRoundResult": {
+    "description": "Title of the round score sheet."
+  },
+  "tableScoreExact": "Made it {points}",
+  "@tableScoreExact": {
+    "description": "Score row: took exactly the number.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreMissed": "Off by {count} {points}",
+  "@tableScoreMissed": {
+    "description": "Score row: missed by count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreCaller": "Caller {points}",
+  "@tableScoreCaller": {
+    "description": "Score row: Caller bonus or penalty.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreWith": "With {points}",
+  "@tableScoreWith": {
+    "description": "Score row: With bonus or penalty.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreDash": "Dash {points}",
+  "@tableScoreDash": {
+    "description": "Score row: Dash made or missed.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreDashCall": "Dash Call {points}",
+  "@tableScoreDashCall": {
+    "description": "Score row: Dash Call made or missed.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreOnlyWinner": "Only one who made it {points}",
+  "@tableScoreOnlyWinner": {
+    "description": "Score row: only winner bonus.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableScoreOnlyLoser": "Only one who missed {points}",
+  "@tableScoreOnlyLoser": {
+    "description": "Score row: only loser penalty.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "tableDealVerified": "The deal checks out",
+  "@tableDealVerified": {
+    "description": "Deal check passed."
+  },
+  "tableDealVerifiedBody": "The card order was locked with a code before the call. It's revealed now and it matches.",
+  "@tableDealVerifiedBody": {
+    "description": "Explains the deal check."
+  },
+  "tableDealFailed": "This deal didn't match its code",
+  "@tableDealFailed": {
+    "description": "Deal check failed."
+  },
+  "tableDealDetails": "Details",
+  "@tableDealDetails": {
+    "description": "Button: show the deal check details."
+  },
+  "tableDealCode": "Code shown before the call",
+  "@tableDealCode": {
+    "description": "Details: label of the commitment."
+  },
+  "tableDealSalt": "Secret revealed after the round",
+  "@tableDealSalt": {
+    "description": "Details: label of the salt."
+  },
+  "tableNextRound": "Next round in {seconds}",
+  "@tableNextRound": {
+    "description": "Round score sheet footer.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "tableScoreboard": "Scores",
+  "@tableScoreboard": {
+    "description": "Title of the score sheet."
+  },
+  "tableScoreboardEmpty": "No round is scored yet.",
+  "@tableScoreboardEmpty": {
+    "description": "Score sheet before the first round ends."
+  },
+  "tableTotal": "Total",
+  "@tableTotal": {
+    "description": "Score sheet: totals row."
+  },
+  "tableRoundColumn": "Round",
+  "@tableRoundColumn": {
+    "description": "Score sheet: round column."
+  },
+  "tableLeaveTitle": "Leave the match?",
+  "@tableLeaveTitle": {
+    "description": "Leave confirmation title."
+  },
+  "tableLeaveBody": "A bot plays your seat until the end.",
+  "@tableLeaveBody": {
+    "description": "Leave confirmation body."
+  },
+  "tableLeaveConfirm": "Leave",
+  "@tableLeaveConfirm": {
+    "description": "Leave confirmation button."
+  },
+  "tableLoadFailed": "Couldn't open this match.",
+  "@tableLoadFailed": {
+    "description": "The match could not be loaded."
+  },
+  "tableEstimateButton": "Say {count}",
+  "@tableEstimateButton": {
+    "description": "Main button of the estimation panel.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tablePending": "Sending…",
+  "@tablePending": {
+    "description": "Shown while a move waits for its answer."
+  },
+  "lobbyRematch": "Rematch · {time} left to press Ready",
+  "@lobbyRematch": {
+    "description": "Banner while the host's rematch waits for players to be ready.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsOver": "Match over · {count, plural, =1{1 round} other{{count} rounds}}",
+  "@resultsOver": {
+    "description": "Line above the winner on the results screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsYouWon": "You won!",
+  "@resultsYouWon": {
+    "description": "Results title when the player alone came first."
+  },
+  "resultsWon": "{names} won!",
+  "@resultsWon": {
+    "description": "Results title: who came first.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsTie": "Tie for first: {names}",
+  "@resultsTie": {
+    "description": "Results title when several players share first place.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsAnd": "{first} and {second}",
+  "@resultsAnd": {
+    "description": "Joins the last two names in a list.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsNameTotal": "{name} · {total}",
+  "@resultsNameTotal": {
+    "description": "Name and final total under a podium avatar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsBestRound": "Your best round",
+  "@resultsBestRound": {
+    "description": "Stat card label."
+  },
+  "resultsBestRoundValue": "Round {number} · {points}",
+  "@resultsBestRoundValue": {
+    "description": "Stat card value: the round and its points.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsMadeIt": "Made your number",
+  "@resultsMadeIt": {
+    "description": "Stat card label: rounds where the player took what they said."
+  },
+  "resultsMadeItValue": "{made} of {total}",
+  "@resultsMadeItValue": {
+    "description": "Stat card value.",
+    "placeholders": {
+      "made": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsRematch": "Rematch with the same group",
+  "@resultsRematch": {
+    "description": "Host's button: play again with the same table."
+  },
+  "resultsBackToRoom": "Back to the room",
+  "@resultsBackToRoom": {
+    "description": "Guest's button: go back to the room's lobby."
+  },
+  "resultsHome": "Home",
+  "@resultsHome": {
+    "description": "Button to go home."
+  },
+  "profileHistory": "Match history",
+  "@profileHistory": {
+    "description": "Profile row that opens the match history."
+  },
+  "historyTitle": "Match history",
+  "@historyTitle": {
+    "description": "Match history screen title."
+  },
+  "historyEmpty": "No finished matches yet",
+  "@historyEmpty": {
+    "description": "Empty history title."
+  },
+  "historyEmptyBody": "Your matches show up here once they end.",
+  "@historyEmptyBody": {
+    "description": "Empty history body."
+  },
+  "historyLoadFailed": "Couldn't load your matches.",
+  "@historyLoadFailed": {
+    "description": "History failed to load."
+  },
+  "historyLoadMore": "Show more",
+  "@historyLoadMore": {
+    "description": "Button that loads the next page of matches."
+  },
+  "historyPlace": "Place {place}",
+  "@historyPlace": {
+    "description": "The player's place in a past match.",
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMatchTitle": "Match details",
+  "@historyMatchTitle": {
+    "description": "Match detail screen title."
+  },
+  "historyStandings": "Final standings",
+  "@historyStandings": {
+    "description": "Section title on the match detail."
+  },
+  "historyUnfinished": "This match didn't reach its end.",
+  "@historyUnfinished": {
+    "description": "Shown for an abandoned or live match."
+  },
+  "historyRounds": "Round by round",
+  "@historyRounds": {
+    "description": "Section title on the match detail."
+  },
+  "historyRoundTitle": "Round {number}",
+  "@historyRoundTitle": {
+    "description": "A round's title on the match detail.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "historyAllPassed": "Everyone passed",
+  "@historyAllPassed": {
+    "description": "A round where nobody called."
+  },
+  "historySaid": "Said",
+  "@historySaid": {
+    "description": "Column: the seat's number for the round."
+  },
+  "historyTook": "Took",
+  "@historyTook": {
+    "description": "Column: tricks the seat took."
+  },
+  "historyPoints": "Points",
+  "@historyPoints": {
+    "description": "Column: points the seat got in the round."
+  },
+  "historyCheckDeal": "Check the deal",
+  "@historyCheckDeal": {
+    "description": "Button that checks a round's deal against its code."
+  },
+  "historyNotRevealed": "This deal wasn't revealed.",
+  "@historyNotRevealed": {
+    "description": "A round with no revealed deal to check."
+  },
+  "chatOpen": "Chat",
+  "@chatOpen": {
+    "description": "Button that opens the chat."
+  },
+  "chatUnread": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "@chatUnread": {
+    "description": "Spoken label of the chat button's badge.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatTitle": "Table chat",
+  "@chatTitle": {
+    "description": "Chat sheet title."
+  },
+  "chatEmpty": "No messages yet. Say hi!",
+  "@chatEmpty": {
+    "description": "Chat with no messages."
+  },
+  "chatOlder": "Show older messages",
+  "@chatOlder": {
+    "description": "Loads the previous page of the chat."
+  },
+  "chatHint": "Write a message…",
+  "@chatHint": {
+    "description": "Chat input placeholder."
+  },
+  "chatSend": "Send",
+  "@chatSend": {
+    "description": "Send button of the chat."
+  },
+  "chatQuickHurry": "Hurry up!",
+  "@chatQuickHurry": {
+    "description": "Quick phrase."
+  },
+  "chatQuickGoodGame": "Good game",
+  "@chatQuickGoodGame": {
+    "description": "Quick phrase."
+  },
+  "chatQuickSorry": "My bad",
+  "@chatQuickSorry": {
+    "description": "Quick phrase."
+  },
+  "chatQuickNice": "Nice!",
+  "@chatQuickNice": {
+    "description": "Quick phrase."
+  },
+  "chatRateLimited": "You're sending fast. Wait a few seconds.",
+  "@chatRateLimited": {
+    "description": "Too many messages in a short time."
+  },
+  "chatLoadFailed": "Couldn't load the chat.",
+  "@chatLoadFailed": {
+    "description": "Chat failed to load."
+  },
+  "chatMuted": "{name}'s chat is hidden. Long-press again to show it.",
+  "@chatMuted": {
+    "description": "After muting a player's chat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnmuted": "{name}'s chat shows again.",
+  "@chatUnmuted": {
+    "description": "After unmuting a player's chat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAskTitle": "Talk with the table?",
+  "@voiceAskTitle": {
+    "description": "Card that asks to join the voice call."
+  },
+  "voiceAskBody": "Lamma uses your microphone for the table's voice call. You can mute your mic or the call any time.",
+  "@voiceAskBody": {
+    "description": "Why the app asks for the microphone, shown before the system asks."
+  },
+  "voiceAskJoin": "Join voice",
+  "@voiceAskJoin": {
+    "description": "Button that joins the voice call."
+  },
+  "voiceAskLater": "Not now",
+  "@voiceAskLater": {
+    "description": "Button that skips the voice call for this match."
+  },
+  "voiceMuteMic": "Mute my microphone",
+  "@voiceMuteMic": {
+    "description": "Mic button while the mic is on."
+  },
+  "voiceUnmuteMic": "Turn my microphone on",
+  "@voiceUnmuteMic": {
+    "description": "Mic button while the mic is off."
+  },
+  "voiceMuteCall": "Mute the call",
+  "@voiceMuteCall": {
+    "description": "Speaker button while the call is heard."
+  },
+  "voiceUnmuteCall": "Hear the call again",
+  "@voiceUnmuteCall": {
+    "description": "Speaker button while the call is muted."
+  },
+  "voiceJoinCall": "Join the voice call",
+  "@voiceJoinCall": {
+    "description": "Button that joins the call after skipping it."
+  },
+  "voiceDenied": "Your microphone is blocked, so voice is off. Chat still works.",
+  "@voiceDenied": {
+    "description": "Banner when the microphone permission is denied."
+  },
+  "voiceFailed": "Voice isn't available right now. Chat still works.",
+  "@voiceFailed": {
+    "description": "Banner when the call can't be reached."
+  },
+  "voiceReconnecting": "Reconnecting voice…",
+  "@voiceReconnecting": {
+    "description": "Banner while the call reconnects."
+  },
+  "voiceSpeaking": "{name} is speaking",
+  "@voiceSpeaking": {
+    "description": "Spoken label of a seat whose player is talking.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceMicOff": "{name}'s microphone is off",
+  "@voiceMicOff": {
+    "description": "Spoken label of a seat whose mic is muted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNotInCall": "{name} isn't in the voice call",
+  "@voiceNotInCall": {
+    "description": "Spoken label of a seat whose player is not in the call.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNotificationTitle": "Lamma voice call",
+  "@voiceNotificationTitle": {
+    "description": "Title of the ongoing-call notification on Android."
+  },
+  "voiceNotificationText": "You're in the table's voice call.",
+  "@voiceNotificationText": {
+    "description": "Text of the ongoing-call notification on Android."
+  },
+  "stickersOpen": "Stickers",
+  "@stickersOpen": {
+    "description": "Opens the sticker sheet at the table or in the chat."
+  },
+  "stickersTabPack": "Lamma pack",
+  "@stickersTabPack": {
+    "description": "Tab: the built-in sticker pack."
+  },
+  "stickersTabMine": "My stickers",
+  "@stickersTabMine": {
+    "description": "Tab: the player's own stickers."
+  },
+  "stickersTabFriends": "Friends'",
+  "@stickersTabFriends": {
+    "description": "Tab: the player's friends' stickers."
+  },
+  "stickersMineEmpty": "You have no stickers of your own yet. Add a picture from your phone.",
+  "@stickersMineEmpty": {
+    "description": "Empty My stickers tab."
+  },
+  "stickersFriendsEmpty": "Stickers your friends add show here.",
+  "@stickersFriendsEmpty": {
+    "description": "Empty Friends' tab."
+  },
+  "stickersAdd": "Make a sticker from a photo",
+  "@stickersAdd": {
+    "description": "Tile that picks a picture to make a sticker."
+  },
+  "stickersRateLimited": "Too many stickers at once. Wait a few seconds.",
+  "@stickersRateLimited": {
+    "description": "Sending stickers too fast (5 in 10 s)."
+  },
+  "stickersQuota": "You already have {count} stickers, the most you can keep. Delete one to add another.",
+  "@stickersQuota": {
+    "description": "Sticker quota reached.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickersTooLarge": "That picture is over 2 MB. Pick a smaller one.",
+  "@stickersTooLarge": {
+    "description": "Upload over 2 MB."
+  },
+  "stickersUnsupported": "Use a PNG, WebP or GIF picture.",
+  "@stickersUnsupported": {
+    "description": "Upload is not a usable picture."
+  },
+  "stickersLoadFailed": "Couldn't load the stickers. Try again.",
+  "@stickersLoadFailed": {
+    "description": "Sticker list failed."
+  },
+  "stickersRetry": "Try again",
+  "@stickersRetry": {
+    "description": "Retry loading stickers."
+  },
+  "stickersDelete": "Delete",
+  "@stickersDelete": {
+    "description": "Confirms deleting a sticker."
+  },
+  "stickersDeleteConfirm": "Delete this sticker from your stickers?",
+  "@stickersDeleteConfirm": {
+    "description": "Delete dialog."
+  },
+  "stickersSave": "Save to my stickers",
+  "@stickersSave": {
+    "description": "Long-press action on a sticker in the chat."
+  },
+  "stickersSaved": "Saved to your stickers.",
+  "@stickersSaved": {
+    "description": "After saving a sticker."
+  },
+  "stickerRemoved": "Sticker removed",
+  "@stickerRemoved": {
+    "description": "A chat message whose sticker was deleted by its owner."
+  },
+  "stickersCropTitle": "Fit your sticker in the square",
+  "@stickersCropTitle": {
+    "description": "Crop screen title."
+  },
+  "stickersCropHint": "Pinch and drag to choose what shows.",
+  "@stickersCropHint": {
+    "description": "Crop screen hint."
+  },
+  "stickersCropUse": "Use this",
+  "@stickersCropUse": {
+    "description": "Crop screen confirm."
+  },
+  "stickerCustom": "Sticker",
+  "@stickerCustom": {
+    "description": "Label of a sticker the players added."
+  },
+  "stickerSahbakBaak": "Your partner sold you out",
+  "@stickerSahbakBaak": {
+    "description": "Built-in sticker."
+  },
+  "stickerElTarneebFein": "Where's the trump?",
+  "@stickerElTarneebFein": {
+    "description": "Built-in sticker."
+  },
+  "stickerDashYaMoallem": "Dash, boss",
+  "@stickerDashYaMoallem": {
+    "description": "Built-in sticker."
+  },
+  "stickerEhElLeabDah": "What kind of play is this?",
+  "@stickerEhElLeabDah": {
+    "description": "Built-in sticker."
+  },
+  "stickerWith": "With!",
+  "@stickerWith": {
+    "description": "Built-in sticker."
+  },
+  "stickerOverWalaUnder": "Over or under?",
+  "@stickerOverWalaUnder": {
+    "description": "Built-in sticker."
+  },
+  "stickerMestanniEh": "What are you waiting for?",
+  "@stickerMestanniEh": {
+    "description": "Built-in sticker."
+  },
+  "stickerKhallikGamed": "Stay strong",
+  "@stickerKhallikGamed": {
+    "description": "Built-in sticker."
+  },
+  "stickerYallaBesoraa": "Hurry up",
+  "@stickerYallaBesoraa": {
+    "description": "Built-in sticker."
+  },
+  "stickerLaabaHelwa": "Nice play",
+  "@stickerLaabaHelwa": {
+    "description": "Built-in sticker."
+  },
+  "stickerMaalesh": "Never mind",
+  "@stickerMaalesh": {
+    "description": "Built-in sticker."
+  },
+  "stickerKasbaneen": "We're winning",
+  "@stickerKasbaneen": {
+    "description": "Built-in sticker."
+  },
+  "stickerHazzWehesh": "Bad luck",
+  "@stickerHazzWehesh": {
+    "description": "Built-in sticker."
+  },
+  "stickerAkhadtaha": "Got it!",
+  "@stickerAkhadtaha": {
+    "description": "Built-in sticker."
+  },
+  "stickerSabrakAlayya": "Give me a moment",
+  "@stickerSabrakAlayya": {
+    "description": "Built-in sticker."
+  },
+  "stickerElKotsheena": "The cards",
+  "@stickerElKotsheena": {
+    "description": "Built-in sticker."
+  },
+  "stickerSentBy": "{name} sent a sticker",
+  "@stickerSentBy": {
+    "description": "Caption under a sticker popping over a seat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesTitle": "Game rules",
+  "@rulesTitle": {
+    "description": "Title of the house rules sheet."
+  },
+  "rulesStandard": "Standard rules",
+  "@rulesStandard": {
+    "description": "Badge: the rules are the standard ones."
+  },
+  "rulesHouse": "House rules",
+  "@rulesHouse": {
+    "description": "Badge: the rules were changed."
+  },
+  "rulesSummaryRounds": "{count} rounds",
+  "@rulesSummaryRounds": {
+    "description": "Rules summary: rounds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesSummaryMinCall": "min call {count}",
+  "@rulesSummaryMinCall": {
+    "description": "Rules summary: lowest call.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesSummaryDashOn": "Dash Call ✓",
+  "@rulesSummaryDashOn": {
+    "description": "Rules summary: Dash Call allowed."
+  },
+  "rulesSummaryDashOff": "Dash Call ✗",
+  "@rulesSummaryDashOff": {
+    "description": "Rules summary: Dash Call not allowed."
+  },
+  "rulesSectionMatch": "Match",
+  "@rulesSectionMatch": {
+    "description": "Rules section."
+  },
+  "rulesSectionCall": "Call",
+  "@rulesSectionCall": {
+    "description": "Rules section."
+  },
+  "rulesSectionEstimation": "Estimation",
+  "@rulesSectionEstimation": {
+    "description": "Rules section."
+  },
+  "rulesSectionScoring": "Scoring",
+  "@rulesSectionScoring": {
+    "description": "Rules section."
+  },
+  "rulesRounds": "Rounds",
+  "@rulesRounds": {
+    "description": "Rule label."
+  },
+  "rulesTurnTimer": "Time per turn",
+  "@rulesTurnTimer": {
+    "description": "Rule label."
+  },
+  "rulesSeconds": "{count} s",
+  "@rulesSeconds": {
+    "description": "Seconds, short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesMinCall": "Lowest call",
+  "@rulesMinCall": {
+    "description": "Rule label."
+  },
+  "rulesDashCall": "Dash Call allowed",
+  "@rulesDashCall": {
+    "description": "Rule label."
+  },
+  "rulesMaxDash": "Most Dash Calls in a round",
+  "@rulesMaxDash": {
+    "description": "Rule label."
+  },
+  "rulesAllPass": "When everyone passes",
+  "@rulesAllPass": {
+    "description": "Rule label."
+  },
+  "rulesAllPassRedeal": "Deal again",
+  "@rulesAllPassRedeal": {
+    "description": "All-pass option."
+  },
+  "rulesAllPassDealer": "Dealer must call",
+  "@rulesAllPassDealer": {
+    "description": "All-pass option."
+  },
+  "rulesRiskRule": "Risk rule: estimates can't add up to 13",
+  "@rulesRiskRule": {
+    "description": "Rule label."
+  },
+  "rulesExactBase": "Made it exactly",
+  "@rulesExactBase": {
+    "description": "Scoring label."
+  },
+  "rulesCallerBonus": "Caller bonus",
+  "@rulesCallerBonus": {
+    "description": "Scoring label."
+  },
+  "rulesWithBonus": "With bonus",
+  "@rulesWithBonus": {
+    "description": "Scoring label."
+  },
+  "rulesDashMadeUnder": "Dash made, under",
+  "@rulesDashMadeUnder": {
+    "description": "Scoring label."
+  },
+  "rulesDashMadeOver": "Dash made, over",
+  "@rulesDashMadeOver": {
+    "description": "Scoring label."
+  },
+  "rulesDashMissedUnder": "Dash missed, under",
+  "@rulesDashMissedUnder": {
+    "description": "Scoring label."
+  },
+  "rulesDashMissedOver": "Dash missed, over",
+  "@rulesDashMissedOver": {
+    "description": "Scoring label."
+  },
+  "rulesDashCallPoints": "Dash Call",
+  "@rulesDashCallPoints": {
+    "description": "Scoring label."
+  },
+  "rulesOnlyWinner": "Only one made it",
+  "@rulesOnlyWinner": {
+    "description": "Scoring label."
+  },
+  "rulesOnlyLoser": "Only one missed",
+  "@rulesOnlyLoser": {
+    "description": "Scoring label."
+  },
+  "rulesBigCallFrom": "Big call from (tricks)",
+  "@rulesBigCallFrom": {
+    "description": "Scoring label."
+  },
+  "rulesBigCallTimes": "Big call multiplier",
+  "@rulesBigCallTimes": {
+    "description": "Scoring label."
+  },
+  "rulesIncrease": "More: {label}",
+  "@rulesIncrease": {
+    "description": "Stepper button tooltip.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesDecrease": "Less: {label}",
+  "@rulesDecrease": {
+    "description": "Stepper button tooltip.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesReset": "Reset to standard rules",
+  "@rulesReset": {
+    "description": "Button."
+  },
+  "rulesSaveDefault": "Save as my default",
+  "@rulesSaveDefault": {
+    "description": "Switch in the room's rules sheet."
+  },
+  "rulesSave": "Save rules",
+  "@rulesSave": {
+    "description": "Button."
+  },
+  "rulesSaved": "Rules saved.",
+  "@rulesSaved": {
+    "description": "After saving."
+  },
+  "rulesHostOnly": "Only the host changes the rules.",
+  "@rulesHostOnly": {
+    "description": "Read-only note for guests."
+  },
+  "rulesClearsReady": "Saving asks everyone to get ready again.",
+  "@rulesClearsReady": {
+    "description": "Note for the host."
+  },
+  "rulesLoadFailed": "Couldn't load the rules. Try again.",
+  "@rulesLoadFailed": {
+    "description": "Error."
+  },
+  "rulesRetry": "Try again",
+  "@rulesRetry": {
+    "description": "Retry button."
+  },
+  "rulesLink": "Rules",
+  "@rulesLink": {
+    "description": "Link that shows the rules a match was played by."
+  },
+  "rulesUnknown": "The rules of this match can't be shown.",
+  "@rulesUnknown": {
+    "description": "Match rules unavailable."
+  },
+  "profileHouseRules": "My group's rules",
+  "@profileHouseRules": {
+    "description": "Profile row."
+  },
+  "profileHouseRulesHint": "New rooms you open start with these.",
+  "@profileHouseRulesHint": {
+    "description": "Profile row subtitle."
   }
 }

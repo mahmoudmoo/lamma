@@ -10,6 +10,7 @@ describe('GAME_RULES ⚙️ — RuleConfig (confirmed defaults, LAM-53)', () => 
       dashCallEnabled: true,
       maxDashCallsPerRound: 2,
       allPass: 'redeal',
+      riskRule: true,
       turnTimeoutMs: 30_000,
     });
     expect(Object.keys(DEFAULT_RULE_CONFIG).sort()).toEqual(
@@ -20,6 +21,7 @@ describe('GAME_RULES ⚙️ — RuleConfig (confirmed defaults, LAM-53)', () => 
         'dashCallEnabled',
         'maxDashCallsPerRound',
         'allPass',
+        'riskRule',
         'turnTimeoutMs',
         'scoring',
       ].sort(),

@@ -46,16 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenProfile => 'Profile';
 
   @override
-  String screenRoom(String id) {
-    return 'Room $id';
-  }
-
-  @override
-  String screenMatch(String id) {
-    return 'Match $id';
-  }
-
-  @override
   String get authContinueWithGoogle => 'Continue with Google';
 
   @override
@@ -176,8 +166,184 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOut => 'Sign out';
 
   @override
-  String profileSignedInAs(String name) {
-    return 'Signed in as $name';
+  String get navHome => 'Home';
+
+  @override
+  String get navFriends => 'Friends';
+
+  @override
+  String get navProfile => 'Me';
+
+  @override
+  String get homeGreeting => 'Hi';
+
+  @override
+  String get homeHeroTitle => 'Let\'s play Estimation';
+
+  @override
+  String get homeHeroBody => 'Open a room and invite your friends — empty seats get a bot.';
+
+  @override
+  String get homeNewRoom => 'New room';
+
+  @override
+  String get homeJoinWithCode => 'Join with code';
+
+  @override
+  String get homeInvites => 'Invites';
+
+  @override
+  String get homeNoInvites =>
+      'No invites right now. When a friend invites you to a room, it shows up here.';
+
+  @override
+  String get homeFriendsOnline => 'Friends online';
+
+  @override
+  String get homeSeeAll => 'All';
+
+  @override
+  String get homeNoFriendsOnline => 'None of your friends is online right now.';
+
+  @override
+  String get homeAddFriend => 'Add';
+
+  @override
+  String get homeBusyLegend => 'Yellow dot = playing now';
+
+  @override
+  String get friendsTabFriends => 'Friends';
+
+  @override
+  String get friendsTabRequests => 'Requests';
+
+  @override
+  String get friendsTabSearch => 'Search';
+
+  @override
+  String get presenceOnline => 'Online';
+
+  @override
+  String get presenceInRoom => 'In a room';
+
+  @override
+  String get presenceInMatch => 'In a match';
+
+  @override
+  String get presenceOffline => 'Offline';
+
+  @override
+  String get friendsEmpty => 'No friends yet. Search for your friends by username to add them.';
+
+  @override
+  String get friendsFindAction => 'Find friends';
+
+  @override
+  String get friendsRemove => 'Remove friend';
+
+  @override
+  String get friendsRemoveConfirm => 'Remove';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionRetry => 'Try again';
+
+  @override
+  String get friendsRemoveBody =>
+      'You will stop seeing each other online. You can add each other again later.';
+
+  @override
+  String get requestsIncoming => 'Requests for you';
+
+  @override
+  String get requestsOutgoing => 'Sent';
+
+  @override
+  String get requestsEmpty => 'No friend requests right now.';
+
+  @override
+  String get requestAccept => 'Accept';
+
+  @override
+  String get requestCancel => 'Cancel request';
+
+  @override
+  String get searchLabel => 'Search by username';
+
+  @override
+  String get searchHint => 'Type at least 2 letters of a username.';
+
+  @override
+  String get searchInvalid => 'Usernames only have English letters, digits, _ and .';
+
+  @override
+  String get relationAdd => 'Add';
+
+  @override
+  String get relationRequested => 'Requested';
+
+  @override
+  String get relationFriends => 'Friends';
+
+  @override
+  String get friendsErrorRateLimited => 'Too many searches. Wait a moment and try again.';
+
+  @override
+  String friendsRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String friendsMoreFor(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String requestDecline(String name) {
+    return 'Decline $name\'s request';
+  }
+
+  @override
+  String friendsRequestSent(String name) {
+    return 'Request sent to $name';
+  }
+
+  @override
+  String friendsNowFriends(String name) {
+    return 'You and $name are friends now';
+  }
+
+  @override
+  String searchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No one has a username starting with that',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friend requests',
+      one: '1 friend request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String profileUsername(String username) {
+    return '@$username';
   }
 
   @override
@@ -205,4 +371,1060 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorGoogleInterrupted => 'Google sign-in was interrupted. Please try again.';
+
+  @override
+  String get profileChangePhoto => 'Change photo';
+
+  @override
+  String get profilePhotoCamera => 'Take a photo';
+
+  @override
+  String get profilePhotoGallery => 'Choose from your photos';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoPreviewTitle => 'Your new photo';
+
+  @override
+  String get profilePhotoPreviewNote => 'Your friends see the square in the middle.';
+
+  @override
+  String get profilePhotoUse => 'Use this photo';
+
+  @override
+  String profilePhotoUploading(int percent) {
+    return 'Uploading $percent%';
+  }
+
+  @override
+  String get profilePhotoTooLarge => 'This photo is bigger than 2 MB. Pick a smaller one.';
+
+  @override
+  String get profilePhotoUnsupported =>
+      'This file isn\'t a photo we can use. Pick a JPEG, PNG, WebP or GIF.';
+
+  @override
+  String get profilePhotoRateLimited => 'You changed your photo many times. Try again in a minute.';
+
+  @override
+  String get profilePhotoUpdated => 'Photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Photo removed';
+
+  @override
+  String get profileEditName => 'Edit name';
+
+  @override
+  String get profileNameSaved => 'Name saved';
+
+  @override
+  String get profileUsernameRow => 'Username';
+
+  @override
+  String get profileUsernameChange => 'Change';
+
+  @override
+  String get profileUsernameTitle => 'Change your username';
+
+  @override
+  String get profileUsernameNote => 'You can change it once every 30 days.';
+
+  @override
+  String get profileUsernameSaved => 'Username changed';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileLanguageValue => 'العربية · English';
+
+  @override
+  String lobbyTitle(String name) {
+    return '$name\'s room';
+  }
+
+  @override
+  String lobbySeated(int count) {
+    return '$count of 4 seated';
+  }
+
+  @override
+  String get lobbyCode => 'Code';
+
+  @override
+  String get lobbyCopyCode => 'Copy code';
+
+  @override
+  String get lobbyCodeCopied => 'Code copied';
+
+  @override
+  String get lobbyReady => 'Ready';
+
+  @override
+  String get lobbyNotReady => 'Not ready yet';
+
+  @override
+  String get lobbyHost => 'Host';
+
+  @override
+  String get lobbyYou => 'You';
+
+  @override
+  String get lobbyBotEasy => 'Easy bot';
+
+  @override
+  String get lobbyBotNormal => 'Bot';
+
+  @override
+  String get lobbyBotHard => 'Hard bot';
+
+  @override
+  String get lobbyEmptySeat => 'Empty seat';
+
+  @override
+  String get lobbyAddBot => 'Add a bot';
+
+  @override
+  String get lobbyAddEasyBot => 'Add an easy bot';
+
+  @override
+  String get lobbySitHere => 'Sit here';
+
+  @override
+  String get lobbyRemoveBot => 'Remove bot';
+
+  @override
+  String lobbyKick(String name) {
+    return 'Remove $name from the room';
+  }
+
+  @override
+  String get lobbyInviteFriends => 'Invite friends';
+
+  @override
+  String get lobbyVoiceNote =>
+      'Voice chat opens by itself when the game starts. You can mute your mic or the call any time.';
+
+  @override
+  String lobbyWaitingFor(String names) {
+    return 'Waiting for $names to be ready';
+  }
+
+  @override
+  String get lobbyEmptyGetBots => 'Empty seats get a bot';
+
+  @override
+  String get lobbyAllReady => 'Everyone is ready';
+
+  @override
+  String lobbyWaitingForHost(String name) {
+    return 'Waiting for $name to start';
+  }
+
+  @override
+  String get lobbyPressReady => 'Press Ready when you\'re set';
+
+  @override
+  String get lobbyStart => 'Start game';
+
+  @override
+  String get lobbyImReady => 'I\'m ready';
+
+  @override
+  String get lobbyCancelReady => 'Not ready';
+
+  @override
+  String get lobbyLeave => 'Leave room';
+
+  @override
+  String get lobbyLeaveTitle => 'Leave this room?';
+
+  @override
+  String get lobbyLeaveBody => 'Your seat opens up for someone else.';
+
+  @override
+  String get lobbyLeaveHostBody =>
+      'You\'re the host. Another player becomes host, and the room closes if nobody is left.';
+
+  @override
+  String get lobbyLeaveConfirm => 'Leave';
+
+  @override
+  String get lobbyKicked => 'The host removed you from the room.';
+
+  @override
+  String get lobbyClosed => 'The room closed.';
+
+  @override
+  String get lobbyReplaced => 'A bot took your seat because you weren\'t ready in time.';
+
+  @override
+  String get lobbyNowHost => 'You\'re the host now.';
+
+  @override
+  String get lobbyReconnecting => 'Reconnecting…';
+
+  @override
+  String get lobbyLoadFailed => 'Couldn\'t open this room.';
+
+  @override
+  String get lobbyBackHome => 'Back home';
+
+  @override
+  String get lobbyMatchStarting => 'The game is starting…';
+
+  @override
+  String get inviteSheetEmpty => 'Add friends first, then invite them here.';
+
+  @override
+  String inviteSheetSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Invite $count friends',
+      one: 'Invite 1 friend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteSheetInRoom => 'In this room';
+
+  @override
+  String get inviteSheetLimit => 'You can invite up to 10 at once.';
+
+  @override
+  String invitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invites sent',
+      one: 'Invite sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeInviteFrom(String name) {
+    return '$name invited you to a room';
+  }
+
+  @override
+  String get homeInviteAccept => 'Join';
+
+  @override
+  String get homeInviteDecline => 'Decline';
+
+  @override
+  String get inviteLater => 'Later';
+
+  @override
+  String get joinCodeTitle => 'Join with a code';
+
+  @override
+  String get joinCodeHint => '6 letters and numbers';
+
+  @override
+  String get joinCodeInvalid => 'A room code is 6 letters and numbers.';
+
+  @override
+  String get roomErrorNotFound => 'No room with that code.';
+
+  @override
+  String get roomErrorFull => 'That room is full.';
+
+  @override
+  String get roomErrorStarted => 'That game already started.';
+
+  @override
+  String get roomErrorAlreadyIn => 'You\'re already in another room.';
+
+  @override
+  String get roomLeaveOther => 'Leave it and continue';
+
+  @override
+  String get roomErrorSeatTaken => 'Someone just took that seat.';
+
+  @override
+  String get roomErrorNotReady => 'Everyone has to be ready first.';
+
+  @override
+  String get roomErrorNotFriends => 'You can only invite friends.';
+
+  @override
+  String get roomErrorNotHost => 'Only the host can do that.';
+
+  @override
+  String get roomErrorInviteGone => 'This invite is no longer open.';
+
+  @override
+  String tableRound(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String tableRoundShort(int current, int total) {
+    return 'Round $current/$total';
+  }
+
+  @override
+  String get tableCalling => 'Still calling';
+
+  @override
+  String tableTrump(String suit) {
+    return 'Trump $suit';
+  }
+
+  @override
+  String get tableSans => 'Sans';
+
+  @override
+  String tableOver(int count) {
+    return 'Over +$count';
+  }
+
+  @override
+  String tableUnder(int count) {
+    return 'Under −$count';
+  }
+
+  @override
+  String get tableExact => 'Exactly 13';
+
+  @override
+  String get tableScores => 'Score sheet';
+
+  @override
+  String get tableLeave => 'Leave match';
+
+  @override
+  String get tablePassed => 'Pass';
+
+  @override
+  String get tableDashCall => 'Dash Call';
+
+  @override
+  String tableBadgeCaller(String call, int won) {
+    return 'Call $call · took $won';
+  }
+
+  @override
+  String tableBadgeWith(int count, int won) {
+    return 'With $count · took $won';
+  }
+
+  @override
+  String tableBadgeSaid(int count, int won) {
+    return 'Said $count · took $won';
+  }
+
+  @override
+  String tableBadgeDash(int won) {
+    return 'Dash · $won';
+  }
+
+  @override
+  String tableBadgeDashCall(int won) {
+    return 'Dash Call · $won';
+  }
+
+  @override
+  String get tableBadgeWaiting => '…';
+
+  @override
+  String get tableAuto => 'auto';
+
+  @override
+  String tableBotName(int number) {
+    return 'Bot $number';
+  }
+
+  @override
+  String get tablePlayer => 'Player';
+
+  @override
+  String get tableYou => 'You';
+
+  @override
+  String get tableHighestCall => 'Highest call so far';
+
+  @override
+  String get tableNoCallYet => 'No call yet';
+
+  @override
+  String tableYourTurn(String time) {
+    return 'Your turn · $time left';
+  }
+
+  @override
+  String tableYourTurnFollow(String suit, String time) {
+    return 'Your turn — play $suit · $time';
+  }
+
+  @override
+  String tableTheirTurn(String name, String time) {
+    return '$name\'s turn · $time';
+  }
+
+  @override
+  String get tableCallTitle => 'Make your call';
+
+  @override
+  String tableMustBeat(String call) {
+    return 'Must beat $call';
+  }
+
+  @override
+  String tableMinCall(int count) {
+    return 'At least $count';
+  }
+
+  @override
+  String get tableTricks => 'tricks';
+
+  @override
+  String get tableFewer => 'Fewer';
+
+  @override
+  String get tableMore => 'More';
+
+  @override
+  String tableCallButton(String call) {
+    return 'Call $call';
+  }
+
+  @override
+  String get tableEstimateTitle => 'Your estimate';
+
+  @override
+  String tableEstimateHint(String name, String call) {
+    return '$name called $call';
+  }
+
+  @override
+  String get tableWith => 'With';
+
+  @override
+  String get tableDash => 'Dash';
+
+  @override
+  String get tableRiskRule => 'The last estimate can\'t make the total exactly 13.';
+
+  @override
+  String get tableMoveRefused => 'That move didn\'t go through. Try again.';
+
+  @override
+  String get tableRedeal => 'Everyone passed. New deal coming.';
+
+  @override
+  String get tableRoundResult => 'Round result';
+
+  @override
+  String tableScoreExact(String points) {
+    return 'Made it $points';
+  }
+
+  @override
+  String tableScoreMissed(int count, String points) {
+    return 'Off by $count $points';
+  }
+
+  @override
+  String tableScoreCaller(String points) {
+    return 'Caller $points';
+  }
+
+  @override
+  String tableScoreWith(String points) {
+    return 'With $points';
+  }
+
+  @override
+  String tableScoreDash(String points) {
+    return 'Dash $points';
+  }
+
+  @override
+  String tableScoreDashCall(String points) {
+    return 'Dash Call $points';
+  }
+
+  @override
+  String tableScoreOnlyWinner(String points) {
+    return 'Only one who made it $points';
+  }
+
+  @override
+  String tableScoreOnlyLoser(String points) {
+    return 'Only one who missed $points';
+  }
+
+  @override
+  String get tableDealVerified => 'The deal checks out';
+
+  @override
+  String get tableDealVerifiedBody =>
+      'The card order was locked with a code before the call. It\'s revealed now and it matches.';
+
+  @override
+  String get tableDealFailed => 'This deal didn\'t match its code';
+
+  @override
+  String get tableDealDetails => 'Details';
+
+  @override
+  String get tableDealCode => 'Code shown before the call';
+
+  @override
+  String get tableDealSalt => 'Secret revealed after the round';
+
+  @override
+  String tableNextRound(int seconds) {
+    return 'Next round in $seconds';
+  }
+
+  @override
+  String get tableScoreboard => 'Scores';
+
+  @override
+  String get tableScoreboardEmpty => 'No round is scored yet.';
+
+  @override
+  String get tableTotal => 'Total';
+
+  @override
+  String get tableRoundColumn => 'Round';
+
+  @override
+  String get tableLeaveTitle => 'Leave the match?';
+
+  @override
+  String get tableLeaveBody => 'A bot plays your seat until the end.';
+
+  @override
+  String get tableLeaveConfirm => 'Leave';
+
+  @override
+  String get tableLoadFailed => 'Couldn\'t open this match.';
+
+  @override
+  String tableEstimateButton(int count) {
+    return 'Say $count';
+  }
+
+  @override
+  String get tablePending => 'Sending…';
+
+  @override
+  String lobbyRematch(String time) {
+    return 'Rematch · $time left to press Ready';
+  }
+
+  @override
+  String resultsOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return 'Match over · $_temp0';
+  }
+
+  @override
+  String get resultsYouWon => 'You won!';
+
+  @override
+  String resultsWon(String names) {
+    return '$names won!';
+  }
+
+  @override
+  String resultsTie(String names) {
+    return 'Tie for first: $names';
+  }
+
+  @override
+  String resultsAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String resultsNameTotal(String name, String total) {
+    return '$name · $total';
+  }
+
+  @override
+  String get resultsBestRound => 'Your best round';
+
+  @override
+  String resultsBestRoundValue(int number, String points) {
+    return 'Round $number · $points';
+  }
+
+  @override
+  String get resultsMadeIt => 'Made your number';
+
+  @override
+  String resultsMadeItValue(int made, int total) {
+    return '$made of $total';
+  }
+
+  @override
+  String get resultsRematch => 'Rematch with the same group';
+
+  @override
+  String get resultsBackToRoom => 'Back to the room';
+
+  @override
+  String get resultsHome => 'Home';
+
+  @override
+  String get profileHistory => 'Match history';
+
+  @override
+  String get historyTitle => 'Match history';
+
+  @override
+  String get historyEmpty => 'No finished matches yet';
+
+  @override
+  String get historyEmptyBody => 'Your matches show up here once they end.';
+
+  @override
+  String get historyLoadFailed => 'Couldn\'t load your matches.';
+
+  @override
+  String get historyLoadMore => 'Show more';
+
+  @override
+  String historyPlace(int place) {
+    return 'Place $place';
+  }
+
+  @override
+  String get historyMatchTitle => 'Match details';
+
+  @override
+  String get historyStandings => 'Final standings';
+
+  @override
+  String get historyUnfinished => 'This match didn\'t reach its end.';
+
+  @override
+  String get historyRounds => 'Round by round';
+
+  @override
+  String historyRoundTitle(int number) {
+    return 'Round $number';
+  }
+
+  @override
+  String get historyAllPassed => 'Everyone passed';
+
+  @override
+  String get historySaid => 'Said';
+
+  @override
+  String get historyTook => 'Took';
+
+  @override
+  String get historyPoints => 'Points';
+
+  @override
+  String get historyCheckDeal => 'Check the deal';
+
+  @override
+  String get historyNotRevealed => 'This deal wasn\'t revealed.';
+
+  @override
+  String get chatOpen => 'Chat';
+
+  @override
+  String chatUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: '1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatTitle => 'Table chat';
+
+  @override
+  String get chatEmpty => 'No messages yet. Say hi!';
+
+  @override
+  String get chatOlder => 'Show older messages';
+
+  @override
+  String get chatHint => 'Write a message…';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatQuickHurry => 'Hurry up!';
+
+  @override
+  String get chatQuickGoodGame => 'Good game';
+
+  @override
+  String get chatQuickSorry => 'My bad';
+
+  @override
+  String get chatQuickNice => 'Nice!';
+
+  @override
+  String get chatRateLimited => 'You\'re sending fast. Wait a few seconds.';
+
+  @override
+  String get chatLoadFailed => 'Couldn\'t load the chat.';
+
+  @override
+  String chatMuted(String name) {
+    return '$name\'s chat is hidden. Long-press again to show it.';
+  }
+
+  @override
+  String chatUnmuted(String name) {
+    return '$name\'s chat shows again.';
+  }
+
+  @override
+  String get voiceAskTitle => 'Talk with the table?';
+
+  @override
+  String get voiceAskBody =>
+      'Lamma uses your microphone for the table\'s voice call. You can mute your mic or the call any time.';
+
+  @override
+  String get voiceAskJoin => 'Join voice';
+
+  @override
+  String get voiceAskLater => 'Not now';
+
+  @override
+  String get voiceMuteMic => 'Mute my microphone';
+
+  @override
+  String get voiceUnmuteMic => 'Turn my microphone on';
+
+  @override
+  String get voiceMuteCall => 'Mute the call';
+
+  @override
+  String get voiceUnmuteCall => 'Hear the call again';
+
+  @override
+  String get voiceJoinCall => 'Join the voice call';
+
+  @override
+  String get voiceDenied => 'Your microphone is blocked, so voice is off. Chat still works.';
+
+  @override
+  String get voiceFailed => 'Voice isn\'t available right now. Chat still works.';
+
+  @override
+  String get voiceReconnecting => 'Reconnecting voice…';
+
+  @override
+  String voiceSpeaking(String name) {
+    return '$name is speaking';
+  }
+
+  @override
+  String voiceMicOff(String name) {
+    return '$name\'s microphone is off';
+  }
+
+  @override
+  String voiceNotInCall(String name) {
+    return '$name isn\'t in the voice call';
+  }
+
+  @override
+  String get voiceNotificationTitle => 'Lamma voice call';
+
+  @override
+  String get voiceNotificationText => 'You\'re in the table\'s voice call.';
+
+  @override
+  String get stickersOpen => 'Stickers';
+
+  @override
+  String get stickersTabPack => 'Lamma pack';
+
+  @override
+  String get stickersTabMine => 'My stickers';
+
+  @override
+  String get stickersTabFriends => 'Friends\'';
+
+  @override
+  String get stickersMineEmpty =>
+      'You have no stickers of your own yet. Add a picture from your phone.';
+
+  @override
+  String get stickersFriendsEmpty => 'Stickers your friends add show here.';
+
+  @override
+  String get stickersAdd => 'Make a sticker from a photo';
+
+  @override
+  String get stickersRateLimited => 'Too many stickers at once. Wait a few seconds.';
+
+  @override
+  String stickersQuota(int count) {
+    return 'You already have $count stickers, the most you can keep. Delete one to add another.';
+  }
+
+  @override
+  String get stickersTooLarge => 'That picture is over 2 MB. Pick a smaller one.';
+
+  @override
+  String get stickersUnsupported => 'Use a PNG, WebP or GIF picture.';
+
+  @override
+  String get stickersLoadFailed => 'Couldn\'t load the stickers. Try again.';
+
+  @override
+  String get stickersRetry => 'Try again';
+
+  @override
+  String get stickersDelete => 'Delete';
+
+  @override
+  String get stickersDeleteConfirm => 'Delete this sticker from your stickers?';
+
+  @override
+  String get stickersSave => 'Save to my stickers';
+
+  @override
+  String get stickersSaved => 'Saved to your stickers.';
+
+  @override
+  String get stickerRemoved => 'Sticker removed';
+
+  @override
+  String get stickersCropTitle => 'Fit your sticker in the square';
+
+  @override
+  String get stickersCropHint => 'Pinch and drag to choose what shows.';
+
+  @override
+  String get stickersCropUse => 'Use this';
+
+  @override
+  String get stickerCustom => 'Sticker';
+
+  @override
+  String get stickerSahbakBaak => 'Your partner sold you out';
+
+  @override
+  String get stickerElTarneebFein => 'Where\'s the trump?';
+
+  @override
+  String get stickerDashYaMoallem => 'Dash, boss';
+
+  @override
+  String get stickerEhElLeabDah => 'What kind of play is this?';
+
+  @override
+  String get stickerWith => 'With!';
+
+  @override
+  String get stickerOverWalaUnder => 'Over or under?';
+
+  @override
+  String get stickerMestanniEh => 'What are you waiting for?';
+
+  @override
+  String get stickerKhallikGamed => 'Stay strong';
+
+  @override
+  String get stickerYallaBesoraa => 'Hurry up';
+
+  @override
+  String get stickerLaabaHelwa => 'Nice play';
+
+  @override
+  String get stickerMaalesh => 'Never mind';
+
+  @override
+  String get stickerKasbaneen => 'We\'re winning';
+
+  @override
+  String get stickerHazzWehesh => 'Bad luck';
+
+  @override
+  String get stickerAkhadtaha => 'Got it!';
+
+  @override
+  String get stickerSabrakAlayya => 'Give me a moment';
+
+  @override
+  String get stickerElKotsheena => 'The cards';
+
+  @override
+  String stickerSentBy(String name) {
+    return '$name sent a sticker';
+  }
+
+  @override
+  String get rulesTitle => 'Game rules';
+
+  @override
+  String get rulesStandard => 'Standard rules';
+
+  @override
+  String get rulesHouse => 'House rules';
+
+  @override
+  String rulesSummaryRounds(int count) {
+    return '$count rounds';
+  }
+
+  @override
+  String rulesSummaryMinCall(int count) {
+    return 'min call $count';
+  }
+
+  @override
+  String get rulesSummaryDashOn => 'Dash Call ✓';
+
+  @override
+  String get rulesSummaryDashOff => 'Dash Call ✗';
+
+  @override
+  String get rulesSectionMatch => 'Match';
+
+  @override
+  String get rulesSectionCall => 'Call';
+
+  @override
+  String get rulesSectionEstimation => 'Estimation';
+
+  @override
+  String get rulesSectionScoring => 'Scoring';
+
+  @override
+  String get rulesRounds => 'Rounds';
+
+  @override
+  String get rulesTurnTimer => 'Time per turn';
+
+  @override
+  String rulesSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get rulesMinCall => 'Lowest call';
+
+  @override
+  String get rulesDashCall => 'Dash Call allowed';
+
+  @override
+  String get rulesMaxDash => 'Most Dash Calls in a round';
+
+  @override
+  String get rulesAllPass => 'When everyone passes';
+
+  @override
+  String get rulesAllPassRedeal => 'Deal again';
+
+  @override
+  String get rulesAllPassDealer => 'Dealer must call';
+
+  @override
+  String get rulesRiskRule => 'Risk rule: estimates can\'t add up to 13';
+
+  @override
+  String get rulesExactBase => 'Made it exactly';
+
+  @override
+  String get rulesCallerBonus => 'Caller bonus';
+
+  @override
+  String get rulesWithBonus => 'With bonus';
+
+  @override
+  String get rulesDashMadeUnder => 'Dash made, under';
+
+  @override
+  String get rulesDashMadeOver => 'Dash made, over';
+
+  @override
+  String get rulesDashMissedUnder => 'Dash missed, under';
+
+  @override
+  String get rulesDashMissedOver => 'Dash missed, over';
+
+  @override
+  String get rulesDashCallPoints => 'Dash Call';
+
+  @override
+  String get rulesOnlyWinner => 'Only one made it';
+
+  @override
+  String get rulesOnlyLoser => 'Only one missed';
+
+  @override
+  String get rulesBigCallFrom => 'Big call from (tricks)';
+
+  @override
+  String get rulesBigCallTimes => 'Big call multiplier';
+
+  @override
+  String rulesIncrease(String label) {
+    return 'More: $label';
+  }
+
+  @override
+  String rulesDecrease(String label) {
+    return 'Less: $label';
+  }
+
+  @override
+  String get rulesReset => 'Reset to standard rules';
+
+  @override
+  String get rulesSaveDefault => 'Save as my default';
+
+  @override
+  String get rulesSave => 'Save rules';
+
+  @override
+  String get rulesSaved => 'Rules saved.';
+
+  @override
+  String get rulesHostOnly => 'Only the host changes the rules.';
+
+  @override
+  String get rulesClearsReady => 'Saving asks everyone to get ready again.';
+
+  @override
+  String get rulesLoadFailed => 'Couldn\'t load the rules. Try again.';
+
+  @override
+  String get rulesRetry => 'Try again';
+
+  @override
+  String get rulesLink => 'Rules';
+
+  @override
+  String get rulesUnknown => 'The rules of this match can\'t be shown.';
+
+  @override
+  String get profileHouseRules => 'My group\'s rules';
+
+  @override
+  String get profileHouseRulesHint => 'New rooms you open start with these.';
 }

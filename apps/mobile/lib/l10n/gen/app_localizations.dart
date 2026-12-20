@@ -165,18 +165,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get screenProfile;
 
-  /// Title of a room lobby.
-  ///
-  /// In en, this message translates to:
-  /// **'Room {id}'**
-  String screenRoom(String id);
-
-  /// Title of a match table.
-  ///
-  /// In en, this message translates to:
-  /// **'Match {id}'**
-  String screenMatch(String id);
-
   /// Google button on the sign-in screen (Android; on the web Google draws its own button).
   ///
   /// In en, this message translates to:
@@ -411,11 +399,305 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get profileSignOut;
 
-  /// Who is signed in, on the profile screen.
+  /// Bottom navigation: home tab.
   ///
   /// In en, this message translates to:
-  /// **'Signed in as {name}'**
-  String profileSignedInAs(String name);
+  /// **'Home'**
+  String get navHome;
+
+  /// Bottom navigation: friends tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get navFriends;
+
+  /// Bottom navigation: profile tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get navProfile;
+
+  /// Greeting above the player's name on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi'**
+  String get homeGreeting;
+
+  /// Title of the green card on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play Estimation'**
+  String get homeHeroTitle;
+
+  /// Body of the green card on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room and invite your friends — empty seats get a bot.'**
+  String get homeHeroBody;
+
+  /// Button that creates a room (enabled by LAM-60).
+  ///
+  /// In en, this message translates to:
+  /// **'New room'**
+  String get homeNewRoom;
+
+  /// Button that joins a room by code (enabled by LAM-60).
+  ///
+  /// In en, this message translates to:
+  /// **'Join with code'**
+  String get homeJoinWithCode;
+
+  /// Heading of the room invites section on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites'**
+  String get homeInvites;
+
+  /// Empty invites inbox on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'No invites right now. When a friend invites you to a room, it shows up here.'**
+  String get homeNoInvites;
+
+  /// Heading of the online friends strip on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends online'**
+  String get homeFriendsOnline;
+
+  /// Link from Home to the full friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get homeSeeAll;
+
+  /// Shown when no friend is online.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your friends is online right now.'**
+  String get homeNoFriendsOnline;
+
+  /// Label under the add-friend circle on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get homeAddFriend;
+
+  /// Legend under the online friends strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow dot = playing now'**
+  String get homeBusyLegend;
+
+  /// Friends screen tab: the friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTabFriends;
+
+  /// Friends screen tab: pending requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get friendsTabRequests;
+
+  /// Friends screen tab: username search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get friendsTabSearch;
+
+  /// Friend status: connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get presenceOnline;
+
+  /// Friend status: waiting in a lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'In a room'**
+  String get presenceInRoom;
+
+  /// Friend status: playing.
+  ///
+  /// In en, this message translates to:
+  /// **'In a match'**
+  String get presenceInMatch;
+
+  /// Friend status: not connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get presenceOffline;
+
+  /// Empty friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Search for your friends by username to add them.'**
+  String get friendsEmpty;
+
+  /// Button from the empty friends list to the search tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Find friends'**
+  String get friendsFindAction;
+
+  /// Menu item that removes a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get friendsRemove;
+
+  /// Confirm button of the remove-friend dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get friendsRemoveConfirm;
+
+  /// Cancel button of a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// Retry button after a failed load.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get actionRetry;
+
+  /// Body of the remove-friend dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'You will stop seeing each other online. You can add each other again later.'**
+  String get friendsRemoveBody;
+
+  /// Heading of incoming friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests for you'**
+  String get requestsIncoming;
+
+  /// Heading of outgoing friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get requestsOutgoing;
+
+  /// Empty requests tab.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend requests right now.'**
+  String get requestsEmpty;
+
+  /// Accept a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get requestAccept;
+
+  /// Withdraw a sent friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get requestCancel;
+
+  /// Label of the username search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by username'**
+  String get searchLabel;
+
+  /// Shown before enough is typed to search.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters of a username.'**
+  String get searchHint;
+
+  /// Shown when the search text cannot be a username.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames only have English letters, digits, _ and .'**
+  String get searchInvalid;
+
+  /// Search result button: send a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get relationAdd;
+
+  /// Search result label: request already sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get relationRequested;
+
+  /// Search result label: already friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get relationFriends;
+
+  /// Search failed: rate limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many searches. Wait a moment and try again.'**
+  String get friendsErrorRateLimited;
+
+  /// Title of the remove-friend dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String friendsRemoveTitle(String name);
+
+  /// Screen-reader label of a friend's menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String friendsMoreFor(String name);
+
+  /// Screen-reader label of the decline button.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline {name}\'s request'**
+  String requestDecline(String name);
+
+  /// Snack bar after sending a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {name}'**
+  String friendsRequestSent(String name);
+
+  /// Snack bar after a request is accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name} are friends now'**
+  String friendsNowFriends(String name);
+
+  /// Number of search results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No one has a username starting with that} =1{1 result} other{{count} results}}'**
+  String searchResults(int count);
+
+  /// Screen-reader text of the requests badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend request} other{{count} friend requests}}'**
+  String requestsBadge(int count);
+
+  /// Confirms a dialog that saves an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// The player's username under their name on the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'@{username}'**
+  String profileUsername(String username);
 
   /// Under the disabled Google button when the build has no GOOGLE_WEB_CLIENT_ID.
   ///
@@ -458,6 +740,1818 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google sign-in was interrupted. Please try again.'**
   String get authErrorGoogleInterrupted;
+
+  /// Label of the camera button on the profile picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profileChangePhoto;
+
+  /// Choice in the photo sheet: open the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get profilePhotoCamera;
+
+  /// Choice in the photo sheet: open the gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your photos'**
+  String get profilePhotoGallery;
+
+  /// Choice in the photo sheet: go back to the initial.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePhotoRemove;
+
+  /// Title of the dialog that previews a picked photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new photo'**
+  String get profilePhotoPreviewTitle;
+
+  /// Note under the preview: the server keeps the centre square.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends see the square in the middle.'**
+  String get profilePhotoPreviewNote;
+
+  /// Confirms the photo preview and uploads it.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this photo'**
+  String get profilePhotoUse;
+
+  /// Progress while the photo uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {percent}%'**
+  String profilePhotoUploading(int percent);
+
+  /// Upload refused: file too large.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is bigger than 2 MB. Pick a smaller one.'**
+  String get profilePhotoTooLarge;
+
+  /// Upload refused: not an image.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a photo we can use. Pick a JPEG, PNG, WebP or GIF.'**
+  String get profilePhotoUnsupported;
+
+  /// Upload refused: rate limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your photo many times. Try again in a minute.'**
+  String get profilePhotoRateLimited;
+
+  /// Snack bar after a successful upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated'**
+  String get profilePhotoUpdated;
+
+  /// Snack bar after removing the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed'**
+  String get profilePhotoRemoved;
+
+  /// Profile row that edits the display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get profileEditName;
+
+  /// Snack bar after saving the display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name saved'**
+  String get profileNameSaved;
+
+  /// Profile row that changes the username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get profileUsernameRow;
+
+  /// Trailing action of the username row.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get profileUsernameChange;
+
+  /// Title of the username change sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your username'**
+  String get profileUsernameTitle;
+
+  /// Rule under the username field.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it once every 30 days.'**
+  String get profileUsernameNote;
+
+  /// Snack bar after changing the username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username changed'**
+  String get profileUsernameSaved;
+
+  /// Profile row that switches the language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// Trailing text of the language row: both languages by their own name.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية · English'**
+  String get profileLanguageValue;
+
+  /// Lobby title: the host's display name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s room'**
+  String lobbyTitle(String name);
+
+  /// How many seats a player or a bot holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 4 seated'**
+  String lobbySeated(int count);
+
+  /// Label before the room code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get lobbyCode;
+
+  /// Tooltip of the copy button next to the room code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get lobbyCopyCode;
+
+  /// Snack bar after copying the room code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get lobbyCodeCopied;
+
+  /// Under a player who is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get lobbyReady;
+
+  /// Under a player who is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready yet'**
+  String get lobbyNotReady;
+
+  /// Under the host's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get lobbyHost;
+
+  /// Marks the signed-in player's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get lobbyYou;
+
+  /// A seat held by an easy bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy bot'**
+  String get lobbyBotEasy;
+
+  /// A seat held by a normal bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot'**
+  String get lobbyBotNormal;
+
+  /// A seat held by a hard bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard bot'**
+  String get lobbyBotHard;
+
+  /// An empty seat (screen reader).
+  ///
+  /// In en, this message translates to:
+  /// **'Empty seat'**
+  String get lobbyEmptySeat;
+
+  /// Host action on an empty seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bot'**
+  String get lobbyAddBot;
+
+  /// Host action on an empty seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an easy bot'**
+  String get lobbyAddEasyBot;
+
+  /// Move to this empty seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit here'**
+  String get lobbySitHere;
+
+  /// Host action on a bot's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bot'**
+  String get lobbyRemoveBot;
+
+  /// Host action on a player's seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the room'**
+  String lobbyKick(String name);
+
+  /// Button that opens the invite sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get lobbyInviteFriends;
+
+  /// Note about voice chat under the seats.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice chat opens by itself when the game starts. You can mute your mic or the call any time.'**
+  String get lobbyVoiceNote;
+
+  /// Status line for the host: who is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names} to be ready'**
+  String lobbyWaitingFor(String names);
+
+  /// Status line: empty seats are filled with bots on start.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty seats get a bot'**
+  String get lobbyEmptyGetBots;
+
+  /// Status line when the host can start.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is ready'**
+  String get lobbyAllReady;
+
+  /// Status line for a guest who is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to start'**
+  String lobbyWaitingForHost(String name);
+
+  /// Status line for a guest who is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Ready when you\'re set'**
+  String get lobbyPressReady;
+
+  /// Host button that starts the match.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get lobbyStart;
+
+  /// Guest button to become ready.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m ready'**
+  String get lobbyImReady;
+
+  /// Guest button to stop being ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get lobbyCancelReady;
+
+  /// Tooltip of the leave button.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room'**
+  String get lobbyLeave;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this room?'**
+  String get lobbyLeaveTitle;
+
+  /// Confirm dialog body for a guest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat opens up for someone else.'**
+  String get lobbyLeaveBody;
+
+  /// Confirm dialog body for the host.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the host. Another player becomes host, and the room closes if nobody is left.'**
+  String get lobbyLeaveHostBody;
+
+  /// Confirm button of the leave dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get lobbyLeaveConfirm;
+
+  /// Shown after being kicked.
+  ///
+  /// In en, this message translates to:
+  /// **'The host removed you from the room.'**
+  String get lobbyKicked;
+
+  /// Shown when the room closed.
+  ///
+  /// In en, this message translates to:
+  /// **'The room closed.'**
+  String get lobbyClosed;
+
+  /// Shown after missing a rematch.
+  ///
+  /// In en, this message translates to:
+  /// **'A bot took your seat because you weren\'t ready in time.'**
+  String get lobbyReplaced;
+
+  /// Shown when the host role passes to the player.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the host now.'**
+  String get lobbyNowHost;
+
+  /// Banner while the room socket reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get lobbyReconnecting;
+
+  /// Error when the lobby can't load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this room.'**
+  String get lobbyLoadFailed;
+
+  /// Button back to Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Back home'**
+  String get lobbyBackHome;
+
+  /// Shown while opening the match.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is starting…'**
+  String get lobbyMatchStarting;
+
+  /// Invite sheet with no friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friends first, then invite them here.'**
+  String get inviteSheetEmpty;
+
+  /// Send button of the invite sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Invite 1 friend} other{Invite {count} friends}}'**
+  String inviteSheetSend(int count);
+
+  /// A friend who already sits in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'In this room'**
+  String get inviteSheetInRoom;
+
+  /// Shown when the selection limit is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can invite up to 10 at once.'**
+  String get inviteSheetLimit;
+
+  /// Snack after inviting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Invite sent} other{{count} invites sent}}'**
+  String invitesSent(int count);
+
+  /// An invitation on Home and in the banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to a room'**
+  String homeInviteFrom(String name);
+
+  /// Accept an invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get homeInviteAccept;
+
+  /// Decline an invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get homeInviteDecline;
+
+  /// Dismiss the invitation banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get inviteLater;
+
+  /// Join-with-code dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get joinCodeTitle;
+
+  /// Hint of the room code field.
+  ///
+  /// In en, this message translates to:
+  /// **'6 letters and numbers'**
+  String get joinCodeHint;
+
+  /// Code field error.
+  ///
+  /// In en, this message translates to:
+  /// **'A room code is 6 letters and numbers.'**
+  String get joinCodeInvalid;
+
+  /// Join failed: unknown code.
+  ///
+  /// In en, this message translates to:
+  /// **'No room with that code.'**
+  String get roomErrorNotFound;
+
+  /// Join failed: room full.
+  ///
+  /// In en, this message translates to:
+  /// **'That room is full.'**
+  String get roomErrorFull;
+
+  /// Join failed: room playing.
+  ///
+  /// In en, this message translates to:
+  /// **'That game already started.'**
+  String get roomErrorStarted;
+
+  /// Create or join failed: player is in another room.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in another room.'**
+  String get roomErrorAlreadyIn;
+
+  /// Action: leave the other room and retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it and continue'**
+  String get roomLeaveOther;
+
+  /// Sit or add bot failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone just took that seat.'**
+  String get roomErrorSeatTaken;
+
+  /// Start failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has to be ready first.'**
+  String get roomErrorNotReady;
+
+  /// Invite failed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only invite friends.'**
+  String get roomErrorNotFriends;
+
+  /// Host-only action failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can do that.'**
+  String get roomErrorNotHost;
+
+  /// Accepting an invitation that expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is no longer open.'**
+  String get roomErrorInviteGone;
+
+  /// Header chip: round number and match length.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current} of {total}'**
+  String tableRound(int current, int total);
+
+  /// Header chip once the trump is set (less room).
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current}/{total}'**
+  String tableRoundShort(int current, int total);
+
+  /// Header chip during the call phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Still calling'**
+  String get tableCalling;
+
+  /// Header chip: the round trump (a suit sign or Sans).
+  ///
+  /// In en, this message translates to:
+  /// **'Trump {suit}'**
+  String tableTrump(String suit);
+
+  /// No trump (GAME_RULES §1).
+  ///
+  /// In en, this message translates to:
+  /// **'Sans'**
+  String get tableSans;
+
+  /// Header chip: estimates total more than 13 by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Over +{count}'**
+  String tableOver(int count);
+
+  /// Header chip: estimates total less than 13 by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Under −{count}'**
+  String tableUnder(int count);
+
+  /// Header chip: estimates total exactly 13.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly 13'**
+  String get tableExact;
+
+  /// Label of the score sheet button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Score sheet'**
+  String get tableScores;
+
+  /// Label of the leave button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave match'**
+  String get tableLeave;
+
+  /// Seat badge and button: passed in the call phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get tablePassed;
+
+  /// Seat badge and button: promised 0 tricks for the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call'**
+  String get tableDashCall;
+
+  /// Seat badge of the Caller once playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {call} · took {won}'**
+  String tableBadgeCaller(String call, int won);
+
+  /// Seat badge: estimated the same as the Caller.
+  ///
+  /// In en, this message translates to:
+  /// **'With {count} · took {won}'**
+  String tableBadgeWith(int count, int won);
+
+  /// Seat badge: their estimate and tricks taken.
+  ///
+  /// In en, this message translates to:
+  /// **'Said {count} · took {won}'**
+  String tableBadgeSaid(int count, int won);
+
+  /// Seat badge: estimated 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash · {won}'**
+  String tableBadgeDash(int won);
+
+  /// Seat badge: Dash Called.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call · {won}'**
+  String tableBadgeDashCall(int won);
+
+  /// Seat badge: has not estimated yet.
+  ///
+  /// In en, this message translates to:
+  /// **'…'**
+  String get tableBadgeWaiting;
+
+  /// Seat badge: a bot plays for this player while they are away.
+  ///
+  /// In en, this message translates to:
+  /// **'auto'**
+  String get tableAuto;
+
+  /// Name of a bot seat, numbered around the table.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot {number}'**
+  String tableBotName(int number);
+
+  /// Name of a seat whose account is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get tablePlayer;
+
+  /// The player themself.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tableYou;
+
+  /// Centre box in the call phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest call so far'**
+  String get tableHighestCall;
+
+  /// Centre box before anyone called.
+  ///
+  /// In en, this message translates to:
+  /// **'No call yet'**
+  String get tableNoCallYet;
+
+  /// Under the hand: it is the player's move.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn · {time} left'**
+  String tableYourTurn(String time);
+
+  /// Under the hand: must follow the led suit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — play {suit} · {time}'**
+  String tableYourTurnFollow(String suit, String time);
+
+  /// Under the hand: whose move it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s turn · {time}'**
+  String tableTheirTurn(String name, String time);
+
+  /// Title of the call panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your call'**
+  String get tableCallTitle;
+
+  /// Call panel hint: the highest call so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Must beat {call}'**
+  String tableMustBeat(String call);
+
+  /// Call panel hint before any call.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count}'**
+  String tableMinCall(int count);
+
+  /// Unit under the number of tricks.
+  ///
+  /// In en, this message translates to:
+  /// **'tricks'**
+  String get tableTricks;
+
+  /// Stepper button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get tableFewer;
+
+  /// Stepper button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tableMore;
+
+  /// Main button of the call panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {call}'**
+  String tableCallButton(String call);
+
+  /// Title of the estimation panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your estimate'**
+  String get tableEstimateTitle;
+
+  /// Estimation panel hint: the contract.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} called {call}'**
+  String tableEstimateHint(String name, String call);
+
+  /// Label under the estimate equal to the call.
+  ///
+  /// In en, this message translates to:
+  /// **'With'**
+  String get tableWith;
+
+  /// Label under the estimate 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash'**
+  String get tableDash;
+
+  /// Why one estimate is disabled (risk rule).
+  ///
+  /// In en, this message translates to:
+  /// **'The last estimate can\'t make the total exactly 13.'**
+  String get tableRiskRule;
+
+  /// A move the server refused or did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'That move didn\'t go through. Try again.'**
+  String get tableMoveRefused;
+
+  /// Shown when all four passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone passed. New deal coming.'**
+  String get tableRedeal;
+
+  /// Title of the round score sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Round result'**
+  String get tableRoundResult;
+
+  /// Score row: took exactly the number.
+  ///
+  /// In en, this message translates to:
+  /// **'Made it {points}'**
+  String tableScoreExact(String points);
+
+  /// Score row: missed by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by {count} {points}'**
+  String tableScoreMissed(int count, String points);
+
+  /// Score row: Caller bonus or penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller {points}'**
+  String tableScoreCaller(String points);
+
+  /// Score row: With bonus or penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'With {points}'**
+  String tableScoreWith(String points);
+
+  /// Score row: Dash made or missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash {points}'**
+  String tableScoreDash(String points);
+
+  /// Score row: Dash Call made or missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call {points}'**
+  String tableScoreDashCall(String points);
+
+  /// Score row: only winner bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one who made it {points}'**
+  String tableScoreOnlyWinner(String points);
+
+  /// Score row: only loser penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one who missed {points}'**
+  String tableScoreOnlyLoser(String points);
+
+  /// Deal check passed.
+  ///
+  /// In en, this message translates to:
+  /// **'The deal checks out'**
+  String get tableDealVerified;
+
+  /// Explains the deal check.
+  ///
+  /// In en, this message translates to:
+  /// **'The card order was locked with a code before the call. It\'s revealed now and it matches.'**
+  String get tableDealVerifiedBody;
+
+  /// Deal check failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal didn\'t match its code'**
+  String get tableDealFailed;
+
+  /// Button: show the deal check details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get tableDealDetails;
+
+  /// Details: label of the commitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Code shown before the call'**
+  String get tableDealCode;
+
+  /// Details: label of the salt.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret revealed after the round'**
+  String get tableDealSalt;
+
+  /// Round score sheet footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next round in {seconds}'**
+  String tableNextRound(int seconds);
+
+  /// Title of the score sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get tableScoreboard;
+
+  /// Score sheet before the first round ends.
+  ///
+  /// In en, this message translates to:
+  /// **'No round is scored yet.'**
+  String get tableScoreboardEmpty;
+
+  /// Score sheet: totals row.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get tableTotal;
+
+  /// Score sheet: round column.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get tableRoundColumn;
+
+  /// Leave confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the match?'**
+  String get tableLeaveTitle;
+
+  /// Leave confirmation body.
+  ///
+  /// In en, this message translates to:
+  /// **'A bot plays your seat until the end.'**
+  String get tableLeaveBody;
+
+  /// Leave confirmation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get tableLeaveConfirm;
+
+  /// The match could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this match.'**
+  String get tableLoadFailed;
+
+  /// Main button of the estimation panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Say {count}'**
+  String tableEstimateButton(int count);
+
+  /// Shown while a move waits for its answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get tablePending;
+
+  /// Banner while the host's rematch waits for players to be ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch · {time} left to press Ready'**
+  String lobbyRematch(String time);
+
+  /// Line above the winner on the results screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Match over · {count, plural, =1{1 round} other{{count} rounds}}'**
+  String resultsOver(int count);
+
+  /// Results title when the player alone came first.
+  ///
+  /// In en, this message translates to:
+  /// **'You won!'**
+  String get resultsYouWon;
+
+  /// Results title: who came first.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} won!'**
+  String resultsWon(String names);
+
+  /// Results title when several players share first place.
+  ///
+  /// In en, this message translates to:
+  /// **'Tie for first: {names}'**
+  String resultsTie(String names);
+
+  /// Joins the last two names in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String resultsAnd(String first, String second);
+
+  /// Name and final total under a podium avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {total}'**
+  String resultsNameTotal(String name, String total);
+
+  /// Stat card label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best round'**
+  String get resultsBestRound;
+
+  /// Stat card value: the round and its points.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} · {points}'**
+  String resultsBestRoundValue(int number, String points);
+
+  /// Stat card label: rounds where the player took what they said.
+  ///
+  /// In en, this message translates to:
+  /// **'Made your number'**
+  String get resultsMadeIt;
+
+  /// Stat card value.
+  ///
+  /// In en, this message translates to:
+  /// **'{made} of {total}'**
+  String resultsMadeItValue(int made, int total);
+
+  /// Host's button: play again with the same table.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch with the same group'**
+  String get resultsRematch;
+
+  /// Guest's button: go back to the room's lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the room'**
+  String get resultsBackToRoom;
+
+  /// Button to go home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get resultsHome;
+
+  /// Profile row that opens the match history.
+  ///
+  /// In en, this message translates to:
+  /// **'Match history'**
+  String get profileHistory;
+
+  /// Match history screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Match history'**
+  String get historyTitle;
+
+  /// Empty history title.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished matches yet'**
+  String get historyEmpty;
+
+  /// Empty history body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your matches show up here once they end.'**
+  String get historyEmptyBody;
+
+  /// History failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your matches.'**
+  String get historyLoadFailed;
+
+  /// Button that loads the next page of matches.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get historyLoadMore;
+
+  /// The player's place in a past match.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {place}'**
+  String historyPlace(int place);
+
+  /// Match detail screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Match details'**
+  String get historyMatchTitle;
+
+  /// Section title on the match detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Final standings'**
+  String get historyStandings;
+
+  /// Shown for an abandoned or live match.
+  ///
+  /// In en, this message translates to:
+  /// **'This match didn\'t reach its end.'**
+  String get historyUnfinished;
+
+  /// Section title on the match detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Round by round'**
+  String get historyRounds;
+
+  /// A round's title on the match detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number}'**
+  String historyRoundTitle(int number);
+
+  /// A round where nobody called.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone passed'**
+  String get historyAllPassed;
+
+  /// Column: the seat's number for the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Said'**
+  String get historySaid;
+
+  /// Column: tricks the seat took.
+  ///
+  /// In en, this message translates to:
+  /// **'Took'**
+  String get historyTook;
+
+  /// Column: points the seat got in the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get historyPoints;
+
+  /// Button that checks a round's deal against its code.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the deal'**
+  String get historyCheckDeal;
+
+  /// A round with no revealed deal to check.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal wasn\'t revealed.'**
+  String get historyNotRevealed;
+
+  /// Button that opens the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatOpen;
+
+  /// Spoken label of the chat button's badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String chatUnread(int count);
+
+  /// Chat sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Table chat'**
+  String get chatTitle;
+
+  /// Chat with no messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hi!'**
+  String get chatEmpty;
+
+  /// Loads the previous page of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older messages'**
+  String get chatOlder;
+
+  /// Chat input placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message…'**
+  String get chatHint;
+
+  /// Send button of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurry up!'**
+  String get chatQuickHurry;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Good game'**
+  String get chatQuickGoodGame;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'My bad'**
+  String get chatQuickSorry;
+
+  /// Quick phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get chatQuickNice;
+
+  /// Too many messages in a short time.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re sending fast. Wait a few seconds.'**
+  String get chatRateLimited;
+
+  /// Chat failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the chat.'**
+  String get chatLoadFailed;
+
+  /// After muting a player's chat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s chat is hidden. Long-press again to show it.'**
+  String chatMuted(String name);
+
+  /// After unmuting a player's chat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s chat shows again.'**
+  String chatUnmuted(String name);
+
+  /// Card that asks to join the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk with the table?'**
+  String get voiceAskTitle;
+
+  /// Why the app asks for the microphone, shown before the system asks.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma uses your microphone for the table\'s voice call. You can mute your mic or the call any time.'**
+  String get voiceAskBody;
+
+  /// Button that joins the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'Join voice'**
+  String get voiceAskJoin;
+
+  /// Button that skips the voice call for this match.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get voiceAskLater;
+
+  /// Mic button while the mic is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute my microphone'**
+  String get voiceMuteMic;
+
+  /// Mic button while the mic is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn my microphone on'**
+  String get voiceUnmuteMic;
+
+  /// Speaker button while the call is heard.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute the call'**
+  String get voiceMuteCall;
+
+  /// Speaker button while the call is muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the call again'**
+  String get voiceUnmuteCall;
+
+  /// Button that joins the call after skipping it.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the voice call'**
+  String get voiceJoinCall;
+
+  /// Banner when the microphone permission is denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone is blocked, so voice is off. Chat still works.'**
+  String get voiceDenied;
+
+  /// Banner when the call can't be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice isn\'t available right now. Chat still works.'**
+  String get voiceFailed;
+
+  /// Banner while the call reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting voice…'**
+  String get voiceReconnecting;
+
+  /// Spoken label of a seat whose player is talking.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is speaking'**
+  String voiceSpeaking(String name);
+
+  /// Spoken label of a seat whose mic is muted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s microphone is off'**
+  String voiceMicOff(String name);
+
+  /// Spoken label of a seat whose player is not in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} isn\'t in the voice call'**
+  String voiceNotInCall(String name);
+
+  /// Title of the ongoing-call notification on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma voice call'**
+  String get voiceNotificationTitle;
+
+  /// Text of the ongoing-call notification on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in the table\'s voice call.'**
+  String get voiceNotificationText;
+
+  /// Opens the sticker sheet at the table or in the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickersOpen;
+
+  /// Tab: the built-in sticker pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamma pack'**
+  String get stickersTabPack;
+
+  /// Tab: the player's own stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'My stickers'**
+  String get stickersTabMine;
+
+  /// Tab: the player's friends' stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends\''**
+  String get stickersTabFriends;
+
+  /// Empty My stickers tab.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no stickers of your own yet. Add a picture from your phone.'**
+  String get stickersMineEmpty;
+
+  /// Empty Friends' tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers your friends add show here.'**
+  String get stickersFriendsEmpty;
+
+  /// Tile that picks a picture to make a sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a sticker from a photo'**
+  String get stickersAdd;
+
+  /// Sending stickers too fast (5 in 10 s).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many stickers at once. Wait a few seconds.'**
+  String get stickersRateLimited;
+
+  /// Sticker quota reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have {count} stickers, the most you can keep. Delete one to add another.'**
+  String stickersQuota(int count);
+
+  /// Upload over 2 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'That picture is over 2 MB. Pick a smaller one.'**
+  String get stickersTooLarge;
+
+  /// Upload is not a usable picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a PNG, WebP or GIF picture.'**
+  String get stickersUnsupported;
+
+  /// Sticker list failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the stickers. Try again.'**
+  String get stickersLoadFailed;
+
+  /// Retry loading stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get stickersRetry;
+
+  /// Confirms deleting a sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get stickersDelete;
+
+  /// Delete dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this sticker from your stickers?'**
+  String get stickersDeleteConfirm;
+
+  /// Long-press action on a sticker in the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my stickers'**
+  String get stickersSave;
+
+  /// After saving a sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your stickers.'**
+  String get stickersSaved;
+
+  /// A chat message whose sticker was deleted by its owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker removed'**
+  String get stickerRemoved;
+
+  /// Crop screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit your sticker in the square'**
+  String get stickersCropTitle;
+
+  /// Crop screen hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch and drag to choose what shows.'**
+  String get stickersCropHint;
+
+  /// Crop screen confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this'**
+  String get stickersCropUse;
+
+  /// Label of a sticker the players added.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker'**
+  String get stickerCustom;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner sold you out'**
+  String get stickerSahbakBaak;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Where\'s the trump?'**
+  String get stickerElTarneebFein;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash, boss'**
+  String get stickerDashYaMoallem;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of play is this?'**
+  String get stickerEhElLeabDah;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'With!'**
+  String get stickerWith;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Over or under?'**
+  String get stickerOverWalaUnder;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you waiting for?'**
+  String get stickerMestanniEh;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay strong'**
+  String get stickerKhallikGamed;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurry up'**
+  String get stickerYallaBesoraa;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice play'**
+  String get stickerLaabaHelwa;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Never mind'**
+  String get stickerMaalesh;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re winning'**
+  String get stickerKasbaneen;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad luck'**
+  String get stickerHazzWehesh;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it!'**
+  String get stickerAkhadtaha;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Give me a moment'**
+  String get stickerSabrakAlayya;
+
+  /// Built-in sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'The cards'**
+  String get stickerElKotsheena;
+
+  /// Caption under a sticker popping over a seat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent a sticker'**
+  String stickerSentBy(String name);
+
+  /// Title of the house rules sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Game rules'**
+  String get rulesTitle;
+
+  /// Badge: the rules are the standard ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard rules'**
+  String get rulesStandard;
+
+  /// Badge: the rules were changed.
+  ///
+  /// In en, this message translates to:
+  /// **'House rules'**
+  String get rulesHouse;
+
+  /// Rules summary: rounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rounds'**
+  String rulesSummaryRounds(int count);
+
+  /// Rules summary: lowest call.
+  ///
+  /// In en, this message translates to:
+  /// **'min call {count}'**
+  String rulesSummaryMinCall(int count);
+
+  /// Rules summary: Dash Call allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call ✓'**
+  String get rulesSummaryDashOn;
+
+  /// Rules summary: Dash Call not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call ✗'**
+  String get rulesSummaryDashOff;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get rulesSectionMatch;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get rulesSectionCall;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimation'**
+  String get rulesSectionEstimation;
+
+  /// Rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring'**
+  String get rulesSectionScoring;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get rulesRounds;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per turn'**
+  String get rulesTurnTimer;
+
+  /// Seconds, short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String rulesSeconds(int count);
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest call'**
+  String get rulesMinCall;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call allowed'**
+  String get rulesDashCall;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Dash Calls in a round'**
+  String get rulesMaxDash;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'When everyone passes'**
+  String get rulesAllPass;
+
+  /// All-pass option.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal again'**
+  String get rulesAllPassRedeal;
+
+  /// All-pass option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer must call'**
+  String get rulesAllPassDealer;
+
+  /// Rule label.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk rule: estimates can\'t add up to 13'**
+  String get rulesRiskRule;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Made it exactly'**
+  String get rulesExactBase;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller bonus'**
+  String get rulesCallerBonus;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'With bonus'**
+  String get rulesWithBonus;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash made, under'**
+  String get rulesDashMadeUnder;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash made, over'**
+  String get rulesDashMadeOver;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash missed, under'**
+  String get rulesDashMissedUnder;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash missed, over'**
+  String get rulesDashMissedOver;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call'**
+  String get rulesDashCallPoints;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one made it'**
+  String get rulesOnlyWinner;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one missed'**
+  String get rulesOnlyLoser;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Big call from (tricks)'**
+  String get rulesBigCallFrom;
+
+  /// Scoring label.
+  ///
+  /// In en, this message translates to:
+  /// **'Big call multiplier'**
+  String get rulesBigCallTimes;
+
+  /// Stepper button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More: {label}'**
+  String rulesIncrease(String label);
+
+  /// Stepper button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Less: {label}'**
+  String rulesDecrease(String label);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to standard rules'**
+  String get rulesReset;
+
+  /// Switch in the room's rules sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as my default'**
+  String get rulesSaveDefault;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rules'**
+  String get rulesSave;
+
+  /// After saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules saved.'**
+  String get rulesSaved;
+
+  /// Read-only note for guests.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host changes the rules.'**
+  String get rulesHostOnly;
+
+  /// Note for the host.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving asks everyone to get ready again.'**
+  String get rulesClearsReady;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the rules. Try again.'**
+  String get rulesLoadFailed;
+
+  /// Retry button.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get rulesRetry;
+
+  /// Link that shows the rules a match was played by.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rulesLink;
+
+  /// Match rules unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules of this match can\'t be shown.'**
+  String get rulesUnknown;
+
+  /// Profile row.
+  ///
+  /// In en, this message translates to:
+  /// **'My group\'s rules'**
+  String get profileHouseRules;
+
+  /// Profile row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New rooms you open start with these.'**
+  String get profileHouseRulesHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

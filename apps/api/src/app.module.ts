@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 
 import { authThrottler } from './auth/auth-rate-limit';
 import { AuthModule } from './auth/auth.module';
+import { ChatModule } from './chat/chat.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { buildPinoParams } from './common/logging/pino.config';
 import { ZodValidationPipe } from './common/pipes/zod-validation.pipe';
@@ -12,8 +13,13 @@ import { HttpThrottlerGuard } from './common/throttler/http-throttler.guard';
 import { AppConfigService } from './config/app-config.service';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { FriendsModule } from './friends/friends.module';
 import { HealthModule } from './health/health.module';
+import { HistoryModule } from './history/history.module';
+import { RoomsModule } from './rooms/rooms.module';
+import { StickersModule } from './stickers/stickers.module';
 import { UsersModule } from './users/users.module';
+import { VoiceModule } from './voice/voice.module';
 
 @Module({
   imports: [
@@ -40,6 +46,12 @@ import { UsersModule } from './users/users.module';
     HealthModule,
     AuthModule,
     UsersModule,
+    FriendsModule,
+    HistoryModule,
+    RoomsModule,
+    ChatModule,
+    StickersModule,
+    VoiceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },
