@@ -24,6 +24,14 @@ void main() {
     String? redirect(AsyncValue<void> startup, SessionState session, String location) =>
         redirectFor(startup: startup, session: session, location: location);
 
+    test('the install page is open in every state (LAM-66)', () {
+      for (final startup in [loading, done]) {
+        for (final session in [signedOut, newcomer, player]) {
+          expect(redirect(startup, session, AppRoutes.install), isNull);
+        }
+      }
+    });
+
     test('while starting, everything goes to the splash', () {
       expect(redirect(loading, signedOut, AppRoutes.home), AppRoutes.splash);
       expect(redirect(loading, player, AppRoutes.profile), AppRoutes.splash);

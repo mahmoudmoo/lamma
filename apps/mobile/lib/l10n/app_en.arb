@@ -2027,5 +2027,67 @@
   "profileHouseRulesHint": "New rooms you open start with these.",
   "@profileHouseRulesHint": {
     "description": "Profile row subtitle."
+  },
+  "installTitle": "Get Lamma on your Android phone",
+  "@installTitle": {
+    "description": "The install page's heading (/install)."
+  },
+  "installDownload": "Download the APK",
+  "@installDownload": {
+    "description": "Button that downloads the Android app file."
+  },
+  "installAndroidOnly": "For Android 6 and newer. On an iPhone or a computer, play in the browser.",
+  "@installAndroidOnly": {
+    "description": "Under the download button."
+  },
+  "installScan": "On a computer? Scan this with your phone's camera to download it there.",
+  "@installScan": {
+    "description": "Under the QR code of the download link."
+  },
+  "installStepsTitle": "How to install it",
+  "@installStepsTitle": {
+    "description": "Heading above the install steps."
+  },
+  "installStepNumber": "{number}",
+  "@installStepNumber": {
+    "description": "The number in a step's circle.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "installStep1": "Open lamma.apk from your notifications or the Downloads folder once it has downloaded.",
+  "@installStep1": {
+    "description": "Install step 1."
+  },
+  "installStep2": "If Android stops you, tap Settings and allow your browser to install unknown apps, then go back.",
+  "@installStep2": {
+    "description": "Install step 2: allowing installs from outside the Play Store."
+  },
+  "installStep3": "Tap Install, then open Lamma and sign in.",
+  "@installStep3": {
+    "description": "Install step 3."
+  },
+  "installStep4": "To update, download the new file and install it the same way. Your account and friends stay.",
+  "@installStep4": {
+    "description": "Install step 4: updating."
+  },
+  "installPermissions": "Lamma asks for the microphone only for the voice call, and keeps a notification while a call is on.",
+  "@installPermissions": {
+    "description": "What the app asks permission for."
+  },
+  "installPlayWeb": "Play in the browser instead",
+  "@installPlayWeb": {
+    "description": "Button to the web app's sign-in."
+  },
+  "installOpenFailed": "Couldn't open the download. Copy this link into your browser: {url}",
+  "@installOpenFailed": {
+    "description": "Snack bar when the browser can't be opened.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
   }
 }

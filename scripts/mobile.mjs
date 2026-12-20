@@ -23,6 +23,8 @@ const defines = [
   `--dart-define=API_URL=${apiUrl}`,
   ...(googleWebClientId ? [`--dart-define=GOOGLE_WEB_CLIENT_ID=${googleWebClientId}`] : []),
 ];
+/** `BUILD_NUMBER` (env) becomes the APK's versionCode; CI passes its run number (LAM-66). */
+const buildNumber = process.env.BUILD_NUMBER ? [`--build-number=${process.env.BUILD_NUMBER}`] : [];
 /** Fixed port so the API's CORS allow-list (`CORS_ORIGINS`) can name the Flutter web origin. */
 const webPort = process.env.MOBILE_WEB_PORT ?? '5000';
 
@@ -60,6 +62,9 @@ const TASKS = {
   ],
   'build:web': [['flutter', 'build', 'web', '--release', ...defines]],
   'build:apk': [['flutter', 'build', 'apk', '--debug', ...defines]],
+  // Signed with the release key when ANDROID_KEYSTORE_PATH and its passwords are set (CI deploy),
+  // else with the debug key (android/app/build.gradle.kts).
+  'build:apk:release': [['flutter', 'build', 'apk', '--release', ...buildNumber, ...defines]],
 };
 
 const [task, ...extra] = process.argv.slice(2);

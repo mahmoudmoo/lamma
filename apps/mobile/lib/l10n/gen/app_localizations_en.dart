@@ -1427,4 +1427,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileHouseRulesHint => 'New rooms you open start with these.';
+
+  @override
+  String get installTitle => 'Get Lamma on your Android phone';
+
+  @override
+  String get installDownload => 'Download the APK';
+
+  @override
+  String get installAndroidOnly =>
+      'For Android 6 and newer. On an iPhone or a computer, play in the browser.';
+
+  @override
+  String get installScan =>
+      'On a computer? Scan this with your phone\'s camera to download it there.';
+
+  @override
+  String get installStepsTitle => 'How to install it';
+
+  @override
+  String installStepNumber(int number) {
+    return '$number';
+  }
+
+  @override
+  String get installStep1 =>
+      'Open lamma.apk from your notifications or the Downloads folder once it has downloaded.';
+
+  @override
+  String get installStep2 =>
+      'If Android stops you, tap Settings and allow your browser to install unknown apps, then go back.';
+
+  @override
+  String get installStep3 => 'Tap Install, then open Lamma and sign in.';
+
+  @override
+  String get installStep4 =>
+      'To update, download the new file and install it the same way. Your account and friends stay.';
+
+  @override
+  String get installPermissions =>
+      'Lamma asks for the microphone only for the voice call, and keeps a notification while a call is on.';
+
+  @override
+  String get installPlayWeb => 'Play in the browser instead';
+
+  @override
+  String installOpenFailed(String url) {
+    return 'Couldn\'t open the download. Copy this link into your browser: $url';
+  }
 }

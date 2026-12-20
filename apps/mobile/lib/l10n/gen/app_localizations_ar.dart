@@ -1425,4 +1425,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileHouseRulesHint => 'الأوض اللي بتفتحها بتبدأ بيها.';
+
+  @override
+  String get installTitle => 'نزّل لمّة على موبايلك الأندرويد';
+
+  @override
+  String get installDownload => 'نزّل ملف الـ APK';
+
+  @override
+  String get installAndroidOnly => 'لأندرويد ٦ وأحدث. على الآيفون أو الكمبيوتر، العب من المتصفح.';
+
+  @override
+  String get installScan => 'على الكمبيوتر؟ صوّر الكود ده بكاميرا موبايلك علشان ينزل عليه.';
+
+  @override
+  String get installStepsTitle => 'إزاي تسطّبه';
+
+  @override
+  String installStepNumber(int number) {
+    return '$number';
+  }
+
+  @override
+  String get installStep1 => 'لما ينزل، افتح ملف lamma.apk من الإشعارات أو من فولدر التنزيلات.';
+
+  @override
+  String get installStep2 =>
+      'لو الأندرويد وقفك، دوس الإعدادات واسمح للمتصفح يسطّب تطبيقات غير معروفة، وارجع.';
+
+  @override
+  String get installStep3 => 'دوس تثبيت، وبعدها افتح لمّة وسجّل دخول.';
+
+  @override
+  String get installStep4 =>
+      'علشان تحدّث، نزّل الملف الجديد وسطّبه بنفس الطريقة. حسابك وصحابك هيفضلوا زي ما هما.';
+
+  @override
+  String get installPermissions =>
+      'لمّة بيطلب المايك بس علشان المكالمة الصوتية، وبيسيب إشعار طول ما المكالمة شغالة.';
+
+  @override
+  String get installPlayWeb => 'العب من المتصفح بدل كده';
+
+  @override
+  String installOpenFailed(String url) {
+    return 'مقدرناش نفتح التنزيل. انسخ اللينك ده في المتصفح: $url';
+  }
 }

@@ -201,14 +201,18 @@ jobs:
             apps/mobile/android/*.gradle*
             apps/mobile/android/app/*.gradle*
             apps/mobile/android/gradle/wrapper/gradle-wrapper.properties
-      # Debug APK, no secrets needed (release signing arrives with LAM-66).
-      - name: Android debug APK
-        run: pnpm mobile:build:apk
+      # The release build (R8, AOT) that ships, signed with the debug key: PR CI has no secrets.
+      # deploy.yml builds the same thing signed with the release key (LAM-66).
+      - name: Android release APK (debug-signed)
+        run: pnpm mobile:build:apk:release
+      # LAM-66 — the APK asks only for the permissions apps/mobile/android/permissions.txt allows.
+      - name: APK permissions audit
+        run: node scripts/check-apk.mjs permissions apps/mobile/build/app/outputs/flutter-apk/app-release.apk apps/mobile/android/permissions.txt
       - name: Upload APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lamma-debug-apk
-          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          name: lamma-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
 

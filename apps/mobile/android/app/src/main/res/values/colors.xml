@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Felt green from the design tokens (docs/design/README.md). -->
+    <color name="ic_launcher_background">#0F5A43</color>
+    <color name="splash_background">#0F5A43</color>
+</resources>
