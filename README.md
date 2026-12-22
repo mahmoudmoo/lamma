@@ -85,7 +85,7 @@ the tests run the same code. The data model and the realtime events are in
 | Shared contracts | `packages/shared` — Zod schemas for REST bodies and socket events             |
 | Mobile           | Flutter (`apps/mobile`): Android + web                                        |
 | Voice            | LiveKit                                                                       |
-| Hosting          | API on Render (WebSockets), DB on Neon, Flutter web on Vercel                 |
+| Hosting          | API on Railway (Docker, WebSockets), DB on Neon, Flutter web on Vercel        |
 
 ## Repository layout
 
@@ -131,7 +131,7 @@ the reason, while email sign-in keeps working. Tests never call Google (a fake v
    key's SHA-1 later. The app never uses this id directly: Google matches the APK by package +
    SHA-1.
 4. Put the ids where they are read (public identifiers, not secrets):
-   - API: `GOOGLE_CLIENT_IDS=<web id>,<android id>` in `.env` locally and in Render.
+   - API: `GOOGLE_CLIENT_IDS=<web id>,<android id>` in `.env` locally and in Railway.
    - App: `GOOGLE_WEB_CLIENT_ID=<web id>` in the environment of `pnpm mobile:*` (forwarded as
      `--dart-define`), and as a GitHub Actions secret for the deploy builds. On Android it is the
      `serverClientId`, the audience of the ID token the API verifies.

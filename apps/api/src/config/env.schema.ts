@@ -45,7 +45,7 @@ export const EnvSchema = z
           .min(1),
       ),
     // Required, no default: the API must never silently talk to some other database. Locally it
-    // comes from .env.example (docker-compose `db`); in production from Render (Neon, pooled).
+    // comes from .env.example (docker-compose `db`); in production from Railway (Neon, pooled).
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
     // Global request budget per client IP and minute (in-memory: v1 runs a single API instance,
@@ -92,19 +92,22 @@ export const EnvSchema = z
     RENDER_GIT_COMMIT: BuildId.optional(),
     // Set to "true" by the Render runtime, which sits exactly one proxy hop in front of the app.
     RENDER: z.string().optional(),
+    // How many reverse proxies sit in front of the API, so the per-IP limits see the client's
+    // address. Unset: 1 on Render, else 0. Railway needs 1 (its edge proxy).
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).optional(),
     // Voice calls (LAM-64). `fake` signs tokens for a server that doesn't exist, so everything runs
     // and is tested without LiveKit; `livekit` needs the three LIVEKIT_* values below.
     VOICE_PROVIDER: z.enum(['fake', 'livekit']).default('fake'),
     // The LiveKit Cloud project, e.g. wss://lamma-xxxx.livekit.cloud.
     LIVEKIT_URL: z.url({ protocol: /^wss?$/, error: 'must be a ws:// or wss:// URL' }).optional(),
     LIVEKIT_API_KEY: z.string().trim().min(1).optional(),
-    // Signs voice tokens; anyone holding it can join any call, so it lives only in Render.
+    // Signs voice tokens; anyone holding it can join any call, so it lives only on the host.
     LIVEKIT_API_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
     // Avatar files (LAM-50). `fake` keeps them in memory, so tests and local runs need no account;
     // `vercel-blob` needs BLOB_READ_WRITE_TOKEN below.
     STORAGE_PROVIDER: z.enum(['fake', 'vercel-blob']).default('fake'),
     // Read-write token of the Vercel Blob store; anyone holding it can replace any avatar, so it
-    // lives only in Render.
+    // lives only on the host.
     BLOB_READ_WRITE_TOKEN: z.string().trim().min(1).optional(),
     // Threat: burning CPU on image decoding and filling storage. Avatar uploads per signed-in
     // player and minute (Standards §10: 10), counted per user id.
@@ -145,16 +148,19 @@ export const EnvSchema = z
       });
     }
   })
-  .transform(({ APP_VERSION, RENDER_GIT_COMMIT, RENDER, PORT, API_PORT, ...env }) => ({
-    ...env,
-    // The port the API listens on: PORT when the platform sets it, else API_PORT.
-    API_PORT: PORT ?? API_PORT,
-    // Trust exactly one proxy hop, and only on Render. Threat: trusting X-Forwarded-For anywhere
-    // else would let a client pick a fresh "IP" per request and dodge the per-IP rate limits.
-    TRUST_PROXY_HOPS: RENDER === 'true' ? 1 : 0,
-    // Undefined locally: /health then falls back to the package version.
-    APP_VERSION: APP_VERSION ?? RENDER_GIT_COMMIT,
-  }));
+  .transform(
+    ({ APP_VERSION, RENDER_GIT_COMMIT, RENDER, PORT, API_PORT, TRUST_PROXY_HOPS, ...env }) => ({
+      ...env,
+      // The port the API listens on: PORT when the platform sets it, else API_PORT.
+      API_PORT: PORT ?? API_PORT,
+      // Trust exactly the proxy hops the host has: one on Render, or what TRUST_PROXY_HOPS says.
+      // Threat: trusting X-Forwarded-For with no proxy in front would let a client pick a fresh
+      // "IP" per request and dodge the per-IP rate limits.
+      TRUST_PROXY_HOPS: TRUST_PROXY_HOPS ?? (RENDER === 'true' ? 1 : 0),
+      // Undefined locally: /health then falls back to the package version.
+      APP_VERSION: APP_VERSION ?? RENDER_GIT_COMMIT,
+    }),
+  );
 
 export type Env = z.infer<typeof EnvSchema>;
 
