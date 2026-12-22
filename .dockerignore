@@ -1,0 +1,13 @@
+# Only what the API image needs (Dockerfile). The Flutter app, docs and local files stay out.
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+.git
+.github
+.husky
+apps/mobile
+docs
+.env*
+!.env.example
+*.log

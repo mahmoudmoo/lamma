@@ -1,0 +1,3 @@
+# `railway up` uploads the repository minus .gitignore and this list (the API image needs neither).
+apps/mobile
+docs

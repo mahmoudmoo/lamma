@@ -152,9 +152,14 @@ describe('validateEnv', () => {
     );
   });
 
-  it('trusts one proxy hop only on Render', () => {
+  it('trusts one proxy hop only on Render, unless TRUST_PROXY_HOPS says how many', () => {
     expect(validateEnv({ ...minimal, RENDER: 'true' }).TRUST_PROXY_HOPS).toBe(1);
     expect(validateEnv({ ...minimal, RENDER: 'yes' }).TRUST_PROXY_HOPS).toBe(0);
+    expect(validateEnv({ ...minimal, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS).toBe(1);
+    expect(
+      validateEnv({ ...minimal, RENDER: 'true', TRUST_PROXY_HOPS: '0' }).TRUST_PROXY_HOPS,
+    ).toBe(0);
+    expect(() => validateEnv({ ...minimal, TRUST_PROXY_HOPS: '9' })).toThrow(/TRUST_PROXY_HOPS/);
   });
 
   it('keeps avatars in memory unless Vercel Blob has its token', () => {

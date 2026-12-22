@@ -34,15 +34,15 @@ jobs:
       - name: Check deploy secrets
         id: secrets
         env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-          RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          LAMMA_API_URL: ${{ secrets.LAMMA_API_URL }}
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID_APP: ${{ secrets.VERCEL_PROJECT_ID_APP }}
         run: |
           missing=()
-          for name in RENDER_DEPLOY_HOOK_URL RENDER_API_URL DIRECT_URL VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID_APP; do
+          for name in RAILWAY_TOKEN LAMMA_API_URL DIRECT_URL VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID_APP; do
             if [ -z "${!name}" ]; then missing+=("$name"); fi
           done
           if [ ${#missing[@]} -gt 0 ]; then
@@ -61,7 +61,7 @@ jobs:
     needs: preflight
     if: needs.preflight.outputs.ready == 'true'
     runs-on: ubuntu-latest
-    # Migrations plus a Render build and a cold start (Standards §9: 10 min health timeout).
+    # Migrations, the Railway image build and the restart (Standards §9: 10 min health timeout).
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,17 +78,21 @@ jobs:
           DATABASE_URL: ${{ secrets.DIRECT_URL }}
           NODE_ENV: production
         run: pnpm --filter @lamma/api db:migrate
-      - name: Trigger the Render deploy
+      # The API runs on Railway: `railway up` uploads this checkout (minus .gitignore and
+      # .railwayignore) and Railway builds the root Dockerfile. The project token picks the project
+      # and environment; release-sha tells the image which commit it is.
+      - name: Deploy the API to Railway
         env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           SHA: ${{ github.event.workflow_run.head_sha }}
-        # Render's deploy hook takes the commit to build as `ref`.
-        run: curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${SHA}" > /dev/null
+        run: |
+          echo "$SHA" > release-sha
+          npx --yes @railway/cli@5.91.2 up --ci --service lamma-api
       - name: Wait until /health reports this commit
         env:
-          RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
+          LAMMA_API_URL: ${{ secrets.LAMMA_API_URL }}
           SHA: ${{ github.event.workflow_run.head_sha }}
-        run: node scripts/wait-for-health.mjs "${RENDER_API_URL%/}/health" "$SHA" 600
+        run: node scripts/wait-for-health.mjs "${LAMMA_API_URL%/}/health" "$SHA" 600
 
   web:
     name: web
@@ -102,7 +106,7 @@ jobs:
       - uses: ./.github/actions/setup-flutter
       - name: Flutter web build
         env:
-          API_URL: ${{ secrets.RENDER_API_URL }}
+          API_URL: ${{ secrets.LAMMA_API_URL }}
         run: pnpm mobile:build:web
       # A prebuilt static deploy: Vercel only serves the files, it builds nothing.
       - name: Deploy to Vercel
@@ -156,7 +160,7 @@ jobs:
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
       - name: Android release APK
         env:
-          API_URL: ${{ secrets.RENDER_API_URL }}
+          API_URL: ${{ secrets.LAMMA_API_URL }}
           BUILD_NUMBER: ${{ github.run_number }}
           ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
