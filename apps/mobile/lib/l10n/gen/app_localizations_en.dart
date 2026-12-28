@@ -778,6 +778,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tableNoHigherCall(String call) {
+    return 'Nobody can call above $call, so there is no call left for you this round.';
+  }
+
+  @override
   String tableMinCall(int count) {
     return 'At least $count';
   }

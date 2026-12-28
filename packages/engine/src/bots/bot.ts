@@ -3,7 +3,7 @@ import { EngineError } from '../errors';
 import type { Rng } from '../rng';
 import type { RoundAction, SeatView } from '../round';
 
-/** How hard a bot plays. `easy` sometimes picks a random legal move (LAM-57: a knob for later). */
+/** How hard a bot plays. `easy` sometimes plays a random legal card, never a random call (LAM-57). */
 export type BotDifficulty = 'easy' | 'normal';
 
 /**

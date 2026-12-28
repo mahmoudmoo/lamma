@@ -1078,6 +1078,15 @@
       }
     }
   },
+  "tableNoHigherCall": "Nobody can call above {call}, so there is no call left for you this round.",
+  "@tableNoHigherCall": {
+    "description": "Call panel, when no call can beat the highest one (a 13 Sans): why only Pass (or Dash Call) is left.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
   "tableMinCall": "At least {count}",
   "@tableMinCall": {
     "description": "Call panel hint before any call.",

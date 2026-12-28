@@ -148,9 +148,20 @@ class _CallPanelState extends State<CallPanel> {
             hint:
                 highest == null
                     ? TextSpan(text: l10n.tableMinCall(widget.minCall))
+                    : calls.isEmpty
+                    ? const TextSpan()
                     : sentenceWith(l10n.tableMustBeat, callSpan(l10n, highest)),
           ),
           const SizedBox(height: 14),
+          // Nothing beats the highest call (13 Sans): say why only Pass is left, not just show it.
+          if (calls.isEmpty && highest != null) ...[
+            Text.rich(
+              sentenceWith(l10n.tableNoHigherCall, callSpan(l10n, highest)),
+              key: const Key('call-none-left'),
+              style: const TextStyle(fontSize: 15, color: LammaColors.ink),
+            ),
+            const SizedBox(height: 14),
+          ],
           if (calls.isNotEmpty) ...[
             _Stepper(
               value: _tricks,

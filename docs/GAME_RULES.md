@@ -109,4 +109,7 @@ Let `e` = estimate (or call for the Caller), `t` = tricks taken.
 - A bot plays from its **own seat view only** (its hand, public state, played cards).
 - It must always return a legal action; it uses simple card counting (high cards, trump length, voids) to
   call/estimate and tries to land exactly on its number while it plays.
+- An **easy** bot calls and estimates exactly like a normal one, from its own hand: it never calls more
+  than its hand is worth. Its mistakes are in trick play only (now and then a random legal card), because
+  a random call such as 13 Sans would take the call phase away from every other seat.
 - Bot names are clearly marked ("Bot 1 🤖") and their moves take 0.6–1.2 s so humans can follow.

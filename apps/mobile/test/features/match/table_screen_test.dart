@@ -171,6 +171,29 @@ void main() {
         expect(find.text(l10n.tableNoCallYet), findsOneWidget);
       });
 
+      // The first live game: a bot called 13 Sans first, and the panel showed a bare Pass.
+      testWidgets('when nothing beats the highest call, the panel says why only Pass is left', (
+        tester,
+      ) async {
+        await openTable(
+          tester,
+          viewJson(legal: [pass(), dashCall()], highestCall: {...bid(13, 'sans'), 'seat': 3}),
+        );
+        expect(find.byKey(const Key('call-none-left')), findsOneWidget);
+        expect(
+          textOf(tester, const Key('call-none-left')),
+          l10n.tableNoHigherCall('13 ${l10n.tableSans}'),
+        );
+        expect(find.byKey(const Key('call-pass')), findsOneWidget);
+        expect(find.byKey(const Key('call-dash')), findsOneWidget);
+        expect(find.byKey(const Key('call-submit')), findsNothing);
+      });
+
+      testWidgets('while a higher call is left, the panel shows no such line', (tester) async {
+        await openTable(tester, callView);
+        expect(find.byKey(const Key('call-none-left')), findsNothing);
+      });
+
       testWidgets('estimation: 0 to the call, With and Dash, the risk rule says why', (
         tester,
       ) async {
