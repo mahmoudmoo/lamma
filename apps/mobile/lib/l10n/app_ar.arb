@@ -222,6 +222,7 @@
   "tableTheirTurn": "دور {name} · {time}",
   "tableCallTitle": "قول الكول بتاعك",
   "tableMustBeat": "لازم تعدّي {call}",
+  "tableNoHigherCall": "محدش يقدر يقول كول أعلى من {call}، فمفيش كول ليك في الجولة دي.",
   "tableMinCall": "أقل حاجة {count}",
   "tableTricks": "لمّات",
   "tableFewer": "أقل",

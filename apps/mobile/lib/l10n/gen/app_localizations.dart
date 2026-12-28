@@ -1425,6 +1425,12 @@ abstract class AppLocalizations {
   /// **'Must beat {call}'**
   String tableMustBeat(String call);
 
+  /// Call panel, when no call can beat the highest one (a 13 Sans): why only Pass (or Dash Call) is left.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can call above {call}, so there is no call left for you this round.'**
+  String tableNoHigherCall(String call);
+
   /// Call panel hint before any call.
   ///
   /// In en, this message translates to:

@@ -774,6 +774,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String tableNoHigherCall(String call) {
+    return 'محدش يقدر يقول كول أعلى من $call، فمفيش كول ليك في الجولة دي.';
+  }
+
+  @override
   String tableMinCall(int count) {
     return 'أقل حاجة $count';
   }

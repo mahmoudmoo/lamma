@@ -22,7 +22,10 @@ type PlayCard = Extract<RoundAction, { type: 'PLAY_CARD' }>;
 type Call = Extract<RoundAction, { type: 'CALL' }>;
 type Estimate = Extract<RoundAction, { type: 'ESTIMATE' }>;
 
-/** `easy` plays a random legal move this share of the time. */
+/**
+ * `easy` plays a random legal card this share of the time. Only in trick play: a random call or
+ * estimate (a 13 Sans from a weak hand) would end the call phase for every other seat.
+ */
 const EASY_RANDOM_SHARE = 4;
 /** Another seat chose the trump: our trump length and ruffs are worth less. */
 const DEFENDER_RUFF_FACTOR = 0.8;
@@ -191,14 +194,19 @@ function trumpsOut(unseen: Uint8Array, trump: Trump | null): boolean {
 /**
  * GAME_RULES §8 — a bot that counts high cards, trump length and voids to call and estimate, then
  * plays to land exactly on its number: it wins cheaply while under its target and ducks once it is
- * reached (a Dash / Dash Call always tries to lose). Deterministic at `normal`; `easy` uses `rng`.
+ * reached (a Dash / Dash Call always tries to lose). Deterministic at `normal`; `easy` calls and
+ * estimates the same way, and only its card play uses `rng`.
  */
 export class HeuristicBot implements Bot {
   public constructor(public readonly difficulty: BotDifficulty = 'normal') {}
 
   public decide(view: SeatView, legal: readonly RoundAction[], rng: Rng): RoundAction {
     checkBotInput(view, legal);
-    if (this.difficulty === 'easy' && rng.randomInt(EASY_RANDOM_SHARE) === 0) {
+    if (
+      this.difficulty === 'easy' &&
+      view.phase === 'PLAYING' &&
+      rng.randomInt(EASY_RANDOM_SHARE) === 0
+    ) {
       return legal.at(rng.randomInt(legal.length)) ?? firstOf(legal);
     }
     switch (view.phase) {

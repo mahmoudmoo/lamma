@@ -1,5 +1,6 @@
-import { type Card, type Seat } from '../cards';
+import { type Card, createDeck, type Seat } from '../cards';
 import { resolveRuleConfig } from '../config';
+import { deal } from '../deal';
 import {
   apply,
   createRound,
@@ -8,6 +9,7 @@ import {
   type RoundState,
   viewFor,
 } from '../round';
+import { shuffle } from '../shuffle';
 import { SeededRng } from '../testing/seeded-rng';
 import { c, dealWith, playPosition, roundFor } from './bot-test-helpers';
 import { bestTrump, HeuristicBot, isDashCallHand, tricksStillNeeded } from './heuristic-bot';
@@ -271,7 +273,7 @@ describe('HeuristicBot — difficulty', () => {
     tricksWon: 2,
   });
 
-  it('easy sometimes plays a random legal move', () => {
+  it('easy sometimes plays a random legal card', () => {
     expect(new HeuristicBot('easy').decide(view, legal, fixed(0))).toEqual(legal[0]);
   });
 
@@ -279,5 +281,38 @@ describe('HeuristicBot — difficulty', () => {
     expect(new HeuristicBot('easy').decide(view, legal, fixed(1))).toEqual(
       bot.decide(view, legal, fixed(0)),
     );
+  });
+
+  // The first live game: an easy bot first to act called 13 Sans at random from a weak hand,
+  // which left every other seat nothing but Pass.
+  it('easy never calls or estimates at random, even when the rng says so', () => {
+    const always = fixed(0);
+    const easy = new HeuristicBot('easy');
+    for (const hand of [MIDDLING, STRONG, DASH_HAND]) {
+      const state = roundFor(0, hand);
+      expect(easy.decide(viewFor(state, 0), legalActions(state, 0), always)).toEqual(
+        bot.decide(viewFor(state, 0), legalActions(state, 0), always),
+      );
+    }
+    const estimating = play(createRound(2, dealWith(0, TWO_ACES)), [
+      [3, { type: 'CALL', tricks: 5, trump: 'spades' }],
+      [0, PASS],
+      [1, PASS],
+      [2, PASS],
+    ]);
+    expect(easy.decide(viewFor(estimating, 0), legalActions(estimating, 0), always)).toEqual(
+      bot.decide(viewFor(estimating, 0), legalActions(estimating, 0), always),
+    );
+  });
+
+  it('easy only calls what its hand is worth, over many deals', () => {
+    const easy = new HeuristicBot('easy');
+    const seeded = new SeededRng(7);
+    for (let n = 0; n < 200; n++) {
+      const state = createRound(3, deal(shuffle(createDeck(), seeded), 3));
+      const action = easy.decide(viewFor(state, 0), legalActions(state, 0), seeded);
+      if (action.type !== 'CALL') continue;
+      expect(action.tricks).toBe(Math.round(bestTrump(viewFor(state, 0)).tricks));
+    }
   });
 });
