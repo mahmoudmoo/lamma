@@ -11,6 +11,7 @@ import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
+import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/stickers/presentation/sticker_image.dart';
 import 'package:lamma/features/voice/presentation/voice_controls.dart';
@@ -106,8 +107,16 @@ class SeatPanel extends StatelessWidget {
     this.muted = false,
     this.onLongPress,
     this.voice = SeatVoice.none,
+    this.badge,
+    this.tag,
     super.key,
   });
+
+  /// What the seat said or took, as its game words it.
+  final SeatBadge? badge;
+
+  /// What the seat is to the player, such as their partner.
+  final String? tag;
 
   /// How the seat shows in the voice call.
   final SeatVoice voice;
@@ -130,11 +139,8 @@ class SeatPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final round = table.view.round;
-    final badge = seatBadge(l10n, round, seat);
-    final status = round.seats[seat];
-    final calling = round.phase == RoundPhase.calling;
-    final highlighted = calling && status.lastCall != null && !status.passed;
+    final badge = this.badge;
+    final tag = this.tag;
     final message = bubble;
     final panel = SizedBox(
       key: ValueKey('seat-$seat'),
@@ -183,6 +189,21 @@ class SeatPanel extends StatelessWidget {
                     child: Icon(Icons.speaker_notes_off_outlined, size: 13, color: Colors.white),
                   ),
                 ),
+              if (tag != null)
+                // Over the picture, not under the name: the seat stays as tall as any other.
+                Positioned(
+                  top: -8,
+                  left: -25,
+                  right: -25,
+                  child: Center(
+                    child: _Badge(
+                      key: ValueKey('seat-tag-$seat'),
+                      span: TextSpan(text: tag),
+                      background: LammaColors.partner,
+                      foreground: LammaColors.ink,
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -196,12 +217,9 @@ class SeatPanel extends StatelessWidget {
             const SizedBox(height: 4),
             _Badge(
               key: ValueKey('seat-badge-$seat'),
-              span: badge,
-              background:
-                  calling
-                      ? (highlighted ? LammaColors.gold : LammaColors.surface)
-                      : LammaColors.feltDark,
-              foreground: calling ? LammaColors.ink : Colors.white,
+              span: badge.text,
+              background: badge.background,
+              foreground: badge.foreground,
             ),
           ],
           if (table.autoSeats.contains(seat)) ...[
@@ -303,65 +321,60 @@ class _Badge extends StatelessWidget {
   );
 }
 
-/// The centre of the felt in the call and estimation phases: the highest call so far.
-class CallBox extends StatelessWidget {
-  const CallBox({required this.table, super.key});
+/// The dark box in the centre of the felt while the seats call or bid.
+class FeltBox extends StatelessWidget {
+  const FeltBox({required this.label, required this.children, super.key});
 
-  final TableState table;
+  final String label;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final round = table.view.round;
-    final highest = round.highestCall ?? round.contract;
-    final who = round.highestCaller ?? round.caller;
-    return Container(
-      key: const Key('call-box'),
-      width: 170,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: LammaColors.feltDark,
-        borderRadius: BorderRadius.circular(LammaRadii.card),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.tableHighestCall,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Color(0xFFA9D1C1)),
-          ),
-          const SizedBox(height: 2),
-          if (highest == null || who == null)
-            Text(
-              l10n.tableNoCallYet,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            )
-          else
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '${seatName(l10n, table, who)} · '),
-                  callSpan(l10n, highest, iconSize: 20, onDark: true),
-                ],
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 170,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: LammaColors.feltDark,
+      borderRadius: BorderRadius.circular(LammaRadii.card),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 12, color: Color(0xFFA9D1C1)),
+        ),
+        const SizedBox(height: 2),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// A small fact in the table's header.
+class HeaderChip extends StatelessWidget {
+  const HeaderChip({
+    required this.text,
+    this.background = LammaColors.feltDark,
+    this.foreground = Colors.white,
+    super.key,
+  });
+
+  final InlineSpan text;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 32),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(16)),
+    child: Text.rich(
+      text,
+      maxLines: 1,
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: foreground),
+    ),
+  );
 }
 
 /// The trick being played, each card in front of the seat that played it. A finished trick stays

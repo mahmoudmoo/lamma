@@ -11,6 +11,7 @@ import 'package:lamma/l10n/gen/app_localizations.dart';
 import 'support/memory_secure_store.dart';
 import 'support/pump_until.dart';
 import 'support/scripted_player.dart';
+import 'support/table_steps.dart';
 import 'support/test_app.dart';
 
 /// LAM-61 journey, in the real app on Chrome against the real API and Postgres: a player opens a
@@ -34,33 +35,9 @@ void main() {
     await pumpUntilFound(tester, find.byKey(const Key('home-name')));
 
     // A room with three bots.
-    await tester.tap(find.byKey(const Key('home-new-room')));
+    await openRoom(tester, 'ESTIMATION');
     await pumpUntilFound(tester, find.text(l10n.lobbyTitle('Table Player')));
-    for (final seat in [1, 2, 3]) {
-      await tester.ensureVisible(find.byKey(ValueKey('seat-$seat')));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byKey(ValueKey('seat-$seat')));
-      await pumpUntilFound(tester, find.byKey(const Key('seat-add-bot')));
-      await tester.tap(find.byKey(const Key('seat-add-bot')));
-      await pumpUntilFound(
-        tester,
-        find.descendant(
-          of: find.byKey(ValueKey('seat-$seat')),
-          matching: find.text(l10n.lobbyBotNormal),
-        ),
-      );
-    }
-    await pumpUntilFound(
-      tester,
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is FilledButton &&
-            widget.key == const Key('lobby-start') &&
-            widget.onPressed != null,
-      ),
-    );
-    await tester.tap(find.byKey(const Key('lobby-start')));
-    await pumpUntilFound(tester, find.byKey(const Key('table-round')));
+    await startWithBots(tester, l10n);
     expect(find.text(l10n.tableRound(1, 18)), findsOneWidget);
     final matchId = tester.widget<TableScreen>(find.byType(TableScreen)).matchId;
 
@@ -88,14 +65,10 @@ void main() {
           await tester.pump();
           await tester.tap(find.byKey(const Key('estimate-submit')));
         case RoundPhase.playing:
-          final card = legal.whereType<PlayCardAction>().first.card;
-          final finder = find.byKey(ValueKey('hand-card-${card.id}'));
-          await tester.tap(finder);
-          await tester.pump(const Duration(milliseconds: 100));
-          await tester.tap(finder);
+          await playFirstLegalCard(tester, state.view);
           cardsPlayed++;
-        case RoundPhase.calling || RoundPhase.estimating || RoundPhase.redeal || RoundPhase.ended:
-          break;
+        case _:
+          break; // the panel is still on its way, or nobody plays
       }
       await tester.pump(const Duration(milliseconds: 200));
     }

@@ -22,11 +22,9 @@ String roomFailureText(AppLocalizations l10n, Object? error) {
   };
 }
 
-/// Who invited the player, and to which game when the app offers more than one ([naming]).
-String inviteText(AppLocalizations l10n, RoomInvite invite, {required bool naming}) =>
-    naming
-        ? l10n.homeInviteFromGame(invite.from.displayName, gameName(l10n, invite.gameType))
-        : l10n.homeInviteFrom(invite.from.displayName);
+/// Who invited the player, and to which game.
+String inviteText(AppLocalizations l10n, RoomInvite invite) =>
+    l10n.homeInviteFromGame(invite.from.displayName, gameName(l10n, invite.gameType));
 
 /// The message for a match, live or finished, that did not open.
 String matchLoadFailureText(AppLocalizations l10n, Object? error) =>

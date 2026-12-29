@@ -15,6 +15,9 @@ abstract final class LammaColors {
   static const feltDark = Color(0xFF0B4635);
   static const feltLight = Color(0xFF136B50);
   static const gold = Color(0xFFE2A33B);
+
+  /// The player's partner and team, on the felt.
+  static const partner = Color(0xFFA9D1C1);
   static const redSuit = Color(0xFFC2332B);
   static const success = Color(0xFF0F7A4F);
 

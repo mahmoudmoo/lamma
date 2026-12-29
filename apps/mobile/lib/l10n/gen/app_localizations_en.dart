@@ -16,7 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTagline =>
-      'Estimation with your friends — voice, chat and stickers,\nand the cards are dealt fairly';
+      'Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly';
 
   @override
   String get loadingLabel => 'Loading';
@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreeting => 'Hi';
 
   @override
-  String get homeHeroTitle => 'Let\'s play Estimation';
+  String get homeHeroTitle => 'Let\'s play cards';
 
   @override
   String get homeHeroBody => 'Open a room and invite your friends — empty seats get a bot.';
@@ -609,11 +609,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: 'Invite sent',
     );
     return '$_temp0';
-  }
-
-  @override
-  String homeInviteFrom(String name) {
-    return '$name invited you to a room';
   }
 
   @override
@@ -1502,13 +1497,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameTarneebHint => 'Two teams: partners sit facing each other.';
 
   @override
-  String get appTaglineGames =>
-      'Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly';
-
-  @override
-  String get homeHeroTitleGames => 'Let\'s play cards';
-
-  @override
   String homeInviteFromGame(String name, String game) {
     return '$name invited you to play $game';
   }
@@ -1561,8 +1549,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rulesTarneebFirstLead => 'The buyer leads the first trick with any card';
 
   @override
-  String get tableNotReady => 'The Tarneeb table isn\'t ready yet.';
+  String get tarneebPartner => 'Partner';
 
   @override
-  String get historyTarneebRounds => 'Round by round isn\'t shown for Tarneeb yet.';
+  String get tarneebBidding => 'Bidding';
+
+  @override
+  String get tarneebHighestBid => 'Highest bid';
+
+  @override
+  String get tarneebNoBidYet => 'No bid yet';
+
+  @override
+  String get tarneebBidTitle => 'Your bid';
+
+  @override
+  String tarneebBidButton(String bid) {
+    return 'Bid $bid';
+  }
+
+  @override
+  String tarneebBuyer(String bid) {
+    return 'Buyer $bid';
+  }
+
+  @override
+  String tarneebTook(int won) {
+    return 'Took $won';
+  }
+
+  @override
+  String tarneebTookOf(int won, int bid) {
+    return 'Took $won of $bid';
+  }
+
+  @override
+  String tarneebYouMade(String bid) {
+    return 'You bid $bid and made it';
+  }
+
+  @override
+  String tarneebYouMissed(String bid) {
+    return 'You bid $bid and missed';
+  }
+
+  @override
+  String tarneebMade(String name, String bid) {
+    return '$name bid $bid and made it';
+  }
+
+  @override
+  String tarneebMissed(String name, String bid) {
+    return '$name bid $bid and missed';
+  }
+
+  @override
+  String get tarneebReasonMade => 'Made the bid: a point for every trick';
+
+  @override
+  String get tarneebReasonMissed => 'Missed the bid: it comes off the score';
+
+  @override
+  String get tarneebKabootMade => 'Bid all 13 and made it';
+
+  @override
+  String get tarneebKabootMissed => 'Bid all 13 and missed';
+
+  @override
+  String get tarneebReasonNone => 'The bid was made: no points';
+
+  @override
+  String get tarneebReasonDefended => 'The bid was missed: a point for every trick';
+
+  @override
+  String tarneebTotalOf(String total, int target) {
+    return 'Total $total of $target';
+  }
+
+  @override
+  String get tarneebDealVerifiedBody =>
+      'The card order was locked with a code before the bidding. It\'s revealed now and it matches.';
+
+  @override
+  String get tarneebDealCode => 'Code shown before the bidding';
+
+  @override
+  String get tarneebBidColumn => 'Bid';
+
+  @override
+  String get tarneebYourTeamWon => 'Your team won!';
+
+  @override
+  String get tarneebOtherTeamWon => 'The other team won';
+
+  @override
+  String get tarneebLastRound => 'Last round';
+
+  @override
+  String get tarneebBestRound => 'Your team\'s best round';
+
+  @override
+  String get tarneebBidsMade => 'Bids your team made';
+
+  @override
+  String get tarneebNeverBought => 'None bought';
+
+  @override
+  String get tarneebRematch => 'Rematch with the same partners';
+
+  @override
+  String get historyWon => 'Won';
+
+  @override
+  String get historyLost => 'Lost';
+
+  @override
+  String historyWithAgainst(String partner, String others) {
+    return 'With $partner, against $others';
+  }
 }

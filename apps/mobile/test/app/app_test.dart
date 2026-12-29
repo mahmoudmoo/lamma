@@ -22,7 +22,7 @@ void main() {
 
       expect(find.byType(SplashScreen), findsOneWidget);
       expect(find.text('Lamma'), findsWidgets);
-      expect(find.textContaining('Estimation with your friends'), findsOneWidget);
+      expect(find.textContaining('Estimation and Tarneeb with your friends'), findsOneWidget);
       expect(directionAt(tester, find.byType(SplashScreen)), TextDirection.ltr);
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     });
@@ -32,7 +32,7 @@ void main() {
 
       expect(find.byType(SplashScreen), findsOneWidget);
       expect(find.text('لمّة'), findsWidgets);
-      expect(find.textContaining('استيميشن مع صحابك'), findsOneWidget);
+      expect(find.textContaining('استيميشن وطرنيب مع صحابك'), findsOneWidget);
       expect(directionAt(tester, find.byType(SplashScreen)), TextDirection.rtl);
       expect(find.bySemanticsLabel('جاري التحميل'), findsOneWidget);
     });

@@ -454,7 +454,10 @@ void main() {
       addTearDown(container.dispose);
 
       await container.read(realtimeClientProvider).connect();
-      expect(sockets.last.auth, {'token': 'from-session'});
+      expect(sockets.last.auth, {
+        'token': 'from-session',
+        'games': ['ESTIMATION', 'TARNEEB'],
+      });
     });
 
     test('defaults: signed out, real socket_io_client sockets', () async {

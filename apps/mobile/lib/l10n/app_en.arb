@@ -8,7 +8,7 @@
   "@brandWordmark": {
     "description": "The logo wordmark on the splash screen."
   },
-  "appTagline": "Estimation with your friends — voice, chat and stickers,\nand the cards are dealt fairly",
+  "appTagline": "Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly",
   "@appTagline": {
     "description": "One-line pitch under the logo (prototype m-signin)."
   },
@@ -224,7 +224,7 @@
   "@homeGreeting": {
     "description": "Greeting above the player's name on Home."
   },
-  "homeHeroTitle": "Let's play Estimation",
+  "homeHeroTitle": "Let's play cards",
   "@homeHeroTitle": {
     "description": "Title of the green card on Home."
   },
@@ -794,15 +794,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "homeInviteFrom": "{name} invited you to a room",
-  "@homeInviteFrom": {
-    "description": "An invitation on Home and in the banner.",
-    "placeholders": {
-      "name": {
-        "type": "String"
       }
     }
   },
@@ -2123,14 +2114,6 @@
   "@gameTarneebHint": {
     "description": "One line about Tarneeb."
   },
-  "appTaglineGames": "Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly",
-  "@appTaglineGames": {
-    "description": "The tagline when the app offers both games."
-  },
-  "homeHeroTitleGames": "Let's play cards",
-  "@homeHeroTitleGames": {
-    "description": "Title of the play card when the app offers both games."
-  },
   "homeInviteFromGame": "{name} invited you to play {game}",
   "@homeInviteFromGame": {
     "description": "An invitation that names the game.",
@@ -2209,12 +2192,201 @@
   "@rulesTarneebFirstLead": {
     "description": "Fixed Tarneeb rule."
   },
-  "tableNotReady": "The Tarneeb table isn't ready yet.",
-  "@tableNotReady": {
-    "description": "Shown instead of the table of a Tarneeb match."
+  "tarneebPartner": "Partner",
+  "@tarneebPartner": {
+    "description": "On the seat opposite the player, and instead of the partner's name in the bidding."
   },
-  "historyTarneebRounds": "Round by round isn't shown for Tarneeb yet.",
-  "@historyTarneebRounds": {
-    "description": "Tarneeb match details."
+  "tarneebBidding": "Bidding",
+  "@tarneebBidding": {
+    "description": "Middle of the team strip before play starts."
+  },
+  "tarneebHighestBid": "Highest bid",
+  "@tarneebHighestBid": {
+    "description": "Label of the highest bid so far."
+  },
+  "tarneebNoBidYet": "No bid yet",
+  "@tarneebNoBidYet": {
+    "description": "Nobody has bid in this round."
+  },
+  "tarneebBidTitle": "Your bid",
+  "@tarneebBidTitle": {
+    "description": "Title of the bid panel."
+  },
+  "tarneebBidButton": "Bid {bid}",
+  "@tarneebBidButton": {
+    "description": "Sends the bid, such as 8 ♠.",
+    "placeholders": {
+      "bid": {
+        "type": "String"
+      }
+    }
+  },
+  "tarneebBuyer": "Buyer {bid}",
+  "@tarneebBuyer": {
+    "description": "The player's own line during play, when they are the highest bidder.",
+    "placeholders": {
+      "bid": {
+        "type": "String"
+      }
+    }
+  },
+  "tarneebTook": "Took {won}",
+  "@tarneebTook": {
+    "description": "Tricks a team has taken.",
+    "placeholders": {
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "tarneebTookOf": "Took {won} of {bid}",
+  "@tarneebTookOf": {
+    "description": "Tricks the buying team has taken, against its bid.",
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
+  },
+  "tarneebYouMade": "You bid {bid} and made it",
+  "@tarneebYouMade": {
+    "description": "A scored round the player's bid won.",
+    "placeholders": {
+      "bid": {
+        "type": "String"
+      }
+    }
+  },
+  "tarneebYouMissed": "You bid {bid} and missed",
+  "@tarneebYouMissed": {
+    "description": "A scored round the player's bid lost.",
+    "placeholders": {
+      "bid": {
+        "type": "String"
+      }
+    }
+  },
+  "tarneebMade": "{name} bid {bid} and made it",
+  "@tarneebMade": {
+    "description": "A scored round someone made.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "bid": {
+        "type": "String"
+      }
+    }
+  },
+  "tarneebMissed": "{name} bid {bid} and missed",
+  "@tarneebMissed": {
+    "description": "A scored round someone missed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "bid": {
+        "type": "String"
+      }
+    }
+  },
+  "tarneebReasonMade": "Made the bid: a point for every trick",
+  "@tarneebReasonMade": {
+    "description": "Why the buying team scored."
+  },
+  "tarneebReasonMissed": "Missed the bid: it comes off the score",
+  "@tarneebReasonMissed": {
+    "description": "Why the buying team lost points."
+  },
+  "tarneebKabootMade": "Bid all 13 and made it",
+  "@tarneebKabootMade": {
+    "description": "Why the buying team got the bid-of-13 points."
+  },
+  "tarneebKabootMissed": "Bid all 13 and missed",
+  "@tarneebKabootMissed": {
+    "description": "Why the buying team lost the bid-of-13 points."
+  },
+  "tarneebReasonNone": "The bid was made: no points",
+  "@tarneebReasonNone": {
+    "description": "Why the other team scored nothing."
+  },
+  "tarneebReasonDefended": "The bid was missed: a point for every trick",
+  "@tarneebReasonDefended": {
+    "description": "Why the other team scored."
+  },
+  "tarneebTotalOf": "Total {total} of {target}",
+  "@tarneebTotalOf": {
+    "description": "A team's running total against the winning score.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tarneebDealVerifiedBody": "The card order was locked with a code before the bidding. It's revealed now and it matches.",
+  "@tarneebDealVerifiedBody": {
+    "description": "Under \"The deal checks out\" in Tarneeb."
+  },
+  "tarneebDealCode": "Code shown before the bidding",
+  "@tarneebDealCode": {
+    "description": "Heading of the commitment in Tarneeb."
+  },
+  "tarneebBidColumn": "Bid",
+  "@tarneebBidColumn": {
+    "description": "Column of the score sheet."
+  },
+  "tarneebYourTeamWon": "Your team won!",
+  "@tarneebYourTeamWon": {
+    "description": "Results title."
+  },
+  "tarneebOtherTeamWon": "The other team won",
+  "@tarneebOtherTeamWon": {
+    "description": "Results title."
+  },
+  "tarneebLastRound": "Last round",
+  "@tarneebLastRound": {
+    "description": "Before how the last round went, on the results."
+  },
+  "tarneebBestRound": "Your team's best round",
+  "@tarneebBestRound": {
+    "description": "Results statistic."
+  },
+  "tarneebBidsMade": "Bids your team made",
+  "@tarneebBidsMade": {
+    "description": "Results statistic."
+  },
+  "tarneebNeverBought": "None bought",
+  "@tarneebNeverBought": {
+    "description": "Results statistic: the team never won the bidding."
+  },
+  "tarneebRematch": "Rematch with the same partners",
+  "@tarneebRematch": {
+    "description": "The host asks for another match; the teams stay."
+  },
+  "historyWon": "Won",
+  "@historyWon": {
+    "description": "History row of a team game."
+  },
+  "historyLost": "Lost",
+  "@historyLost": {
+    "description": "History row of a team game."
+  },
+  "historyWithAgainst": "With {partner}, against {others}",
+  "@historyWithAgainst": {
+    "description": "History row of a team game.",
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
   }
 }

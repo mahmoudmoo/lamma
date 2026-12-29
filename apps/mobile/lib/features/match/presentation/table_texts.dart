@@ -64,6 +64,14 @@ String playerName(AppLocalizations l10n, List<MatchPlayer> players, int seat) {
   return player.displayName ?? l10n.tablePlayer;
 }
 
+/// "a", "a and b", "a, b and c" in the app's language.
+String joinNames(AppLocalizations l10n, List<String> names) {
+  if (names.length < 2) return names.join();
+  final comma = l10n.localeName == 'ar' ? '، ' : ', ';
+  final head = names.sublist(0, names.length - 1).join(comma);
+  return l10n.resultsAnd(head, names.last);
+}
+
 /// Points with their sign: +25, −11, 0.
 String signedPoints(int points) => switch (points) {
   > 0 => '+$points',
@@ -71,54 +79,14 @@ String signedPoints(int points) => switch (points) {
   _ => '0',
 };
 
+/// A total with a real minus sign: 12, −9.
+String pointsText(int points) => points < 0 ? signedPoints(points) : '$points';
+
+/// Green for points won (or none), red for points lost, on a light card.
+Color pointsColor(int points) => points >= 0 ? LammaColors.success : const Color(0xFFA12A22);
+
 /// m:ss, never below zero.
 String clockText(Duration left) {
   final seconds = left.isNegative ? 0 : left.inSeconds;
   return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-}
-
-/// What a seat's badge says: its call in the call phase, its number and tricks after.
-InlineSpan? seatBadge(AppLocalizations l10n, RoundView round, int seat) {
-  final status = round.seats[seat];
-  final won = round.tricksWon[seat];
-  if (round.phase == RoundPhase.calling || round.phase == RoundPhase.redeal) {
-    if (status.dashCall) return TextSpan(text: l10n.tableDashCall);
-    if (status.passed) return TextSpan(text: l10n.tablePassed);
-    final call = status.lastCall;
-    return call == null ? null : callSpan(l10n, call, iconSize: 13);
-  }
-  final contract = round.contract;
-  if (status.dashCall) return TextSpan(text: l10n.tableBadgeDashCall(won));
-  if (round.caller == seat && contract != null) {
-    return sentenceWith(
-      (slot) => l10n.tableBadgeCaller(slot, won),
-      callSpan(l10n, contract, iconSize: 13, onDark: true),
-    );
-  }
-  final estimate = status.estimate;
-  if (estimate == null) return TextSpan(text: l10n.tableBadgeWaiting);
-  if (estimate == 0) return TextSpan(text: l10n.tableBadgeDash(won));
-  if (contract != null && estimate == contract.tricks) {
-    return TextSpan(text: l10n.tableBadgeWith(estimate, won));
-  }
-  return TextSpan(text: l10n.tableBadgeSaid(estimate, won));
-}
-
-/// One scoring row in words, with its points (and ×2 on a big call).
-String scoreRowText(AppLocalizations l10n, SeatScore score, ScoreRow row) {
-  final points =
-      row.multiplier > 1
-          ? '${signedPoints(row.points)} (×${row.multiplier})'
-          : signedPoints(row.points);
-  return switch (row.kind) {
-    'exact' => l10n.tableScoreExact(points),
-    'missed' => l10n.tableScoreMissed((score.tricks - score.estimate).abs(), points),
-    'caller' => l10n.tableScoreCaller(points),
-    'with' => l10n.tableScoreWith(points),
-    'dash' => l10n.tableScoreDash(points),
-    'dashCall' => l10n.tableScoreDashCall(points),
-    'onlyWinner' => l10n.tableScoreOnlyWinner(points),
-    'onlyLoser' => l10n.tableScoreOnlyLoser(points),
-    _ => points,
-  };
 }

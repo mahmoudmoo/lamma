@@ -8,6 +8,7 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
+import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 

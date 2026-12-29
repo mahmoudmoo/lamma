@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/history/application/history_controller.dart';
 import 'package:lamma/features/history/domain/history_models.dart';
+import 'package:lamma/features/match/domain/tarneeb_models.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 
 /// "Dec 18, 2026 · 9:30 PM" in the app's language and the device's time zone.
@@ -98,6 +100,23 @@ class _MatchRow extends StatelessWidget {
         if (player.seat != match.mySeat) playerName(l10n, match.players, player.seat),
     ];
     final first = match.myPlace == 1;
+    final comma = l10n.localeName == 'ar' ? '، ' : ', ';
+    final date = matchDateText(context, match.endedAt);
+    // Partners share a place (1, 1, 3, 3), so a team game says who won instead (TARNEEB_RULES §7).
+    final (String line, String who, String place) = switch (match.gameType) {
+      GameType.estimation => (date, others.join(comma), l10n.historyPlace(match.myPlace)),
+      GameType.tarneeb => (
+        '${l10n.gameTarneeb} · $date',
+        l10n.historyWithAgainst(
+          playerName(l10n, match.players, partnerOf(match.mySeat)),
+          joinNames(l10n, [
+            for (final seat in seatsOfTeam(1 - teamOfSeat(match.mySeat)))
+              playerName(l10n, match.players, seat),
+          ]),
+        ),
+        first ? l10n.historyWon : l10n.historyLost,
+      ),
+    };
     return InkWell(
       key: ValueKey('history-${match.id}'),
       onTap: () => unawaited(context.push(AppRoutes.historyMatch(match.id))),
@@ -109,13 +128,10 @@ class _MatchRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    matchDateText(context, match.endedAt),
-                    style: const TextStyle(fontSize: 13, color: LammaColors.muted),
-                  ),
+                  Text(line, style: const TextStyle(fontSize: 13, color: LammaColors.muted)),
                   const SizedBox(height: 2),
                   Text(
-                    others.join(l10n.localeName == 'ar' ? '، ' : ', '),
+                    who,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -128,7 +144,7 @@ class _MatchRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  l10n.historyPlace(match.myPlace),
+                  place,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

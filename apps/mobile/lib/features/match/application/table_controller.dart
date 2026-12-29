@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lamma/core/games.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/history/data/history_api.dart';
 import 'package:lamma/features/match/application/match_connection.dart';
@@ -57,11 +56,6 @@ class TableState {
   );
 }
 
-/// The match plays a game this build has no table for (Tarneeb, until LAM-76).
-class TableNotReady implements Exception {
-  const TableNotReady();
-}
-
 /// One live match: joins it on the `/match` socket (`match:join`), shows every newer `match:view`,
 /// sends moves (`match:action`) and joins again after a reconnect.
 ///
@@ -110,8 +104,6 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
       }
     });
     final match = await ref.read(historyApiProvider).match(matchId);
-    // Before joining: another game's view must never reach this table.
-    if (match.gameType != GameType.estimation) throw const TableNotReady();
     await _join();
     final view = await firstView.future.timeout(answerTimeout);
     return TableState(
@@ -169,7 +161,7 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
       _autoNext = (seat: seat, away: event.data['reason'] == 'AWAY');
       return;
     }
-    const moves = {'PASSED', 'CALLED', 'DASH_CALLED', 'ESTIMATED', 'CARD_PLAYED'};
+    const moves = {'PASSED', 'CALLED', 'DASH_CALLED', 'ESTIMATED', 'BID_MADE', 'CARD_PLAYED'};
     if (!moves.contains(event.type)) return;
     final auto = _autoNext;
     _autoNext = null;

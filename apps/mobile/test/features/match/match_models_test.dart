@@ -2,10 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/match/domain/deal_check.dart';
+import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 
 import 'match_fixtures.dart';
+
+EstimationMatchView _estimation(Map<String, Object?> json) =>
+    MatchView.fromJson(json) as EstimationMatchView;
 
 void main() {
   group('PlayingCard', () {
@@ -61,7 +65,7 @@ void main() {
 
   group('MatchView', () {
     test('reads a view in the call phase', () {
-      final view = MatchView.fromJson(
+      final view = _estimation(
         viewJson(
           legal: [pass(), call(5, 'spades')],
           seats: [
@@ -93,7 +97,7 @@ void main() {
     });
 
     test('reads a trick, a scored round and the final ranking', () {
-      final view = MatchView.fromJson(
+      final view = _estimation(
         viewJson(
           status: 'ENDED',
           phase: 'PLAYING',
@@ -132,7 +136,7 @@ void main() {
       expect(view.ranking!.single.place, 1);
       expect(Balance.parse(null), isNull);
       expect(() => MatchStatus.parse('PAUSED'), throwsFormatException);
-      expect(() => RoundPhase.parse('BIDDING'), throwsFormatException);
+      expect(() => RoundPhase.parse('SURRENDER'), throwsFormatException);
     });
 
     test('events, refusals, acks and players', () {

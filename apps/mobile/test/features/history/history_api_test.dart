@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/history/data/history_api.dart';
+import 'package:lamma/features/history/domain/history_models.dart';
 import 'package:lamma/features/match/domain/deal_check.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 
@@ -145,14 +146,14 @@ void main() {
     expect(detail.roomId, 'room-9');
     expect(detail.standings!.first.seat, 1);
     expect(detail.rounds.map((r) => r.number), [1, 2]);
-    final first = detail.rounds.first;
+    final first = detail.rounds.first as HistoryRound;
     expect(first.caller, 1);
     expect(first.contract!.trump, Trump.hearts);
     expect(first.estimates, [3, 5, null, 4]);
     expect(first.scores, [13, 25, -1, 14]);
     expect(verifyDeal(first.reveal!), isTrue);
     expect(detail.rounds.last.reveal, isNull);
-    expect(detail.rounds.last.contract, isNull);
+    expect((detail.rounds.last as HistoryRound).contract, isNull);
   });
 
   test('a match that is still played has no end and no standings', () async {

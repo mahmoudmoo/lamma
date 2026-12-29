@@ -128,7 +128,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient.create(
     baseUrl: Env.apiUrl,
     authInterceptors: ref.watch(authInterceptorsProvider),
-    games: ref.watch(declaredGamesProvider),
+    games: declaredGames,
   );
   ref.onDispose(client.close);
   return client;

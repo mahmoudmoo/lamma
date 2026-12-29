@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lamma/app/router.dart';
 import 'package:lamma/core/games.dart';
 import 'package:lamma/features/auth/domain/me.dart';
-import 'package:lamma/features/history/domain/history_models.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
@@ -14,7 +12,7 @@ import 'package:lamma/l10n/gen/app_localizations.dart';
 import '../../helpers/fake_backend.dart';
 import '../friends/friends_test_helpers.dart';
 
-/// LAM-75: the choice of game, the Tarneeb lobby and rules, with the build flag on and off.
+/// LAM-75: the choice of game, the Tarneeb lobby and rules.
 void main() {
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final l10n = lookupAppLocalizations(locale);
@@ -41,13 +39,8 @@ void main() {
       backend.friendsApi.befriend(nour, sara);
     });
 
-    Future<ProviderContainer> signIn(WidgetTester tester, {bool tarneeb = true}) => pumpSignedIn(
-      tester,
-      backend: backend,
-      email: 'nour@lamma.example',
-      locale: locale,
-      overrides: [tarneebEnabledProvider.overrideWithValue(tarneeb)],
-    );
+    Future<ProviderContainer> signIn(WidgetTester tester) =>
+        pumpSignedIn(tester, backend: backend, email: 'nour@lamma.example', locale: locale);
 
     Future<void> tap(WidgetTester tester, Finder finder) async {
       await tester.ensureVisible(finder);
@@ -80,40 +73,10 @@ void main() {
 
     Offset at(WidgetTester tester, int n) => tester.getCenter(seat(n));
 
-    group('Tarneeb switched off ($lang)', () {
-      testWidgets('a new room is Estimation at once, and nothing names a game', (tester) async {
-        final container = await signIn(tester, tarneeb: false);
-        expect(container.read(declaredGamesProvider), isEmpty);
-        expect(find.text(l10n.homeHeroTitle), findsOneWidget);
-
-        await tapKey(tester, 'home-new-room');
-
-        expect(find.byKey(const Key('game-picker')), findsNothing);
-        expect(find.byType(LobbyScreen), findsOneWidget);
-        expect(find.byKey(const Key('lobby-game')), findsNothing);
-        expect(find.byKey(const Key('lobby-teams')), findsNothing);
-        expect(backend.rooms.myRoom!.gameType, GameType.estimation);
-        expect(backend.rooms.socket!.auth, isNot(contains('games')));
-      });
-
-      testWidgets('an invitation and the default rules look as before', (tester) async {
-        final saraRoom = backend.rooms.openRoomAs(sara);
-        backend.rooms.inviteAs(from: sara, to: nour, roomId: saraRoom);
-        await signIn(tester, tarneeb: false);
-        expect(find.text(l10n.homeInviteFrom('Sara')), findsOneWidget);
-
-        await tapKey(tester, 'nav-profile');
-        await tapKey(tester, 'profile-house-rules');
-
-        expect(find.byKey(const Key('game-picker')), findsNothing);
-        expect(find.byKey(const Key('rules-rounds-value')), findsOneWidget);
-      });
-    });
-
-    group('Tarneeb switched on ($lang)', () {
+    group('Tarneeb rooms ($lang)', () {
       testWidgets('the app declares both games on its sockets', (tester) async {
         await signIn(tester);
-        expect(find.text(l10n.homeHeroTitleGames), findsOneWidget);
+        expect(find.text(l10n.homeHeroTitle), findsOneWidget);
         expect(backend.rooms.socket!.auth['games'], ['ESTIMATION', 'TARNEEB']);
       });
 
@@ -281,37 +244,6 @@ void main() {
         await tapKey(tester, 'game-ESTIMATION');
         expect(find.byKey(const Key('rules-rounds-value')), findsOneWidget);
       });
-
-      testWidgets('a Tarneeb match opens no Estimation table and can be left', (tester) async {
-        final roomId = await openRoom(tester);
-        backend.match.details['match-2'] = detail('match-2', roomId, const []);
-
-        await tapKey(tester, 'lobby-start');
-
-        expect(find.text(l10n.tableNotReady), findsOneWidget);
-        expect(backend.match.joins, isEmpty);
-        expect(tester.takeException(), isNull);
-        await tapKey(tester, 'table-not-ready-leave');
-        await tapKey(tester, 'table-leave-confirm');
-        expect(find.byType(HomeScreen), findsOneWidget);
-        expect(backend.rooms.myRoom, isNull);
-      });
-
-      testWidgets('a finished Tarneeb match shows its standings only', (tester) async {
-        final container = await signIn(tester);
-        backend.match.details['m-1'] = detail('m-1', 'room-9', const [
-          {'seat': 0, 'place': 1, 'total': 33},
-          {'seat': 2, 'place': 1, 'total': 33},
-          {'seat': 1, 'place': 3, 'total': 8},
-          {'seat': 3, 'place': 3, 'total': 8},
-        ]);
-
-        container.read(routerProvider).go('/history/m-1');
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(const ValueKey('detail-standing-2')), findsOneWidget);
-        expect(find.byKey(const Key('match-tarneeb-rounds')), findsOneWidget);
-      });
     });
   }
 }
@@ -319,22 +251,3 @@ void main() {
 /// The Estimation summary of the standard rules.
 String rulesSummary18(AppLocalizations l10n) =>
     [l10n.rulesSummaryRounds(18), l10n.rulesSummaryMinCall(4), l10n.rulesSummaryDashOn].join(' · ');
-
-/// A Tarneeb match as `GET /matches/:id` sends it, rounds and rules included.
-MatchDetail detail(String id, String roomId, List<Map<String, Object>> standings) =>
-    MatchDetail.fromJson({
-      'id': id,
-      'roomId': roomId,
-      'gameType': 'TARNEEB',
-      'startedAt': '2026-12-29T10:00:00.000Z',
-      'endedAt': standings.isEmpty ? null : '2026-12-29T11:00:00.000Z',
-      'players': [
-        for (var seat = 0; seat < seatCount; seat++) {'seat': seat, 'botLevel': 'NORMAL'},
-      ],
-      'standings': standings.isEmpty ? null : standings,
-      'mySeat': 0,
-      'rounds': const [
-        {'number': 1, 'dealer': 0, 'commitment': 'c', 'call': null},
-      ],
-      'rules': TarneebRules.standard.toJson(),
-    });

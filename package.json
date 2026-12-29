@@ -1,7 +1,7 @@
 {
   "name": "lamma",
   "private": true,
-  "description": "Play Estimation (the Egyptian trick-taking card game) with friends: fair server-side dealing, bots for empty seats, voice, chat and stickers.",
+  "description": "Play the card games Estimation and Tarneeb with friends: fair server-side dealing, bots for empty seats, voice, chat and stickers.",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=22.12.0"

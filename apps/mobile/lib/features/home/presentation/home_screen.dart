@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
-import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
@@ -128,12 +127,8 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
   }
 
   Future<void> _newRoom() async {
-    var game = GameType.estimation;
-    if (ref.read(tarneebEnabledProvider)) {
-      final chosen = await showGamePicker(context, title: context.l10n.gamePickerTitle);
-      if (chosen == null || !mounted) return;
-      game = chosen;
-    }
+    final game = await showGamePicker(context, title: context.l10n.gamePickerTitle);
+    if (game == null || !mounted) return;
     await _open(() async => (await ref.read(roomsApiProvider).create(game)).id);
   }
 
@@ -153,7 +148,7 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            ref.watch(tarneebEnabledProvider) ? l10n.homeHeroTitleGames : l10n.homeHeroTitle,
+            l10n.homeHeroTitle,
             style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
@@ -271,7 +266,7 @@ class _InviteRowState extends ConsumerState<InviteRow> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              inviteText(l10n, widget.invite, naming: ref.watch(tarneebEnabledProvider)),
+              inviteText(l10n, widget.invite),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.4),

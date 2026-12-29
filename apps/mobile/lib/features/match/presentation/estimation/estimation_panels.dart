@@ -3,62 +3,8 @@ import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
-import 'package:lamma/features/match/presentation/suit_icon.dart';
+import 'package:lamma/features/match/presentation/panel_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
-
-/// The light sheet at the bottom of the felt that holds a move's choices.
-class _PanelSheet extends StatelessWidget {
-  const _PanelSheet({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    decoration: const BoxDecoration(
-      color: LammaColors.ground,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(LammaRadii.sheet)),
-    ),
-    padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 18),
-    child: DefaultTextStyle.merge(style: const TextStyle(color: LammaColors.ink), child: child),
-  );
-}
-
-class _PanelTitle extends StatelessWidget {
-  const _PanelTitle({required this.title, required this.hint});
-
-  final String title;
-  final InlineSpan hint;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.baseline,
-    textBaseline: TextBaseline.alphabetic,
-    children: [
-      Expanded(
-        child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-      ),
-      Text.rich(hint, style: const TextStyle(fontSize: 13, color: LammaColors.muted)),
-    ],
-  );
-}
-
-const _buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
-
-ButtonStyle _outlined() => OutlinedButton.styleFrom(
-  minimumSize: const Size(0, 52),
-  backgroundColor: LammaColors.surface,
-  foregroundColor: LammaColors.ink,
-  side: const BorderSide(color: Color(0xFFD8D1C2)),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LammaRadii.control)),
-  padding: const EdgeInsets.symmetric(horizontal: 14),
-);
-
-ButtonStyle _primary() => FilledButton.styleFrom(
-  minimumSize: const Size(0, 52),
-  backgroundColor: LammaColors.felt,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LammaRadii.control)),
-);
 
 /// The call phase (GAME_RULES §3): a number of tricks, a trump, then Call — or Pass, or Dash
 /// Call. Every choice is enabled strictly from the seat's legal moves.
@@ -137,13 +83,13 @@ class _CallPanelState extends State<CallPanel> {
     final highest = widget.highestCall;
     final trump = _trump;
     final call = trump == null ? null : CallAction(_tricks, trump);
-    return _PanelSheet(
+    return PanelSheet(
       key: const Key('call-panel'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _PanelTitle(
+          PanelTitle(
             title: l10n.tableCallTitle,
             hint:
                 highest == null
@@ -163,7 +109,7 @@ class _CallPanelState extends State<CallPanel> {
             const SizedBox(height: 14),
           ],
           if (calls.isNotEmpty) ...[
-            _Stepper(
+            TrickStepper(
               value: _tricks,
               unit: l10n.tableTricks,
               onLess: busy || _tricks <= low ? null : () => _step(-1),
@@ -182,7 +128,7 @@ class _CallPanelState extends State<CallPanel> {
                     ].indexed) ...[
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
-                    child: _TrumpChip(
+                    child: TrumpChip(
                       trump: option,
                       selected: option == trump,
                       onTap:
@@ -201,18 +147,18 @@ class _CallPanelState extends State<CallPanel> {
               if (widget.legal.contains(const PassAction())) ...[
                 OutlinedButton(
                   key: const Key('call-pass'),
-                  style: _outlined(),
+                  style: panelOutlined(),
                   onPressed: busy ? null : () => widget.onAction(const PassAction()),
-                  child: Text(l10n.tablePassed, style: _buttonText),
+                  child: Text(l10n.tablePassed, style: panelButtonText),
                 ),
                 const SizedBox(width: 8),
               ],
               if (widget.legal.contains(const DashCallAction())) ...[
                 OutlinedButton(
                   key: const Key('call-dash'),
-                  style: _outlined(),
+                  style: panelOutlined(),
                   onPressed: busy ? null : () => widget.onAction(const DashCallAction()),
-                  child: Text(l10n.tableDashCall, style: _buttonText),
+                  child: Text(l10n.tableDashCall, style: panelButtonText),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -220,7 +166,7 @@ class _CallPanelState extends State<CallPanel> {
                 Expanded(
                   child: FilledButton(
                     key: const Key('call-submit'),
-                    style: _primary(),
+                    style: panelPrimary(),
                     onPressed: busy || call == null ? null : () => widget.onAction(call),
                     child:
                         busy
@@ -238,114 +184,6 @@ class _CallPanelState extends State<CallPanel> {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.value, required this.unit, this.onLess, this.onMore});
-
-  final int value;
-  final String unit;
-  final VoidCallback? onLess;
-  final VoidCallback? onMore;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget button(Key key, String label, IconData icon, VoidCallback? onTap) => Semantics(
-      button: true,
-      label: label,
-      child: IconButton.filledTonal(
-        key: key,
-        onPressed: onTap,
-        style: IconButton.styleFrom(
-          fixedSize: const Size(48, 48),
-          backgroundColor: const Color(0xFFEAE4D6),
-          foregroundColor: LammaColors.ink,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        icon: Icon(icon),
-        tooltip: label,
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: LammaColors.surface,
-        border: Border.all(color: LammaColors.line),
-        borderRadius: BorderRadius.circular(LammaRadii.control),
-      ),
-      child: Row(
-        children: [
-          button(const Key('call-fewer'), l10n.tableFewer, Icons.remove, onLess),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  '$value',
-                  key: const Key('call-count'),
-                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
-                ),
-                Text(unit, style: const TextStyle(fontSize: 12, color: LammaColors.muted)),
-              ],
-            ),
-          ),
-          button(const Key('call-more'), l10n.tableMore, Icons.add, onMore),
-        ],
-      ),
-    );
-  }
-}
-
-class _TrumpChip extends StatelessWidget {
-  const _TrumpChip({required this.trump, required this.selected, this.onTap});
-
-  final Trump trump;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final suit = trump.suit;
-    final enabled = onTap != null;
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled,
-      label: suit?.symbol ?? context.l10n.tableSans,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.4,
-        child: Material(
-          color: selected ? const Color(0xFFE5F0EB) : LammaColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side:
-                selected
-                    ? const BorderSide(color: LammaColors.felt, width: 2)
-                    : const BorderSide(color: Color(0xFFD8D1C2)),
-          ),
-          child: InkWell(
-            key: Key('call-trump-${trump.wire}'),
-            borderRadius: BorderRadius.circular(12),
-            onTap: onTap,
-            child: SizedBox(
-              height: 48,
-              child: Center(
-                child: ExcludeSemantics(
-                  child:
-                      suit == null
-                          ? Text(
-                            context.l10n.tableSans,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                          )
-                          : SuitIcon(suit, size: 22),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -393,13 +231,13 @@ class _EstimatePanelState extends State<EstimatePanel> {
         if (!allowed.contains(n)) n,
     ];
     final chosen = _chosen;
-    return _PanelSheet(
+    return PanelSheet(
       key: const Key('estimate-panel'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _PanelTitle(
+          PanelTitle(
             title: l10n.tableEstimateTitle,
             hint: sentenceWith(
               (slot) => l10n.tableEstimateHint(widget.callerName, slot),
@@ -439,7 +277,7 @@ class _EstimatePanelState extends State<EstimatePanel> {
           const SizedBox(height: 14),
           FilledButton(
             key: const Key('estimate-submit'),
-            style: _primary(),
+            style: panelPrimary(),
             onPressed:
                 busy || chosen == null ? null : () => widget.onAction(EstimateAction(chosen)),
             child: Text(
@@ -448,7 +286,7 @@ class _EstimatePanelState extends State<EstimatePanel> {
                   : chosen == null
                   ? l10n.tableEstimateTitle
                   : l10n.tableEstimateButton(chosen),
-              style: _buttonText,
+              style: panelButtonText,
             ),
           ),
         ],

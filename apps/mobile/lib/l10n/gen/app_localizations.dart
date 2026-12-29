@@ -108,7 +108,7 @@ abstract class AppLocalizations {
   /// One-line pitch under the logo (prototype m-signin).
   ///
   /// In en, this message translates to:
-  /// **'Estimation with your friends — voice, chat and stickers,\nand the cards are dealt fairly'**
+  /// **'Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly'**
   String get appTagline;
 
   /// Screen-reader label while the app starts.
@@ -432,7 +432,7 @@ abstract class AppLocalizations {
   /// Title of the green card on Home.
   ///
   /// In en, this message translates to:
-  /// **'Let\'s play Estimation'**
+  /// **'Let\'s play cards'**
   String get homeHeroTitle;
 
   /// Body of the green card on Home.
@@ -1154,12 +1154,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Invite sent} other{{count} invites sent}}'**
   String invitesSent(int count);
-
-  /// An invitation on Home and in the banner.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} invited you to a room'**
-  String homeInviteFrom(String name);
 
   /// Accept an invitation.
   ///
@@ -2673,18 +2667,6 @@ abstract class AppLocalizations {
   /// **'Two teams: partners sit facing each other.'**
   String get gameTarneebHint;
 
-  /// The tagline when the app offers both games.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly'**
-  String get appTaglineGames;
-
-  /// Title of the play card when the app offers both games.
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s play cards'**
-  String get homeHeroTitleGames;
-
   /// An invitation that names the game.
   ///
   /// In en, this message translates to:
@@ -2775,17 +2757,203 @@ abstract class AppLocalizations {
   /// **'The buyer leads the first trick with any card'**
   String get rulesTarneebFirstLead;
 
-  /// Shown instead of the table of a Tarneeb match.
+  /// On the seat opposite the player, and instead of the partner's name in the bidding.
   ///
   /// In en, this message translates to:
-  /// **'The Tarneeb table isn\'t ready yet.'**
-  String get tableNotReady;
+  /// **'Partner'**
+  String get tarneebPartner;
 
-  /// Tarneeb match details.
+  /// Middle of the team strip before play starts.
   ///
   /// In en, this message translates to:
-  /// **'Round by round isn\'t shown for Tarneeb yet.'**
-  String get historyTarneebRounds;
+  /// **'Bidding'**
+  String get tarneebBidding;
+
+  /// Label of the highest bid so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest bid'**
+  String get tarneebHighestBid;
+
+  /// Nobody has bid in this round.
+  ///
+  /// In en, this message translates to:
+  /// **'No bid yet'**
+  String get tarneebNoBidYet;
+
+  /// Title of the bid panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid'**
+  String get tarneebBidTitle;
+
+  /// Sends the bid, such as 8 ♠.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid {bid}'**
+  String tarneebBidButton(String bid);
+
+  /// The player's own line during play, when they are the highest bidder.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer {bid}'**
+  String tarneebBuyer(String bid);
+
+  /// Tricks a team has taken.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {won}'**
+  String tarneebTook(int won);
+
+  /// Tricks the buying team has taken, against its bid.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {won} of {bid}'**
+  String tarneebTookOf(int won, int bid);
+
+  /// A scored round the player's bid won.
+  ///
+  /// In en, this message translates to:
+  /// **'You bid {bid} and made it'**
+  String tarneebYouMade(String bid);
+
+  /// A scored round the player's bid lost.
+  ///
+  /// In en, this message translates to:
+  /// **'You bid {bid} and missed'**
+  String tarneebYouMissed(String bid);
+
+  /// A scored round someone made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} bid {bid} and made it'**
+  String tarneebMade(String name, String bid);
+
+  /// A scored round someone missed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} bid {bid} and missed'**
+  String tarneebMissed(String name, String bid);
+
+  /// Why the buying team scored.
+  ///
+  /// In en, this message translates to:
+  /// **'Made the bid: a point for every trick'**
+  String get tarneebReasonMade;
+
+  /// Why the buying team lost points.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed the bid: it comes off the score'**
+  String get tarneebReasonMissed;
+
+  /// Why the buying team got the bid-of-13 points.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid all 13 and made it'**
+  String get tarneebKabootMade;
+
+  /// Why the buying team lost the bid-of-13 points.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid all 13 and missed'**
+  String get tarneebKabootMissed;
+
+  /// Why the other team scored nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The bid was made: no points'**
+  String get tarneebReasonNone;
+
+  /// Why the other team scored.
+  ///
+  /// In en, this message translates to:
+  /// **'The bid was missed: a point for every trick'**
+  String get tarneebReasonDefended;
+
+  /// A team's running total against the winning score.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total} of {target}'**
+  String tarneebTotalOf(String total, int target);
+
+  /// Under "The deal checks out" in Tarneeb.
+  ///
+  /// In en, this message translates to:
+  /// **'The card order was locked with a code before the bidding. It\'s revealed now and it matches.'**
+  String get tarneebDealVerifiedBody;
+
+  /// Heading of the commitment in Tarneeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Code shown before the bidding'**
+  String get tarneebDealCode;
+
+  /// Column of the score sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid'**
+  String get tarneebBidColumn;
+
+  /// Results title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team won!'**
+  String get tarneebYourTeamWon;
+
+  /// Results title.
+  ///
+  /// In en, this message translates to:
+  /// **'The other team won'**
+  String get tarneebOtherTeamWon;
+
+  /// Before how the last round went, on the results.
+  ///
+  /// In en, this message translates to:
+  /// **'Last round'**
+  String get tarneebLastRound;
+
+  /// Results statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team\'s best round'**
+  String get tarneebBestRound;
+
+  /// Results statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids your team made'**
+  String get tarneebBidsMade;
+
+  /// Results statistic: the team never won the bidding.
+  ///
+  /// In en, this message translates to:
+  /// **'None bought'**
+  String get tarneebNeverBought;
+
+  /// The host asks for another match; the teams stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch with the same partners'**
+  String get tarneebRematch;
+
+  /// History row of a team game.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get historyWon;
+
+  /// History row of a team game.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get historyLost;
+
+  /// History row of a team game.
+  ///
+  /// In en, this message translates to:
+  /// **'With {partner}, against {others}'**
+  String historyWithAgainst(String partner, String others);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

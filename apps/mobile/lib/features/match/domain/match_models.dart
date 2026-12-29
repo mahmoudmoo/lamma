@@ -1,12 +1,16 @@
 import 'package:flutter/foundation.dart';
+import 'package:lamma/core/games.dart';
+import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
+import 'package:lamma/features/match/domain/tarneeb_models.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 
 Map<String, dynamic> _map(Object? json) => json! as Map<String, dynamic>;
 List<Object?> _list(Object? json) => json! as List<Object?>;
 List<int> _ints(Object? json) => [for (final value in _list(json)) value! as int];
 
-/// A move (GAME_RULES §3–§5), as `MatchActionSchema` in `packages/shared`.
+/// A move of any game (GAME_RULES §3–§5, TARNEEB_RULES §3–§5), as `actionSchemaFor` in
+/// `packages/shared` describes them.
 @immutable
 sealed class MatchAction {
   const MatchAction();
@@ -17,6 +21,7 @@ sealed class MatchAction {
       'PASS' => const PassAction(),
       'DASH_CALL' => const DashCallAction(),
       'CALL' => CallAction(map['tricks'] as int, Trump.parse(map['trump'] as String)),
+      'BID' => BidAction(map['tricks'] as int, Trump.parse(map['trump'] as String)),
       'ESTIMATE' => EstimateAction(map['tricks'] as int),
       'PLAY_CARD' => PlayCardAction(PlayingCard.fromJson(map['card'])),
       final type => throw FormatException('Unknown action: $type'),
@@ -69,6 +74,24 @@ final class CallAction extends MatchAction {
   int get hashCode => Object.hash('CALL', tricks, trump);
 }
 
+/// TARNEEB_RULES §3.1 — a number of tricks and the trump suit.
+final class BidAction extends MatchAction {
+  const BidAction(this.tricks, this.trump);
+
+  final int tricks;
+  final Trump trump;
+
+  @override
+  Map<String, Object?> toJson() => {'type': 'BID', 'tricks': tricks, 'trump': trump.wire};
+
+  @override
+  bool operator ==(Object other) =>
+      other is BidAction && other.tricks == tricks && other.trump == trump;
+
+  @override
+  int get hashCode => Object.hash('BID', tricks, trump);
+}
+
 final class EstimateAction extends MatchAction {
   const EstimateAction(this.tricks);
 
@@ -114,9 +137,11 @@ enum MatchStatus {
   );
 }
 
+/// Where a round is. Estimation calls, then estimates; Tarneeb bids; the rest is the same.
 enum RoundPhase {
   calling('CALLING'),
   estimating('ESTIMATING'),
+  bidding('BIDDING'),
   playing('PLAYING'),
   redeal('REDEAL'),
   ended('ENDED');
@@ -129,20 +154,6 @@ enum RoundPhase {
     (phase) => phase.wire == value,
     orElse: () => throw FormatException('Unknown phase: $value'),
   );
-}
-
-/// GAME_RULES §4.5 — total estimates above (over) or below (under) 13.
-enum Balance {
-  over('over'),
-  under('under'),
-  exact('exact');
-
-  const Balance(this.wire);
-
-  final String wire;
-
-  static Balance? parse(Object? value) =>
-      value == null ? null : values.firstWhere((balance) => balance.wire == value);
 }
 
 /// A number of tricks and a trump.
@@ -163,27 +174,6 @@ class Bid {
 
   @override
   int get hashCode => Object.hash(tricks, trump);
-}
-
-/// What everyone knows about one seat in a round.
-@immutable
-class SeatStatus {
-  const SeatStatus({this.passed = false, this.dashCall = false, this.lastCall, this.estimate});
-
-  factory SeatStatus.fromJson(Object? json) {
-    final map = _map(json);
-    return SeatStatus(
-      passed: map['passed'] as bool,
-      dashCall: map['dashCall'] as bool,
-      lastCall: map['lastCall'] == null ? null : Bid.fromJson(map['lastCall']),
-      estimate: map['estimate'] as int?,
-    );
-  }
-
-  final bool passed;
-  final bool dashCall;
-  final Bid? lastCall;
-  final int? estimate;
 }
 
 @immutable
@@ -214,58 +204,6 @@ class CompletedTrick {
   final int winner;
 }
 
-/// One applied scoring row (GAME_RULES §6); `points` already includes `multiplier`.
-@immutable
-class ScoreRow {
-  const ScoreRow(this.kind, this.points, this.multiplier);
-
-  factory ScoreRow.fromJson(Object? json) {
-    final map = _map(json);
-    return ScoreRow(map['kind'] as String, map['points'] as int, map['multiplier'] as int);
-  }
-
-  /// `exact`, `missed`, `caller`, `with`, `dash`, `dashCall`, `onlyWinner` or `onlyLoser`.
-  final String kind;
-  final int points;
-  final int multiplier;
-}
-
-/// A seat's score for one round, row by row.
-@immutable
-class SeatScore {
-  const SeatScore({
-    required this.seat,
-    required this.role,
-    required this.estimate,
-    required this.tricks,
-    required this.made,
-    required this.rows,
-    required this.total,
-  });
-
-  factory SeatScore.fromJson(Object? json) {
-    final map = _map(json);
-    return SeatScore(
-      seat: map['seat'] as int,
-      role: map['role'] as String,
-      estimate: map['estimate'] as int,
-      tricks: map['tricks'] as int,
-      made: map['made'] as bool,
-      rows: [for (final row in _list(map['rows'])) ScoreRow.fromJson(row)],
-      total: map['total'] as int,
-    );
-  }
-
-  /// `caller`, `with`, `dash`, `dashCall` or `estimator`.
-  final String role;
-  final int seat;
-  final int estimate;
-  final int tricks;
-  final bool made;
-  final List<ScoreRow> rows;
-  final int total;
-}
-
 /// A finished deal's secret, revealed so the deal can be checked (GAME_RULES §2.4).
 @immutable
 class DeckReveal {
@@ -285,41 +223,6 @@ class DeckReveal {
   final String salt;
 }
 
-/// A scored round.
-@immutable
-class RoundRecord {
-  const RoundRecord({
-    required this.roundNumber,
-    required this.dealer,
-    required this.caller,
-    required this.balance,
-    required this.scores,
-    required this.reveal,
-  });
-
-  factory RoundRecord.fromJson(Object? json) {
-    final map = _map(json);
-    final result = _map(map['result']);
-    return RoundRecord(
-      roundNumber: map['roundNumber'] as int,
-      dealer: map['dealer'] as int,
-      caller: result['caller'] as int,
-      balance: Balance.parse(result['balance'])!,
-      scores: [for (final score in _list(map['scores'])) SeatScore.fromJson(score)],
-      reveal: DeckReveal.fromJson(map['reveal']),
-    );
-  }
-
-  final int roundNumber;
-  final int dealer;
-  final int caller;
-  final Balance balance;
-
-  /// One per seat, in seat order.
-  final List<SeatScore> scores;
-  final DeckReveal reveal;
-}
-
 /// GAME_RULES §7 — a seat's final place; tied totals share it.
 @immutable
 class Standing {
@@ -335,99 +238,29 @@ class Standing {
   final int place;
 }
 
-/// The house rules a match plays by (only what the table shows).
+/// The round as one seat sees it: its own hand and the public state. What every game has is
+/// here; each game's own round adds the rest.
 @immutable
-class TableRules {
-  const TableRules({
-    required this.rounds,
-    required this.riskRule,
-    required this.turnTimeout,
-    this.all = RoomRules.standard,
-  });
-
-  factory TableRules.fromJson(Object? json) {
-    final map = _map(json);
-    return TableRules(
-      rounds: map['rounds'] as int,
-      riskRule: map['riskRule'] as bool,
-      turnTimeout: Duration(milliseconds: map['turnTimeoutMs'] as int),
-      all: RoomRules.fromEngineConfig(map),
-    );
-  }
-
-  final int rounds;
-  final bool riskRule;
-  final Duration turnTimeout;
-
-  /// Every house rule of the match (LAM-68), for the rules sheet.
-  final RoomRules all;
-}
-
-/// The round as one seat sees it: its own hand and the public state.
-@immutable
-class RoundView {
-  const RoundView({
-    required this.seat,
-    required this.dealer,
-    required this.phase,
-    required this.turn,
-    required this.seats,
-    required this.highestCall,
-    required this.highestCaller,
-    required this.caller,
-    required this.contract,
-    required this.estimationOrder,
-    required this.totalEstimate,
-    required this.balance,
-    required this.handSizes,
-    required this.currentTrick,
-    required this.completedTricks,
-    required this.tricksWon,
-    required this.hand,
-  });
-
-  factory RoundView.fromJson(Object? json) {
-    final map = _map(json);
-    final highest = map['highestCall'] == null ? null : _map(map['highestCall']);
-    return RoundView(
-      seat: map['seat'] as int,
-      dealer: map['dealer'] as int,
-      phase: RoundPhase.parse(map['phase']),
-      turn: map['turn'] as int?,
-      seats: [for (final seat in _list(map['seats'])) SeatStatus.fromJson(seat)],
-      highestCall: highest == null ? null : Bid.fromJson(highest),
-      highestCaller: highest?['seat'] as int?,
-      caller: map['caller'] as int?,
-      contract: map['contract'] == null ? null : Bid.fromJson(map['contract']),
-      estimationOrder: _ints(map['estimationOrder']),
-      totalEstimate: map['totalEstimate'] as int?,
-      balance: Balance.parse(map['balance']),
-      handSizes: _ints(map['handSizes']),
-      currentTrick: [for (final play in _list(map['currentTrick'])) TrickPlay.fromJson(play)],
-      completedTricks: [
-        for (final trick in _list(map['completedTricks'])) CompletedTrick.fromJson(trick),
+abstract class RoundView {
+  RoundView.shared(Map<String, dynamic> json)
+    : seat = json['seat'] as int,
+      dealer = json['dealer'] as int,
+      phase = RoundPhase.parse(json['phase']),
+      turn = json['turn'] as int?,
+      handSizes = _ints(json['handSizes']),
+      currentTrick = [for (final play in _list(json['currentTrick'])) TrickPlay.fromJson(play)],
+      completedTricks = [
+        for (final trick in _list(json['completedTricks'])) CompletedTrick.fromJson(trick),
       ],
-      tricksWon: _ints(map['tricksWon']),
-      hand: [for (final card in _list(map['hand'])) PlayingCard.fromJson(card)]..sort(),
-    );
-  }
+      hand = [for (final card in _list(json['hand'])) PlayingCard.fromJson(card)]..sort();
 
   final int seat;
   final int dealer;
   final RoundPhase phase;
   final int? turn;
-  final List<SeatStatus> seats;
-  final Bid? highestCall;
-  final int? highestCaller;
-  final int? caller;
-  final Bid? contract;
-  final List<int> estimationOrder;
-  final int? totalEstimate;
-  final Balance? balance;
   final List<int> handSizes;
   final List<TrickPlay> currentTrick;
   final List<CompletedTrick> completedTricks;
-  final List<int> tricksWon;
 
   /// Sorted for showing: by suit, then high to low.
   final List<PlayingCard> hand;
@@ -436,47 +269,35 @@ class RoundView {
   Suit? get ledSuit => currentTrick.isEmpty ? null : currentTrick.first.card.suit;
 }
 
-/// `match:view` — the match as this player's seat sees it.
+/// `match:view` — the match as this player's seat sees it. What every game has is here; the
+/// totals, the scored rounds and the rules are each game's own.
 @immutable
-class MatchView {
-  const MatchView({
-    required this.matchId,
-    required this.seat,
-    required this.version,
-    required this.deadline,
-    required this.legal,
-    required this.rules,
-    required this.status,
-    required this.roundNumber,
-    required this.commitment,
-    required this.totals,
-    required this.history,
-    required this.ranking,
-    required this.round,
-  });
-
-  factory MatchView.fromJson(Object? json) {
-    final map = _map(json);
-    final view = _map(map['view']);
-    final deadline = map['deadline'] as String?;
-    return MatchView(
-      matchId: map['matchId'] as String,
-      seat: map['seat'] as int,
-      version: map['version'] as int,
-      deadline: deadline == null ? null : DateTime.parse(deadline),
-      legal: [for (final action in _list(map['legal'])) MatchAction.fromJson(action)],
-      rules: TableRules.fromJson(view['config']),
-      status: MatchStatus.parse(view['status']),
-      roundNumber: view['roundNumber'] as int,
-      commitment: view['commitment'] as String,
-      totals: _ints(view['totals']),
-      history: [for (final record in _list(view['history'])) RoundRecord.fromJson(record)],
-      ranking:
-          view['ranking'] == null
+abstract class MatchView {
+  /// Reads what every game has; [json] is the whole `match:view` payload.
+  MatchView.shared(Map<String, dynamic> json)
+    : matchId = json['matchId'] as String,
+      seat = json['seat'] as int,
+      version = json['version'] as int,
+      deadline = json['deadline'] == null ? null : DateTime.parse(json['deadline'] as String),
+      legal = [for (final action in _list(json['legal'])) MatchAction.fromJson(action)],
+      status = MatchStatus.parse(_map(json['view'])['status']),
+      roundNumber = _map(json['view'])['roundNumber'] as int,
+      commitment = _map(json['view'])['commitment'] as String,
+      ranking =
+          _map(json['view'])['ranking'] == null
               ? null
-              : [for (final standing in _list(view['ranking'])) Standing.fromJson(standing)],
-      round: RoundView.fromJson(view['round']),
-    );
+              : [
+                for (final standing in _list(_map(json['view'])['ranking']))
+                  Standing.fromJson(standing),
+              ];
+
+  /// The view of whichever game the payload names.
+  static MatchView fromJson(Object? json) {
+    final map = _map(json);
+    return switch (GameType.parse(map['gameType'])) {
+      GameType.estimation => EstimationMatchView(map),
+      GameType.tarneeb => TarneebMatchView(map),
+    };
   }
 
   final String matchId;
@@ -490,16 +311,29 @@ class MatchView {
 
   /// What this seat may do now; empty when it is not its turn.
   final List<MatchAction> legal;
-  final TableRules rules;
   final MatchStatus status;
   final int roundNumber;
   final String commitment;
-  final List<int> totals;
-  final List<RoundRecord> history;
+
+  /// Final places, once the match has ended.
   final List<Standing>? ranking;
-  final RoundView round;
+
+  GameType get gameType;
+  RoundView get round;
+
+  /// The house rules the match started with.
+  GameRules get houseRules;
+
+  /// Rounds scored so far (a redeal is not one).
+  int get roundsScored;
+
+  Duration get turnTimeout => Duration(seconds: houseRules.turnSeconds);
 
   bool get myTurn => round.turn == seat && legal.isNotEmpty;
+
+  /// A round was just scored and its result is on show (not a redeal).
+  bool get showsRoundScore =>
+      status == MatchStatus.betweenRounds && round.phase == RoundPhase.ended && roundsScored > 0;
 }
 
 /// `match:event` — something that happened at the table (no hands).

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
-import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/rooms/application/invites_controller.dart';
@@ -74,7 +73,7 @@ class _InviteBannerHostState extends ConsumerState<InviteBannerHost> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: _Banner(
                   invite: invite,
-                  text: inviteText(context.l10n, invite, naming: ref.watch(tarneebEnabledProvider)),
+                  text: inviteText(context.l10n, invite),
                   onJoin: () => _join(invite),
                   onLater: _close,
                 ),

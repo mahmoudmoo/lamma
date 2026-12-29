@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/history/domain/history_models.dart';
 import 'package:lamma/features/history/presentation/history_screen.dart';
@@ -61,6 +62,60 @@ MatchDetail detail({List<Standing>? standings, List<HistoryRound> rounds = const
       mySeat: 0,
       rounds: rounds,
     );
+
+MatchSummary tarneebSummary(String id, {int place = 1}) => MatchSummary(
+  id: id,
+  endedAt: DateTime.utc(2026, 12, 18, 20),
+  players: samplePlayers(),
+  standings: const [Standing(0, 33, 1), Standing(2, 33, 1), Standing(1, 8, 3), Standing(3, 8, 3)],
+  mySeat: 0,
+  myPlace: place,
+  gameType: GameType.tarneeb,
+);
+
+/// A made bid, a missed one, a deal everyone passed and one never revealed, as the API sends them.
+MatchDetail tarneebDetail() => MatchDetail.fromJson({
+  'id': 'm-1',
+  'roomId': 'room-1',
+  'gameType': 'TARNEEB',
+  'startedAt': '2026-12-18T19:00:00Z',
+  'endedAt': '2026-12-18T20:00:00Z',
+  'players': [
+    for (final (seat, name) in const ['Mahmoud', null, 'Ahmed', 'Sara'].indexed)
+      {
+        'seat': seat,
+        'user':
+            name == null
+                ? null
+                : {'id': 'u-$seat', 'username': 'u$seat', 'displayName': name, 'avatarUrl': null},
+        'botLevel': name == null ? 'NORMAL' : null,
+      },
+  ],
+  'standings': [
+    for (final (seat, total, place) in const [(0, 33, 1), (2, 33, 1), (1, 8, 3), (3, 8, 3)])
+      {'seat': seat, 'total': total, 'place': place},
+  ],
+  'mySeat': 0,
+  'rules': TarneebRules.standard.toJson(),
+  'rounds': [
+    for (final (number, buyer, tricks, scores) in const [
+      (1, 0, [9, 4], [9, 0]),
+      (2, 3, [7, 6], [7, -8]),
+      (3, null, null, null),
+      (4, null, null, null),
+    ])
+      {
+        'number': number,
+        'dealer': 3,
+        'commitment': _commitment,
+        'deckOrder': number == 4 ? null : [for (var i = 0; i < 52; i++) i],
+        'salt': number == 4 ? null : _salt,
+        'call': buyer == null ? null : {'buyer': buyer, 'contract': bid(8, 'spades')},
+        'tricks': tricks,
+        'scores': scores,
+      },
+  ],
+});
 
 void main() {
   for (final locale in const [Locale('en'), Locale('ar')]) {
@@ -187,6 +242,56 @@ void main() {
 
         await tester.scrollUntilVisible(find.text(l10n.historyNotRevealed), 200);
         expect(find.byKey(const ValueKey('check-deal-4')), findsNothing);
+      });
+
+      testWidgets('a Tarneeb match: won with whom, against whom', (tester) async {
+        backend.match.history.addAll([tarneebSummary('m-1'), tarneebSummary('m-2', place: 3)]);
+        await openHistory(tester);
+        final others = l10n.resultsAnd(l10n.tableBotName(1), 'Sara');
+        expect(find.text(l10n.historyWithAgainst('Ahmed', others)), findsNWidgets(2));
+        expect(find.text(l10n.historyWon), findsOneWidget);
+        expect(find.text(l10n.historyLost), findsOneWidget);
+        expect(find.textContaining(l10n.gameTarneeb), findsNWidgets(2));
+      });
+
+      testWidgets('a Tarneeb match round by round, per team, each deal checked', (tester) async {
+        backend.match
+          ..history.add(tarneebSummary('m-1'))
+          ..details['m-1'] = tarneebDetail();
+        await openHistory(tester);
+        await tester.tap(find.byKey(const ValueKey('history-m-1')));
+        await tester.pumpAndSettle();
+
+        // Two teams, the winners first.
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('detail-team-0'))).dy,
+          lessThan(tester.getTopLeft(find.byKey(const ValueKey('detail-team-1'))).dy),
+        );
+        expect(find.byKey(const ValueKey('detail-standing-0')), findsNothing);
+        expect(find.text('33'), findsOneWidget);
+
+        Finder inRound(int round, String text) =>
+            find.descendant(of: find.byKey(ValueKey('round-$round')), matching: find.text(text));
+        expect(inRound(1, '+9'), findsOneWidget);
+        expect(find.textContaining(l10n.tarneebYouMade('8 \uFFFC')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('check-deal-1')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.tableDealVerified), findsOneWidget);
+
+        await tester.scrollUntilVisible(find.byKey(const ValueKey('check-deal-2')), 200);
+        expect(inRound(2, '−8'), findsOneWidget);
+        expect(find.textContaining(l10n.tarneebMissed('Sara', '8 \uFFFC')), findsOneWidget);
+        await tester.scrollUntilVisible(find.text(l10n.historyAllPassed), 200);
+        await tester.scrollUntilVisible(find.text(l10n.historyNotRevealed), 200);
+        expect(find.byKey(const ValueKey('check-deal-4')), findsNothing);
+
+        await tester.scrollUntilVisible(find.byKey(const Key('rules-link')), -200);
+        await tester.tap(find.byKey(const Key('rules-link')));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(const ValueKey('rules-targetScore-value'))).data,
+          '31',
+        );
       });
 
       testWidgets('a match that never reached its end', (tester) async {
