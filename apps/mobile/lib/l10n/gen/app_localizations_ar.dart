@@ -185,6 +185,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeHeroBody => 'افتح أوضة واعزم صحابك — والكراسي الفاضية يقعد عليها بوت.';
 
   @override
+  String get homePickGame => 'هتلعب إيه؟';
+
+  @override
+  String get homePlay => 'العب';
+
+  @override
+  String homePlayGame(String game, String hint) {
+    return 'العب $game. $hint';
+  }
+
+  @override
+  String get homeEstimationHint => 'كل واحد لنفسه';
+
+  @override
+  String get homeTarneebHint => 'إنت وشريكك';
+
+  @override
+  String get homeEstimationCoin => '5؟';
+
+  @override
   String get homeNewRoom => 'أوضة جديدة';
 
   @override

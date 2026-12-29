@@ -32,6 +32,12 @@ class FakeRoomsServer {
   /// The next lobby request (REST or socket) fails with this code, then it is cleared.
   AppErrorCode? failNext;
 
+  /// The games of every room the app asked for, in order.
+  final createCalls = <GameType>[];
+
+  /// A new room is not answered before this completes (a slow server).
+  Future<void>? holdCreate;
+
   /// Connects the app's `/rooms` socket by itself once it opens (as a reachable server would).
   bool autoConnect = true;
 
@@ -547,6 +553,8 @@ class _FakeRoomsApi extends RoomsApi {
 
   @override
   Future<CreatedRoom> create([GameType game = GameType.estimation]) async {
+    _server.createCalls.add(game);
+    await _server.holdCreate;
     final room = _server._create(_server._me, game);
     return CreatedRoom(id: room.id, code: room.code);
   }

@@ -188,6 +188,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeroBody => 'Open a room and invite your friends — empty seats get a bot.';
 
   @override
+  String get homePickGame => 'What will you play?';
+
+  @override
+  String get homePlay => 'Play';
+
+  @override
+  String homePlayGame(String game, String hint) {
+    return 'Play $game. $hint';
+  }
+
+  @override
+  String get homeEstimationHint => 'Every player for themselves';
+
+  @override
+  String get homeTarneebHint => 'You and your partner';
+
+  @override
+  String get homeEstimationCoin => '5?';
+
+  @override
   String get homeNewRoom => 'New room';
 
   @override

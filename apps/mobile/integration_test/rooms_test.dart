@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/data/chat_events.dart';
@@ -181,5 +182,30 @@ void main() {
       )),
     );
     await pumpUntilFound(tester, find.byKey(ValueKey('seat-sticker-$friendSeat')));
+  });
+
+  // LAM-80, behind the milestone's flag: Home has a card per game, and one tap opens its room.
+  testWidgets('in the new look, the Tarneeb card opens a Tarneeb room', (tester) async {
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final player = await ScriptedPlayer.signUp(
+      email: 'card$stamp@lamma.example',
+      username: 'card_${stamp % 100000000}',
+      displayName: 'Card Player',
+    );
+    addTearDown(player.dispose);
+    final store = MemorySecureStore();
+    await store.write(RefreshTokenStorage.key, player.session.refreshToken);
+    await TestApp.launch(
+      tester,
+      store: store,
+      overrides: [newLookEnabledProvider.overrideWithValue(true)],
+    );
+    final card = find.byKey(const Key('home-play-TARNEEB'));
+    await pumpUntilFound(tester, card);
+    await tester.ensureVisible(card);
+    await tester.pump();
+    await tester.tap(card);
+    await pumpUntilFound(tester, find.byKey(const Key('lobby-teams')));
+    expect(find.byType(LobbyScreen), findsOneWidget);
   });
 }

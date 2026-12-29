@@ -257,6 +257,8 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
   painter, a card back and the colours of seats, chips and accents. The player's choice is kept on the
   device and never sent to the server. A look's background is painted once per size into an image, so
   moves and clock ticks do not repaint it. Behind `--dart-define=NEW_LOOK=true` until LAM-84.
+- Behind the same flag, Home is a dark table with one card per game, made from `GameType.values`; a tap
+  opens a room of that game without asking (LAM-80). Both homes share their content (`HomeTone`).
 
 ### Which games an app can show (LAM-74)
 
