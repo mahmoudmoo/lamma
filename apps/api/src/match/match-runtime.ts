@@ -5,6 +5,7 @@ import {
   type GameAction,
   type GameDefinition,
   type GameEvent,
+  type GameType,
   type Seat,
 } from '@lamma/engine';
 import {
@@ -124,6 +125,11 @@ export class MatchRuntime {
     this.publish([]);
   }
 
+  /** What the match plays: decides which moves are read and which apps can show it. */
+  get gameType(): GameType {
+    return this.game.type;
+  }
+
   /** The players still at the table. */
   players(): string[] {
     return this.seats.flatMap((player) => player.userId ?? []);
@@ -138,13 +144,14 @@ export class MatchRuntime {
     const deadline = this.deadline?.version === this.version ? this.deadline.at : null;
     return {
       matchId: this.matchId,
-      gameType: this.game.type as MatchViewPayload['gameType'],
+      gameType: this.game.type,
       seat,
       version: this.version,
       deadline: deadline === null ? null : new Date(deadline).toISOString(),
-      legal: this.game.legalActions(this.state, seat) as MatchViewPayload['legal'],
-      view: this.game.viewFor(this.state, seat) as unknown as MatchViewPayload['view'],
-    };
+      legal: this.game.legalActions(this.state, seat),
+      view: this.game.viewFor(this.state, seat),
+      // The registry erased the game's types; its moves and view are what the contract says for it.
+    } as unknown as MatchViewPayload;
   }
 
   /** A connection of the player opened; their own clock takes over again from their bot. */

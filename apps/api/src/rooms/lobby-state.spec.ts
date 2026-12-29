@@ -1,4 +1,4 @@
-import { DEFAULT_ROOM_RULES } from '@lamma/shared';
+import { DEFAULT_ROOM_RULES, DEFAULT_TARNEEB_RULES, LobbyStateSchema } from '@lamma/shared';
 
 import { RoomStatus } from '../generated/prisma/client';
 import { isEmptySeat, toLobbyState } from './lobby-state';
@@ -38,18 +38,24 @@ describe('lobby state', () => {
     expect(toLobbyState(room)).toMatchObject({ gameType: 'ESTIMATION', rules: DEFAULT_ROOM_RULES });
   });
 
-  it('refuses stored rules that are not valid', () => {
+  it('reads the rules of the room’s own game, and refuses any others', () => {
     const room: RoomRecord = {
-      id: 'r',
+      id: '11111111-1111-4111-8111-111111111111',
       code: 'ABCDEF',
-      hostId: 'h',
+      hostId: '22222222-2222-4222-8222-222222222222',
       status: RoomStatus.LOBBY,
-      gameType: 'ESTIMATION',
-      ruleConfig: { rounds: 'many' },
+      gameType: 'TARNEEB',
+      ruleConfig: DEFAULT_TARNEEB_RULES,
       rematchUntil: null,
-      seats: [],
+      seats: [0, 1, 2, 3].map((n) => seat({ seat: n })),
     };
 
-    expect(() => toLobbyState(room)).toThrow();
+    const lobby = toLobbyState(room);
+    expect(LobbyStateSchema.parse(lobby)).toEqual(lobby);
+    expect(lobby).toMatchObject({ gameType: 'TARNEEB', rules: DEFAULT_TARNEEB_RULES });
+    expect(() => toLobbyState({ ...room, ruleConfig: DEFAULT_ROOM_RULES })).toThrow();
+    expect(() =>
+      toLobbyState({ ...room, gameType: 'ESTIMATION', ruleConfig: { rounds: 'many' } }),
+    ).toThrow();
   });
 });

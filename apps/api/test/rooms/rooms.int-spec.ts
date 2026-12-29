@@ -8,6 +8,7 @@ import {
   ApiErrorSchema,
   CreateRoomResultSchema,
   DEFAULT_ROOM_RULES,
+  DEFAULT_TARNEEB_RULES,
   LobbyStateSchema,
   MatchStartingPayloadSchema,
   REMATCH_SECONDS,
@@ -17,6 +18,7 @@ import {
   RoomEventPayloadSchema,
   RoomInviteSchema,
   RoomServerEvent,
+  SUPPORTED_GAMES_HEADER,
   type LobbyState,
   type RoomAck,
 } from '@lamma/shared';
@@ -34,6 +36,9 @@ import type { App } from 'supertest/types';
 
 /** How long a test waits to be sure an event did NOT arrive. */
 const QUIET_MS = 150;
+
+/** What an app with a Tarneeb table says when it connects. */
+const NEW_GAMES = ['ESTIMATION', 'TARNEEB'];
 
 interface Player {
   id: string;
@@ -93,11 +98,11 @@ describe('Rooms and lobby (integration)', () => {
     return { id: user.id, username: user.username ?? '', auth: `Bearer ${token}`, token };
   }
 
-  async function connect(who: Player): Promise<ClientSocket> {
+  async function connect(who: Player, games?: readonly string[]): Promise<ClientSocket> {
     const socket = io(url, {
       transports: ['websocket'],
       reconnection: false,
-      auth: { token: who.token },
+      auth: { token: who.token, ...(games === undefined ? {} : { games }) },
     });
     sockets.push(socket);
     await new Promise<void>((resolve, reject) => {
@@ -199,9 +204,9 @@ describe('Rooms and lobby (integration)', () => {
       }
     });
 
-    it('400 for a game that does not exist or is not open yet (Tarneeb), and no room opens', async () => {
+    it('400 for a game that does not exist, and no room opens', async () => {
       const host = await player();
-      for (const gameType of ['TARNEEB', 'TRIX', 'estimation', null]) {
+      for (const gameType of ['tarneeb', 'TRIX', 'estimation', null]) {
         const res = await http()
           .post('/rooms')
           .set('Authorization', host.auth)
@@ -396,6 +401,95 @@ describe('Rooms and lobby (integration)', () => {
           }),
         ),
       ).toBe('NOT_FOUND');
+    });
+  });
+
+  // LAM-74: the phones that have the app today send neither the header nor `auth.games`.
+  describe('an app installed before Tarneeb', () => {
+    const NEW_APP = { [SUPPORTED_GAMES_HEADER]: 'ESTIMATION,TARNEEB' };
+
+    it('is told to update, takes no seat and hears nothing of a Tarneeb room', async () => {
+      const [host, old] = [await player(), await player()];
+      await createFriendship(db.prisma, host.id, old.id);
+      const opened = await http()
+        .post('/rooms')
+        .set('Authorization', host.auth)
+        .set(NEW_APP)
+        .send({ gameType: 'TARNEEB' })
+        .expect(201);
+      const { id, code } = CreateRoomResultSchema.parse(opened.body);
+      const [hostSocket, oldSocket] = [await connect(host, NEW_GAMES), await connect(old)];
+      expect(okState(await act(hostSocket, RoomClientEvent.JOIN, { roomId: id }))).toMatchObject({
+        gameType: 'TARNEEB',
+        rules: DEFAULT_TARNEEB_RULES,
+      });
+      const heard = record(oldSocket, RoomServerEvent.STATE);
+
+      const create = await http()
+        .post('/rooms')
+        .set('Authorization', old.auth)
+        .send({ gameType: 'TARNEEB' })
+        .expect(409);
+      expect(errorCode(create.body)).toBe('APP_UPDATE_REQUIRED');
+      const byCode = await http()
+        .post('/rooms/join')
+        .set('Authorization', old.auth)
+        .send({ code })
+        .expect(409);
+      expect(errorCode(byCode.body)).toBe('APP_UPDATE_REQUIRED');
+
+      // The invitation has the shape the old app reads; accepting it is what fails.
+      const received = next(oldSocket, RoomServerEvent.INVITE_RECEIVED);
+      await act(hostSocket, RoomClientEvent.INVITE, { userIds: [old.id] });
+      RoomInviteSchema.parse(await received);
+      const respond = (accept: boolean) =>
+        act(oldSocket, RoomClientEvent.INVITE_RESPOND, { roomId: id, accept });
+      expect(failCode(await respond(true))).toBe('APP_UPDATE_REQUIRED');
+      expect(failCode(await respond(true))).toBe('APP_UPDATE_REQUIRED');
+      await expect(db.prisma.roomSeat.count({ where: { userId: old.id } })).resolves.toBe(0);
+
+      await act(hostSocket, RoomClientEvent.ADD_BOT, { seat: 1 });
+      await quiet();
+      expect(heard).toEqual([]);
+
+      // Once updated, the same invitation still works.
+      const updated = await connect(old, NEW_GAMES);
+      const seated = okState(
+        await act(updated, RoomClientEvent.INVITE_RESPOND, { roomId: id, accept: true }),
+      );
+      expect(seated).toMatchObject({ id, gameType: 'TARNEEB' });
+    });
+
+    it('can still decline, and leave a Tarneeb room its player joined with a newer app', async () => {
+      const [host, old] = [await player(), await player()];
+      await createFriendship(db.prisma, host.id, old.id);
+      const opened = await http()
+        .post('/rooms')
+        .set('Authorization', host.auth)
+        .set(NEW_APP)
+        .send({ gameType: 'TARNEEB' })
+        .expect(201);
+      const { id, code } = CreateRoomResultSchema.parse(opened.body);
+      const [hostSocket, oldSocket] = [await connect(host, NEW_GAMES), await connect(old)];
+      await act(hostSocket, RoomClientEvent.INVITE, { userIds: [old.id] });
+      await expect(
+        act(oldSocket, RoomClientEvent.INVITE_RESPOND, { roomId: id, accept: false }),
+      ).resolves.toEqual({ ok: true });
+
+      await http()
+        .post('/rooms/join')
+        .set('Authorization', old.auth)
+        .set(NEW_APP)
+        .send({ code })
+        .expect(200);
+      const lobby = await http().get(`/rooms/${id}`).set('Authorization', old.auth).expect(409);
+      expect(errorCode(lobby.body)).toBe('APP_UPDATE_REQUIRED');
+      expect(failCode(await act(oldSocket, RoomClientEvent.JOIN, { roomId: id }))).toBe(
+        'APP_UPDATE_REQUIRED',
+      );
+      await expect(act(oldSocket, RoomClientEvent.LEAVE)).resolves.toEqual({ ok: true });
+      // Free again: an Estimation room opens as always.
+      await createRoom(old);
     });
   });
 

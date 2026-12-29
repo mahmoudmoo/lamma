@@ -25,7 +25,11 @@ function setup(limiter = new MatchLimiter(() => 0)) {
 }
 
 function socket(userId: string | null = 'u1') {
-  return { id: 's1', data: userId === null ? {} : { userId } } as unknown as Socket;
+  return {
+    id: 's1',
+    data: userId === null ? {} : { userId },
+    handshake: { auth: { games: ['ESTIMATION', 'TARNEEB'] } },
+  } as unknown as Socket;
 }
 
 beforeEach(() => {
@@ -62,7 +66,7 @@ describe('MatchGateway', () => {
     const client = socket();
 
     await expect(gateway.join(client, { matchId: MATCH })).resolves.toEqual({ ok: true, seat: 2 });
-    expect(matches.join).toHaveBeenCalledWith(client, 'u1', MATCH);
+    expect(matches.join).toHaveBeenCalledWith(client, 'u1', MATCH, ['ESTIMATION', 'TARNEEB']);
     await expect(gateway.join(client, { matchId: 'nope' })).resolves.toMatchObject({
       ok: false,
       error: { code: 'VALIDATION_ERROR' },
@@ -95,7 +99,7 @@ describe('MatchGateway', () => {
     const { matches, events, gateway } = setup();
     const client = socket();
 
-    await gateway.action(client, { matchId: MATCH, action: { type: 'DEAL' }, clientSeq: 9 });
+    await gateway.action(client, { matchId: MATCH, action: 'DEAL', clientSeq: 9 });
     expect(events.error).toHaveBeenLastCalledWith(
       client,
       expect.objectContaining({ clientSeq: 9, code: 'VALIDATION_ERROR' }),

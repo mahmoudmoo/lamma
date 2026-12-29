@@ -6,7 +6,8 @@ import {
   RoomRulesSchema,
   RoundResultSchema,
   StandingSchema,
-  type GameRules,
+  TarneebRoundResultSchema,
+  TarneebRulesSchema,
   type GameType,
   type MatchDetail,
   type MatchHistoryPage,
@@ -16,8 +17,11 @@ import {
   type RoomRules,
   type RoundResult,
   type Standing,
+  type TarneebRoundResult,
+  type TarneebRules,
 } from '@lamma/shared';
 
+import { requireGame, type SupportedGames } from '../game/supported-games';
 import {
   HistoryRepository,
   type HistoryCursor,
@@ -89,24 +93,33 @@ function seatOf(match: MatchRow, userId: string): MatchSeat['seat'] {
  */
 const StoredSeatScoresSchema = z.array(z.object({ total: z.number().int() })).length(4);
 
-/** Each game keeps its round scores in its own format; null until the round is scored. */
-const SCORES_OF: Readonly<Record<GameType, (scores: unknown) => number[]>> = {
-  ESTIMATION: (scores) => StoredSeatScoresSchema.parse(scores).map((score) => score.total),
-};
-
-function roundOf(gameType: GameType, round: RoundRow): RoundResult {
-  return RoundResultSchema.parse({
+/** What every game stores the same way: the round's deal, and its tricks as the game counts them. */
+function dealOf(round: RoundRow) {
+  return {
     number: round.number,
     dealer: round.dealer,
     commitment: round.commitment,
     deckOrder: round.revealedDeck,
     salt: round.revealedSalt,
     call: round.call,
-    estimates: round.estimates,
     tricks: round.tricks,
-    // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
-    scores: round.scores === null ? null : SCORES_OF[gameType](round.scores),
+  };
+}
+
+function estimationRoundOf(round: RoundRow): RoundResult {
+  return RoundResultSchema.parse({
+    ...dealOf(round),
+    estimates: round.estimates,
+    scores:
+      round.scores === null
+        ? null
+        : StoredSeatScoresSchema.parse(round.scores).map((score) => score.total),
   });
+}
+
+/** TARNEEB_RULES §6 — stored as the API shows it: the Buyer's bid, and per team tricks and scores. */
+function tarneebRoundOf(round: RoundRow): TarneebRoundResult {
+  return TarneebRoundResultSchema.parse({ ...dealOf(round), scores: round.scores });
 }
 
 /** Estimation's engine rules as stored in a match's snapshot (`MatchSnapshot` of the engine). */
@@ -126,7 +139,8 @@ const StoredSnapshotSchema = z.object({
   }),
 });
 
-function estimationRulesOf(state: unknown): RoomRules | null {
+/** The Estimation rules in a match's snapshot. */
+export function estimationRulesOf(state: unknown): RoomRules | null {
   const stored = StoredSnapshotSchema.safeParse(state);
   if (!stored.success) {
     return null;
@@ -145,19 +159,47 @@ function estimationRulesOf(state: unknown): RoomRules | null {
   return rules.success ? rules.data : null;
 }
 
-/** Each game keeps its rules in its own snapshot format. */
-const RULES_OF: Readonly<Record<GameType, (state: unknown) => GameRules | null>> = {
-  ESTIMATION: estimationRulesOf,
-};
+/** Tarneeb's engine rules in a match's snapshot; all but the timer are named as in a room's rules. */
+const StoredTarneebSnapshotSchema = z.object({
+  match: z.object({ config: z.looseObject({ turnTimeoutMs: z.number() }) }),
+});
+
+/** The Tarneeb rules in a match's snapshot. */
+export function tarneebRulesOf(state: unknown): TarneebRules | null {
+  const stored = StoredTarneebSnapshotSchema.safeParse(state);
+  if (!stored.success) {
+    return null;
+  }
+  const { turnTimeoutMs, ...config } = stored.data.match.config;
+  const rules = TarneebRulesSchema.safeParse({ ...config, turnSeconds: turnTimeoutMs / 1000 });
+  return rules.success ? rules.data : null;
+}
+
+/** The part of a match's details that depends on its game. */
+type DetailOf<G extends GameType> = Pick<
+  Extract<MatchDetail, { gameType: G }>,
+  'gameType' | 'rounds' | 'rules'
+>;
 
 /**
- * The house rules a match was played by (LAM-68), read from the engine state it kept: the rules it
- * started with, never the room's rules now. Null when the snapshot is gone or unreadable.
+ * Each game stores its rounds and its snapshot in its own format. The rules are the house rules the
+ * match was played by (LAM-68), read from the engine state it kept: those it started with, never the
+ * room's rules now. Null when the snapshot is gone or unreadable.
  */
-export function rulesOf(gameType: GameType, state: unknown): GameRules | null {
-  // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
-  return RULES_OF[gameType](state);
-}
+const DETAIL_OF: {
+  readonly [G in GameType]: (rounds: readonly RoundRow[], state: unknown) => DetailOf<G>;
+} = {
+  ESTIMATION: (rounds, state) => ({
+    gameType: 'ESTIMATION',
+    rounds: rounds.map(estimationRoundOf),
+    rules: estimationRulesOf(state),
+  }),
+  TARNEEB: (rounds, state) => ({
+    gameType: 'TARNEEB',
+    rounds: rounds.map(tarneebRoundOf),
+    rules: tarneebRulesOf(state),
+  }),
+};
 
 /**
  * Match history (LAM-62): a player's finished matches, and any match they played round by round,
@@ -186,23 +228,23 @@ export class HistoryService {
 
   /**
    * @throws NotFoundException for a match the caller did not play, so match ids can't be probed.
+   * @throws ConflictException `APP_UPDATE_REQUIRED` when the caller's app can't show its game.
    */
-  async get(userId: string, matchId: string): Promise<MatchDetail> {
+  async get(userId: string, matchId: string, games: SupportedGames): Promise<MatchDetail> {
     const match = await this.history.findForPlayer(matchId, userId);
     if (match === null) {
       throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: 'Match not found' });
     }
+    requireGame(games, match.gameType);
     return {
       id: match.id,
       roomId: match.roomId,
-      gameType: match.gameType,
       startedAt: match.startedAt.toISOString(),
       endedAt: match.endedAt?.toISOString() ?? null,
       players: playersOf(match),
       standings: standingsOf(match),
       mySeat: seatOf(match, userId),
-      rounds: match.rounds.map((round) => roundOf(match.gameType, round)),
-      rules: rulesOf(match.gameType, match.snapshot?.state),
+      ...DETAIL_OF[match.gameType](match.rounds, match.snapshot?.state),
     };
   }
 

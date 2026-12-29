@@ -9,7 +9,12 @@ import {
   type GameType,
 } from '@lamma/engine';
 import { SeededRng } from '@lamma/engine/testing';
-import { DEFAULT_ROOM_RULES, MatchServerEvent } from '@lamma/shared';
+import {
+  DEFAULT_ROOM_RULES,
+  DEFAULT_TARNEEB_RULES,
+  MatchServerEvent,
+  MatchViewPayloadSchema,
+} from '@lamma/shared';
 
 import { SnapshotVersionConflictError } from '../game/game-snapshot.repository';
 import { MatchService } from './match.service';
@@ -34,6 +39,7 @@ const OTHER = '22222222-2222-4222-8222-222222222222';
 const ROOM = 'room-1';
 const ALI = 'ali';
 const NOUR = 'nour';
+const OLD_APP = ['ESTIMATION'] as const;
 const TIMING: MatchTiming = { botDelayMinMs: 10, botDelayMaxMs: 20, betweenRoundsMs: 10 };
 
 function record(overrides: Partial<MatchRecord> = {}): MatchRecord {
@@ -146,21 +152,23 @@ describe('MatchService', () => {
 
   it('lets only a seated player join, then sends their view to that socket', async () => {
     const { events, service } = setup();
-    await expect(service.join(socket() as unknown as Socket, ALI, MATCH)).resolves.toMatchObject({
+    await expect(
+      service.join(socket() as unknown as Socket, ALI, MATCH, OLD_APP),
+    ).resolves.toMatchObject({
       ok: false,
       error: { code: 'MATCH_NOT_FOUND' },
     });
     await service.start(MATCH);
 
     await expect(
-      service.join(socket() as unknown as Socket, 'stranger', MATCH),
+      service.join(socket() as unknown as Socket, 'stranger', MATCH, OLD_APP),
     ).resolves.toMatchObject({ ok: false, error: { code: 'NOT_IN_MATCH' } });
     const client = socket();
-    await expect(service.join(client as unknown as Socket, NOUR, MATCH)).resolves.toEqual({
+    await expect(service.join(client as unknown as Socket, NOUR, MATCH, OLD_APP)).resolves.toEqual({
       ok: true,
       seat: 3,
     });
-    await service.join(client as unknown as Socket, NOUR, MATCH);
+    await service.join(client as unknown as Socket, NOUR, MATCH, OLD_APP);
 
     expect(events.subscribe).toHaveBeenCalledWith(client, MATCH, NOUR);
     expect(client.emit).toHaveBeenCalledWith(
@@ -183,8 +191,8 @@ describe('MatchService', () => {
   it('tells the runtime a socket dropped, but not while the server shuts down', async () => {
     const { service } = setup();
     await service.start(MATCH);
-    await service.join(socket('a') as unknown as Socket, ALI, MATCH);
-    await service.join(socket('b') as unknown as Socket, ALI, MATCH);
+    await service.join(socket('a') as unknown as Socket, ALI, MATCH, OLD_APP);
+    await service.join(socket('b') as unknown as Socket, ALI, MATCH, OLD_APP);
     service.disconnected('a');
     service.disconnected('unknown');
     await service.onModuleDestroy();
@@ -267,7 +275,7 @@ describe('MatchService', () => {
         record({
           id: OTHER,
           roomId: 'r2',
-          gameType: other.type as MatchRecord['gameType'],
+          gameType: other.type,
           snapshot: { state: { other: toSnapshot(state) }, version: 3 },
         }),
       ],
@@ -302,11 +310,40 @@ describe('MatchService', () => {
     );
   });
 
-  it('does not start a Tarneeb match before its rooms open (LAM-74)', async () => {
+  it('runs a Tarneeb match: its own moves only, and only for an app that knows it', async () => {
     const { repository, service } = setup();
     repository.findLive.mockResolvedValue(
-      record({ gameType: 'TARNEEB' as MatchRecord['gameType'] }),
+      record({ gameType: 'TARNEEB', ruleConfig: { ...DEFAULT_TARNEEB_RULES } }),
     );
+    await service.start(MATCH);
+    const client = socket();
+
+    await expect(
+      service.join(client as unknown as Socket, ALI, MATCH, OLD_APP),
+    ).resolves.toMatchObject({ ok: false, error: { code: 'APP_UPDATE_REQUIRED' } });
+    expect(client.emit).not.toHaveBeenCalled();
+    await expect(
+      service.join(client as unknown as Socket, ALI, MATCH, ['ESTIMATION', 'TARNEEB']),
+    ).resolves.toEqual({ ok: true, seat: 0 });
+    const [[, sent]] = client.emit.mock.calls as [[string, unknown]];
+    expect(MatchViewPayloadSchema.parse(sent)).toMatchObject({ gameType: 'TARNEEB', seat: 0 });
+
+    for (const action of [
+      { type: 'CALL', tricks: 7, trump: 'spades' },
+      { type: 'BID', tricks: 7, trump: 'sans' },
+      { type: 'ESTIMATE', tricks: 3 },
+    ]) {
+      await expect(
+        service.act(ALI, { matchId: MATCH, action, clientSeq: 4 }),
+      ).resolves.toMatchObject({ clientSeq: 4, code: 'VALIDATION_ERROR' });
+    }
+    expect(repository.persist).not.toHaveBeenCalled();
+    await service.onModuleDestroy();
+  });
+
+  it('does not start a match whose rules are not its game’s', async () => {
+    const { repository, service } = setup();
+    repository.findLive.mockResolvedValue(record({ gameType: 'TARNEEB' }));
 
     await service.start(MATCH);
 

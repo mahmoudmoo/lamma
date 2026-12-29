@@ -43,6 +43,7 @@ erDiagram
         text displayName
         text avatarUrl "nullable"
         jsonb defaultRuleConfig "nullable: house rules for new Estimation rooms"
+        jsonb defaultTarneebRules "nullable: the same for new Tarneeb rooms"
         timestamptz createdAt
     }
     AuthIdentity {
@@ -246,7 +247,30 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
 - `gameType` is in the lobby view, invites, `match:view`, history items and match details, always.
 - Requests may leave it out: that means Estimation, whatever games are added later, because apps
   installed before LAM-71 never send it (they open a room with no body at all).
-- The contracts are in `packages/shared/src/games.ts`; only `ESTIMATION` can be chosen today.
+- The contracts are in `packages/shared/src/games.ts`: `ESTIMATION` and `TARNEEB` (LAM-74). The app
+  does not offer Tarneeb yet; its screens are LAM-75 and LAM-76.
+
+### Which games an app can show (LAM-74)
+
+An app installed before Tarneeb has no table for it, and reading a Tarneeb view would break it. So
+an app **declares** its games, and one that declares nothing (every app installed before LAM-74) can
+show Estimation only:
+
+- REST: the header `x-lamma-games: ESTIMATION,TARNEEB`.
+- Sockets: `auth: { token, games: ['ESTIMATION', 'TARNEEB'] }` in the handshake.
+
+A declared game list says what matters directly; a version number would need a table of which
+version, on which platform, got which game. Names the server doesn't know are ignored, so a newer app
+can declare a game before the API has it.
+
+What an app can't show is refused with `APP_UPDATE_REQUIRED` (409, or the same code in the ack),
+before anything changes: `POST /rooms`, `POST /rooms/join`, `GET /rooms/:id`, `room:join`,
+accepting with `room:invite:respond` (the invitation stays, to accept after the update),
+`match:join` and `GET /matches/:id`. Someone who may not know the room or match exists still gets
+the 404. Leaving, declining, the list of invitations and the list of finished matches work for every
+app: their shape is the same in every game.
+
+This is about compatibility, not security: an app that declares a game it lacks only breaks itself.
 
 Codes are 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O, 1/I/L), drawn with
 `crypto.randomInt`, and typed case-insensitively.
@@ -396,9 +420,8 @@ The runtime knows no game. It holds an opaque state and reaches it only through 
 - Types are erased in the registry, so a game checks every action, config and snapshot at run time.
 - Each game owns its snapshot format and version. Estimation's is still version 1, unchanged. What
   keeps a restored deal fair (its commitment, and 52 distinct cards) is checked once, in `core`.
-- **Tarneeb is in the engine but not open to players** (LAM-72): `GameTypeSchema` and the database enum
-  do not have it, so every request that names it gets a 400, and `gameConfigOf` refuses to start one.
-  LAM-74 opens it.
+- **Tarneeb is open through the API** (LAM-74): rooms, matches, default rules and history take
+  `TARNEEB`, from an app that says it can show it (see Which games an app can show).
 - **Tarneeb's bots** (LAM-73, `tarneeb/bots`) bid the cheapest number that is enough, up to what their
   own hand plus an average partner is worth, and play for the team without seeing their partner's
   hand. `pnpm --filter @lamma/engine simulate --game tarneeb` plays seeded matches between them and
@@ -406,8 +429,10 @@ The runtime knows no game. It holds an opaque state and reaches it only through 
 - To add a game: write its rules file, add a folder with its `GameDefinition`, extend `GameType` and
   the registry, and add its config to `contract/game.test.ts` and `apps/api/src/game/game-config.ts`
   (both fail to compile until you do). Then extend `GameTypeSchema` in `packages/shared` with its
-  rules schema and standard rules, and the database enum (`ALTER TYPE "GameType" ADD VALUE`) with a
-  column on `User` for its default rules (`rules.repository.ts`). Lint keeps `core` and `contract` free of any game, and
+  rules schema and standard rules, its actions and view (`ACTION_SCHEMAS`, `MatchViewPayloadSchema`)
+  and its history rounds (`MatchDetailSchema`, `history.service.ts`), and the database enum
+  (`ALTER TYPE "GameType" ADD VALUE`, in a migration that does not use the value) with a column on
+  `User` for its default rules (`rules.repository.ts`). Lint keeps `core` and `contract` free of any game, and
   `apps/api/src/match` free of any game's functions.
 
 ### Socket namespace `/match`
@@ -429,6 +454,12 @@ Zod-validated; the seat always comes from the token's player.
 - A socket joins `match:<id>` (public events) and `match:<id>:user:<userId>` (its player's view)
   only after `match:join` proved a seat. A view is built by the game's `viewFor`, so it holds
   the viewer's hand and no other, and no deck secret of a live deal.
+- `legal`, `view` and `event` are the game's own, told apart by `gameType`: Estimation's are in
+  `match.ts`, Tarneeb's in `tarneeb.ts` (moves `PASS`, `BID { tricks, trump }` and
+  `PLAY_CARD { card }`). A move is checked against the schema of the match's own game, so a move of
+  another game is `VALIDATION_ERROR` and never reaches the engine.
+- Tarneeb's view and events are strict schemas, and the integration tests parse every message four
+  players receive with them: a field that carried a partner's hand would fail there.
 - `version` grows by one with every saved move; a client drops a view older than the one it shows.
 
 ### Clocks and bots (GAME_RULES §5.4, §8)
@@ -449,7 +480,7 @@ Zod-validated; the seat always comes from the token's player.
 - First deal: a random first dealer, then `GameSnapshot` version 0 and round 1's `Round` row with
   its commitment. Each later deal writes its round's commitment; the reveal writes `revealedDeck`
   and `revealedSalt`; scoring writes `call`, `estimates`, `tricks` and `scores`. A redeal
-  (GAME_RULES §3.6) keeps its round number, so it overwrites the voided deal's row; the voided
+  (GAME_RULES §3.6, TARNEEB_RULES §3) keeps its round number, so it overwrites the voided deal's row; the voided
   commitment and reveal were already sent to every seat.
 - End (GAME_RULES §7): `Match.endedAt` and `finalScores { totals, ranking }` are set and the room
   goes back to its lobby (players not ready again, the host ready), its members get `room:state`,
@@ -496,6 +527,9 @@ Both routes need the access token.
   never shifts a page; a cursor that doesn't decode is 400 `BAD_REQUEST`.
 - Each round carries its commitment and, once revealed, `deckOrder` and `salt`, so the app can run
   `verifyDeck` on every deal; plus the call, estimates, tricks and scores.
+- A Tarneeb round (LAM-74) has `call { buyer, contract { tricks, trump } }`, and `tricks` and `scores`
+  as one number per team (seats 0 and 2 first); it has no estimates. Its standings still have one row
+  per seat, so partners share a total and a place.
 - Membership comes from `MatchPlayer`, not from the room's current seats, so a player who left or
   was replaced still sees the matches they played.
 
@@ -510,7 +544,9 @@ Contract: `packages/shared/src/rules.ts` (`RoomRulesSchema`, `DEFAULT_ROOM_RULES
   or 60 s), what an all-pass deal does, the risk rule (§4.4) and the scoring numbers. Rows saved
   before LAM-68 have only the first five; the rest default to the standard rules when read.
 - The rules are the ones of the room's game (LAM-71): `rulesSchemaFor(gameType)` reads and checks
-  them everywhere, so another game's rules are refused. The list above is Estimation's.
+  them everywhere, so another game's rules are refused. The list above is Estimation's. Tarneeb's
+  (`TarneebRulesSchema`, the ⚙️ of [TARNEEB_RULES.md](TARNEEB_RULES.md)): target (10–100, 31), lowest
+  bid (5–9, 7), turn time (30 s) and the points for a bid of 13 made or missed (26 each).
 - The host sends `room:setRules` with the whole set (400 `VALIDATION_ERROR` outside the bounds,
   403 `NOT_HOST`, 409 `ROOM_STARTED` once a match runs). Every other player's Ready is cleared, so
   nobody starts on rules they didn't see, and the room hears the new `room:state`.
@@ -531,7 +567,8 @@ takes an optional `gameType` (in the query, or in the `PUT` body): Estimation wh
 | `PUT /me/default-rules`    | saves `{ ruleConfig }` (400 `VALIDATION_ERROR` outside the bounds)    |
 | `DELETE /me/default-rules` | goes back to the standard rules                                       |
 
-Estimation's live in `User.defaultRuleConfig` (`null` means standard). A stored default that no longer
+Estimation's live in `User.defaultRuleConfig`, Tarneeb's in `User.defaultTarneebRules` (`null` means
+standard). A stored default that no longer
 passes the schema is logged and treated as standard.
 
 ## Room chat (LAM-63)

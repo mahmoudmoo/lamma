@@ -26,23 +26,25 @@ datasource db {
 // ---------------------------------------------------------------------------------------------
 
 model User {
-  id                String    @id @default(uuid()) @db.Uuid
+  id                  String    @id @default(uuid()) @db.Uuid
   /// Null for accounts created through Google only. `citext`: compared case-insensitively.
-  email             String?   @unique @db.Citext
+  email               String?   @unique @db.Citext
   /// argon2id hash (Standards §10). Null for Google-only accounts.
-  passwordHash      String?
+  passwordHash        String?
   /// 3-20 chars [a-z0-9_.] (validated by the API). `citext`: "Mahmoud" and "mahmoud" collide.
   /// Null until the player picks one during onboarding (`GET /me` reports `needsOnboarding`).
-  username          String?   @unique @db.Citext
+  username            String?   @unique @db.Citext
   /// When the player last CHANGED an existing username (null: never). The first pick during
   /// onboarding does not count; a later change is allowed once per 30 days.
-  usernameChangedAt DateTime? @db.Timestamptz(3)
-  displayName       String
-  avatarUrl         String?
+  usernameChangedAt   DateTime? @db.Timestamptz(3)
+  displayName         String
+  avatarUrl           String?
   /// The house rules this player's new Estimation rooms start with (LAM-68); null: the standard
   /// rules. Validated by `RoomRulesSchema` on the way in and out. Another game gets its own column.
-  defaultRuleConfig Json?
-  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  defaultRuleConfig   Json?
+  /// The same for new Tarneeb rooms (LAM-74), validated by `TarneebRulesSchema`.
+  defaultTarneebRules Json?
+  createdAt           DateTime  @default(now()) @db.Timestamptz(3)
 
   identities       AuthIdentity[]
   refreshTokens    RefreshToken[]
@@ -146,6 +148,7 @@ enum RoomStatus {
 /// The card games of the engine's registry (LAM-71).
 enum GameType {
   ESTIMATION
+  TARNEEB
 }
 
 enum BotLevel {
@@ -225,7 +228,7 @@ model Match {
   gameType    GameType  @default(ESTIMATION)
   startedAt   DateTime  @default(now()) @db.Timestamptz(3)
   endedAt     DateTime? @db.Timestamptz(3)
-  /// Final score per seat, set when the match ends.
+  /// Final totals (per seat, or per team in Tarneeb) and one ranking row per seat, set at the end.
   finalScores Json?
 
   room     Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)

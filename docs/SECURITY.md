@@ -19,7 +19,9 @@ tests that prove it today.
   type and the engine's reason, never cards.
 - **Proof:** `test/match/match.int-spec.ts` › "four players each get only their own hand; a legal
   move reaches everyone" checks every view and event each client got; engine `round.test.ts` and
-  the bot tests use `viewFor` only.
+  the bot tests use `viewFor` only. For Tarneeb, where a player also must not see their **partner's**
+  hand, `test/match/tarneeb.int-spec.ts` parses every message with strict schemas and checks that no
+  card was ever shown to two seats, also through timeouts, a bot takeover, a reconnect and a restart.
 
 ### 2. A dealer who stacks the deck
 

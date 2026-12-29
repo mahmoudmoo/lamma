@@ -8,6 +8,7 @@ import {
 
 import { gameFor, type DealSource, type Seat } from '@lamma/engine';
 import {
+  actionSchemaFor,
   MatchErrorCode,
   MatchServerEvent,
   type MatchAck,
@@ -22,6 +23,7 @@ import { MatchEvents } from './match.events';
 import { MatchRepository, type MatchRecord } from './match.repository';
 import { MATCH_RANDOMNESS, MATCH_TIMING, type MatchTiming } from './match.tokens';
 
+import type { SupportedGames } from '../game/supported-games';
 import type { Prisma } from '../generated/prisma/client';
 import type { Socket } from 'socket.io';
 
@@ -128,9 +130,15 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
 
   /**
    * `match:join` (and every reconnect): subscribes the socket to the match and sends its view.
-   * Identity comes from the token; only a seated player gets in.
+   * Identity comes from the token; only a seated player gets in, and only with an app that has a
+   * table for the match's game.
    */
-  async join(socket: Socket, userId: string, matchId: string): Promise<MatchAck> {
+  async join(
+    socket: Socket,
+    userId: string,
+    matchId: string,
+    games: SupportedGames,
+  ): Promise<MatchAck> {
     const runtime = this.runtimes.get(matchId);
     if (runtime === undefined) {
       return refused(MatchErrorCode.MATCH_NOT_FOUND, 'This match is not live');
@@ -138,6 +146,9 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
     const seat = runtime.seatOf(userId);
     if (seat === null) {
       return refused(MatchErrorCode.NOT_IN_MATCH, 'You have no seat at this match');
+    }
+    if (!games.includes(runtime.gameType)) {
+      return refused(MatchErrorCode.APP_UPDATE_REQUIRED, 'Update the app to play this game');
     }
     await this.events.subscribe(socket, matchId, userId);
     const entry = this.joined.get(socket.id) ?? { userId, matchIds: new Set<string>() };
@@ -150,11 +161,23 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
     return { ok: true, seat };
   }
 
-  /** `match:action`: a player's move, refused with a {@link MatchErrorPayload} or played. */
+  /**
+   * `match:action`: a player's move, refused with a {@link MatchErrorPayload} or played. The payload
+   * is untrusted until the match's own game has described it: a move of another game goes no further
+   * than here, and unknown fields are dropped.
+   */
   async act(userId: string, payload: MatchActionPayload): Promise<MatchErrorPayload | null> {
     const runtime = this.runtimes.get(payload.matchId);
     if (runtime === undefined) return notFound(payload.clientSeq);
-    return runtime.act(userId, payload.action, payload.clientSeq);
+    const action = actionSchemaFor(runtime.gameType).safeParse(payload.action);
+    if (!action.success) {
+      return {
+        clientSeq: payload.clientSeq,
+        code: MatchErrorCode.VALIDATION_ERROR,
+        message: action.error.issues.map((issue) => issue.message).join('; '),
+      };
+    }
+    return runtime.act(userId, action.data, payload.clientSeq);
   }
 
   /** A socket dropped. Ignored while shutting down: those players did not leave, the server did. */
