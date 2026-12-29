@@ -6,24 +6,16 @@ import {
   type OnModuleDestroy,
 } from '@nestjs/common';
 
-import {
-  createMatch,
-  fromSnapshot,
-  resolveRuleConfig,
-  type DealSource,
-  type RuleConfig,
-  type Seat,
-  toSnapshot,
-} from '@lamma/engine';
+import { gameFor, type DealSource, type GameType, type Seat } from '@lamma/engine';
 import {
   MatchErrorCode,
   MatchServerEvent,
-  RoomRulesSchema,
   type MatchAck,
   type MatchActionPayload,
   type MatchErrorPayload,
 } from '@lamma/shared';
 
+import { gameConfigOf } from '../game/game-config';
 import { PresenceService } from '../presence/presence.service';
 import { MatchRuntime, roundWritesOf, type SeatPlayer } from './match-runtime';
 import { MatchEvents } from './match.events';
@@ -36,20 +28,8 @@ import type { Socket } from 'socket.io';
 /** Told when a match ended and its room is back in the lobby. */
 export type MatchEndedListener = (roomId: string, matchId: string) => void;
 
-/** GAME_RULES ⚙️ — a room's stored rules as the engine's {@link RuleConfig}. */
-export function ruleConfigOf(stored: unknown): RuleConfig {
-  const rules = RoomRulesSchema.parse(stored);
-  return resolveRuleConfig({
-    rounds: rules.rounds,
-    minCall: rules.minCall,
-    dashCallEnabled: rules.dashCall,
-    maxDashCallsPerRound: rules.maxDashCallsPerRound,
-    allPass: rules.allPass,
-    riskRule: rules.riskRule,
-    turnTimeoutMs: rules.turnSeconds * 1000,
-    scoring: rules.scoring,
-  });
-}
+/** Every room plays Estimation until rooms and matches store their game (LAM-71). */
+const GAME_TYPE: GameType = 'ESTIMATION';
 
 function seatPlayersOf(record: MatchRecord): SeatPlayer[] {
   return record.seats.map((seat) => ({
@@ -114,7 +94,7 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /**
-   * GAME_RULES §1–§2 — deals the first round of a match the room just started: a random first
+   * Deals the first round of a match the room just started: a random first
    * dealer, a fresh shuffle and its commitment. Never throws: a failure is logged and the match
    * simply does not go live.
    */
@@ -124,18 +104,20 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
       if (record?.snapshot !== null || this.runtimes.has(matchId)) {
         return;
       }
-      const config = ruleConfigOf(record.ruleConfig);
+      const game = gameFor(GAME_TYPE);
+      const config = gameConfigOf(game.type, record.ruleConfig);
       const firstDealer = this.randomness.rng.randomInt(4) as Seat;
-      const { state, events } = createMatch(config, this.randomness, firstDealer);
+      const { state, events } = game.start(config, this.randomness, firstDealer);
       const version = await this.repository.begin(
         matchId,
-        toSnapshot(state) as unknown as Prisma.InputJsonValue,
-        roundWritesOf(state, events),
+        game.toSnapshot(state) as Prisma.InputJsonValue,
+        roundWritesOf(game, state, events),
       );
       this.track(
         new MatchRuntime(
           matchId,
           record.roomId,
+          game,
           seatPlayersOf(record),
           state,
           version,
@@ -216,11 +198,13 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
   private async resume(matchId: string): Promise<void> {
     const record = await this.repository.findLive(matchId);
     if (record?.snapshot == null || this.runtimes.has(matchId)) return;
-    const state = fromSnapshot(record.snapshot.state);
+    const game = gameFor(GAME_TYPE);
+    const state = game.fromSnapshot(record.snapshot.state);
     this.track(
       new MatchRuntime(
         matchId,
         record.roomId,
+        game,
         seatPlayersOf(record),
         state,
         record.snapshot.version,

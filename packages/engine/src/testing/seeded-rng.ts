@@ -1,4 +1,4 @@
-import { assertRngBound, type Rng } from '../rng';
+import { assertRngBound, type Rng } from '../core/rng';
 
 const TWO_POW_32 = 2 ** 32;
 const TWO_POW_48 = 2 ** 48;

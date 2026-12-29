@@ -16,4 +16,24 @@ export default [
       ],
     },
   },
+  {
+    // LAM-70 — what the games share never depends on one of them, so a second game can reuse it
+    // without pulling in Estimation. (Tests may: they check the shared code through a real game.)
+    files: ['src/core/**/*.ts', 'src/contract/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/estimation', '**/estimation/**', '**/registry'],
+              message:
+                'core and contract are game-agnostic: a game imports them, never the reverse.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

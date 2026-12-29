@@ -1,5 +1,6 @@
 import {
   createMatch,
+  estimationGame,
   legalMatchActions,
   resolveRuleConfig,
   verifyDeck,
@@ -70,7 +71,7 @@ function setup(
   const logger = { warn: jest.fn(), error: jest.fn() };
   const onEnded = jest.fn();
   const onConflict = jest.fn();
-  const runtime = new MatchRuntime(MATCH, ROOM, seats, first.state, 0, {
+  const runtime = new MatchRuntime(MATCH, ROOM, estimationGame, seats, first.state, 0, {
     repository,
     outbox,
     timing: options.timing ?? TIMING,
@@ -392,7 +393,7 @@ describe('roundWritesOf', () => {
       { type: 'ROUND_SCORED', roundNumber: 1, scores: [], totals: [0, 0, 0, 0] },
     ] as unknown as MatchEvent[];
 
-    expect(roundWritesOf(scored, events)).toEqual([
+    expect(roundWritesOf(estimationGame, scored, events)).toEqual([
       { kind: 'start', number: 1, dealer: 0, commitment: 'c' },
       { kind: 'reveal', number: 1, deckOrder: [1, 2], salt: 's' },
       {

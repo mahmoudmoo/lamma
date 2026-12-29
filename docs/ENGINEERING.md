@@ -8,7 +8,7 @@ These rules apply to **every** Linear issue and every pull request. An issue is 
 
 Lamma (لمّة — Arabic for both "a trick" in cards and "a get-together of friends") lets a group of friends play **Estimation** (the Egyptian trick-taking card game) on their phones. You sign up with **Google or email + password**, pick a unique **username** and a **profile picture**, search for friends by username and add them. One player opens a **room**, invites friends, and empty seats are filled by **bots**, so 1–4 humans can play. The moment a match starts, the four seats share a **voice call** (mute your mic, or mute the call), a **text chat** and **stickers** (a built-in pack of comic reactions plus stickers the group uploads). Dealing is **fair and provably random**: the server shuffles one 52-card deck with a CSPRNG, each player receives exactly 13 cards and only ever sees their own hand. Everything is bilingual: **Arabic (RTL) and English**.
 
-- **Rules of the game:** [GAME_RULES.md](GAME_RULES.md) — the single source of truth for bidding, play and scoring. The engine implements it exactly; every rule has a test.
+- **Rules of the game:** [GAME_RULES.md](GAME_RULES.md) — the single source of truth for bidding, play and scoring. The engine implements it exactly; every rule has a test. This file covers Estimation; **each game has its own rules file**: Tarneeb is [TARNEEB_RULES.md](TARNEEB_RULES.md).
 - **Approved UI prototype (source of truth for UI):** https://claude.ai/artifact/VsA6oajkMsWv4sK8LA1jeC — screen ids, tokens and the source (`docs/design/prototype/*.dc.html`) are in [design/README.md](design/README.md).
 - **Sister projects:** Mawid (`mahmoudmoo/mawid`, local `C:\Users\mahmo\Projects\mawid`) — Flutter app, NestJS API, auth with Google, CI, Flutter test harness. Lamma **reuses its foundations**. Copy and adapt — don't reinvent — and keep the same quality bar.
 
@@ -37,11 +37,11 @@ apps/
   api/        NestJS API + Socket.IO gateways   (src/<module>/{*.controller,*.gateway,*.service,*.repository,*.module,dto}.ts)
   mobile/     Flutter app (lib/{app,core,features/<feature>/{data,domain,presentation}}, test/, integration_test/)
 packages/
-  engine/     Estimation rules engine + bots (pure TS)
+  engine/     Rules engine + bots (pure TS): src/core (shared), src/contract (what a game implements), one folder per game
   shared/     Zod schemas (REST + socket events), shared types, constants
   config/     Shared ESLint, Prettier, tsconfig presets
 docs/
-  ENGINEERING.md, GAME_RULES.md, ARCHITECTURE.md, design/*.png, adr/*.md
+  ENGINEERING.md, GAME_RULES.md, TARNEEB_RULES.md, ARCHITECTURE.md, design/*.png, adr/*.md
 ```
 
 - **API module pattern:** `controller` (HTTP only) / `gateway` (socket I/O only) → `service` (business logic) → `repository` (the only layer that touches Prisma) → `dto` (Zod schemas from `packages/shared`).

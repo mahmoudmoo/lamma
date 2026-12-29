@@ -1,0 +1,882 @@
+[
+  {
+    "at": "calling, round 1",
+    "snapshot": {
+      "version": 1,
+      "match": {
+        "config": {
+          "rounds": 3,
+          "minCall": 4,
+          "maxCall": 13,
+          "dashCallEnabled": true,
+          "maxDashCallsPerRound": 2,
+          "allPass": "redeal",
+          "riskRule": true,
+          "turnTimeoutMs": 45000,
+          "scoring": {
+            "exactBase": 10,
+            "callerBonus": 10,
+            "withBonus": 10,
+            "dashMadeUnder": 33,
+            "dashMadeOver": 23,
+            "dashMissedUnder": 33,
+            "dashMissedOver": 23,
+            "dashCall": 50,
+            "onlyWinnerBonus": 10,
+            "onlyLoserPenalty": 10,
+            "bigCallThreshold": 8,
+            "bigCallMultiplier": 2
+          }
+        },
+        "status": "IN_ROUND",
+        "roundNumber": 1,
+        "dealer": 2,
+        "redeals": 0,
+        "round": {
+          "config": {
+            "rounds": 3,
+            "minCall": 4,
+            "maxCall": 13,
+            "dashCallEnabled": true,
+            "maxDashCallsPerRound": 2,
+            "allPass": "redeal",
+            "riskRule": true,
+            "turnTimeoutMs": 45000,
+            "scoring": {
+              "exactBase": 10,
+              "callerBonus": 10,
+              "withBonus": 10,
+              "dashMadeUnder": 33,
+              "dashMadeOver": 23,
+              "dashMissedUnder": 33,
+              "dashMissedOver": 23,
+              "dashCall": 50,
+              "onlyWinnerBonus": 10,
+              "onlyLoserPenalty": 10,
+              "bigCallThreshold": 8,
+              "bigCallMultiplier": 2
+            }
+          },
+          "dealer": 2,
+          "phase": "CALLING",
+          "turn": 0,
+          "seats": [
+            {
+              "hasActed": false,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": null
+            },
+            {
+              "hasActed": false,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": null
+            },
+            {
+              "hasActed": false,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": null
+            },
+            {
+              "hasActed": true,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": { "tricks": 4, "trump": "clubs" },
+              "estimate": null
+            }
+          ],
+          "highestCall": { "seat": 3, "tricks": 4, "trump": "clubs" },
+          "caller": null,
+          "contract": null,
+          "estimationOrder": [],
+          "totalEstimate": null,
+          "balance": null,
+          "handSizes": [13, 13, 13, 13],
+          "currentTrick": [],
+          "completedTricks": [],
+          "tricksWon": [0, 0, 0, 0],
+          "hands": [
+            [51, 45, 47, 30, 38, 26, 35, 39, 27, 14, 40, 1, 8],
+            [18, 31, 43, 29, 22, 0, 9, 20, 5, 17, 24, 12, 3],
+            [21, 46, 15, 34, 28, 6, 13, 37, 48, 42, 25, 50, 49],
+            [11, 7, 23, 4, 16, 41, 10, 19, 32, 33, 36, 2, 44]
+          ]
+        },
+        "deal": {
+          "commitment": "92a8c07fa73cd6ba0457015fd60edce9365860bcd2050d54dbb42925a8d5717d",
+          "deckOrder": [
+            11, 51, 18, 21, 7, 45, 31, 46, 23, 47, 43, 15, 4, 30, 29, 34, 16, 38, 22, 28, 41, 26, 0,
+            6, 10, 35, 9, 13, 19, 39, 20, 37, 32, 27, 5, 48, 33, 14, 17, 42, 36, 40, 24, 25, 2, 1,
+            12, 50, 44, 8, 3, 49
+          ],
+          "salt": "3b0f401461c46a7314a8e519d55d51a039f10c56d754d6682bcbff60072cbd9c"
+        },
+        "totals": [0, 0, 0, 0],
+        "history": [],
+        "ranking": null
+      }
+    },
+    "playedOn": {
+      "seed": 100,
+      "moves": 180,
+      "totals": [14, 21, 26, 11],
+      "ranking": [
+        { "seat": 2, "total": 26, "place": 1 },
+        { "seat": 1, "total": 21, "place": 2 },
+        { "seat": 0, "total": 14, "place": 3 },
+        { "seat": 3, "total": 11, "place": 4 }
+      ]
+    }
+  },
+  {
+    "at": "estimating, round 1",
+    "snapshot": {
+      "version": 1,
+      "match": {
+        "config": {
+          "rounds": 3,
+          "minCall": 4,
+          "maxCall": 13,
+          "dashCallEnabled": true,
+          "maxDashCallsPerRound": 2,
+          "allPass": "redeal",
+          "riskRule": true,
+          "turnTimeoutMs": 45000,
+          "scoring": {
+            "exactBase": 10,
+            "callerBonus": 10,
+            "withBonus": 10,
+            "dashMadeUnder": 33,
+            "dashMadeOver": 23,
+            "dashMissedUnder": 33,
+            "dashMissedOver": 23,
+            "dashCall": 50,
+            "onlyWinnerBonus": 10,
+            "onlyLoserPenalty": 10,
+            "bigCallThreshold": 8,
+            "bigCallMultiplier": 2
+          }
+        },
+        "status": "IN_ROUND",
+        "roundNumber": 1,
+        "dealer": 2,
+        "redeals": 0,
+        "round": {
+          "config": {
+            "rounds": 3,
+            "minCall": 4,
+            "maxCall": 13,
+            "dashCallEnabled": true,
+            "maxDashCallsPerRound": 2,
+            "allPass": "redeal",
+            "riskRule": true,
+            "turnTimeoutMs": 45000,
+            "scoring": {
+              "exactBase": 10,
+              "callerBonus": 10,
+              "withBonus": 10,
+              "dashMadeUnder": 33,
+              "dashMadeOver": 23,
+              "dashMissedUnder": 33,
+              "dashMissedOver": 23,
+              "dashCall": 50,
+              "onlyWinnerBonus": 10,
+              "onlyLoserPenalty": 10,
+              "bigCallThreshold": 8,
+              "bigCallMultiplier": 2
+            }
+          },
+          "dealer": 2,
+          "phase": "ESTIMATING",
+          "turn": 0,
+          "seats": [
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": { "tricks": 4, "trump": "hearts" },
+              "estimate": null
+            },
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": null
+            },
+            {
+              "hasActed": true,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": { "tricks": 5, "trump": "spades" },
+              "estimate": 5
+            },
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": { "tricks": 4, "trump": "clubs" },
+              "estimate": 2
+            }
+          ],
+          "highestCall": { "seat": 2, "tricks": 5, "trump": "spades" },
+          "caller": 2,
+          "contract": { "tricks": 5, "trump": "spades" },
+          "estimationOrder": [3, 0, 1],
+          "totalEstimate": null,
+          "balance": null,
+          "handSizes": [13, 13, 13, 13],
+          "currentTrick": [],
+          "completedTricks": [],
+          "tricksWon": [0, 0, 0, 0],
+          "hands": [
+            [51, 45, 47, 30, 38, 26, 35, 39, 27, 14, 40, 1, 8],
+            [18, 31, 43, 29, 22, 0, 9, 20, 5, 17, 24, 12, 3],
+            [21, 46, 15, 34, 28, 6, 13, 37, 48, 42, 25, 50, 49],
+            [11, 7, 23, 4, 16, 41, 10, 19, 32, 33, 36, 2, 44]
+          ]
+        },
+        "deal": {
+          "commitment": "92a8c07fa73cd6ba0457015fd60edce9365860bcd2050d54dbb42925a8d5717d",
+          "deckOrder": [
+            11, 51, 18, 21, 7, 45, 31, 46, 23, 47, 43, 15, 4, 30, 29, 34, 16, 38, 22, 28, 41, 26, 0,
+            6, 10, 35, 9, 13, 19, 39, 20, 37, 32, 27, 5, 48, 33, 14, 17, 42, 36, 40, 24, 25, 2, 1,
+            12, 50, 44, 8, 3, 49
+          ],
+          "salt": "3b0f401461c46a7314a8e519d55d51a039f10c56d754d6682bcbff60072cbd9c"
+        },
+        "totals": [0, 0, 0, 0],
+        "history": [],
+        "ranking": null
+      }
+    },
+    "playedOn": {
+      "seed": 101,
+      "moves": 173,
+      "totals": [23, -1, 25, 9],
+      "ranking": [
+        { "seat": 2, "total": 25, "place": 1 },
+        { "seat": 0, "total": 23, "place": 2 },
+        { "seat": 3, "total": 9, "place": 3 },
+        { "seat": 1, "total": -1, "place": 4 }
+      ]
+    }
+  },
+  {
+    "at": "mid-trick, round 2",
+    "snapshot": {
+      "version": 1,
+      "match": {
+        "config": {
+          "rounds": 3,
+          "minCall": 4,
+          "maxCall": 13,
+          "dashCallEnabled": true,
+          "maxDashCallsPerRound": 2,
+          "allPass": "redeal",
+          "riskRule": true,
+          "turnTimeoutMs": 45000,
+          "scoring": {
+            "exactBase": 10,
+            "callerBonus": 10,
+            "withBonus": 10,
+            "dashMadeUnder": 33,
+            "dashMadeOver": 23,
+            "dashMissedUnder": 33,
+            "dashMissedOver": 23,
+            "dashCall": 50,
+            "onlyWinnerBonus": 10,
+            "onlyLoserPenalty": 10,
+            "bigCallThreshold": 8,
+            "bigCallMultiplier": 2
+          }
+        },
+        "status": "IN_ROUND",
+        "roundNumber": 2,
+        "dealer": 3,
+        "redeals": 0,
+        "round": {
+          "config": {
+            "rounds": 3,
+            "minCall": 4,
+            "maxCall": 13,
+            "dashCallEnabled": true,
+            "maxDashCallsPerRound": 2,
+            "allPass": "redeal",
+            "riskRule": true,
+            "turnTimeoutMs": 45000,
+            "scoring": {
+              "exactBase": 10,
+              "callerBonus": 10,
+              "withBonus": 10,
+              "dashMadeUnder": 33,
+              "dashMadeOver": 23,
+              "dashMissedUnder": 33,
+              "dashMissedOver": 23,
+              "dashCall": 50,
+              "onlyWinnerBonus": 10,
+              "onlyLoserPenalty": 10,
+              "bigCallThreshold": 8,
+              "bigCallMultiplier": 2
+            }
+          },
+          "dealer": 3,
+          "phase": "PLAYING",
+          "turn": 2,
+          "seats": [
+            {
+              "hasActed": true,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": { "tricks": 6, "trump": "clubs" },
+              "estimate": 6
+            },
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": 1
+            },
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": 1
+            },
+            { "hasActed": true, "passed": true, "dashCall": false, "lastCall": null, "estimate": 3 }
+          ],
+          "highestCall": { "seat": 0, "tricks": 6, "trump": "clubs" },
+          "caller": 0,
+          "contract": { "tricks": 6, "trump": "clubs" },
+          "estimationOrder": [1, 2, 3],
+          "totalEstimate": 11,
+          "balance": "under",
+          "handSizes": [7, 7, 8, 8],
+          "currentTrick": [
+            { "seat": 0, "card": 22 },
+            { "seat": 1, "card": 14 }
+          ],
+          "completedTricks": [
+            {
+              "plays": [
+                { "seat": 0, "card": 25 },
+                { "seat": 1, "card": 13 },
+                { "seat": 2, "card": 16 },
+                { "seat": 3, "card": 15 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 45 },
+                { "seat": 1, "card": 50 },
+                { "seat": 2, "card": 40 },
+                { "seat": 3, "card": 51 }
+              ],
+              "winner": 3
+            },
+            {
+              "plays": [
+                { "seat": 3, "card": 38 },
+                { "seat": 0, "card": 10 },
+                { "seat": 1, "card": 26 },
+                { "seat": 2, "card": 27 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 48 },
+                { "seat": 1, "card": 39 },
+                { "seat": 2, "card": 44 },
+                { "seat": 3, "card": 41 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 49 },
+                { "seat": 1, "card": 42 },
+                { "seat": 2, "card": 46 },
+                { "seat": 3, "card": 43 }
+              ],
+              "winner": 0
+            }
+          ],
+          "tricksWon": [4, 0, 0, 1],
+          "hands": [
+            [23, 5, 7, 2, 3, 8, 9],
+            [4, 33, 37, 32, 20, 21, 0],
+            [36, 1, 29, 24, 19, 18, 11, 34],
+            [35, 30, 28, 47, 6, 31, 17, 12]
+          ]
+        },
+        "deal": {
+          "commitment": "bdaf56330f83ef5b5c29c60709cfed24137890e74d0ec3456f256f995dd2cbe1",
+          "deckOrder": [
+            49, 4, 36, 35, 23, 33, 16, 43, 5, 37, 1, 30, 25, 50, 27, 38, 7, 32, 29, 28, 22, 20, 24,
+            47, 2, 14, 44, 6, 3, 39, 40, 51, 10, 21, 19, 41, 45, 26, 46, 31, 48, 42, 18, 15, 8, 13,
+            11, 17, 9, 0, 34, 12
+          ],
+          "salt": "e5d7ab08ee0b12755ffea978dd4c0f30806d9cd0391aa955a5bace7f59b3bb10"
+        },
+        "totals": [13, 12, -12, -1],
+        "history": [
+          {
+            "roundNumber": 1,
+            "dealer": 2,
+            "result": {
+              "caller": 2,
+              "balance": "under",
+              "seats": [
+                { "estimate": 3, "tricks": 3, "dashCall": false },
+                { "estimate": 2, "tricks": 2, "dashCall": false },
+                { "estimate": 5, "tricks": 7, "dashCall": false },
+                { "estimate": 2, "tricks": 1, "dashCall": false }
+              ]
+            },
+            "scores": [
+              {
+                "seat": 0,
+                "role": "estimator",
+                "estimate": 3,
+                "tricks": 3,
+                "made": true,
+                "rows": [{ "kind": "exact", "points": 13, "multiplier": 1 }],
+                "total": 13
+              },
+              {
+                "seat": 1,
+                "role": "estimator",
+                "estimate": 2,
+                "tricks": 2,
+                "made": true,
+                "rows": [{ "kind": "exact", "points": 12, "multiplier": 1 }],
+                "total": 12
+              },
+              {
+                "seat": 2,
+                "role": "caller",
+                "estimate": 5,
+                "tricks": 7,
+                "made": false,
+                "rows": [
+                  { "kind": "missed", "points": -2, "multiplier": 1 },
+                  { "kind": "caller", "points": -10, "multiplier": 1 }
+                ],
+                "total": -12
+              },
+              {
+                "seat": 3,
+                "role": "estimator",
+                "estimate": 2,
+                "tricks": 1,
+                "made": false,
+                "rows": [{ "kind": "missed", "points": -1, "multiplier": 1 }],
+                "total": -1
+              }
+            ],
+            "reveal": {
+              "commitment": "92a8c07fa73cd6ba0457015fd60edce9365860bcd2050d54dbb42925a8d5717d",
+              "deckOrder": [
+                11, 51, 18, 21, 7, 45, 31, 46, 23, 47, 43, 15, 4, 30, 29, 34, 16, 38, 22, 28, 41,
+                26, 0, 6, 10, 35, 9, 13, 19, 39, 20, 37, 32, 27, 5, 48, 33, 14, 17, 42, 36, 40, 24,
+                25, 2, 1, 12, 50, 44, 8, 3, 49
+              ],
+              "salt": "3b0f401461c46a7314a8e519d55d51a039f10c56d754d6682bcbff60072cbd9c"
+            }
+          }
+        ],
+        "ranking": null
+      }
+    },
+    "playedOn": {
+      "seed": 102,
+      "moves": 90,
+      "totals": [25, 10, 10, 11],
+      "ranking": [
+        { "seat": 0, "total": 25, "place": 1 },
+        { "seat": 3, "total": 11, "place": 2 },
+        { "seat": 1, "total": 10, "place": 3 },
+        { "seat": 2, "total": 10, "place": 3 }
+      ]
+    }
+  },
+  {
+    "at": "between rounds 2 and 3",
+    "snapshot": {
+      "version": 1,
+      "match": {
+        "config": {
+          "rounds": 3,
+          "minCall": 4,
+          "maxCall": 13,
+          "dashCallEnabled": true,
+          "maxDashCallsPerRound": 2,
+          "allPass": "redeal",
+          "riskRule": true,
+          "turnTimeoutMs": 45000,
+          "scoring": {
+            "exactBase": 10,
+            "callerBonus": 10,
+            "withBonus": 10,
+            "dashMadeUnder": 33,
+            "dashMadeOver": 23,
+            "dashMissedUnder": 33,
+            "dashMissedOver": 23,
+            "dashCall": 50,
+            "onlyWinnerBonus": 10,
+            "onlyLoserPenalty": 10,
+            "bigCallThreshold": 8,
+            "bigCallMultiplier": 2
+          }
+        },
+        "status": "BETWEEN_ROUNDS",
+        "roundNumber": 2,
+        "dealer": 3,
+        "redeals": 0,
+        "round": {
+          "config": {
+            "rounds": 3,
+            "minCall": 4,
+            "maxCall": 13,
+            "dashCallEnabled": true,
+            "maxDashCallsPerRound": 2,
+            "allPass": "redeal",
+            "riskRule": true,
+            "turnTimeoutMs": 45000,
+            "scoring": {
+              "exactBase": 10,
+              "callerBonus": 10,
+              "withBonus": 10,
+              "dashMadeUnder": 33,
+              "dashMadeOver": 23,
+              "dashMissedUnder": 33,
+              "dashMissedOver": 23,
+              "dashCall": 50,
+              "onlyWinnerBonus": 10,
+              "onlyLoserPenalty": 10,
+              "bigCallThreshold": 8,
+              "bigCallMultiplier": 2
+            }
+          },
+          "dealer": 3,
+          "phase": "ENDED",
+          "turn": null,
+          "seats": [
+            {
+              "hasActed": true,
+              "passed": false,
+              "dashCall": false,
+              "lastCall": { "tricks": 6, "trump": "clubs" },
+              "estimate": 6
+            },
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": 1
+            },
+            {
+              "hasActed": true,
+              "passed": true,
+              "dashCall": false,
+              "lastCall": null,
+              "estimate": 1
+            },
+            { "hasActed": true, "passed": true, "dashCall": false, "lastCall": null, "estimate": 3 }
+          ],
+          "highestCall": { "seat": 0, "tricks": 6, "trump": "clubs" },
+          "caller": 0,
+          "contract": { "tricks": 6, "trump": "clubs" },
+          "estimationOrder": [1, 2, 3],
+          "totalEstimate": 11,
+          "balance": "under",
+          "handSizes": [0, 0, 0, 0],
+          "currentTrick": [],
+          "completedTricks": [
+            {
+              "plays": [
+                { "seat": 0, "card": 25 },
+                { "seat": 1, "card": 13 },
+                { "seat": 2, "card": 16 },
+                { "seat": 3, "card": 15 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 45 },
+                { "seat": 1, "card": 50 },
+                { "seat": 2, "card": 40 },
+                { "seat": 3, "card": 51 }
+              ],
+              "winner": 3
+            },
+            {
+              "plays": [
+                { "seat": 3, "card": 38 },
+                { "seat": 0, "card": 10 },
+                { "seat": 1, "card": 26 },
+                { "seat": 2, "card": 27 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 48 },
+                { "seat": 1, "card": 39 },
+                { "seat": 2, "card": 44 },
+                { "seat": 3, "card": 41 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 49 },
+                { "seat": 1, "card": 42 },
+                { "seat": 2, "card": 46 },
+                { "seat": 3, "card": 43 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 22 },
+                { "seat": 1, "card": 14 },
+                { "seat": 2, "card": 24 },
+                { "seat": 3, "card": 17 }
+              ],
+              "winner": 2
+            },
+            {
+              "plays": [
+                { "seat": 2, "card": 29 },
+                { "seat": 3, "card": 35 },
+                { "seat": 0, "card": 9 },
+                { "seat": 1, "card": 32 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 23 },
+                { "seat": 1, "card": 20 },
+                { "seat": 2, "card": 19 },
+                { "seat": 3, "card": 6 }
+              ],
+              "winner": 3
+            },
+            {
+              "plays": [
+                { "seat": 3, "card": 47 },
+                { "seat": 0, "card": 8 },
+                { "seat": 1, "card": 33 },
+                { "seat": 2, "card": 1 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 2 },
+                { "seat": 1, "card": 4 },
+                { "seat": 2, "card": 11 },
+                { "seat": 3, "card": 12 }
+              ],
+              "winner": 3
+            },
+            {
+              "plays": [
+                { "seat": 3, "card": 28 },
+                { "seat": 0, "card": 3 },
+                { "seat": 1, "card": 37 },
+                { "seat": 2, "card": 36 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 5 },
+                { "seat": 1, "card": 0 },
+                { "seat": 2, "card": 34 },
+                { "seat": 3, "card": 31 }
+              ],
+              "winner": 0
+            },
+            {
+              "plays": [
+                { "seat": 0, "card": 7 },
+                { "seat": 1, "card": 21 },
+                { "seat": 2, "card": 18 },
+                { "seat": 3, "card": 30 }
+              ],
+              "winner": 0
+            }
+          ],
+          "tricksWon": [9, 0, 1, 3],
+          "hands": [[], [], [], []]
+        },
+        "deal": {
+          "commitment": "bdaf56330f83ef5b5c29c60709cfed24137890e74d0ec3456f256f995dd2cbe1",
+          "deckOrder": [
+            49, 4, 36, 35, 23, 33, 16, 43, 5, 37, 1, 30, 25, 50, 27, 38, 7, 32, 29, 28, 22, 20, 24,
+            47, 2, 14, 44, 6, 3, 39, 40, 51, 10, 21, 19, 41, 45, 26, 46, 31, 48, 42, 18, 15, 8, 13,
+            11, 17, 9, 0, 34, 12
+          ],
+          "salt": "e5d7ab08ee0b12755ffea978dd4c0f30806d9cd0391aa955a5bace7f59b3bb10"
+        },
+        "totals": [0, 11, -1, 12],
+        "history": [
+          {
+            "roundNumber": 1,
+            "dealer": 2,
+            "result": {
+              "caller": 2,
+              "balance": "under",
+              "seats": [
+                { "estimate": 3, "tricks": 3, "dashCall": false },
+                { "estimate": 2, "tricks": 2, "dashCall": false },
+                { "estimate": 5, "tricks": 7, "dashCall": false },
+                { "estimate": 2, "tricks": 1, "dashCall": false }
+              ]
+            },
+            "scores": [
+              {
+                "seat": 0,
+                "role": "estimator",
+                "estimate": 3,
+                "tricks": 3,
+                "made": true,
+                "rows": [{ "kind": "exact", "points": 13, "multiplier": 1 }],
+                "total": 13
+              },
+              {
+                "seat": 1,
+                "role": "estimator",
+                "estimate": 2,
+                "tricks": 2,
+                "made": true,
+                "rows": [{ "kind": "exact", "points": 12, "multiplier": 1 }],
+                "total": 12
+              },
+              {
+                "seat": 2,
+                "role": "caller",
+                "estimate": 5,
+                "tricks": 7,
+                "made": false,
+                "rows": [
+                  { "kind": "missed", "points": -2, "multiplier": 1 },
+                  { "kind": "caller", "points": -10, "multiplier": 1 }
+                ],
+                "total": -12
+              },
+              {
+                "seat": 3,
+                "role": "estimator",
+                "estimate": 2,
+                "tricks": 1,
+                "made": false,
+                "rows": [{ "kind": "missed", "points": -1, "multiplier": 1 }],
+                "total": -1
+              }
+            ],
+            "reveal": {
+              "commitment": "92a8c07fa73cd6ba0457015fd60edce9365860bcd2050d54dbb42925a8d5717d",
+              "deckOrder": [
+                11, 51, 18, 21, 7, 45, 31, 46, 23, 47, 43, 15, 4, 30, 29, 34, 16, 38, 22, 28, 41,
+                26, 0, 6, 10, 35, 9, 13, 19, 39, 20, 37, 32, 27, 5, 48, 33, 14, 17, 42, 36, 40, 24,
+                25, 2, 1, 12, 50, 44, 8, 3, 49
+              ],
+              "salt": "3b0f401461c46a7314a8e519d55d51a039f10c56d754d6682bcbff60072cbd9c"
+            }
+          },
+          {
+            "roundNumber": 2,
+            "dealer": 3,
+            "result": {
+              "caller": 0,
+              "balance": "under",
+              "seats": [
+                { "estimate": 6, "tricks": 9, "dashCall": false },
+                { "estimate": 1, "tricks": 0, "dashCall": false },
+                { "estimate": 1, "tricks": 1, "dashCall": false },
+                { "estimate": 3, "tricks": 3, "dashCall": false }
+              ]
+            },
+            "scores": [
+              {
+                "seat": 0,
+                "role": "caller",
+                "estimate": 6,
+                "tricks": 9,
+                "made": false,
+                "rows": [
+                  { "kind": "missed", "points": -3, "multiplier": 1 },
+                  { "kind": "caller", "points": -10, "multiplier": 1 }
+                ],
+                "total": -13
+              },
+              {
+                "seat": 1,
+                "role": "estimator",
+                "estimate": 1,
+                "tricks": 0,
+                "made": false,
+                "rows": [{ "kind": "missed", "points": -1, "multiplier": 1 }],
+                "total": -1
+              },
+              {
+                "seat": 2,
+                "role": "estimator",
+                "estimate": 1,
+                "tricks": 1,
+                "made": true,
+                "rows": [{ "kind": "exact", "points": 11, "multiplier": 1 }],
+                "total": 11
+              },
+              {
+                "seat": 3,
+                "role": "estimator",
+                "estimate": 3,
+                "tricks": 3,
+                "made": true,
+                "rows": [{ "kind": "exact", "points": 13, "multiplier": 1 }],
+                "total": 13
+              }
+            ],
+            "reveal": {
+              "commitment": "bdaf56330f83ef5b5c29c60709cfed24137890e74d0ec3456f256f995dd2cbe1",
+              "deckOrder": [
+                49, 4, 36, 35, 23, 33, 16, 43, 5, 37, 1, 30, 25, 50, 27, 38, 7, 32, 29, 28, 22, 20,
+                24, 47, 2, 14, 44, 6, 3, 39, 40, 51, 10, 21, 19, 41, 45, 26, 46, 31, 48, 42, 18, 15,
+                8, 13, 11, 17, 9, 0, 34, 12
+              ],
+              "salt": "e5d7ab08ee0b12755ffea978dd4c0f30806d9cd0391aa955a5bace7f59b3bb10"
+            }
+          }
+        ],
+        "ranking": null
+      }
+    },
+    "playedOn": {
+      "seed": 103,
+      "moves": 59,
+      "totals": [13, -1, 24, 23],
+      "ranking": [
+        { "seat": 2, "total": 24, "place": 1 },
+        { "seat": 3, "total": 23, "place": 2 },
+        { "seat": 0, "total": 13, "place": 3 },
+        { "seat": 1, "total": -1, "place": 4 }
+      ]
+    }
+  }
+]

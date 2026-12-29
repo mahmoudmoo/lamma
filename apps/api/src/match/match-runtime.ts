@@ -1,18 +1,11 @@
 import {
-  applyMatch,
-  dealNextRound,
   EngineError,
-  HeuristicBot,
-  legalMatchActions,
-  matchViewFor,
   type BotDifficulty,
   type DealSource,
-  type MatchEvent,
-  type MatchState,
-  type RoundAction,
+  type GameAction,
+  type GameDefinition,
+  type GameEvent,
   type Seat,
-  toSnapshot,
-  viewFor,
 } from '@lamma/engine';
 import {
   MatchErrorCode,
@@ -67,48 +60,13 @@ type AutoReason = 'TIMEOUT' | 'AWAY';
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue;
 
-/**
- * What a step writes to the `Round` table, read off its events: the deal's commitment when a
- * round starts, the deck and salt when it is revealed, and the call, estimates, tricks and scores
- * once it is scored.
- */
-export function roundWritesOf(state: MatchState, events: readonly MatchEvent[]): RoundWrite[] {
-  const writes: RoundWrite[] = [];
-  for (const event of events) {
-    switch (event.type) {
-      case 'ROUND_STARTED':
-        writes.push({
-          kind: 'start',
-          number: event.roundNumber,
-          dealer: event.dealer,
-          commitment: event.commitment,
-        });
-        break;
-      case 'DECK_REVEALED':
-        writes.push({
-          kind: 'reveal',
-          number: event.roundNumber,
-          deckOrder: event.deckOrder,
-          salt: event.salt,
-        });
-        break;
-      case 'ROUND_SCORED': {
-        const round = state.round;
-        writes.push({
-          kind: 'score',
-          number: event.roundNumber,
-          call: json({ caller: round.caller, contract: round.contract }),
-          estimates: json(round.seats.map((seat) => seat.estimate)),
-          tricks: json(round.tricksWon),
-          scores: json(event.scores),
-        });
-        break;
-      }
-      default:
-        break;
-    }
-  }
-  return writes;
+/** What a step writes to the `Round` table: the game's own round log, as JSON columns. */
+export function roundWritesOf(
+  game: GameDefinition,
+  state: unknown,
+  events: readonly GameEvent[],
+): RoundWrite[] {
+  return game.roundLog(state, events) as RoundWrite[];
 }
 
 /**
@@ -122,11 +80,15 @@ export function roundWritesOf(state: MatchState, events: readonly MatchEvent[]):
  * their bot keeps moving for them at bot speed. A timer belongs to the version it was set for and
  * does nothing once another move happened.
  *
- * Secrets: the state holds every hand and the deck; only `matchViewFor` (one seat's hand) and
- * engine events (public) leave this class, and the logs carry ids, seats and move types only.
+ * The runtime knows no game (LAM-70): it reaches the state only through the match's
+ * {@link GameDefinition}, so what is in it (tricks, a trump, teams) is the game's business.
+ *
+ * Secrets: the state holds every hand and the deck; only the game's `viewFor` (one seat's hand) and
+ * its events (public) leave this class, and the logs carry ids, seats and move types only.
  */
 export class MatchRuntime {
-  private state: MatchState;
+  /** Opaque: made by `game` and only ever handed back to it. */
+  private state: unknown;
   private version: number;
   private tail: Promise<unknown> = Promise.resolve();
   private timer: NodeJS.Timeout | null = null;
@@ -140,8 +102,9 @@ export class MatchRuntime {
   constructor(
     readonly matchId: string,
     readonly roomId: string,
+    private readonly game: GameDefinition,
     private readonly seats: readonly SeatPlayer[],
-    state: MatchState,
+    state: unknown,
     version: number,
     private readonly deps: RuntimeDeps,
   ) {
@@ -150,7 +113,7 @@ export class MatchRuntime {
   }
 
   /** Sends the first deal's events and views and starts the clock. */
-  start(events: readonly MatchEvent[]): void {
+  start(events: readonly GameEvent[]): void {
     this.schedule();
     this.publish(events);
   }
@@ -178,8 +141,8 @@ export class MatchRuntime {
       seat,
       version: this.version,
       deadline: deadline === null ? null : new Date(deadline).toISOString(),
-      legal: legalMatchActions(this.state, seat),
-      view: matchViewFor(this.state, seat) as unknown as MatchViewPayload['view'],
+      legal: this.game.legalActions(this.state, seat) as MatchViewPayload['legal'],
+      view: this.game.viewFor(this.state, seat) as unknown as MatchViewPayload['view'],
     };
   }
 
@@ -225,7 +188,7 @@ export class MatchRuntime {
    * A player's move. Resolves with the refusal, or null once the move is saved and sent.
    * The seat comes from the authenticated player, never from the payload.
    */
-  act(userId: string, action: RoundAction, clientSeq: number): Promise<MatchErrorPayload | null> {
+  act(userId: string, action: GameAction, clientSeq: number): Promise<MatchErrorPayload | null> {
     return this.enqueue(async () => {
       const seat = this.seatOf(userId);
       if (seat === null) {
@@ -266,10 +229,10 @@ export class MatchRuntime {
    */
   private async step(
     seat: Seat,
-    action: RoundAction,
+    action: GameAction,
     auto: AutoReason | null,
   ): Promise<EngineError | Error | null> {
-    const outcome = applyMatch(this.state, seat, action);
+    const outcome = this.game.apply(this.state, seat, action);
     if (outcome instanceof EngineError) {
       this.deps.logger.warn({
         matchId: this.matchId,
@@ -279,22 +242,21 @@ export class MatchRuntime {
       });
       return outcome;
     }
-    const events: MatchEvent[] = [...outcome.events];
     const prefix = auto === null ? [] : [{ type: 'AUTO_PLAYED', seat, reason: auto }];
-    return this.commit(outcome.state, events, prefix);
+    return this.commit(outcome.state, outcome.events, prefix);
   }
 
   private async commit(
-    next: MatchState,
-    events: readonly MatchEvent[],
+    next: unknown,
+    events: readonly GameEvent[],
     prefix: readonly object[] = [],
   ): Promise<Error | null> {
     try {
       this.version = await this.deps.repository.persist(
         this.matchId,
-        json(toSnapshot(next)),
+        json(this.game.toSnapshot(next)),
         this.version,
-        roundWritesOf(next, events),
+        roundWritesOf(this.game, next, events),
       );
     } catch (error) {
       if (error instanceof SnapshotVersionConflictError) {
@@ -308,26 +270,24 @@ export class MatchRuntime {
       return error instanceof Error ? error : new Error(String(error));
     }
     this.state = next;
-    if (next.status !== 'ENDED') this.schedule();
+    const ended = this.game.status(next) === 'ENDED';
+    if (!ended) this.schedule();
     this.publish(events, prefix);
-    if (next.status === 'ENDED') await this.finish();
+    if (ended) await this.finish();
     return null;
   }
 
   private async finish(): Promise<void> {
     this.stop();
     try {
-      await this.deps.repository.finish(
-        this.matchId,
-        json({ totals: this.state.totals, ranking: this.state.ranking }),
-      );
+      await this.deps.repository.finish(this.matchId, json(this.game.finalStandings(this.state)));
     } catch (error) {
       this.deps.logger.error({ err: error, matchId: this.matchId }, 'Could not end the match');
     }
     this.deps.onEnded(this);
   }
 
-  private publish(events: readonly MatchEvent[], prefix: readonly object[] = []): void {
+  private publish(events: readonly GameEvent[], prefix: readonly object[] = []): void {
     for (const event of [...prefix, ...events]) {
       this.deps.outbox.event(this.matchId, {
         matchId: this.matchId,
@@ -346,7 +306,7 @@ export class MatchRuntime {
   private schedule(): void {
     this.clearTimer();
     if (this.stopped) return;
-    const { status, round } = this.state;
+    const status = this.game.status(this.state);
     const version = this.version;
     if (status === 'ENDED') return;
     if (status === 'BETWEEN_ROUNDS') {
@@ -355,7 +315,7 @@ export class MatchRuntime {
       });
       return;
     }
-    const seat = round.turn;
+    const seat = this.game.turn(this.state);
     if (seat === null) return;
     const player = this.seats.find((p) => p.seat === seat);
     if (player?.userId == null) {
@@ -365,7 +325,7 @@ export class MatchRuntime {
       return;
     }
     if (this.deadline?.version !== version) {
-      const timeout = this.deps.timing.turnTimeoutMs ?? this.state.config.turnTimeoutMs;
+      const timeout = this.deps.timing.turnTimeoutMs ?? this.game.turnTimeoutMs(this.state);
       this.deadline = { version, at: Date.now() + timeout };
     }
     if (this.away.has(seat)) {
@@ -382,11 +342,13 @@ export class MatchRuntime {
   private botMove(seat: Seat, version: number, auto: AutoReason | null): void {
     void this.enqueue(async () => {
       if (this.stopped || version !== this.version) return;
-      const legal = legalMatchActions(this.state, seat);
+      const legal = this.game.legalActions(this.state, seat);
       if (legal.length === 0) return;
       const player = this.seats.find((p) => p.seat === seat);
-      const bot = new HeuristicBot(auto === null ? (player?.difficulty ?? 'normal') : 'normal');
-      const action = bot.decide(viewFor(this.state.round, seat), legal, this.deps.randomness.rng);
+      const difficulty = auto === null ? (player?.difficulty ?? 'normal') : 'normal';
+      // The bot gets what the seat's player would see, never the state (Standards §10).
+      const view = this.game.viewFor(this.state, seat);
+      const action = this.game.decideBot(view, legal, difficulty, this.deps.randomness.rng);
       const error = await this.step(seat, action, auto);
       if (error instanceof EngineError) {
         // A bot only picks legal moves; if it ever does not, the seat must not stall the table.
@@ -400,10 +362,9 @@ export class MatchRuntime {
 
   private dealNext(version: number): void {
     void this.enqueue(async () => {
-      if (this.stopped || version !== this.version || this.state.status !== 'BETWEEN_ROUNDS') {
-        return;
-      }
-      const { state, events } = dealNextRound(this.state, this.deps.randomness);
+      if (this.stopped || version !== this.version) return;
+      if (this.game.status(this.state) !== 'BETWEEN_ROUNDS') return;
+      const { state, events } = this.game.dealNext(this.state, this.deps.randomness);
       await this.commit(state, events);
     });
   }
