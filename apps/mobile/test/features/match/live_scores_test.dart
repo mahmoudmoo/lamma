@@ -90,7 +90,6 @@ void main() {
         expect(at(2, l10n.seatSaid(3)), findsOneWidget);
         expect(at(2, l10n.tarneebTook(3)), findsOneWidget);
         expect(at(3, '12'), findsOneWidget);
-        expect(find.byKey(const Key('table-scores')), findsNothing);
       });
 
       testWidgets('Tarneeb: partners show their team’s total, the bid and tricks stay', (
@@ -114,7 +113,6 @@ void main() {
           locale: locale,
         );
         await table.send(estimationScored());
-        expect(find.byKey(const Key('round-score')), findsNothing);
         for (final (seat, points) in ['+25', '+23', '−1', '−11'].indexed) {
           expect(
             find.descendant(
@@ -208,7 +206,6 @@ void main() {
           l10n.tarneebMissed('Ahmed', '8 \uFFFC'),
         );
         expect(find.byKey(const Key('seat-missed')), findsOneWidget);
-        expect(find.byKey(const Key('round-score')), findsNothing);
       });
 
       for (final (game, before, redeal) in [

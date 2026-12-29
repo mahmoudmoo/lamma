@@ -8,7 +8,6 @@ import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/l10n/locale_controller.dart';
 import 'package:lamma/core/network/app_failure.dart';
-import 'package:lamma/core/new_look.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/auth/domain/me.dart';
@@ -82,13 +81,12 @@ class ProfileScreen extends ConsumerWidget {
                   label: l10n.profileHouseRules,
                   onTap: () => unawaited(_houseRules(context)),
                 ),
-                if (ref.watch(newLookEnabledProvider))
-                  _ProfileRow(
-                    key: const Key('profile-table-look'),
-                    label: l10n.lookTitle,
-                    value: ref.watch(tableLookProvider).name(l10n),
-                    onTap: () => unawaited(context.push(AppRoutes.tableLook)),
-                  ),
+                _ProfileRow(
+                  key: const Key('profile-table-look'),
+                  label: l10n.lookTitle,
+                  value: ref.watch(tableLookProvider).name(l10n),
+                  onTap: () => unawaited(context.push(AppRoutes.tableLook)),
+                ),
                 _ProfileRow(
                   key: const Key('profile-language'),
                   label: l10n.profileLanguage,

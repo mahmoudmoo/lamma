@@ -66,6 +66,14 @@ void main() {
         return text.data ?? text.textSpan!.toPlainText();
       }
 
+      /// Everything written under [key], drawn suits as U+FFFC.
+      String textIn(WidgetTester tester, Key key) => tester
+          .widgetList<RichText>(
+            find.descendant(of: find.byKey(key), matching: find.byType(RichText), matchRoot: true),
+          )
+          .map((text) => text.text.toPlainText())
+          .join(' ');
+
       bool enabled(WidgetTester tester, Key key) {
         final widget = tester.widget(find.byKey(key));
         return switch (widget) {
@@ -218,10 +226,16 @@ void main() {
         expect(find.byKey(const Key('estimate-panel')), findsOneWidget);
         expect(find.byKey(const Key('table-trump')), findsOneWidget);
         expect(find.text(l10n.tableWith), findsOneWidget);
-        expect(find.text(l10n.tableDash), findsOneWidget);
-        expect(textOf(tester, const ValueKey('seat-badge-1')), l10n.tableBadgeDash(0));
-        expect(textOf(tester, const ValueKey('seat-badge-2')), l10n.tableBadgeSaid(4, 0));
-        expect(textOf(tester, const ValueKey('seat-badge-3')), contains('5'));
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('estimate-panel')),
+            matching: find.text(l10n.tableDash),
+          ),
+          findsOneWidget,
+        );
+        expect(textIn(tester, const ValueKey('seat-badge-1')), contains(l10n.tableDash));
+        expect(textIn(tester, const ValueKey('seat-badge-2')), contains(l10n.seatSaid(4)));
+        expect(textIn(tester, const ValueKey('seat-badge-3')), contains('5'));
         expect(enabled(tester, const Key('estimate-3')), isFalse);
         expect(find.byKey(const Key('estimate-risk-note')), findsOneWidget);
         expect(enabled(tester, const Key('estimate-submit')), isFalse);
@@ -281,7 +295,10 @@ void main() {
         expect(handCard(tester, card(14, 's')).dimmed, isTrue);
         expect(textOf(tester, const Key('table-turn')), contains('0:30'));
         expect(textOf(tester, const Key('table-me')), contains(l10n.tableYou));
-        expect(textOf(tester, const ValueKey('seat-badge-3')), l10n.tableBadgeWith(5, 2));
+        expect(
+          textIn(tester, const ValueKey('seat-badge-3')),
+          allOf(contains(l10n.seatWith(5)), contains(l10n.tarneebTook(2))),
+        );
 
         // A card that can't be played does nothing.
         await tester.tap(find.byKey(ValueKey('hand-card-${card(14, 's')}')));
@@ -314,8 +331,7 @@ void main() {
 
       testWidgets('a finished trick stays a moment, then goes to its winner', (tester) async {
         await openTable(tester, playView);
-        await send(
-          tester,
+        backend.match.sendView(
           viewJson(
             version: 2,
             phase: 'PLAYING',
@@ -337,6 +353,8 @@ void main() {
             hand: [card(14, 's'), card(3, 'h'), card(12, 'c')],
           ),
         );
+        await tester.pump();
+        await tester.pump();
         // The finished trick stays on the felt, then goes to its winner.
         expect(find.byKey(ValueKey('trick-card-${card(14, 'h')}')), findsOneWidget);
         await tester.pump(const Duration(milliseconds: 500));
@@ -426,7 +444,7 @@ void main() {
       testWidgets('everyone passed: a new deal is coming', (tester) async {
         await openTable(tester, viewJson(status: 'BETWEEN_ROUNDS', phase: 'REDEAL', turn: null));
         expect(find.byKey(const Key('table-redeal')), findsOneWidget);
-        expect(find.byKey(const Key('round-score')), findsNothing);
+        expect(find.byKey(const Key('round-over')), findsNothing);
       });
 
       final scoredView = viewJson(
@@ -442,29 +460,26 @@ void main() {
         hand: const [],
       );
 
-      testWidgets('the round result: every row explained, the deal checked', (tester) async {
+      testWidgets('after a round: the points at the seats, how the call went, the next deal', (
+        tester,
+      ) async {
         await openTable(tester, callView);
         backend.match.sendView({...scoredView, 'version': 2});
         await tester.pump();
         await tester.pump();
-        expect(find.byKey(const Key('round-score')), findsOneWidget);
-        expect(find.text(l10n.tableRoundResult), findsOneWidget);
-        expect(find.text('+25'), findsOneWidget);
-        expect(find.text('\u221211'), findsOneWidget);
-        expect(
-          find.text('${l10n.tableScoreExact('+15')} · ${l10n.tableScoreCaller('+10')}'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('${l10n.tableScoreMissed(1, '\u22121')} · ${l10n.tableScoreWith('\u221210')}'),
-          findsOneWidget,
-        );
-        expect(find.byKey(const Key('deal-verified')), findsOneWidget);
-        expect(find.byKey(const Key('rules-link')), findsOneWidget);
+        expect(find.byKey(const Key('round-over')), findsOneWidget);
+        expect(textIn(tester, const Key('round-outcome')), l10n.estimationYouMade('5 \uFFFC'));
+        for (final (seat, points) in ['+25', '+23', '\u22121', '\u221211'].indexed) {
+          expect(textIn(tester, ValueKey('seat-points-$seat')), points);
+        }
         expect(find.text(l10n.tableNextRound(4)), findsOneWidget);
         await tester.pump(const Duration(seconds: 2));
         expect(find.text(l10n.tableNextRound(2)), findsOneWidget);
 
+        // The strip has the round and the check of its deal.
+        await tester.tap(find.byKey(const Key('score-strip-tab')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('deal-verified')), findsOneWidget);
         await tester.tap(find.byKey(const Key('deal-details')));
         await tester.pumpAndSettle();
         expect(find.textContaining('ae0500e5', findRichText: true), findsOneWidget);
@@ -476,25 +491,12 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgets('a deal that does not match its code is flagged', (tester) async {
-        await openTable(tester, {
-          ...scoredView,
-          'view': {
-            ...(scoredView['view']! as Map<String, Object?>),
-            'history': [roundRecord(salt: '00' * 32)],
-          },
-        });
-        expect(find.byKey(const Key('deal-failed')), findsOneWidget);
-        expect(find.text(l10n.tableDealFailed), findsOneWidget);
-      });
-
-      testWidgets('the score sheet lists every round and the totals', (tester) async {
+      testWidgets('the strip lists every round and the totals', (tester) async {
         await openTable(tester, callView);
-        await tester.tap(find.byKey(const Key('table-scores')));
+        await tester.tap(find.byKey(const Key('score-strip-tab')));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('scoreboard-empty')), findsOneWidget);
-        await tester.tapAt(const Offset(200, 40));
-        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('score-strip-empty')), findsOneWidget);
+        // It stays open and takes the next round in.
 
         await send(
           tester,
@@ -505,10 +507,8 @@ void main() {
             totals: [25, 23, -1, -11],
           ),
         );
-        await tester.tap(find.byKey(const Key('table-scores')));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('scoreboard')), findsOneWidget);
-        expect(tester.widget<Text>(find.byKey(const ValueKey('scoreboard-total-3'))).data, '-11');
+        expect(find.byKey(const ValueKey('strip-round-3')), findsOneWidget);
+        expect(textIn(tester, const ValueKey('strip-total-3')), '\u221211');
         expect(find.text('+23'), findsOneWidget);
       });
 

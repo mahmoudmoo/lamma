@@ -1,7 +1,8 @@
 # Look and motion — approved previews (M8)
 
 The user approved these sketches in chat in December 2026. They are the design source for LAM-78 to
-LAM-84. Open the files in a browser. They are sketches: match the idea, and draw it cleaner.
+LAM-84, which released the look to everyone. Open the files in a browser. They are sketches: match
+the idea, and draw it cleaner.
 
 | File                                       | What was chosen                                                 | Used by        |
 | ------------------------------------------ | --------------------------------------------------------------- | -------------- |

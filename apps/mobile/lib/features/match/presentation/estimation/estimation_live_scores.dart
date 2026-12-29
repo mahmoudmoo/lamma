@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
-import 'package:lamma/features/match/presentation/estimation/estimation_table.dart';
 import 'package:lamma/features/match/presentation/estimation/estimation_texts.dart';
 import 'package:lamma/features/match/presentation/live/live_scores.dart';
+import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 
 /// Estimation: every seat has its own score (GAME_RULES §6).
@@ -12,15 +14,50 @@ class EstimationLiveScores extends LiveScores {
   const EstimationLiveScores();
 
   @override
-  Widget header(BuildContext context, TableState table) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-    child: Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 6,
-      runSpacing: 6,
-      children: const EstimationTable().headerChips(context, table),
-    ),
-  );
+  Widget header(BuildContext context, TableState table) {
+    final l10n = context.l10n;
+    final view = estimationView(table);
+    final round = view.round;
+    final contract = round.contract;
+    final calling = round.phase == RoundPhase.calling || round.phase == RoundPhase.redeal;
+    final balance = balanceText(l10n, round);
+    final look = TableLookScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          HeaderChip(
+            key: const Key('table-round'),
+            text: TextSpan(
+              text:
+                  calling
+                      ? l10n.tableRound(view.roundNumber, view.rules.rounds)
+                      : l10n.tableRoundShort(view.roundNumber, view.rules.rounds),
+            ),
+          ),
+          if (calling)
+            HeaderChip(text: TextSpan(text: l10n.tableCalling), foreground: look.softText)
+          else if (contract != null)
+            HeaderChip(
+              key: const Key('table-trump'),
+              text: sentenceWith(l10n.tableTrump, trumpSpan(l10n, contract.trump, iconSize: 16)),
+              background: LammaColors.ground,
+              foreground: LammaColors.ink,
+            ),
+          if (!calling && balance != null)
+            HeaderChip(
+              key: const Key('table-balance'),
+              text: TextSpan(text: balance),
+              background: look.accent,
+              foreground: LammaColors.ink,
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   double overlayTop(BuildContext context) => 94;

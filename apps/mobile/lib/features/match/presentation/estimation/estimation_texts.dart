@@ -8,24 +8,6 @@ import 'package:lamma/l10n/gen/app_localizations.dart';
 /// The table's view of an Estimation match.
 EstimationMatchView estimationView(TableState table) => table.view as EstimationMatchView;
 
-/// "Round 3 of 18 · Trump ♠ · Over +1": the round being scored, as the score sheet's first line.
-InlineSpan roundSummary(AppLocalizations l10n, TableState table, int roundNumber) {
-  final view = estimationView(table);
-  final round = view.round;
-  final contract = round.contract;
-  final balance = balanceText(l10n, round);
-  return TextSpan(
-    children: [
-      TextSpan(text: l10n.tableRound(roundNumber, view.rules.rounds)),
-      if (contract != null) ...[
-        const TextSpan(text: ' · '),
-        sentenceWith(l10n.tableTrump, trumpSpan(l10n, contract.trump, iconSize: 13)),
-      ],
-      if (balance != null) TextSpan(text: ' · $balance'),
-    ],
-  );
-}
-
 /// "Over +1", "Under −2" or "Exactly 13", once estimation is over.
 String? balanceText(AppLocalizations l10n, EstimationRoundView round) {
   final total = round.totalEstimate;
@@ -62,23 +44,4 @@ InlineSpan? seatBadgeText(AppLocalizations l10n, EstimationRoundView round, int 
     return TextSpan(text: l10n.tableBadgeWith(estimate, won));
   }
   return TextSpan(text: l10n.tableBadgeSaid(estimate, won));
-}
-
-/// One scoring row in words, with its points (and ×2 on a big call).
-String scoreRowText(AppLocalizations l10n, SeatScore score, ScoreRow row) {
-  final points =
-      row.multiplier > 1
-          ? '${signedPoints(row.points)} (×${row.multiplier})'
-          : signedPoints(row.points);
-  return switch (row.kind) {
-    'exact' => l10n.tableScoreExact(points),
-    'missed' => l10n.tableScoreMissed((score.tricks - score.estimate).abs(), points),
-    'caller' => l10n.tableScoreCaller(points),
-    'with' => l10n.tableScoreWith(points),
-    'dash' => l10n.tableScoreDash(points),
-    'dashCall' => l10n.tableScoreDashCall(points),
-    'onlyWinner' => l10n.tableScoreOnlyWinner(points),
-    'onlyLoser' => l10n.tableScoreOnlyLoser(points),
-    _ => points,
-  };
 }

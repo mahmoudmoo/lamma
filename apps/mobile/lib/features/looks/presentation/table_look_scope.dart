@@ -8,9 +8,9 @@ class TableLookScope extends InheritedWidget {
 
   final TableLook look;
 
-  /// The look around [context]. Outside a table there is none, and the original colours apply.
+  /// The look around [context]. Outside a table there is none, and the default look applies.
   static TableLook of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<TableLookScope>()?.look ?? TableLook.original;
+      context.dependOnInheritedWidgetOfExactType<TableLookScope>()?.look ?? TableLook.classicFelt;
 
   @override
   bool updateShouldNotify(TableLookScope old) => old.look != look;

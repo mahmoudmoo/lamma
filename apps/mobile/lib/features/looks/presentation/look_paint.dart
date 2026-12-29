@@ -33,7 +33,7 @@ class PaintedOnce extends StatefulWidget {
   });
 
   final Color color;
-  final TablePainter? paint;
+  final TablePainter paint;
 
   /// What the phone covers at the edges (see [TablePainter]).
   final EdgeInsets safe;
@@ -76,7 +76,7 @@ class _BackgroundPainter extends CustomPainter {
   });
 
   final Color color;
-  final TablePainter? background;
+  final TablePainter background;
   final EdgeInsets safe;
   final double density;
 
@@ -99,8 +99,6 @@ class _BackgroundPainter extends CustomPainter {
     if (size.isEmpty) return;
     final area = Offset.zero & size;
     canvas.drawRect(area, Paint()..color = color);
-    final background = this.background;
-    if (background == null) return;
     if (_image == null || _size != size) {
       _image?.dispose();
       final recorder = ui.PictureRecorder();

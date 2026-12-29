@@ -3,14 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
-import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/friends/application/friends_controller.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 
 /// The signed-in app's frame: Home, Friends and Me in a bottom bar (prototype `m-home`). Each tab
 /// keeps its own navigation stack. The Friends item carries the live incoming-request count.
 ///
-/// In the new look the bar is dark on Home, whose page is a dark table (LAM-80).
+/// The bar is dark on Home, whose page is a dark table (LAM-80).
 class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
@@ -19,7 +18,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final dark = ref.watch(newLookEnabledProvider) && shell.currentIndex == 0;
+    final dark = shell.currentIndex == 0;
     final requests = ref.watch(incomingRequestCountProvider);
     Widget friendsIcon(IconData icon) =>
         requests == 0

@@ -29,6 +29,7 @@ class TableLook {
   const TableLook({
     required this.id,
     required this.name,
+    required this.background,
     required this.table,
     required this.cardBack,
     required this.box,
@@ -41,26 +42,7 @@ class TableLook {
     required this.outline,
     required this.auto,
     required this.onAuto,
-    this.background,
   });
-
-  /// The table every player had before looks, used while the milestone's flag is off.
-  static const original = TableLook(
-    id: 'original',
-    name: _classicFeltName,
-    table: LammaColors.felt,
-    cardBack: paintClassicFeltCardBack,
-    box: LammaColors.feltDark,
-    boxLight: LammaColors.feltLight,
-    accent: LammaColors.gold,
-    accentOnTable: LammaColors.gold,
-    softText: Color(0xFFCFE3DA),
-    label: LammaColors.partner,
-    partner: LammaColors.partner,
-    outline: Color(0xFF5E9C86),
-    auto: Color(0xFF5E9C86),
-    onAuto: Colors.white,
-  );
 
   /// Green cloth with a thin gold frame: the default.
   static const classicFelt = TableLook(
@@ -277,8 +259,8 @@ class TableLook {
 
   final String Function(AppLocalizations l10n) name;
 
-  /// Null draws plain [table].
-  final TablePainter? background;
+  /// Drawn over [table].
+  final TablePainter background;
   final CardBackPainter cardBack;
 
   /// The table's main colour, under [background] while it is being drawn.

@@ -59,11 +59,11 @@ void main() {
         fail('The match did not end in 12 minutes. On screen: ${visibleTexts()}');
       }
       await tester.pump(const Duration(milliseconds: 150));
-      final scored = find.byKey(const Key('round-score')).evaluate().isNotEmpty;
+      final scored = find.byKey(const Key('round-over')).evaluate().isNotEmpty;
       if (scored && !scoreOnScreen) {
         roundScores++;
-        for (final team in [0, 1]) {
-          expect(find.byKey(ValueKey('round-score-team-$team')), findsOneWidget);
+        for (var seat = 0; seat < 4; seat++) {
+          expect(find.byKey(ValueKey('seat-score-$seat')), findsOneWidget);
         }
       }
       scoreOnScreen = scored;

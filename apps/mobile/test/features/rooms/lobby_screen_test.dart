@@ -65,9 +65,10 @@ void main() {
       /// Signs in and opens a new room from Home; returns its id.
       Future<String> hostRoom(WidgetTester tester) async {
         await signIn(tester);
-        await tester.tap(find.byKey(const Key('home-new-room')));
+        final card = find.byKey(const Key('home-play-ESTIMATION'));
+        await tester.ensureVisible(card);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('game-ESTIMATION')));
+        await tester.tap(card);
         await tester.pumpAndSettle();
         expect(find.byType(LobbyScreen), findsOneWidget);
         return backend.rooms.myRoom!.id;

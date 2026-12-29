@@ -19,8 +19,8 @@ abstract final class MatchEndTimes {
 /// their final value and, for a winner, coloured paper falls.
 ///
 /// The results are all there from the first frame, and this only decorates them: the paper falls
-/// behind them, and nothing here takes a tap. Without [play] (a finished match opened later, the
-/// old look) and with reduced motion, they are simply shown.
+/// behind them, and nothing here takes a tap. Without [play] (a finished match opened later)
+/// and with reduced motion, they are simply shown.
 class MatchEnd extends StatefulWidget {
   const MatchEnd({required this.play, required this.won, required this.child, super.key});
 

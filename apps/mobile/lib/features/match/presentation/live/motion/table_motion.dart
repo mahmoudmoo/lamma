@@ -122,7 +122,7 @@ class TrickWon {
   final int seat;
 }
 
-/// Hands the table's [TableMotion] to its parts; there is none outside the new look's table.
+/// Hands the table's [TableMotion] to its parts; there is none outside a table.
 class TableMotionScope extends InheritedWidget {
   const TableMotionScope({required this.motion, required super.child, super.key});
 
@@ -169,7 +169,7 @@ abstract final class DealTimes {
       ((total.inMicroseconds * value - start.inMicroseconds) / length.inMicroseconds).clamp(0, 1);
 }
 
-/// The new look's cards are as wide in the hand as on the table, so a played one keeps its size.
+/// Cards are as wide in the hand as on the table, so a played one keeps its size.
 const double tableCardWidth = 52;
 
 /// Quick away, soft landing.

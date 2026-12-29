@@ -49,12 +49,16 @@ void main() {
       Future<void> signIn(WidgetTester tester) =>
           pumpSignedIn(tester, backend: backend, email: 'nour@lamma.example', locale: locale);
 
-      /// Asks for a new room of Estimation.
+      /// Opens a new room of Estimation.
       Future<void> newRoom(WidgetTester tester) async {
-        await tester.tap(find.byKey(const Key('home-new-room')));
+        final card = find.byKey(const Key('home-play-ESTIMATION'));
+        await tester.ensureVisible(card);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('game-ESTIMATION')));
-        await tester.pumpAndSettle();
+        await tester.tap(card);
+        // The card shows it is busy for as long as a question is open, so it does not settle.
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
       }
 
       testWidgets('pending invitations show on Home; Decline and Join answer them', (tester) async {

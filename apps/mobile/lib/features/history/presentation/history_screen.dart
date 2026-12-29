@@ -37,7 +37,13 @@ class HistoryScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final history = ref.watch(historyControllerProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyTitle)),
+      appBar: AppBar(
+        // Opened by its address, there is no page to go back to.
+        leading: BackButton(
+          onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.home),
+        ),
+        title: Text(l10n.historyTitle),
+      ),
       body: history.when(
         skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),

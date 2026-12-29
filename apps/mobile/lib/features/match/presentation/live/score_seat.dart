@@ -172,7 +172,7 @@ class MadeMark extends StatelessWidget {
   );
 }
 
-/// Another player's seat in the new look: the picture with its score, the name, and what they said
+/// Another player's seat: the picture with its score, the name, and what they said
 /// and took on two lines. It stands at the sides, in a column the played cards never reach, and
 /// lies flat at the top, where height is short.
 class ScoreSeat extends StatelessWidget {

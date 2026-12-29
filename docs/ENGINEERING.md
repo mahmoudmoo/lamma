@@ -180,7 +180,7 @@ Dependabot: npm, pub and GitHub Actions, weekly; majors grouped and reviewed by 
 - Every string from ARB files (`lib/l10n/app_en.arb`, `app_ar.arb`); use `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional` — never left/right; directional icons flip in RTL. **Exception:** the card table's seat positions are relative to *you* (you are always at the bottom), not to text direction.
 - `Semantics` labels on icon-only buttons (mic, mute call, stickers, chat); 48 dp touch targets; text scales to 1.3× without overflow.
 - Every data view has loading (skeleton), empty and error (with retry) states. The game table shows connection state (reconnecting banner) and each seat's voice state (speaking ring, muted icon).
-- Mobile tested at 360×800 and 412×915, portrait. Animations ≤ 300 ms and respect "reduce motion".
+- Mobile tested at 360×800 and 412×915, portrait. Each movement ≤ 300 ms, and all of them respect "reduce motion". **Exception:** the paper that falls for the winners at the end of a match takes about 2 s (`MatchEndTimes.paper`, LAM-83): it is behind the results, stays clear of the text and buttons that stand straight on the table, and nothing waits for it.
 
 ## 12. Global Definition of Done (in addition to each issue's own DoD)
 

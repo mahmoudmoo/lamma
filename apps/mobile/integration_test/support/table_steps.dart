@@ -5,13 +5,13 @@ import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import 'pump_until.dart';
 
-/// From Home: a new room of [game] (its wire name).
+/// From Home: one tap on the card of [game] (its wire name) opens a room.
 Future<void> openRoom(WidgetTester tester, String game) async {
-  await tester.tap(find.byKey(const Key('home-new-room')));
-  final choice = find.byKey(Key('game-$game'));
-  await pumpUntilFound(tester, choice);
-  await tester.pump(const Duration(milliseconds: 400)); // the sheet slides in
-  await tester.tap(choice);
+  final card = find.byKey(Key('home-play-$game'));
+  // A short browser window can leave the card below the fold.
+  await tester.ensureVisible(card);
+  await tester.pump();
+  await tester.tap(card);
 }
 
 /// In the lobby: a bot in every other seat, then the match starts.

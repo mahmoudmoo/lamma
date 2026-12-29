@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/presentation/live/motion/match_end.dart';
+import 'package:lamma/features/match/presentation/live/score_felt.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
@@ -83,7 +85,12 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
                     constraints: BoxConstraints(minHeight: constraints.maxHeight),
                     child: IntrinsicHeight(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 24),
+                        // As wide as the table. Padding, not a narrower page: the wheel scrolls it
+                        // from anywhere in the window.
+                        padding: EdgeInsets.symmetric(
+                          horizontal: math.max(20, (constraints.maxWidth - ScoreFelt.maxWidth) / 2),
+                          vertical: 24,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [

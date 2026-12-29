@@ -50,15 +50,6 @@ InlineSpan outcomeSpan(
   );
 }
 
-/// Why [team] got its points (TARNEEB_RULES §6).
-String scoreReason(AppLocalizations l10n, TarneebOutcome outcome, int team) {
-  if (team == outcome.buyingTeam) {
-    if (outcome.kaboot) return outcome.made ? l10n.tarneebKabootMade : l10n.tarneebKabootMissed;
-    return outcome.made ? l10n.tarneebReasonMade : l10n.tarneebReasonMissed;
-  }
-  return outcome.made ? l10n.tarneebReasonNone : l10n.tarneebReasonDefended;
-}
-
 /// A team's two pictures, one over the edge of the other.
 class TeamAvatars extends StatelessWidget {
   const TeamAvatars({

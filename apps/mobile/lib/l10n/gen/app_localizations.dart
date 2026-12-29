@@ -429,18 +429,6 @@ abstract class AppLocalizations {
   /// **'Hi'**
   String get homeGreeting;
 
-  /// Title of the green card on Home.
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s play cards'**
-  String get homeHeroTitle;
-
-  /// Body of the green card on Home.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a room and invite your friends — empty seats get a bot.'**
-  String get homeHeroBody;
-
   /// Title above the game cards on the new Home.
   ///
   /// In en, this message translates to:
@@ -476,12 +464,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'5?'**
   String get homeEstimationCoin;
-
-  /// Button that creates a room (enabled by LAM-60).
-  ///
-  /// In en, this message translates to:
-  /// **'New room'**
-  String get homeNewRoom;
 
   /// Button that joins a room by code (enabled by LAM-60).
   ///
@@ -1335,12 +1317,6 @@ abstract class AppLocalizations {
   /// **'Exactly 13'**
   String get tableExact;
 
-  /// Label of the score sheet button (icon only).
-  ///
-  /// In en, this message translates to:
-  /// **'Score sheet'**
-  String get tableScores;
-
   /// Label of the leave button (icon only).
   ///
   /// In en, this message translates to:
@@ -1545,54 +1521,6 @@ abstract class AppLocalizations {
   /// **'Round result'**
   String get tableRoundResult;
 
-  /// Score row: took exactly the number.
-  ///
-  /// In en, this message translates to:
-  /// **'Made it {points}'**
-  String tableScoreExact(String points);
-
-  /// Score row: missed by count.
-  ///
-  /// In en, this message translates to:
-  /// **'Off by {count} {points}'**
-  String tableScoreMissed(int count, String points);
-
-  /// Score row: Caller bonus or penalty.
-  ///
-  /// In en, this message translates to:
-  /// **'Caller {points}'**
-  String tableScoreCaller(String points);
-
-  /// Score row: With bonus or penalty.
-  ///
-  /// In en, this message translates to:
-  /// **'With {points}'**
-  String tableScoreWith(String points);
-
-  /// Score row: Dash made or missed.
-  ///
-  /// In en, this message translates to:
-  /// **'Dash {points}'**
-  String tableScoreDash(String points);
-
-  /// Score row: Dash Call made or missed.
-  ///
-  /// In en, this message translates to:
-  /// **'Dash Call {points}'**
-  String tableScoreDashCall(String points);
-
-  /// Score row: only winner bonus.
-  ///
-  /// In en, this message translates to:
-  /// **'Only one who made it {points}'**
-  String tableScoreOnlyWinner(String points);
-
-  /// Score row: only loser penalty.
-  ///
-  /// In en, this message translates to:
-  /// **'Only one who missed {points}'**
-  String tableScoreOnlyLoser(String points);
-
   /// Deal check passed.
   ///
   /// In en, this message translates to:
@@ -1634,12 +1562,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next round in {seconds}'**
   String tableNextRound(int seconds);
-
-  /// Title of the score sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Scores'**
-  String get tableScoreboard;
 
   /// Score sheet before the first round ends.
   ///
@@ -2685,12 +2607,6 @@ abstract class AppLocalizations {
   /// **'Tarneeb'**
   String get gameTarneeb;
 
-  /// Title of the game picker for a new room.
-  ///
-  /// In en, this message translates to:
-  /// **'What are we playing?'**
-  String get gamePickerTitle;
-
   /// One line about Estimation.
   ///
   /// In en, this message translates to:
@@ -2870,48 +2786,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} bid {bid} and missed'**
   String tarneebMissed(String name, String bid);
-
-  /// Why the buying team scored.
-  ///
-  /// In en, this message translates to:
-  /// **'Made the bid: a point for every trick'**
-  String get tarneebReasonMade;
-
-  /// Why the buying team lost points.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed the bid: it comes off the score'**
-  String get tarneebReasonMissed;
-
-  /// Why the buying team got the bid-of-13 points.
-  ///
-  /// In en, this message translates to:
-  /// **'Bid all 13 and made it'**
-  String get tarneebKabootMade;
-
-  /// Why the buying team lost the bid-of-13 points.
-  ///
-  /// In en, this message translates to:
-  /// **'Bid all 13 and missed'**
-  String get tarneebKabootMissed;
-
-  /// Why the other team scored nothing.
-  ///
-  /// In en, this message translates to:
-  /// **'The bid was made: no points'**
-  String get tarneebReasonNone;
-
-  /// Why the other team scored.
-  ///
-  /// In en, this message translates to:
-  /// **'The bid was missed: a point for every trick'**
-  String get tarneebReasonDefended;
-
-  /// A team's running total against the winning score.
-  ///
-  /// In en, this message translates to:
-  /// **'Total {total} of {target}'**
-  String tarneebTotalOf(String total, int target);
 
   /// Under "The deal checks out" in Tarneeb.
   ///

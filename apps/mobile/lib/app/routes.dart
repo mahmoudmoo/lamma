@@ -33,7 +33,8 @@ abstract final class AppRoutes {
 /// Route guard used by go_router's `redirect`; returns where to go instead, or `null` to stay.
 ///
 /// - The install page is open in every state, even while the app starts.
-/// - While the app starts only the splash shows.
+/// - While the app starts only the splash shows. Then a player goes on to [wanted], the page the app
+///   was opened on: refreshing the browser in a match brings its table back.
 /// - Signed out: only sign-in.
 /// - Signed in without a username: only onboarding.
 /// - Signed in and onboarded: never sign-in, onboarding or the splash.
@@ -43,6 +44,7 @@ String? redirectFor({
   required AsyncValue<void> startup,
   required SessionState session,
   required String location,
+  String? wanted,
 }) {
   if (location == AppRoutes.install) return null;
   if (startup.isLoading) return location == AppRoutes.splash ? null : AppRoutes.splash;
@@ -51,5 +53,10 @@ String? redirectFor({
     return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
   }
   const entryScreens = {AppRoutes.splash, AppRoutes.signIn, AppRoutes.onboarding};
+  if (location == AppRoutes.splash) return wanted ?? AppRoutes.home;
   return entryScreens.contains(location) ? AppRoutes.home : null;
 }
+
+/// Whether the app comes back to [location] when it is opened there: a room's lobby or a match.
+bool isGameLocation(String location) =>
+    location.startsWith('/room/') || location.startsWith('/match/');

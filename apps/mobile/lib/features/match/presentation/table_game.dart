@@ -28,18 +28,8 @@ typedef GameResults = ({bool won, String title, List<Widget> body, String rematc
 abstract class TableGame {
   const TableGame();
 
-  /// The scores beside the players and the strip of earlier rounds (M8, behind the new look's flag).
+  /// The scores beside the players and the strip of earlier rounds (LAM-81).
   LiveScores get live;
-
-  /// How far below the top the voice card and short messages float: under whatever the game shows
-  /// at the top.
-  double overlayTop(BuildContext context) => 64;
-
-  /// The chips beside the leave button: the round, the trump…
-  List<Widget> headerChips(BuildContext context, TableState table);
-
-  /// A line under the header, across the table.
-  Widget? strip(BuildContext context, TableState table) => null;
 
   /// What [seat] said or took, under its name.
   SeatBadge? seatBadge(AppLocalizations l10n, TableState table, int seat);
@@ -56,12 +46,6 @@ abstract class TableGame {
 
   /// The middle of the felt before the cards are played.
   Widget centre(BuildContext context, TableState table);
-
-  /// The result of the round just scored.
-  Widget roundScore(TableState table, {required int secondsLeft});
-
-  /// Opens the score sheet.
-  Future<void> showScores(BuildContext context, TableState table);
 
   /// Who won, and by what.
   GameResults results(AppLocalizations l10n, TableState table);

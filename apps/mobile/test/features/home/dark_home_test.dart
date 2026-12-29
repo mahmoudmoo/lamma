@@ -7,14 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/games.dart';
 import 'package:lamma/core/network/app_failure.dart';
-import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/friends/presentation/friends_screen.dart';
 import 'package:lamma/features/home/presentation/game_cards.dart';
 import 'package:lamma/features/home/presentation/home_background.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
-import 'package:lamma/features/looks/presentation/look_paint.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
@@ -29,7 +27,7 @@ const _desktop = Size(2000, 1000);
 
 Finder _card(GameType game) => find.byKey(ValueKey('home-play-${game.wire}'));
 
-/// The new look's home (LAM-80), behind the milestone's flag.
+/// Home as a dark card table with a card per game (LAM-80).
 void main() {
   setUpAll(loadAppFonts);
 
@@ -63,13 +61,7 @@ void main() {
       });
 
       Future<void> open(WidgetTester tester, {Size size = _largePhone}) async {
-        await pumpSignedIn(
-          tester,
-          backend: backend,
-          email: 'nour@lamma.example',
-          locale: locale,
-          overrides: [newLookEnabledProvider.overrideWithValue(true)],
-        );
+        await pumpSignedIn(tester, backend: backend, email: 'nour@lamma.example', locale: locale);
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
       }
@@ -80,7 +72,6 @@ void main() {
         ) async {
           await open(tester);
           expect(find.text(l10n.homePickGame), findsOneWidget);
-          expect(find.byKey(const Key('home-new-room')), findsNothing);
 
           await tester.tap(_card(game));
           await tester.pumpAndSettle();
@@ -294,30 +285,17 @@ void main() {
     expect({for (final card in wide) card.top}, hasLength(1));
   });
 
-  testWidgets('with the flag off, Home is the light one', (tester) async {
-    final backend =
-        FakeBackend()
-          ..seed(email: 'a@lamma.example', password: 'pw', username: 'a', displayName: 'A');
-    await pumpSignedIn(tester, backend: backend, email: 'a@lamma.example');
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byKey(const Key('home-new-room')), findsOneWidget);
-    expect(find.byType(GameCards), findsNothing);
-    expect(find.byType(PaintedOnce), findsNothing);
-    expect(bar(tester).backgroundColor, LammaColors.surface);
-  });
-
   group('contrast (WCAG AA)', () {
-    const tone = HomeTone.dark;
     for (final size in const [_phone, _largePhone, _desktop]) {
       test('on the painted table at ${size.width.toInt()} px', () async {
         final table = await brightest(LammaColors.feltDark, paintHomeBackground, size);
         for (final (what, colour, least) in [
-          ('text', tone.text, text),
-          ('quiet text', tone.muted, text),
-          ('links', tone.link!, text),
-          ('the wordmark', tone.brand, text),
+          ('text', HomeColors.text, text),
+          ('quiet text', HomeColors.muted, text),
+          ('links', HomeColors.link, text),
+          ('the wordmark', HomeColors.brand, text),
           ('the edge of the code button', LammaColors.partner, shape),
-          ('the circle that adds a friend', tone.addRing, shape),
+          ('the circle that adds a friend', HomeColors.addRing, shape),
           ('the game cards', LammaColors.ground, shape),
         ]) {
           expect(contrast(colour, table), greaterThanOrEqualTo(least), reason: what);
@@ -327,10 +305,10 @@ void main() {
 
     test('on the boxes and buttons', () {
       for (final (what, colour, under) in [
-        ('an invitation', tone.text, tone.panel),
-        ('no invitations', tone.muted, tone.panel),
-        ('decline', tone.link!, tone.panel),
-        ('join', tone.onButton!, tone.button!),
+        ('an invitation', HomeColors.text, HomeColors.panel),
+        ('no invitations', HomeColors.muted, HomeColors.panel),
+        ('decline', HomeColors.link, HomeColors.panel),
+        ('join', LammaColors.ink, LammaColors.gold),
         ('play', LammaColors.ink, LammaColors.gold),
         ("a game's name", LammaColors.ink, LammaColors.ground),
         ("a game's line", LammaColors.muted, LammaColors.ground),

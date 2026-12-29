@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lamma/app/app_shell.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/startup.dart';
-import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
@@ -31,15 +30,26 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..listen(sessionControllerProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
+  /// The room or match the app was opened on. Forgotten once the splash is left, so whoever signs in
+  /// next does not land on it.
+  String? wanted;
+
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
-    redirect:
-        (context, state) => redirectFor(
-          startup: ref.read(appStartupProvider),
-          session: ref.read(sessionControllerProvider),
-          location: state.matchedLocation,
-        ),
+    redirect: (context, state) {
+      final startup = ref.read(appStartupProvider);
+      final location = state.matchedLocation;
+      if (location != AppRoutes.splash) {
+        wanted = startup.isLoading && isGameLocation(location) ? location : null;
+      }
+      return redirectFor(
+        startup: startup,
+        session: ref.read(sessionControllerProvider),
+        location: location,
+        wanted: wanted,
+      );
+    },
     routes: [
       // The "Page Not Found" screen's Home button goes here.
       GoRoute(path: '/', redirect: (context, state) => AppRoutes.home),
@@ -86,8 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      if (ref.read(newLookEnabledProvider))
-        GoRoute(path: AppRoutes.tableLook, builder: (context, state) => const LookPickerScreen()),
+      GoRoute(path: AppRoutes.tableLook, builder: (context, state) => const LookPickerScreen()),
       GoRoute(
         path: '/match/:id',
         builder: (context, state) => TableScreen(matchId: state.pathParameters['id']!),

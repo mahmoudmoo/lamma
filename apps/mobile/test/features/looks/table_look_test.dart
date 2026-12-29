@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/router.dart';
 import 'package:lamma/app/routes.dart';
-import 'package:lamma/app/theme.dart';
-import 'package:lamma/core/new_look.dart';
+import 'package:lamma/core/l10n/locale_controller.dart';
+import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/looks/application/table_look_controller.dart';
 import 'package:lamma/features/looks/domain/table_look.dart';
@@ -58,8 +58,6 @@ class _FixedLook extends TableLookController {
 
 void main() {
   setUpAll(loadAppFonts);
-
-  final flagOn = newLookEnabledProvider.overrideWithValue(true);
 
   /// The table of each game, in play.
   final tables = <String, Map<String, Object?> Function({int version, DateTime? deadline})>{
@@ -126,50 +124,23 @@ void main() {
   TableLook lookAt(WidgetTester tester, Key key) =>
       TableLookScope.of(tester.element(find.byKey(key)));
 
-  Color? tableColour(WidgetTester tester) =>
-      tester
-          .widget<Scaffold>(
-            find.descendant(of: find.byType(TableScreen), matching: find.byType(Scaffold)),
-          )
-          .backgroundColor;
-
   group('the choice', () {
-    Future<ProviderContainer> container({
-      required bool enabled,
-      Map<String, Object> preferences = const {},
-    }) async {
-      final container = ProviderContainer(
-        overrides: [
-          ...await baseOverrides(preferences: preferences),
-          newLookEnabledProvider.overrideWithValue(enabled),
-        ],
-      );
+    Future<ProviderContainer> container({Map<String, Object> preferences = const {}}) async {
+      final container = ProviderContainer(overrides: await baseOverrides(preferences: preferences));
       addTearDown(container.dispose);
       return container;
     }
 
-    test('this build keeps the original table unless it was built with the flag', () async {
-      final container = ProviderContainer(
-        overrides: await baseOverrides(preferences: {tableLookPreferenceKey: 'classic-felt'}),
-      );
-      addTearDown(container.dispose);
-      expect(container.read(newLookEnabledProvider), isFalse);
-      expect(container.read(tableLookProvider), same(TableLook.original));
-    });
-
     test('starts with the classic felt, and an unknown saved look falls back to it', () async {
-      final fresh = await container(enabled: true);
+      final fresh = await container();
       expect(fresh.read(tableLookProvider), same(TableLook.classicFelt));
-      final unknown = await container(
-        enabled: true,
-        preferences: {tableLookPreferenceKey: 'from-a-newer-app'},
-      );
+      final unknown = await container(preferences: {tableLookPreferenceKey: 'from-a-newer-app'});
       expect(unknown.read(tableLookProvider), same(TableLook.classicFelt));
       expect(TableLook.byId('classic-felt'), same(TableLook.classicFelt));
     });
 
     test('applies at once and is remembered on the device', () async {
-      final picked = await container(enabled: true);
+      final picked = await container();
       final look = _countingLook(() {});
       final saving = picked.read(tableLookProvider.notifier).choose(look);
       expect(picked.read(tableLookProvider), same(look));
@@ -179,36 +150,38 @@ void main() {
     });
   });
 
-  group('flag off', () {
-    testWidgets('nothing offers a look, and its page does not exist', (tester) async {
-      final container = await signIn(tester);
-      container.read(routerProvider).go(AppRoutes.profile);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('profile-language')), findsOneWidget);
-      expect(find.byKey(const Key('profile-table-look')), findsNothing);
-      container.read(routerProvider).go(AppRoutes.tableLook);
-      await tester.pumpAndSettle();
-      expect(find.byType(LookPickerScreen), findsNothing);
-    });
+  // Before LAM-84 the app stored a language and a session, and no look.
+  testWidgets('an update keeps the language and the session, and starts with the classic felt', (
+    tester,
+  ) async {
+    final backend =
+        FakeBackend()
+          ..seed(email: _email, password: 'pw', username: 'mahmoud', displayName: 'Mahmoud')
+          ..match.open(matchId, samplePlayers(), tables['Estimation']!());
+    final store = MemorySecureStore();
+    store.values[RefreshTokenStorage.key] = backend.issueRefreshToken(email: _email);
+    tester.platformDispatcher.defaultRouteNameTestValue = AppRoutes.match(matchId);
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    await tester.pumpLammaApp(
+      preferences: {localePreferenceKey: 'ar'},
+      backend: backend,
+      store: store,
+    );
+    await tester.pumpAndSettle();
 
-    for (final MapEntry(key: game, value: view) in tables.entries) {
-      testWidgets('the $game table is the plain green one', (tester) async {
-        await openTable(tester, view());
-        expect(tableColour(tester), LammaColors.felt);
-        expect(find.byType(LookBackground), findsNothing);
-        expect(find.byKey(const Key('table-look')), findsNothing);
-        expect(lookAt(tester, const Key('table-turn')), same(TableLook.original));
-      });
-    }
+    // The match goes on, in the language and with the session of the old version.
+    expect(find.byType(TableScreen), findsOneWidget);
+    expect(directionAt(tester, find.byKey(const Key('table-leave'))), TextDirection.rtl);
+    expect(lookAt(tester, const Key('table-turn')), same(TableLook.classicFelt));
   });
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
-    group('flag on (${locale.languageCode})', () {
+    group('looks (${locale.languageCode})', () {
       final l10n = lookupAppLocalizations(locale);
 
       testWidgets('Profile names the look and opens the picker; back returns', (tester) async {
         final semantics = tester.ensureSemantics();
-        final container = await signIn(tester, locale: locale, overrides: [flagOn]);
+        final container = await signIn(tester, locale: locale);
         container.read(routerProvider).go(AppRoutes.profile);
         await tester.pumpAndSettle();
         final row = find.byKey(const Key('profile-table-look'));
@@ -264,7 +237,7 @@ void main() {
         final container = await signIn(
           tester,
           locale: locale,
-          overrides: [flagOn, tableLookProvider.overrideWith(() => _FixedLook(other))],
+          overrides: [tableLookProvider.overrideWith(() => _FixedLook(other))],
         );
         container.read(routerProvider).go(AppRoutes.tableLook);
         await tester.pumpAndSettle();
@@ -285,13 +258,7 @@ void main() {
       for (final MapEntry(key: game, value: view) in tables.entries) {
         for (final size in const [Size(360, 800), Size(412, 915)]) {
           testWidgets('$game at ${size.width.toInt()} px in every look', (tester) async {
-            final container = await openTable(
-              tester,
-              view(),
-              locale: locale,
-              size: size,
-              overrides: [flagOn],
-            );
+            final container = await openTable(tester, view(), locale: locale, size: size);
             for (final look in TableLook.choices) {
               await container.read(tableLookProvider.notifier).choose(look);
               await tester.pumpAndSettle();
@@ -311,7 +278,6 @@ void main() {
               locale: locale,
               size: size,
               backend: backend,
-              overrides: [flagOn],
             );
             expect(tester.takeException(), isNull);
             expect(lookAt(tester, const Key('table-turn')), same(TableLook.classicFelt));
@@ -354,7 +320,6 @@ void main() {
         view(deadline: clock.now().add(const Duration(seconds: 30))),
         backend: backend,
         overrides: [
-          flagOn,
           tableLookProvider.overrideWith(() => _FixedLook(_countingLook(() => painted++))),
         ],
       );
@@ -387,7 +352,7 @@ void main() {
     testWidgets('$game: the look button stays clear of the seats while bidding at 360 px', (
       tester,
     ) async {
-      await openTable(tester, view, size: const Size(360, 800), overrides: [flagOn]);
+      await openTable(tester, view, size: const Size(360, 800));
       expect(tester.takeException(), isNull);
       final button = tester.getRect(find.byKey(const Key('table-look')));
       for (var seat = 1; seat < 4; seat++) {
@@ -411,7 +376,6 @@ void main() {
         history: [tarneebRecord()],
         ranking: teamRanking(const [31, 12]),
       ),
-      overrides: [flagOn],
     );
     expect(find.byType(LookBackground), findsOneWidget);
     expect(

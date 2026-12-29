@@ -257,7 +257,7 @@ void main() {
       testWidgets('all four pass: the cards are dealt again', (tester) async {
         await openTable(tester, tarneebView(status: 'BETWEEN_ROUNDS', phase: 'REDEAL', turn: null));
         expect(find.text(l10n.tableRedeal), findsOneWidget);
-        expect(find.byKey(const Key('round-score')), findsNothing);
+        expect(find.byKey(const Key('round-over')), findsNothing);
         await send(tester, tarneebView(version: 2, legal: [pass(), ...bidsAbove()]));
         expect(find.byKey(const Key('bid-panel')), findsOneWidget);
       });
@@ -285,8 +285,11 @@ void main() {
         await openTable(tester, playing());
         expect(textIn(tester, const Key('table-buyer')), allOf(contains('Sara'), contains('8')));
         expect(find.byKey(const Key('table-trump')), findsOneWidget);
-        expect(textIn(tester, const ValueKey('team-total-0')), '12 / 31');
-        expect(textIn(tester, const ValueKey('team-total-1')), '−9 / 31');
+        expect(
+          [for (var seat = 0; seat < 4; seat++) textIn(tester, ValueKey('seat-score-$seat'))],
+          ['12', '−9', '12', '−9'],
+        );
+        expect(textIn(tester, const Key('table-round')), contains(l10n.rulesSummaryTarget(31)));
         expect(textIn(tester, const ValueKey('team-tricks-0')), l10n.tarneebTook(2));
         expect(textIn(tester, const ValueKey('team-tricks-1')), l10n.tarneebTookOf(5, 8));
         expect(find.byKey(const ValueKey('seat-badge-3')), findsOneWidget);
@@ -381,24 +384,24 @@ void main() {
         totals: totals,
       );
 
-      testWidgets('round result: the bid was made', (tester) async {
+      testWidgets('after a round the bid was made: the points, the next deal, the deal’s check', (
+        tester,
+      ) async {
         await openTable(tester, scored(tarneebRecord(), const [9, 0]));
-        expect(find.byKey(const Key('round-score')), findsOneWidget);
+        expect(find.byKey(const Key('round-over')), findsOneWidget);
         expect(textIn(tester, const Key('round-outcome')), l10n.tarneebYouMade('8 \uFFFC'));
-        expect(textIn(tester, const ValueKey('round-score-team-0')), contains('+9'));
-        expect(find.text(l10n.tarneebReasonMade), findsOneWidget);
-        expect(find.text(l10n.tarneebReasonNone), findsOneWidget);
-        expect(find.text(l10n.tarneebTookOf(9, 8)), findsOneWidget);
-        expect(find.text(l10n.tarneebTotalOf(ltrIsolate('9'), 31)), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('deal-verified')),
-          200,
-          scrollable: find.byType(Scrollable).last,
+        expect(find.byKey(const Key('round-over-next')), findsOneWidget);
+        expect(
+          [for (var seat = 0; seat < 4; seat++) textIn(tester, ValueKey('seat-score-$seat'))],
+          ['9', '0', '9', '0'],
         );
+        await tester.tap(find.byKey(const Key('score-strip-tab')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('deal-verified')), findsOneWidget);
         expect(find.text(l10n.tarneebDealVerifiedBody), findsOneWidget);
       });
 
-      testWidgets('round result: the bid was missed', (tester) async {
+      testWidgets('after a round the bid was missed: it comes off that team', (tester) async {
         await openTable(
           tester,
           scored(tarneebRecord(buyer: 3, teamTricks: const [7, 6], scores: const [7, -8]), const [
@@ -407,13 +410,12 @@ void main() {
           ]),
         );
         expect(textIn(tester, const Key('round-outcome')), l10n.tarneebMissed('Sara', '8 \uFFFC'));
-        expect(textIn(tester, const ValueKey('round-score-team-1')), contains('−8'));
-        expect(find.text(l10n.tarneebReasonMissed), findsOneWidget);
-        expect(find.text(l10n.tarneebReasonDefended), findsOneWidget);
+        expect(textIn(tester, const ValueKey('seat-points-3')), '−8');
+        expect(textIn(tester, const ValueKey('seat-points-0')), '+7');
       });
 
       for (final made in [true, false]) {
-        testWidgets('round result: a bid of 13 ${made ? 'made' : 'missed'}', (tester) async {
+        testWidgets('after a round: a bid of 13 ${made ? 'made' : 'missed'}', (tester) async {
           await openTable(
             tester,
             scored(
@@ -426,14 +428,16 @@ void main() {
               made ? const [26, 0] : const [-26, 1],
             ),
           );
+          const call = '13 \uFFFC';
           expect(
-            find.text(made ? l10n.tarneebKabootMade : l10n.tarneebKabootMissed),
-            findsOneWidget,
+            textIn(tester, const Key('round-outcome')),
+            made ? l10n.tarneebMade('Ahmed', call) : l10n.tarneebMissed('Ahmed', call),
           );
+          expect(textIn(tester, const ValueKey('seat-points-0')), made ? '+26' : '−26');
         });
       }
 
-      testWidgets('the score sheet has a column per team', (tester) async {
+      testWidgets('the strip has a column per team', (tester) async {
         await openTable(
           tester,
           tarneebView(
@@ -450,11 +454,11 @@ void main() {
             ],
           ),
         );
-        await tester.tap(find.byKey(const Key('table-scores')));
+        await tester.tap(find.byKey(const Key('score-strip-tab')));
         await tester.pumpAndSettle();
         expect(find.text(l10n.tarneebBidColumn), findsOneWidget);
-        expect(textIn(tester, const ValueKey('scoreboard-total-0')), '16');
-        expect(textIn(tester, const ValueKey('scoreboard-total-1')), '−8');
+        expect(textIn(tester, const ValueKey('strip-total-1')), '16');
+        expect(textIn(tester, const ValueKey('strip-total-2')), '−8');
       });
 
       Map<String, Object?> ended(List<int> totals) => tarneebView(
@@ -543,7 +547,7 @@ void main() {
               ),
               'version': 3,
             });
-            expect(find.byKey(const Key('round-score')), findsOneWidget);
+            expect(find.byKey(const Key('round-over')), findsOneWidget);
             await send(tester, {
               ...ended(const [33, 12]),
               'version': 4,
