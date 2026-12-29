@@ -268,6 +268,11 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
   version after the last, moves anything (`TableState.live`): a rejoin, a reconnect or a hidden app shows
   its end state. A touch ends a running deal, a newer move ends an older one, and reduced motion shows
   none.
+- The big moments follow the same rules (LAM-83). A trump that cuts a trick opens a gold ring, painted
+  under the seats and the cards, and shakes the other cards (`TrumpCut`, one flash at a time). When the
+  table sees the match end, `MatchEnd` pops the title, counts the totals (`FinalScore`) and drops paper
+  for the winners. The paper is painted behind the results and stays clear of what stands straight on
+  the table (`PaperClear`). A finished match opened later shows its results at once.
 - Behind the same flag, Home is a dark table with one card per game, made from `GameType.values`; a tap
   opens a room of that game without asking (LAM-80). Both homes share their content (`HomeTone`).
 
