@@ -27,10 +27,30 @@ export default [
         {
           patterns: [
             {
-              group: ['**/estimation', '**/estimation/**', '**/registry'],
+              group: [
+                '**/estimation',
+                '**/estimation/**',
+                '**/tarneeb',
+                '**/tarneeb/**',
+                '**/registry',
+              ],
               message:
                 'core and contract are game-agnostic: a game imports them, never the reverse.',
             },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // LAM-72 — a game never reaches into another game: what they share belongs in core.
+    files: ['src/tarneeb/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/estimation', '**/estimation/**'], message: 'Move shared code to core.' },
           ],
         },
       ],

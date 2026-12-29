@@ -18,6 +18,9 @@ export function expectEngineError(fn: () => unknown, code: EngineErrorCode): voi
 /** The number lists of Estimation's round view that are seats or counts, never cards. */
 export const ESTIMATION_PUBLIC_LISTS = ['estimationOrder', 'handSizes', 'tricksWon'] as const;
 
+/** The number lists of Tarneeb's round view that are counts, never cards. */
+export const TARNEEB_PUBLIC_LISTS = ['handSizes', 'teamTricks'] as const;
+
 /**
  * The numbers of every list reachable from a round view, to search it for hidden cards (Engineering
  * Standards §10). `publicLists` names the view's own fields that are known to hold seats or counts:

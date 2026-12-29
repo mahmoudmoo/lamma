@@ -199,9 +199,9 @@ describe('Rooms and lobby (integration)', () => {
       }
     });
 
-    it('400 for a game that does not exist, and no room opens', async () => {
+    it('400 for a game that does not exist or is not open yet (Tarneeb), and no room opens', async () => {
       const host = await player();
-      for (const gameType of ['TRIX', 'estimation', null]) {
+      for (const gameType of ['TARNEEB', 'TRIX', 'estimation', null]) {
         const res = await http()
           .post('/rooms')
           .set('Authorization', host.auth)

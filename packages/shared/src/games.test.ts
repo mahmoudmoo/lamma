@@ -32,7 +32,7 @@ describe('games (LAM-71)', () => {
     }
   });
 
-  it.each(['TRIX', 'estimation', '', null, 1, ['ESTIMATION']])(
+  it.each(['TARNEEB', 'TRIX', 'estimation', '', null, 1, ['ESTIMATION']])(
     'refuses the game %j',
     (gameType) => {
       expect(CreateRoomBodySchema.safeParse({ gameType }).success).toBe(false);

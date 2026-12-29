@@ -1,17 +1,22 @@
 import { EngineError } from './core/errors';
 import { estimationGame } from './estimation/game';
+import { tarneebGame } from './tarneeb/game';
 
 import type { GameDefinition, GameType } from './contract/game';
 
-/** Every game the server can run. The type makes a {@link GameType} without a game a compile error. */
+/**
+ * Every game the engine can run. The type makes a {@link GameType} without a game a compile error.
+ * Being here does not open a game to players: the API's request schema (`GameTypeSchema`) does.
+ */
 const GAMES: Readonly<Record<GameType, GameDefinition>> = Object.freeze({
   ESTIMATION: estimationGame,
+  TARNEEB: tarneebGame,
 });
 
 /** Looked up through a map, so a stored string can never reach an inherited property. */
 const BY_TYPE: ReadonlyMap<string, GameDefinition> = new Map(Object.entries(GAMES));
 
-/** The games that can be played. */
+/** The games of the registry. */
 export const GAME_TYPES: readonly GameType[] = Object.freeze(
   Object.values(GAMES).map((game) => game.type),
 );

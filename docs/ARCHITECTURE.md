@@ -384,6 +384,7 @@ The runtime knows no game. It holds an opaque state and reaches it only through 
 | `core/`                         | Shared by every game: cards, RNG, shuffle, commitment, `fairDeal`, trick winner, follow suit |
 | `contract/`                     | `GameDefinition` and its types                                                               |
 | `estimation/`                   | Estimation: call, estimates, scoring, match, snapshot, bot, and its `estimationGame`         |
+| `tarneeb/`                      | Tarneeb: teams, bidding, scoring, match, snapshot, and its `tarneebGame`                     |
 | `registry.ts`                   | `GameType` → game                                                                            |
 
 - The contract covers start, apply, legal actions, a seat's view, the next deal, turn, status, turn
@@ -393,7 +394,11 @@ The runtime knows no game. It holds an opaque state and reaches it only through 
   estimates or tricks a game does not have.
 - A bot gets a seat's **view**, never the state, so the contract itself keeps hidden cards from it.
 - Types are erased in the registry, so a game checks every action, config and snapshot at run time.
-- Each game owns its snapshot format and version. Estimation's is still version 1, unchanged.
+- Each game owns its snapshot format and version. Estimation's is still version 1, unchanged. What
+  keeps a restored deal fair (its commitment, and 52 distinct cards) is checked once, in `core`.
+- **Tarneeb is in the engine but not open to players** (LAM-72): `GameTypeSchema` and the database enum
+  do not have it, so every request that names it gets a 400, and `gameConfigOf` refuses to start one.
+  Its bot is a placeholder until LAM-73; LAM-74 opens it.
 - To add a game: write its rules file, add a folder with its `GameDefinition`, extend `GameType` and
   the registry, and add its config to `contract/game.test.ts` and `apps/api/src/game/game-config.ts`
   (both fail to compile until you do). Then extend `GameTypeSchema` in `packages/shared` with its

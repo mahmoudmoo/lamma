@@ -4,7 +4,7 @@ import type { DealSource } from '../core/fair-deal';
 import type { Rng } from '../core/rng';
 
 /** The card games Lamma can play. Each has its own rules file in `docs/`. */
-export type GameType = 'ESTIMATION';
+export type GameType = 'ESTIMATION' | 'TARNEEB';
 
 /**
  * Where a match is, in any game:

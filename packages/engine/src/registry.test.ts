@@ -1,20 +1,25 @@
 import { estimationGame } from './estimation/game';
 import { GAME_TYPES, gameFor, isGameType } from './registry';
+import { tarneebGame } from './tarneeb/game';
 import { expectEngineError } from './test-utils';
 
 import type { GameType } from './contract/game';
 
 describe('game registry', () => {
   it('finds every game by its own type', () => {
-    expect(GAME_TYPES).toEqual(['ESTIMATION']);
+    expect(GAME_TYPES).toEqual(['ESTIMATION', 'TARNEEB']);
     for (const type of GAME_TYPES) expect(gameFor(type).type).toBe(type);
     expect(gameFor('ESTIMATION')).toBe(estimationGame);
+    expect(gameFor('TARNEEB')).toBe(tarneebGame);
   });
 
-  it.each(['TRIX', 'estimation', '', 'constructor', '__proto__'])('has no game "%s"', (type) => {
-    expect(isGameType(type)).toBe(false);
-    expectEngineError(() => gameFor(type as GameType), 'UNKNOWN_GAME');
-  });
+  it.each(['TRIX', 'estimation', 'tarneeb', '', 'constructor', '__proto__'])(
+    'has no game "%s"',
+    (type) => {
+      expect(isGameType(type)).toBe(false);
+      expectEngineError(() => gameFor(type as GameType), 'UNKNOWN_GAME');
+    },
+  );
 
   it('recognises a game type in untyped input', () => {
     expect(isGameType('ESTIMATION')).toBe(true);

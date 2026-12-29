@@ -267,7 +267,7 @@ describe('MatchService', () => {
         record({
           id: OTHER,
           roomId: 'r2',
-          gameType: other.type,
+          gameType: other.type as MatchRecord['gameType'],
           snapshot: { state: { other: toSnapshot(state) }, version: 3 },
         }),
       ],
@@ -288,7 +288,7 @@ describe('MatchService', () => {
   it('does not start a match of a game this release does not have', async () => {
     const { repository, service } = setup();
 
-    repository.findLive.mockResolvedValue(record({ gameType: 'TRIX' as GameType }));
+    repository.findLive.mockResolvedValue(record({ gameType: 'TRIX' as MatchRecord['gameType'] }));
 
     await service.start(MATCH);
 
@@ -298,6 +298,22 @@ describe('MatchService', () => {
       expect.objectContaining({
         err: expect.objectContaining({ code: 'UNKNOWN_GAME' }) as unknown,
       }),
+      'Could not start a match',
+    );
+  });
+
+  it('does not start a Tarneeb match before its rooms open (LAM-74)', async () => {
+    const { repository, service } = setup();
+    repository.findLive.mockResolvedValue(
+      record({ gameType: 'TARNEEB' as MatchRecord['gameType'] }),
+    );
+
+    await service.start(MATCH);
+
+    expect(repository.begin).not.toHaveBeenCalled();
+    expect(service.matchOfRoom(ROOM)).toBeNull();
+    expect(logError).toHaveBeenCalledWith(
+      expect.objectContaining({ matchId: MATCH }),
       'Could not start a match',
     );
   });

@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 /**
- * The card games a room can play, mirrored from the engine's `GameType` and the database enum. Each
- * has its own rules file in `docs/`.
+ * The card games a room can play, the same as the database enum. Each has its own rules file in
+ * `docs/`. This is what opens a game to players: the engine's `GameType` may already have more
+ * (Tarneeb, until LAM-74).
  */
 export const GameTypeSchema = z.enum(['ESTIMATION']);
 export type GameType = z.infer<typeof GameTypeSchema>;
