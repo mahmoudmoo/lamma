@@ -1,4 +1,13 @@
-import { cardOf, type Card, type Rank, type Seat, SUITS, type Trump } from './core/cards';
+import {
+  cardOf,
+  type Card,
+  createDeck,
+  type Rank,
+  type Seat,
+  type Suit,
+  SUITS,
+  type Trump,
+} from './core/cards';
 import { seatAfter, type Hands } from './core/deal';
 import { EngineError, type EngineErrorCode } from './core/errors';
 import { type PerSeat, seatValue } from './core/seats';
@@ -13,6 +22,23 @@ export function expectEngineError(fn: () => unknown, code: EngineErrorCode): voi
   }
   expect(error).toBeInstanceOf(EngineError);
   expect((error as EngineError).code).toBe(code);
+}
+
+/** Short card notation for tests: `c('spades', 14)` is the ace of spades. */
+export const c = (suit: Suit, rank: number): Card => cardOf(suit, rank as Rank);
+
+/** A full deal where `seat` holds `hand` and the other 39 cards go round the other seats. */
+export function dealWith(seat: Seat, hand: readonly Card[]): Hands {
+  const rest = createDeck().filter((card) => !hand.includes(card));
+  const hands: Card[][] = [[], [], [], []];
+  hands.splice(seat, 1, [...hand]);
+  let next = 0;
+  for (const [index, target] of hands.entries()) {
+    if (index === seat) continue;
+    target.push(...rest.slice(next, next + 13));
+    next += 13;
+  }
+  return hands as unknown as Hands;
 }
 
 /** The number lists of Estimation's round view that are seats or counts, never cards. */

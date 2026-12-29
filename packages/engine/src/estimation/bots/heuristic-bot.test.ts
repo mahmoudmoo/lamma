@@ -1,6 +1,7 @@
 import { type Card, createDeck, type Seat } from '../../core/cards';
 import { deal } from '../../core/deal';
 import { shuffle } from '../../core/shuffle';
+import { c, dealWith } from '../../test-utils';
 import { SeededRng } from '../../testing/seeded-rng';
 import { resolveRuleConfig } from '../config';
 import {
@@ -11,7 +12,7 @@ import {
   type RoundState,
   viewFor,
 } from '../round';
-import { c, dealWith, playPosition, roundFor } from './bot-test-helpers';
+import { playPosition, roundFor } from './bot-test-helpers';
 import { bestTrump, HeuristicBot, isDashCallHand, tricksStillNeeded } from './heuristic-bot';
 
 import type { Rng } from '../../core/rng';
