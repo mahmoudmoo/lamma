@@ -4,3 +4,8 @@
  */
 export { SeededRng } from './testing/seeded-rng';
 export { simulateBots, type SimulationOptions, type SimulationReport } from './testing/simulate';
+export {
+  simulateTarneebBots,
+  type TarneebSimulationOptions,
+  type TarneebSimulationReport,
+} from './testing/simulate-tarneeb';
