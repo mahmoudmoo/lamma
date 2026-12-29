@@ -23,6 +23,7 @@ import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
+import 'package:lamma/features/rooms/presentation/room_messages.dart';
 import 'package:lamma/features/stickers/presentation/sticker_sheet.dart';
 import 'package:lamma/features/voice/application/voice_controller.dart';
 import 'package:lamma/features/voice/domain/voice_models.dart';
@@ -187,7 +188,10 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           child:
               table == null
                   ? async.hasError
-                      ? _LoadFailed(onRetry: () => ref.invalidate(provider))
+                      ? _LoadFailed(
+                        message: matchLoadFailureText(l10n, async.error),
+                        onRetry: () => ref.invalidate(provider),
+                      )
                       : const Center(child: CircularProgressIndicator(color: Colors.white))
                   : _table(table),
         ),
@@ -682,8 +686,9 @@ class SuitIconOnFelt extends StatelessWidget {
 }
 
 class _LoadFailed extends StatelessWidget {
-  const _LoadFailed({required this.onRetry});
+  const _LoadFailed({required this.message, required this.onRetry});
 
+  final String message;
   final VoidCallback onRetry;
 
   @override
@@ -696,7 +701,7 @@ class _LoadFailed extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              l10n.tableLoadFailed,
+              message,
               key: const Key('table-load-failed'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),

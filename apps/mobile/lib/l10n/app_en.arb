@@ -132,6 +132,10 @@
   "@errorNetwork": {
     "description": "Generic network failure message."
   },
+  "errorAppUpdateRequired": "This version of Lamma doesn't have that game yet. Update the app and try again.",
+  "@errorAppUpdateRequired": {
+    "description": "The room or match plays a game this version of the app can't show."
+  },
   "errorGeneric": "Something went wrong. Please try again.",
   "@errorGeneric": {
     "description": "Generic failure message."

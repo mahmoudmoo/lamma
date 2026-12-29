@@ -19,6 +19,7 @@ void main() {
       'GOOGLE_EMAIL_UNVERIFIED': AppErrorCode.googleEmailUnverified,
       'GOOGLE_SIGN_IN_DISABLED': AppErrorCode.googleSignInDisabled,
       'GOOGLE_ACCOUNT_CONFLICT': AppErrorCode.googleAccountConflict,
+      'APP_UPDATE_REQUIRED': AppErrorCode.appUpdateRequired,
       'RATE_LIMITED': AppErrorCode.rateLimited,
       'INTERNAL_ERROR': AppErrorCode.internalError,
     };
