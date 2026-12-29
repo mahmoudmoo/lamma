@@ -41,7 +41,7 @@ const image = (format: 'png' | 'webp' | 'gif' | 'jpeg' = 'png', width = 900, hei
     .toBuffer();
 
 describe('Stickers API (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
   let storage: FakeStorage;
 

@@ -61,7 +61,7 @@ function errorCode(body: unknown): string {
 }
 
 describe('POST /auth/google (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   const verifier = new FakeGoogleTokenVerifier();
   let app: INestApplication<App>;
 
@@ -247,7 +247,7 @@ describe('POST /auth/google (integration)', () => {
 });
 
 describe('POST /auth/google rate limit (integration)', () => {
-  useTestDatabase();
+  useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {
@@ -270,7 +270,7 @@ describe('POST /auth/google rate limit (integration)', () => {
 });
 
 describe('POST /auth/google without GOOGLE_CLIENT_IDS (integration)', () => {
-  useTestDatabase();
+  useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

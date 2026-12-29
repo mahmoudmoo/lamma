@@ -25,7 +25,7 @@ function errorCode(body: unknown): string {
 }
 
 describe('Friends API (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

@@ -31,7 +31,7 @@ const photo = (format: 'jpeg' | 'png' | 'webp' | 'gif' = 'jpeg') =>
     .toBuffer();
 
 describe('Avatar API (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
   let storage: FakeStorage;
 

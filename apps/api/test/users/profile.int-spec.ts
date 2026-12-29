@@ -19,7 +19,7 @@ function errorCode(body: unknown): string {
 }
 
 describe('Profile API (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

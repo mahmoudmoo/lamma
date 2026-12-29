@@ -36,7 +36,7 @@ function percentile(sorted: readonly number[], p: number): number {
 }
 
 describe('Match runtime load', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

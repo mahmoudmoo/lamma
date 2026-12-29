@@ -116,7 +116,7 @@ function expectNoHandLeaked(clients: readonly Client[]): void {
 }
 
 describe('Tarneeb over the realtime API (integration, LAM-74)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   const timing = {
     botDelayMinMs: 1,
     botDelayMaxMs: 3,
