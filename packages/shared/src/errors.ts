@@ -51,6 +51,11 @@ export const ErrorCode = {
   NOT_FRIENDS: 'NOT_FRIENDS',
   /** 409 on start: a player has not pressed Ready yet. */
   PLAYERS_NOT_READY: 'PLAYERS_NOT_READY',
+  /**
+   * 409 on opening, joining or reading a room, and on match details: this app has no table for that
+   * game (see `SUPPORTED_GAMES_HEADER`). The player has to update it.
+   */
+  APP_UPDATE_REQUIRED: 'APP_UPDATE_REQUIRED',
   /** 413: the upload is bigger than allowed (avatars: 2 MB). */
   PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
   /** 415: the upload is not a format the API accepts (avatars: JPEG, PNG, WebP or GIF). */

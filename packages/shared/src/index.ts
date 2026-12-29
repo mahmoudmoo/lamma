@@ -8,6 +8,7 @@ export * from './games';
 export * from './health';
 export * from './rooms';
 export * from './rules';
+export * from './tarneeb';
 export * from './username';
 export * from './stickers';
 export * from './voice';

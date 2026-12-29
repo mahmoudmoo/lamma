@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
-import { GameTypeSchema } from './games';
+import { CardIdSchema } from './deck';
 import { SeatSchema } from './rooms';
+import { TarneebActionSchema, TarneebMatchViewSchema } from './tarneeb';
+
+import type { GameType } from './games';
 
 /** Socket.IO namespace of a live match (LAM-59). */
 export const MATCH_NAMESPACE = '/match';
@@ -13,15 +16,12 @@ export const BOT_DELAY_MAX_MS = 1200;
 /** How long the result of a round stays on screen before the next deal. */
 export const BETWEEN_ROUNDS_MS = 4000;
 
-/** A card id 0–51 (see `DECK_FORMAT`). */
-export const CardIdSchema = z.number().int().min(0).max(51);
-
 /** GAME_RULES §1 — the trumps a call can name, mirrored from the engine's `TRUMPS`. */
 export const TrumpSchema = z.enum(['clubs', 'diamonds', 'hearts', 'spades', 'sans']);
 export type Trump = z.infer<typeof TrumpSchema>;
 
-/** GAME_RULES §3–§5 — a move, mirrored from the engine's `RoundAction`. */
-export const MatchActionSchema = z.discriminatedUnion('type', [
+/** GAME_RULES §3–§5 — a move of Estimation, mirrored from the engine's `RoundAction`. */
+export const EstimationActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('PASS') }),
   z.object({
     type: z.literal('CALL'),
@@ -32,7 +32,22 @@ export const MatchActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ESTIMATE'), tricks: z.number().int().min(0).max(13) }),
   z.object({ type: z.literal('PLAY_CARD'), card: CardIdSchema }),
 ]);
-export type MatchAction = z.infer<typeof MatchActionSchema>;
+export type EstimationAction = z.infer<typeof EstimationActionSchema>;
+
+/** Per game: a {@link GameType} without a move schema does not compile. */
+const ACTION_SCHEMAS = {
+  ESTIMATION: EstimationActionSchema,
+  TARNEEB: TarneebActionSchema,
+} as const satisfies Record<GameType, z.ZodType<{ type: string }>>;
+
+/** A move of any game. */
+export type MatchAction = z.infer<(typeof ACTION_SCHEMAS)[GameType]>;
+
+/** What validates the moves of a match that plays `gameType`: another game's moves are refused. */
+export function actionSchemaFor(gameType: GameType): z.ZodType<MatchAction> {
+  // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
+  return ACTION_SCHEMAS[gameType];
+}
 
 /** Client → server match events. */
 export const MatchClientEvent = {
@@ -56,7 +71,11 @@ export const MatchJoinPayloadSchema = z.object({ matchId: z.uuid() });
 
 export const MatchActionPayloadSchema = z.object({
   matchId: z.uuid(),
-  action: MatchActionSchema,
+  /**
+   * A {@link MatchAction}. The match knows its game, so the server checks the rest of the move with
+   * {@link actionSchemaFor} once it has found the match.
+   */
+  action: z.looseObject({ type: z.string() }),
   /** The client's own counter, echoed in `match:error` so it can tell which move was refused. */
   clientSeq: z.number().int().min(0),
 });
@@ -72,6 +91,8 @@ export const MatchErrorCode = {
   MATCH_NOT_FOUND: 'MATCH_NOT_FOUND',
   /** The player has no seat at this match. */
   NOT_IN_MATCH: 'NOT_IN_MATCH',
+  /** Refused join: this app has no table for the match's game (`auth.games`); update it. */
+  APP_UPDATE_REQUIRED: 'APP_UPDATE_REQUIRED',
   /** The rules refused the move; `reason` says why (`NOT_YOUR_TURN`, `MUST_FOLLOW_SUIT`, …). */
   ILLEGAL_ACTION: 'ILLEGAL_ACTION',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
@@ -98,19 +119,16 @@ export const MatchAckSchema = z.discriminatedUnion('ok', [
 ]);
 export type MatchAck = z.infer<typeof MatchAckSchema>;
 
-/**
- * `match:view` — the match as one seat may see it (the engine's `MatchView`): its own hand under
- * `view.round.hand`, everything else public. `version` grows with every move, so a client drops
- * a view older than the one it shows. `deadline` is when the seat to move runs out of time.
- */
-export const MatchViewPayloadSchema = z.object({
+const MatchViewBaseSchema = z.object({
   matchId: z.uuid(),
-  /** Tells what `legal` and `view` hold. */
-  gameType: GameTypeSchema,
   seat: SeatSchema,
   version: z.number().int().min(0),
   deadline: z.iso.datetime().nullable(),
-  legal: z.array(MatchActionSchema),
+});
+
+const EstimationViewPayloadSchema = MatchViewBaseSchema.extend({
+  gameType: z.literal('ESTIMATION'),
+  legal: z.array(EstimationActionSchema),
   view: z.looseObject({
     status: z.enum(['IN_ROUND', 'BETWEEN_ROUNDS', 'ENDED']),
     roundNumber: z.number().int(),
@@ -122,11 +140,29 @@ export const MatchViewPayloadSchema = z.object({
     }),
   }),
 });
+
+const TarneebViewPayloadSchema = MatchViewBaseSchema.extend({
+  gameType: z.literal('TARNEEB'),
+  legal: z.array(TarneebActionSchema),
+  view: TarneebMatchViewSchema,
+});
+
+/**
+ * `match:view` — the match as one seat may see it (the engine's `viewFor`): its own hand under
+ * `view.round.hand`, everything else public. `gameType` tells what `legal` and `view` hold.
+ * `version` grows with every move, so a client drops a view older than the one it shows. `deadline`
+ * is when the seat to move runs out of time.
+ */
+export const MatchViewPayloadSchema = z.discriminatedUnion('gameType', [
+  EstimationViewPayloadSchema,
+  TarneebViewPayloadSchema,
+]);
 export type MatchViewPayload = z.infer<typeof MatchViewPayloadSchema>;
 
 /**
  * `match:event` — one public event of the engine (`ROUND_STARTED`, `CARD_PLAYED`, `TRICK_WON`,
  * `DECK_REVEALED` with `deckOrder` and `salt`, `MATCH_ENDED`, …), plus who played it by timeout.
+ * Tarneeb's are described by `TarneebEventSchema`.
  */
 export const MatchEventPayloadSchema = z.object({
   matchId: z.uuid(),

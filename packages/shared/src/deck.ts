@@ -27,6 +27,9 @@ export const DECK_COMMITMENT_TEST_VECTOR = {
   commitment: 'ae0500e5b5ab9dca0c49a0d5c15ab8102475090856a95317fed57a87f5ff94c7',
 } as const;
 
+/** A card id 0–51 (see {@link DECK_FORMAT}). */
+export const CardIdSchema = z.number().int().min(0).max(51);
+
 /** 32 bytes as lowercase hex: the shape of both the salt and the SHA-256 commitment. */
 export const Hex32Schema = z.string().regex(/^[0-9a-f]{64}$/, 'Expected 64 lowercase hex chars');
 

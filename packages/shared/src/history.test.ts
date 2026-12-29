@@ -10,7 +10,7 @@ import {
   RoundResultSchema,
   StandingSchema,
 } from './history';
-import { DEFAULT_ROOM_RULES } from './rules';
+import { DEFAULT_ROOM_RULES, DEFAULT_TARNEEB_RULES } from './rules';
 
 const ID = '7d1b2c64-34a8-4c5e-9a2f-3f2a9b8c1d10';
 const USER = { id: ID, username: 'ali', displayName: 'Ali', avatarUrl: null };
@@ -109,5 +109,35 @@ describe('match history', () => {
     expect(MatchDetailSchema.parse(detail)).toEqual(detail);
     expect(MatchDetailSchema.parse({ ...detail, rules: null }).rules).toBeNull();
     expect(MatchDetailSchema.safeParse({ ...detail, rules: undefined }).success).toBe(false);
+  });
+
+  it('shows a Tarneeb match by team (LAM-74)', () => {
+    const deal = { dealer: 3, commitment: 'c0ffee', deckOrder: null, salt: null };
+    const detail = {
+      id: ID,
+      roomId: ID,
+      gameType: 'TARNEEB',
+      startedAt: AT,
+      endedAt: AT,
+      players: PLAYERS,
+      standings: STANDINGS,
+      mySeat: 0,
+      rounds: [
+        {
+          number: 1,
+          ...deal,
+          call: { buyer: 1, contract: { tricks: 8, trump: 'hearts' } },
+          tricks: [5, 8],
+          scores: [0, 8],
+        },
+        { number: 2, ...deal, call: null, tricks: null, scores: null },
+      ],
+      rules: DEFAULT_TARNEEB_RULES,
+    };
+    expect(MatchDetailSchema.parse(detail)).toEqual(detail);
+    expect(MatchDetailSchema.safeParse({ ...detail, rules: DEFAULT_ROOM_RULES }).success).toBe(
+      false,
+    );
+    expect(MatchDetailSchema.safeParse({ ...detail, gameType: 'ESTIMATION' }).success).toBe(false);
   });
 });

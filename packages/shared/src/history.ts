@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
+import { CardIdSchema } from './deck';
 import { PublicUserSchema } from './friends';
 import { GameTypeSchema } from './games';
-import { CardIdSchema, TrumpSchema } from './match';
+import { TrumpSchema } from './match';
 import { SeatedBotLevelSchema, SeatSchema } from './rooms';
-import { RoomRulesSchema } from './rules';
+import { RoomRulesSchema, TarneebRulesSchema } from './rules';
+import { perTeam, TarneebBidSchema } from './tarneeb';
 
 /** Matches per `GET /matches` page unless `limit` says otherwise, and the most it may ask for. */
 export const MATCH_HISTORY_PAGE_SIZE = 20;
@@ -38,7 +40,10 @@ export const MatchSeatSchema = z.object({
 });
 export type MatchSeat = z.infer<typeof MatchSeatSchema>;
 
-/** GAME_RULES §7: a seat's final total and place; tied totals share a place (1, 1, 3, 4). */
+/**
+ * GAME_RULES §7: a seat's final total and place; tied totals share a place (1, 1, 3, 4).
+ * TARNEEB_RULES §7: partners share their team's total and place (1, 1, 3, 3).
+ */
 export const StandingSchema = z.object({
   seat: SeatSchema,
   total: z.number().int(),
@@ -68,16 +73,20 @@ export const MatchHistoryPageSchema = z.object({
 export type MatchHistoryPage = z.infer<typeof MatchHistoryPageSchema>;
 
 /**
- * One round of a match as stored. Until the round is revealed `deckOrder` and `salt` are null,
- * and until it is scored so are the call, estimates, tricks and scores. Once revealed, anyone can
- * check the deal: sha256 of the deck order and salt must equal `commitment` (Standards §10).
+ * The deal of a round as stored, in any game. Until the round is revealed `deckOrder` and `salt`
+ * are null. Once revealed, anyone can check the deal: sha256 of the deck order and salt must equal
+ * `commitment` (Standards §10).
  */
-export const RoundResultSchema = z.object({
+const RoundDealSchema = z.object({
   number: z.number().int().min(1),
   dealer: SeatSchema,
   commitment: z.string(),
   deckOrder: z.array(CardIdSchema).length(52).nullable(),
   salt: z.string().nullable(),
+});
+
+/** One round of an Estimation match; what the players did in it is null until it is scored. */
+export const RoundResultSchema = RoundDealSchema.extend({
   /** The caller and their contract; both null when every seat passed (GAME_RULES §3.6). */
   call: z
     .object({
@@ -92,12 +101,24 @@ export const RoundResultSchema = z.object({
 });
 export type RoundResult = z.infer<typeof RoundResultSchema>;
 
-/** `GET /matches/:id`, for the match's players only. */
-export const MatchDetailSchema = z.object({
+/**
+ * One round of a Tarneeb match (LAM-74); what the players did in it is null until it is scored.
+ * Tricks and scores are per team: team 0 is seats 0 and 2, team 1 is seats 1 and 3
+ * (TARNEEB_RULES §1).
+ */
+export const TarneebRoundResultSchema = RoundDealSchema.extend({
+  /** §3.5, §4.1 — the highest bidder and their bid, whose suit was the trump. */
+  call: z.object({ buyer: SeatSchema, contract: TarneebBidSchema }).nullable(),
+  tricks: perTeam(z.number().int()).nullable(),
+  scores: perTeam(z.number().int()).nullable(),
+});
+export type TarneebRoundResult = z.infer<typeof TarneebRoundResultSchema>;
+
+/** What the details of a match show whatever its game is. */
+const MatchDetailBaseSchema = z.object({
   id: z.uuid(),
   /** The room it was played in: its lobby is where the players go back for a rematch. */
   roomId: z.uuid(),
-  gameType: GameTypeSchema,
   startedAt: z.iso.datetime(),
   /** Null while the match is still being played. */
   endedAt: z.iso.datetime().nullable(),
@@ -105,8 +126,22 @@ export const MatchDetailSchema = z.object({
   /** Null until the match is finished, and for a match abandoned before its end. */
   standings: z.array(StandingSchema).length(4).nullable(),
   mySeat: SeatSchema,
-  rounds: z.array(RoundResultSchema),
-  /** The house rules it was played by (LAM-68); null when they can no longer be read. */
-  rules: RoomRulesSchema.nullable(),
 });
+
+/**
+ * `GET /matches/:id`, for the match's players only. `gameType` tells what `rounds` and `rules`
+ * hold; `rules` are the house rules it was played by (LAM-68), null when they can't be read.
+ */
+export const MatchDetailSchema = z.discriminatedUnion('gameType', [
+  MatchDetailBaseSchema.extend({
+    gameType: z.literal('ESTIMATION'),
+    rounds: z.array(RoundResultSchema),
+    rules: RoomRulesSchema.nullable(),
+  }),
+  MatchDetailBaseSchema.extend({
+    gameType: z.literal('TARNEEB'),
+    rounds: z.array(TarneebRoundResultSchema),
+    rules: TarneebRulesSchema.nullable(),
+  }),
+]);
 export type MatchDetail = z.infer<typeof MatchDetailSchema>;
