@@ -1,20 +1,20 @@
 /**
- * Estimation rules engine (pure TypeScript, no I/O). The rules arrive issue by issue; every rule
- * cites its GAME_RULES section. Production entry: test-only helpers (the seeded RNG) are exported
- * from `@lamma/engine/testing` instead, so a real deal can never be wired to a predictable RNG.
+ * Lamma's rules engine (pure TypeScript, no I/O): what every card game shares (`core`), the contract
+ * the server talks to (`contract`, `gameFor`) and the games behind it. Production entry: test-only
+ * helpers (the seeded RNG) are exported from `@lamma/engine/testing` instead, so a real deal can
+ * never be wired to a predictable RNG.
  */
-export * from './bidding';
-export * from './bots';
-export * from './cards';
-export * from './commitment';
-export * from './config';
-export * from './deal';
-export * from './errors';
-export * from './match';
-export { CryptoRng, type Rng } from './rng';
-export * from './round';
-export * from './scoring';
-export * from './shuffle';
-export * from './snapshot';
-export * from './sort';
-export * from './trick';
+export * from './contract/game';
+export * from './core/cards';
+export * from './core/commitment';
+export * from './core/deal';
+export * from './core/errors';
+export * from './core/fair-deal';
+export { CryptoRng, type Rng } from './core/rng';
+export * from './core/seats';
+export * from './core/secrets';
+export * from './core/shuffle';
+export * from './core/sort';
+export * from './core/trick';
+export * from './estimation';
+export * from './registry';

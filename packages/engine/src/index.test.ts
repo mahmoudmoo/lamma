@@ -44,6 +44,9 @@ describe('Engineering Standards §10 — fair-dealing guards', () => {
       'viewFor',
       'HeuristicBot',
       'assertSeatViewOnly',
+      'fairDeal',
+      'gameFor',
+      'estimationGame',
     ]) {
       expect(Object.keys(engine)).toContain(name);
     }

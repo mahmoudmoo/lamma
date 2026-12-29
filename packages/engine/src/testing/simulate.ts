@@ -1,19 +1,20 @@
-import { HeuristicBot } from '../bots/heuristic-bot';
-import { type Seat } from '../cards';
-import { DEFAULT_RULE_CONFIG, type RuleConfig } from '../config';
-import { EngineError } from '../errors';
+import { type Seat } from '../core/cards';
+import { EngineError } from '../core/errors';
+import { type PerSeat, seatValue } from '../core/seats';
+import { HeuristicBot } from '../estimation/bots/heuristic-bot';
+import { DEFAULT_RULE_CONFIG, type RuleConfig } from '../estimation/config';
 import {
   applyMatch,
   createMatch,
-  type DealSource,
   dealNextRound,
   legalMatchActions,
   type MatchState,
-} from '../match';
-import { type PerSeat, seatValue, viewFor } from '../round';
+} from '../estimation/match';
+import { viewFor } from '../estimation/round';
 import { SeededRng } from './seeded-rng';
 
-import type { Bot } from '../bots/bot';
+import type { DealSource } from '../core/fair-deal';
+import type { Bot } from '../estimation/bots/bot';
 
 /** Options for {@link simulateBots}. */
 export interface SimulationOptions {

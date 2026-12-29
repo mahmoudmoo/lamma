@@ -1,7 +1,7 @@
-import { cardOf, type Card, type Rank, type Seat, SUITS, type Trump } from './cards';
-import { seatAfter, type Hands } from './deal';
-import { EngineError, type EngineErrorCode } from './errors';
-import { type PerSeat, seatValue } from './round';
+import { cardOf, type Card, type Rank, type Seat, SUITS, type Trump } from './core/cards';
+import { seatAfter, type Hands } from './core/deal';
+import { EngineError, type EngineErrorCode } from './core/errors';
+import { type PerSeat, seatValue } from './core/seats';
 
 /** Asserts that `fn` throws an {@link EngineError} with the given code (test helper). */
 export function expectEngineError(fn: () => unknown, code: EngineErrorCode): void {

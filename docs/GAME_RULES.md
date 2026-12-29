@@ -1,7 +1,7 @@
 # Lamma — Estimation rules (source of truth for the engine)
 
 > Status: **CONFIRMED (2026-12-18, standard rules)** by the product owner in LAM-53. Every number marked ⚙️
-> lives in one `RuleConfig` object in `packages/engine/src/config.ts`, so house rules change in one place;
+> lives in one `RuleConfig` object in `packages/engine/src/estimation/config.ts`, so house rules change in one place;
 > a host will be able to change them per room later (LAM-68). The engine cites these section numbers in
 > comments, and every section has tests.
 
@@ -85,7 +85,7 @@ Let `e` = estimate (or call for the Caller), `t` = tricks taken.
 | Call of 8+ made / missed                | points of the Caller rows are **doubled** |
 
 **How the rows combine** (spelled out in LAM-56; no number changed — `scoreRound` in
-`packages/engine/src/scoring.ts` implements exactly this and returns the applied rows per seat):
+`packages/engine/src/estimation/scoring.ts` implements exactly this and returns the applied rows per seat):
 
 1. A **Dash Caller** scores only the Dash Call row. A **Dash** (estimate 0, not a Dash Call) scores only
    the Dash row. Both replace the exact / missed row.

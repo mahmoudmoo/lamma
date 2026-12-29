@@ -1,11 +1,12 @@
 import { assert, constantFrom, integer, property, tuple } from 'fast-check';
 
-import { HeuristicBot } from '../bots/heuristic-bot';
-import { resolveRuleConfig } from '../config';
+import { HeuristicBot } from '../estimation/bots/heuristic-bot';
+import { resolveRuleConfig } from '../estimation/config';
 import { simulateBots } from './simulate';
 
-import type { Bot } from '../bots/bot';
-import type { PerSeat, RoundAction } from '../round';
+import type { PerSeat } from '../core/seats';
+import type { Bot } from '../estimation/bots/bot';
+import type { RoundAction } from '../estimation/round';
 
 const quick = resolveRuleConfig({ rounds: 2 });
 
