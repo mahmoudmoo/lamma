@@ -1673,6 +1673,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lookClassicFelt => 'Classic felt';
 
   @override
+  String get lookCoffeeShop => 'Coffee shop';
+
+  @override
+  String get lookRamadanNight => 'Ramadan night';
+
+  @override
+  String get lookKhayameya => 'Khayameya';
+
+  @override
+  String get lookRoyalPalace => 'Royal palace';
+
+  @override
+  String get lookNeon => 'Neon';
+
+  @override
+  String get lookNileNight => 'Nile night';
+
+  @override
+  String get lookFootballStadium => 'Football stadium';
+
+  @override
+  String get lookSpace => 'Space';
+
+  @override
+  String get lookBlueZellige => 'Blue zellige';
+
+  @override
   String historyWithAgainst(String partner, String others) {
     return 'With $partner, against $others';
   }

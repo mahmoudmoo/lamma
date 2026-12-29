@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/features/looks/domain/blue_zellige.dart';
 import 'package:lamma/features/looks/domain/classic_felt.dart';
+import 'package:lamma/features/looks/domain/coffee_shop.dart';
+import 'package:lamma/features/looks/domain/football_stadium.dart';
+import 'package:lamma/features/looks/domain/khayameya.dart';
+import 'package:lamma/features/looks/domain/neon.dart';
+import 'package:lamma/features/looks/domain/nile_night.dart';
+import 'package:lamma/features/looks/domain/ramadan_night.dart';
+import 'package:lamma/features/looks/domain/royal_palace.dart';
+import 'package:lamma/features/looks/domain/space.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 /// Paints a whole table of [size]. [safe] is what the phone covers at the edges (status bar, notch),
@@ -73,8 +82,190 @@ class TableLook {
     onAuto: LammaColors.ink,
   );
 
+  /// A wooden table with a brass tray.
+  static const coffeeShop = TableLook(
+    id: 'coffee-shop',
+    name: _coffeeShopName,
+    background: paintCoffeeShop,
+    table: Color(0xFF5A351A),
+    cardBack: paintCoffeeShopCardBack,
+    box: Color(0xFF2A1507),
+    boxLight: Color(0xFF4A2A12),
+    accent: Color(0xFFE8C07A),
+    accentOnTable: Color(0xFFFFE6BC),
+    softText: Color(0xFFF6E8D4),
+    label: Color(0xFFE3C9A4),
+    partner: Color(0xFF8FD0D6),
+    outline: Color(0xFFE3C9A4),
+    auto: Color(0xFFF6E8D4),
+    onAuto: LammaColors.ink,
+  );
+
+  /// Lit lanterns in a blue night.
+  static const ramadanNight = TableLook(
+    id: 'ramadan-night',
+    name: _ramadanNightName,
+    background: paintRamadanNight,
+    table: Color(0xFF1B2350),
+    cardBack: paintRamadanNightCardBack,
+    box: Color(0xFF0C1130),
+    boxLight: Color(0xFF2A3570),
+    accent: Color(0xFFF0B94D),
+    accentOnTable: Color(0xFFFFE4A8),
+    softText: Color(0xFFE3E7FA),
+    label: Color(0xFFB9C4F2),
+    partner: Color(0xFFD9B3E6),
+    outline: Color(0xFFB9C4F2),
+    auto: Color(0xFFE3E7FA),
+    onAuto: LammaColors.ink,
+  );
+
+  /// The sewn cloth of Egyptian tents.
+  static const khayameya = TableLook(
+    id: 'khayameya',
+    name: _khayameyaName,
+    background: paintKhayameya,
+    table: Color(0xFF7B2020),
+    cardBack: paintKhayameyaCardBack,
+    box: Color(0xFF3A0B0B),
+    boxLight: Color(0xFF5C1919),
+    accent: Color(0xFFFAC775),
+    accentOnTable: Color(0xFFFFE7BF),
+    softText: Color(0xFFFBE6DC),
+    label: Color(0xFFF0C4B0),
+    partner: Color(0xFFA9CBEA),
+    outline: Color(0xFFF0C4B0),
+    auto: Color(0xFFFBE6DC),
+    onAuto: LammaColors.ink,
+  );
+
+  /// Purple damask, gold lines and a crown.
+  static const royalPalace = TableLook(
+    id: 'royal-palace',
+    name: _royalPalaceName,
+    background: paintRoyalPalace,
+    table: Color(0xFF43164A),
+    cardBack: paintRoyalPalaceCardBack,
+    box: Color(0xFF1D0622),
+    boxLight: Color(0xFF4B1D54),
+    accent: Color(0xFFE8C15A),
+    accentOnTable: Color(0xFFFFE9A8),
+    softText: Color(0xFFF2E1F6),
+    label: Color(0xFFD9B6E2),
+    partner: Color(0xFFD9B6E2),
+    outline: Color(0xFFD9B6E2),
+    auto: Color(0xFFF2E1F6),
+    onAuto: LammaColors.ink,
+  );
+
+  /// Glowing tubes over a grid at night.
+  static const neon = TableLook(
+    id: 'neon',
+    name: _neonName,
+    background: paintNeon,
+    table: Color(0xFF0D0B1E),
+    cardBack: paintNeonCardBack,
+    box: Color(0xFF1D1740),
+    boxLight: Color(0xFF2E2560),
+    accent: Color(0xFF3CF2E0),
+    accentOnTable: Color(0xFFB5FFF7),
+    softText: Color(0xFFE4E0FA),
+    label: Color(0xFFB9B0EE),
+    partner: Color(0xFFFF9FD0),
+    outline: Color(0xFFB9B0EE),
+    auto: Color(0xFFE4E0FA),
+    onAuto: LammaColors.ink,
+  );
+
+  /// The river, a felucca and the city at night.
+  static const nileNight = TableLook(
+    id: 'nile-night',
+    name: _nileNightName,
+    background: paintNileNight,
+    table: Color(0xFF0E2F44),
+    cardBack: paintNileNightCardBack,
+    box: Color(0xFF071824),
+    boxLight: Color(0xFF1B4860),
+    accent: Color(0xFFF0D28A),
+    accentOnTable: Color(0xFFFFEBB8),
+    softText: Color(0xFFDDEDF5),
+    label: Color(0xFFA8CBDD),
+    partner: Color(0xFF9ADBD6),
+    outline: Color(0xFFA8CBDD),
+    auto: Color(0xFFDDEDF5),
+    onAuto: LammaColors.ink,
+  );
+
+  /// A pitch under floodlights, without any real team or brand.
+  static const footballStadium = TableLook(
+    id: 'football-stadium',
+    name: _footballStadiumName,
+    background: paintFootballStadium,
+    table: Color(0xFF1B5627),
+    cardBack: paintFootballStadiumCardBack,
+    box: Color(0xFF0A2B11),
+    boxLight: Color(0xFF1B5226),
+    accent: Color(0xFFFFD84A),
+    accentOnTable: Color(0xFFFFF0A8),
+    softText: Color(0xFFE6F5E6),
+    label: Color(0xFFBFE3C4),
+    partner: Color(0xFFBFE3C4),
+    outline: Color(0xFFE6F5E6),
+    auto: Color(0xFFE6F5E6),
+    onAuto: LammaColors.ink,
+  );
+
+  /// Stars, nebulas and a ringed planet.
+  static const space = TableLook(
+    id: 'space',
+    name: _spaceName,
+    background: paintSpace,
+    table: Color(0xFF120E2B),
+    cardBack: paintSpaceCardBack,
+    box: Color(0xFF251C52),
+    boxLight: Color(0xFF3A2D78),
+    accent: Color(0xFFF0B94D),
+    accentOnTable: Color(0xFFFFE4A8),
+    softText: Color(0xFFE6E2FA),
+    label: Color(0xFFBDB3EC),
+    partner: Color(0xFFA5D3F0),
+    outline: Color(0xFFBDB3EC),
+    auto: Color(0xFFE6E2FA),
+    onAuto: LammaColors.ink,
+  );
+
+  /// Moroccan tiles in blue and green.
+  static const blueZellige = TableLook(
+    id: 'blue-zellige',
+    name: _blueZelligeName,
+    background: paintBlueZellige,
+    table: Color(0xFF0F4164),
+    cardBack: paintBlueZelligeCardBack,
+    box: Color(0xFF07243A),
+    boxLight: Color(0xFF17507A),
+    accent: Color(0xFFF2D08A),
+    accentOnTable: Color(0xFFFFEABB),
+    softText: Color(0xFFDFEFF8),
+    label: Color(0xFFA9D2E6),
+    partner: Color(0xFF8FDDD6),
+    outline: Color(0xFFA9D2E6),
+    auto: Color(0xFFDFEFF8),
+    onAuto: LammaColors.ink,
+  );
+
   /// Every look a player can pick, in the picker's order; the first is the default.
-  static const List<TableLook> choices = [classicFelt];
+  static const List<TableLook> choices = [
+    classicFelt,
+    coffeeShop,
+    ramadanNight,
+    khayameya,
+    royalPalace,
+    neon,
+    nileNight,
+    footballStadium,
+    space,
+    blueZellige,
+  ];
 
   /// The look saved as [id]. One this build does not know (an older app after a newer one, or a
   /// look that was dropped) falls back to the default.
@@ -123,3 +314,12 @@ class TableLook {
 }
 
 String _classicFeltName(AppLocalizations l10n) => l10n.lookClassicFelt;
+String _coffeeShopName(AppLocalizations l10n) => l10n.lookCoffeeShop;
+String _ramadanNightName(AppLocalizations l10n) => l10n.lookRamadanNight;
+String _khayameyaName(AppLocalizations l10n) => l10n.lookKhayameya;
+String _royalPalaceName(AppLocalizations l10n) => l10n.lookRoyalPalace;
+String _neonName(AppLocalizations l10n) => l10n.lookNeon;
+String _nileNightName(AppLocalizations l10n) => l10n.lookNileNight;
+String _footballStadiumName(AppLocalizations l10n) => l10n.lookFootballStadium;
+String _spaceName(AppLocalizations l10n) => l10n.lookSpace;
+String _blueZelligeName(AppLocalizations l10n) => l10n.lookBlueZellige;

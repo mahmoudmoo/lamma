@@ -23,4 +23,5 @@ hold what each game adds to it (`TableGame`). A new game adds its models, its fo
 The new look (M8) is off unless the app is built with `--dart-define=NEW_LOOK=true`, until LAM-84:
 `pnpm mobile:run:web --dart-define=NEW_LOOK=true`. `lib/features/looks` holds the table looks: a new
 one is a painter, a card back and its colours, added to `TableLook.choices`.
+`look_drawing.dart` holds what the painters share and how bright a table may be;
 `table_look_contrast_test.dart` measures every look in that list.

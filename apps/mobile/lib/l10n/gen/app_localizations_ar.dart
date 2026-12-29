@@ -1666,6 +1666,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lookClassicFelt => 'جوخ كلاسيك';
 
   @override
+  String get lookCoffeeShop => 'قهوة بلدي';
+
+  @override
+  String get lookRamadanNight => 'سهرة رمضان';
+
+  @override
+  String get lookKhayameya => 'خيامية';
+
+  @override
+  String get lookRoyalPalace => 'قصر ملكي';
+
+  @override
+  String get lookNeon => 'نيون';
+
+  @override
+  String get lookNileNight => 'ليل النيل';
+
+  @override
+  String get lookFootballStadium => 'استاد كورة';
+
+  @override
+  String get lookSpace => 'فضاء';
+
+  @override
+  String get lookBlueZellige => 'زليج أزرق';
+
+  @override
   String historyWithAgainst(String partner, String others) {
     return 'مع $partner ضد $others';
   }
