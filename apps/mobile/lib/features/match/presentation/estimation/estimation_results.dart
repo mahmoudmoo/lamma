@@ -7,6 +7,7 @@ import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/presentation/estimation/estimation_texts.dart';
+import 'package:lamma/features/match/presentation/live/motion/match_end.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
@@ -21,7 +22,11 @@ GameResults estimationResults(AppLocalizations l10n, TableState table) {
     for (final s in ranking)
       if (s.place == 1) s.seat,
   ];
+  // What the seat's total grew by in the last round.
+  int lastRound(int seat) =>
+      view.history.lastOrNull?.scores.firstWhere((score) => score.seat == seat).total ?? 0;
   return (
+    won: winners.contains(view.seat),
     title:
         winners.length == 1 && winners.single == view.seat
             ? l10n.resultsYouWon
@@ -29,10 +34,15 @@ GameResults estimationResults(AppLocalizations l10n, TableState table) {
             ? l10n.resultsWon(nameOf(winners.single))
             : l10n.resultsTie(joinNames(l10n, [for (final seat in winners) nameOf(seat)])),
     body: [
-      _Podium(table: table, ranking: ranking, nameOf: nameOf),
+      _Podium(table: table, ranking: ranking, nameOf: nameOf, lastRound: lastRound),
       if (ranking.length > 3)
         for (final standing in ranking.skip(3))
-          _LowerPlace(table: table, standing: standing, name: nameOf(standing.seat)),
+          _LowerPlace(
+            table: table,
+            standing: standing,
+            name: nameOf(standing.seat),
+            lastRound: lastRound(standing.seat),
+          ),
       if (view.history.isNotEmpty) ...[const SizedBox(height: 18), _Stats(view: view)],
     ],
     rematchLabel: l10n.resultsRematch,
@@ -55,11 +65,17 @@ List<Standing> _fallbackRanking(EstimationMatchView view) {
 
 /// The first three places on steps: first in the middle, second at the start, third at the end.
 class _Podium extends StatelessWidget {
-  const _Podium({required this.table, required this.ranking, required this.nameOf});
+  const _Podium({
+    required this.table,
+    required this.ranking,
+    required this.nameOf,
+    required this.lastRound,
+  });
 
   final TableState table;
   final List<Standing> ranking;
   final String Function(int seat) nameOf;
+  final int Function(int seat) lastRound;
 
   static const _heights = [150.0, 110.0, 80.0];
 
@@ -78,6 +94,7 @@ class _Podium extends StatelessWidget {
                 table: table,
                 standing: ranking[index],
                 name: nameOf(ranking[index].seat),
+                lastRound: lastRound(ranking[index].seat),
                 height: _heights[index],
               ),
             ),
@@ -92,12 +109,14 @@ class _Step extends StatelessWidget {
     required this.table,
     required this.standing,
     required this.name,
+    required this.lastRound,
     required this.height,
   });
 
   final TableState table;
   final Standing standing;
   final String name;
+  final int lastRound;
   final double height;
 
   @override
@@ -117,11 +136,19 @@ class _Step extends StatelessWidget {
           child: PlayerAvatar(player: table.playerAt(standing.seat), name: name, size: size),
         ),
         const SizedBox(height: 6),
-        Text(
-          context.l10n.resultsNameTotal(name, '${standing.total}'),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        PaperClear(
+          child: FinalScore(
+            before: standing.total - lastRound,
+            total: standing.total,
+            builder:
+                (context, shown) => Text(
+                  context.l10n.resultsNameTotal(name, '$shown'),
+                  semanticsLabel: context.l10n.resultsNameTotal(name, '${standing.total}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+          ),
         ),
         const SizedBox(height: 6),
         Container(
@@ -148,11 +175,17 @@ class _Step extends StatelessWidget {
 
 /// Fourth place, under the podium.
 class _LowerPlace extends StatelessWidget {
-  const _LowerPlace({required this.table, required this.standing, required this.name});
+  const _LowerPlace({
+    required this.table,
+    required this.standing,
+    required this.name,
+    required this.lastRound,
+  });
 
   final TableState table;
   final Standing standing;
   final String name;
+  final int lastRound;
 
   @override
   Widget build(BuildContext context) {
@@ -168,10 +201,16 @@ class _LowerPlace extends StatelessWidget {
           PlayerAvatar(player: table.playerAt(standing.seat), name: name, size: 36),
           const SizedBox(width: 10),
           Expanded(child: Text('${standing.place} · $name', style: const TextStyle(fontSize: 14))),
-          Text(
-            '${standing.total}',
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          FinalScore(
+            before: standing.total - lastRound,
+            total: standing.total,
+            builder:
+                (context, shown) => Text(
+                  '$shown',
+                  semanticsLabel: '${standing.total}',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
           ),
         ],
       ),
