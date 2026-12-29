@@ -2642,6 +2642,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the download. Copy this link into your browser: {url}'**
   String installOpenFailed(String url);
+
+  /// Name of the Estimation game.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimation'**
+  String get gameEstimation;
+
+  /// Name of the Tarneeb game.
+  ///
+  /// In en, this message translates to:
+  /// **'Tarneeb'**
+  String get gameTarneeb;
+
+  /// Title of the game picker for a new room.
+  ///
+  /// In en, this message translates to:
+  /// **'What are we playing?'**
+  String get gamePickerTitle;
+
+  /// One line about Estimation.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone for themselves: say your tricks and make them.'**
+  String get gameEstimationHint;
+
+  /// One line about Tarneeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Two teams: partners sit facing each other.'**
+  String get gameTarneebHint;
+
+  /// The tagline when the app offers both games.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly'**
+  String get appTaglineGames;
+
+  /// Title of the play card when the app offers both games.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play cards'**
+  String get homeHeroTitleGames;
+
+  /// An invitation that names the game.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to play {game}'**
+  String homeInviteFromGame(String name, String game);
+
+  /// Seat label: you or your partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team'**
+  String get lobbyYourTeam;
+
+  /// Seat label: an opponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Other team'**
+  String get lobbyOtherTeam;
+
+  /// How teams are chosen in the Tarneeb lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners face each other. Move to another empty seat to change partner.'**
+  String get lobbyTeamsHint;
+
+  /// Rules summary: the score that ends a Tarneeb match.
+  ///
+  /// In en, this message translates to:
+  /// **'to {count}'**
+  String rulesSummaryTarget(int count);
+
+  /// Rules summary: the lowest Tarneeb bid.
+  ///
+  /// In en, this message translates to:
+  /// **'min bid {count}'**
+  String rulesSummaryMinBid(int count);
+
+  /// Tarneeb rule: the target score.
+  ///
+  /// In en, this message translates to:
+  /// **'Winning score'**
+  String get rulesTargetScore;
+
+  /// Tarneeb rules section.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding'**
+  String get rulesSectionBidding;
+
+  /// Tarneeb rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest bid'**
+  String get rulesMinBid;
+
+  /// Tarneeb scoring rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid 13 and made it: add'**
+  String get rulesKabootMade;
+
+  /// Tarneeb scoring rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid 13 and missed: take off'**
+  String get rulesKabootMissed;
+
+  /// Tarneeb rules nobody can change.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get rulesSectionFixed;
+
+  /// Fixed Tarneeb rule.
+  ///
+  /// In en, this message translates to:
+  /// **'All four pass: the cards are dealt again'**
+  String get rulesTarneebRedeal;
+
+  /// Fixed Tarneeb rule.
+  ///
+  /// In en, this message translates to:
+  /// **'No Sans: every bid names a trump suit'**
+  String get rulesTarneebNoSans;
+
+  /// Fixed Tarneeb rule.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer leads the first trick with any card'**
+  String get rulesTarneebFirstLead;
+
+  /// Shown instead of the table of a Tarneeb match.
+  ///
+  /// In en, this message translates to:
+  /// **'The Tarneeb table isn\'t ready yet.'**
+  String get tableNotReady;
+
+  /// Tarneeb match details.
+  ///
+  /// In en, this message translates to:
+  /// **'Round by round isn\'t shown for Tarneeb yet.'**
+  String get historyTarneebRounds;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

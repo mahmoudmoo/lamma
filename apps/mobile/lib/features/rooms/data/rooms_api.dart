@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 
@@ -10,7 +11,12 @@ class RoomsApi {
   final ApiClient _client;
 
   /// Opens a room with the caller as host in seat 0. 409 `ALREADY_IN_ROOM` while they sit in one.
-  Future<CreatedRoom> create() => _client.post('/rooms', decode: CreatedRoom.fromJson);
+  /// An Estimation room is asked for with no body, as before there was a second game.
+  Future<CreatedRoom> create([GameType game = GameType.estimation]) => _client.post(
+    '/rooms',
+    body: game == GameType.estimation ? null : {'gameType': game.wire},
+    decode: CreatedRoom.fromJson,
+  );
 
   /// Takes a seat in the room [code] opens. 404 unknown code; 409 full, started or already in one.
   Future<LobbyState> joinByCode(String code) =>

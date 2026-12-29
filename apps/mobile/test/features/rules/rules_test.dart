@@ -166,7 +166,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('rules-sheet')), findsNothing);
 
-        final saved = backend.rooms.lobby(roomId).rules;
+        final saved = backend.rooms.lobby(roomId).rules as RoomRules;
         expect(saved.rounds, 9);
         expect(saved.minCall, 3);
         expect(saved.turnSeconds, 45);

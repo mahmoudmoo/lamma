@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/core/widgets/avatar.dart';
@@ -346,6 +347,16 @@ class _LobbyBody extends ConsumerWidget {
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                           ),
                         ),
+                        if (ref.watch(tarneebEnabledProvider))
+                          Text(
+                            gameName(l10n, lobby.gameType),
+                            key: const Key('lobby-game'),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: LammaColors.felt,
+                            ),
+                          ),
                         Text(
                           l10n.lobbySeated(lobby.taken),
                           key: const Key('lobby-seated'),
@@ -371,24 +382,27 @@ class _LobbyBody extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.05,
-                children: [
-                  for (final seat in lobby.seats)
-                    _SeatTile(
-                      key: ValueKey('seat-${seat.seat}'),
-                      seat: seat,
-                      lobby: lobby,
-                      myId: myId,
-                      onTap: busy ? null : () => onSeat(seat),
-                    ),
-                ],
-              ),
+              if (lobby.gameType == GameType.tarneeb)
+                _TeamTable(lobby: lobby, myId: myId, onSeat: busy ? null : onSeat)
+              else
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.05,
+                  children: [
+                    for (final seat in lobby.seats)
+                      _SeatTile(
+                        key: ValueKey('seat-${seat.seat}'),
+                        seat: seat,
+                        lobby: lobby,
+                        myId: myId,
+                        onTap: busy ? null : () => onSeat(seat),
+                      ),
+                  ],
+                ),
               const SizedBox(height: 14),
               OutlinedButton.icon(
                 key: const Key('lobby-invite'),
@@ -642,14 +656,80 @@ class _CodeChip extends StatelessWidget {
   }
 }
 
+/// The Tarneeb lobby's seats, laid out as at the table (TARNEEB_RULES §1): the player at the
+/// bottom facing their partner, the other team left and right. Like the table, not mirrored in
+/// Arabic.
+class _TeamTable extends StatelessWidget {
+  const _TeamTable({required this.lobby, required this.myId, required this.onSeat});
+
+  final LobbyState lobby;
+  final String myId;
+  final void Function(LobbySeat seat)? onSeat;
+
+  static const _tileHeight = 164.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final mySeat = lobby.seatOf(myId)?.seat ?? 0;
+    Widget tile(TableSide side) {
+      final seat = lobby.seats.firstWhere((seat) => sideOf(seat.seat, mySeat) == side);
+      final tap = onSeat;
+      return SizedBox(
+        height: _tileHeight,
+        child: _SeatTile(
+          key: ValueKey('seat-${seat.seat}'),
+          seat: seat,
+          lobby: lobby,
+          myId: myId,
+          // Partners are seats of the same parity: 0 and 2 against 1 and 3.
+          myTeam: seat.seat.isEven == mySeat.isEven,
+          onTap: tap == null ? null : () => tap(seat),
+        ),
+      );
+    }
+
+    Widget middle(TableSide side) => FractionallySizedBox(widthFactor: 0.5, child: tile(side));
+
+    return Column(
+      key: const Key('lobby-teams'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: middle(TableSide.top)),
+        const SizedBox(height: 10),
+        Row(
+          textDirection: TextDirection.ltr,
+          children: [
+            Expanded(child: tile(TableSide.left)),
+            const SizedBox(width: 12),
+            Expanded(child: tile(TableSide.right)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Center(child: middle(TableSide.bottom)),
+        const SizedBox(height: 10),
+        Text(
+          l10n.lobbyTeamsHint,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, color: LammaColors.muted, height: 1.5),
+        ),
+      ],
+    );
+  }
+}
+
 class _SeatTile extends StatelessWidget {
   const _SeatTile({
     required this.seat,
     required this.lobby,
     required this.myId,
     required this.onTap,
+    this.myTeam,
     super.key,
   });
+
+  /// Which team the seat plays for, as the viewer sees it; null in a game without teams.
+  final bool? myTeam;
 
   final LobbySeat seat;
   final LobbyState lobby;
@@ -697,6 +777,13 @@ class _SeatTile extends StatelessWidget {
       ),
     };
     final readyMark = seat is HumanSeat && accent != null;
+    final team = myTeam;
+    final teamColor =
+        team == null
+            ? null
+            : team
+            ? LammaColors.felt
+            : LammaColors.gold;
     return Semantics(
       button: onTap != null,
       label: seat is EmptySeat ? l10n.lobbyEmptySeat : null,
@@ -704,8 +791,13 @@ class _SeatTile extends StatelessWidget {
         color: seat is EmptySeat ? Colors.transparent : LammaColors.surface,
         shape: RoundedRectangleBorder(
           side: BorderSide(
-            color: readyMark ? LammaColors.success : LammaColors.line,
-            width: readyMark ? 1.5 : 1,
+            color: teamColor ?? (readyMark ? LammaColors.success : LammaColors.line),
+            width:
+                teamColor != null
+                    ? 2
+                    : readyMark
+                    ? 1.5
+                    : 1,
           ),
           borderRadius: BorderRadius.circular(LammaRadii.card),
         ),
@@ -718,6 +810,27 @@ class _SeatTile extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                if (team != null) ...[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: teamColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                      child: Text(
+                        team ? l10n.lobbyYourTeam : l10n.lobbyOtherTeam,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: team ? Colors.white : LammaColors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 picture,
                 const SizedBox(height: 8),
                 Text(

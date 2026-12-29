@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/env.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/core/realtime/backoff.dart';
 import 'package:lamma/core/realtime/realtime_event.dart';
@@ -42,12 +43,17 @@ class RealtimeClient {
     required RealtimeSocketFactory socketFactory,
     Backoff backoff = const Backoff(),
     Random? random,
-  }) : _readToken = readToken,
+    List<GameType> games = const [],
+  }) : _games = games,
+       _readToken = readToken,
        _socketFactory = socketFactory,
        _backoff = backoff,
        _random = random ?? Random();
 
   final Uri url;
+
+  /// Sent with the token in the handshake (`auth.games`): what this app has a table for.
+  final List<GameType> _games;
   final AccessTokenReader _readToken;
   final RealtimeSocketFactory _socketFactory;
   final Backoff _backoff;
@@ -191,7 +197,10 @@ class RealtimeClient {
     // disconnect(), a new connect() or dispose() may have run while the token was being read.
     if (generation != _generation || !_wanted || _disposed) return;
 
-    final socket = _socketFactory(url, {if (token != null) 'token': token});
+    final socket = _socketFactory(url, {
+      if (token != null) 'token': token,
+      if (_games.isNotEmpty) 'games': [for (final game in _games) game.wire],
+    });
     _socket = socket;
     socket
       ..onConnect(() {
@@ -262,6 +271,7 @@ final realtimeClientProvider = Provider<RealtimeClient>((ref) {
     url: Uri.parse(Env.apiUrl),
     readToken: ref.watch(accessTokenReaderProvider),
     socketFactory: ref.watch(realtimeSocketFactoryProvider),
+    games: ref.watch(declaredGamesProvider),
   );
   ref.onDispose(client.dispose);
   return client;

@@ -37,7 +37,7 @@ abstract final class RoomsEvents {
   static const rematch = RealtimeEvent<void>('room:rematch', encode: _empty, decode: _clientOnly);
 
   /// Host, in the lobby: the house rules for the next match (LAM-68). Clears every Ready.
-  static const setRules = RealtimeEvent<RoomRules>(
+  static const setRules = RealtimeEvent<GameRules>(
     'room:setRules',
     encode: _rules,
     decode: _clientOnly,
@@ -103,7 +103,7 @@ Object? _addBot(({int seat, BotLevel level}) bot) => {'seat': bot.seat, 'level':
 Object? _userId(String userId) => {'userId': userId};
 Object? _ready(bool ready) => {'ready': ready};
 Object? _empty(void _) => const <String, Object?>{};
-Object? _rules(RoomRules rules) => {'ruleConfig': rules.toJson()};
+Object? _rules(GameRules rules) => {'ruleConfig': rules.toJson()};
 
 String _decodeRoomId(Object? json) => (json! as Map<String, dynamic>)['roomId'] as String;
 

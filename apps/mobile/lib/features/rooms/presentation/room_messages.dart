@@ -1,3 +1,4 @@
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
@@ -20,6 +21,12 @@ String roomFailureText(AppLocalizations l10n, Object? error) {
     _ => l10n.errorGeneric,
   };
 }
+
+/// Who invited the player, and to which game when the app offers more than one ([naming]).
+String inviteText(AppLocalizations l10n, RoomInvite invite, {required bool naming}) =>
+    naming
+        ? l10n.homeInviteFromGame(invite.from.displayName, gameName(l10n, invite.gameType))
+        : l10n.homeInviteFrom(invite.from.displayName);
 
 /// The message for a match, live or finished, that did not open.
 String matchLoadFailureText(AppLocalizations l10n, Object? error) =>

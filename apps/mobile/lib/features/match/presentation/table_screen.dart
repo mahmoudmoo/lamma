@@ -187,7 +187,9 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           style: const TextStyle(color: Colors.white),
           child:
               table == null
-                  ? async.hasError
+                  ? async.error is TableNotReady
+                      ? _NoTableYet(onLeave: _confirmLeave)
+                      : async.hasError
                       ? _LoadFailed(
                         message: matchLoadFailureText(l10n, async.error),
                         onRetry: () => ref.invalidate(provider),
@@ -683,6 +685,51 @@ class SuitIconOnFelt extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Text.rich(trumpSpan(context.l10n, Trump.values[suit.index], onDark: true));
+}
+
+/// A live match of a game without a table yet: say so and offer the way out.
+class _NoTableYet extends StatelessWidget {
+  const _NoTableYet({required this.onLeave});
+
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.tableNotReady,
+              key: const Key('table-not-ready'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              key: const Key('table-not-ready-leave'),
+              onPressed: onLeave,
+              style: FilledButton.styleFrom(
+                backgroundColor: LammaColors.ground,
+                foregroundColor: LammaColors.ink,
+              ),
+              child: Text(l10n.tableLeaveConfirm),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const Key('table-back-home'),
+              onPressed: () => context.go(AppRoutes.home),
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              child: Text(l10n.lobbyBackHome),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _LoadFailed extends StatelessWidget {

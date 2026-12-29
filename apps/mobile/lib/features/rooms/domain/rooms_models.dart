@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/features/friends/domain/friends_models.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 
@@ -142,7 +143,7 @@ class LobbyState {
       status: RoomStatus.parse(map['status'] as String),
       hostId: map['hostId'] as String,
       seats: List.unmodifiable(seats),
-      rules: RoomRules.fromJson(map['rules']),
+      rules: GameRules.fromJson(GameType.parse(map['gameType']), map['rules']),
       rematchUntil:
           map['rematchUntil'] == null ? null : DateTime.parse(map['rematchUntil'] as String),
     );
@@ -157,7 +158,10 @@ class LobbyState {
   final List<LobbySeat> seats;
 
   /// The house rules the next match will be played by (LAM-68).
-  final RoomRules rules;
+  final GameRules rules;
+
+  /// The room's game, fixed when it opened.
+  GameType get gameType => rules.gameType;
 
   /// While the host's rematch waits (LAM-62): players not ready by then give their seat to a bot.
   final DateTime? rematchUntil;
@@ -192,6 +196,7 @@ class LobbyState {
       other.code == code &&
       other.status == status &&
       other.hostId == hostId &&
+      other.gameType == gameType &&
       other.rematchUntil == rematchUntil &&
       listEquals(other.seats, seats);
 
@@ -216,18 +221,25 @@ class CreatedRoom {
 /// A pending invitation (`GET /invites`, `invite:received`).
 @immutable
 class RoomInvite {
-  const RoomInvite({required this.roomId, required this.from, required this.createdAt});
+  const RoomInvite({
+    required this.roomId,
+    required this.from,
+    required this.createdAt,
+    this.gameType = GameType.estimation,
+  });
 
   factory RoomInvite.fromJson(Object? json) {
     final map = json! as Map<String, dynamic>;
     return RoomInvite(
       roomId: map['roomId'] as String,
+      gameType: GameType.parse(map['gameType']),
       from: PublicUser.fromJson(map['from']),
       createdAt: DateTime.parse(map['createdAt'] as String),
     );
   }
 
   final String roomId;
+  final GameType gameType;
   final PublicUser from;
   final DateTime createdAt;
 
@@ -235,11 +247,12 @@ class RoomInvite {
   bool operator ==(Object other) =>
       other is RoomInvite &&
       other.roomId == roomId &&
+      other.gameType == gameType &&
       other.from == from &&
       other.createdAt == createdAt;
 
   @override
-  int get hashCode => Object.hash(roomId, from, createdAt);
+  int get hashCode => Object.hash(roomId, gameType, from, createdAt);
 }
 
 /// Why the player is no longer in the room they were looking at.

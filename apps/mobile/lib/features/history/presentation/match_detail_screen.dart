@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/history/application/history_controller.dart';
@@ -122,6 +123,10 @@ class _Detail extends StatelessWidget {
                 ),
             ],
           ),
+        if (match.gameType == GameType.tarneeb) ...[
+          const SizedBox(height: 20),
+          Text(l10n.historyTarneebRounds, key: const Key('match-tarneeb-rounds'), style: heading),
+        ],
         if (match.rounds.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(l10n.historyRounds, style: heading),

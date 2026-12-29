@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lamma/core/games.dart';
 
 /// What happens when all four players pass (GAME_RULES §3.6).
 enum AllPass {
@@ -94,10 +95,35 @@ class ScoringRules {
   int get hashCode => Object.hashAll(toJson().values);
 }
 
-/// The ⚙️ house rules a room plays with (LAM-68; `RoomRulesSchema` in `packages/shared`). The
-/// host edits them in the lobby; a match keeps the rules it started with.
+/// The ⚙️ house rules of one game. The host edits them in the lobby; a match keeps the rules it
+/// started with.
 @immutable
-class RoomRules {
+sealed class GameRules {
+  const GameRules();
+
+  /// The rules of [game] as the API sends them.
+  factory GameRules.fromJson(GameType game, Object? json) => switch (game) {
+    GameType.estimation => RoomRules.fromJson(json),
+    GameType.tarneeb => TarneebRules.fromJson(json),
+  };
+
+  static GameRules standardFor(GameType game) => switch (game) {
+    GameType.estimation => RoomRules.standard,
+    GameType.tarneeb => TarneebRules.standard,
+  };
+
+  GameType get gameType;
+
+  bool get isStandard;
+
+  /// Seconds per turn before the seat's bot plays.
+  int get turnSeconds;
+
+  Map<String, Object?> toJson();
+}
+
+/// Estimation's house rules (LAM-68; `RoomRulesSchema` in `packages/shared`).
+final class RoomRules extends GameRules {
   const RoomRules({
     this.rounds = 18,
     this.minCall = 4,
@@ -151,13 +177,20 @@ class RoomRules {
   final int minCall;
   final bool dashCall;
   final int maxDashCallsPerRound;
+
+  @override
   final int turnSeconds;
   final AllPass allPass;
   final bool riskRule;
   final ScoringRules scoring;
 
+  @override
+  GameType get gameType => GameType.estimation;
+
+  @override
   bool get isStandard => this == standard;
 
+  @override
   Map<String, Object?> toJson() => {
     'rounds': rounds,
     'minCall': minCall,
@@ -214,6 +247,97 @@ class RoomRules {
   );
 }
 
+/// Tarneeb's house rules (LAM-75; `TarneebRulesSchema` in `packages/shared`). The rules with one
+/// confirmed option (TARNEEB_RULES §9: redeal, no Sans, any first lead) are sent, never chosen.
+final class TarneebRules extends GameRules {
+  const TarneebRules({
+    this.targetScore = 31,
+    this.minBid = 7,
+    this.turnSeconds = 30,
+    this.kabootMade = 26,
+    this.kabootMissed = 26,
+  });
+
+  factory TarneebRules.fromJson(Object? json) {
+    if (json is! Map) return standard;
+    final scoring = json['scoring'] is Map ? json['scoring'] as Map : const <Object?, Object?>{};
+    int read(Map<Object?, Object?> from, String key, int fallback) =>
+        (from[key] as num?)?.toInt() ?? fallback;
+    return TarneebRules(
+      targetScore: read(json, 'targetScore', standard.targetScore),
+      minBid: read(json, 'minBid', standard.minBid),
+      turnSeconds: read(json, 'turnSeconds', standard.turnSeconds),
+      kabootMade: read(scoring, 'kabootMade', standard.kabootMade),
+      kabootMissed: read(scoring, 'kabootMissed', standard.kabootMissed),
+    );
+  }
+
+  /// The rules confirmed in TARNEEB_RULES §9.
+  static const standard = TarneebRules();
+
+  static const minTargetScore = 10;
+  static const maxTargetScore = 100;
+  static const targetPresets = [31, 41, 61];
+  static const minMinBid = 5;
+  static const maxMinBid = 9;
+
+  /// TARNEEB_RULES §7: the match ends once a team reaches this.
+  final int targetScore;
+
+  /// TARNEEB_RULES §3.1.
+  final int minBid;
+
+  @override
+  final int turnSeconds;
+
+  /// TARNEEB_RULES §6: a bid of 13 made (`+`) or missed (`−`).
+  final int kabootMade;
+  final int kabootMissed;
+
+  @override
+  GameType get gameType => GameType.tarneeb;
+
+  @override
+  bool get isStandard => this == standard;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'targetScore': targetScore,
+    'minBid': minBid,
+    'turnSeconds': turnSeconds,
+    'allPass': 'redeal',
+    'sansAllowed': false,
+    'firstLead': 'anyCard',
+    'scoring': {'kabootMade': kabootMade, 'kabootMissed': kabootMissed},
+  };
+
+  TarneebRules copyWith({
+    int? targetScore,
+    int? minBid,
+    int? turnSeconds,
+    int? kabootMade,
+    int? kabootMissed,
+  }) => TarneebRules(
+    targetScore: targetScore ?? this.targetScore,
+    minBid: minBid ?? this.minBid,
+    turnSeconds: turnSeconds ?? this.turnSeconds,
+    kabootMade: kabootMade ?? this.kabootMade,
+    kabootMissed: kabootMissed ?? this.kabootMissed,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TarneebRules &&
+      other.targetScore == targetScore &&
+      other.minBid == minBid &&
+      other.turnSeconds == turnSeconds &&
+      other.kabootMade == kabootMade &&
+      other.kabootMissed == kabootMissed;
+
+  @override
+  int get hashCode => Object.hash(targetScore, minBid, turnSeconds, kabootMade, kabootMissed);
+}
+
 /// `GET` / `PUT` / `DELETE /me/default-rules`: the rules the player's new rooms start with, and
 /// whether they are their own (false: the standard rules).
-typedef DefaultRules = ({RoomRules rules, bool custom});
+typedef DefaultRules = ({GameRules rules, bool custom});

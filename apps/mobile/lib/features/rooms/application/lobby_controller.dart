@@ -90,7 +90,7 @@ class LobbyController extends AutoDisposeFamilyAsyncNotifier<LobbyView, String> 
   Future<void> rematch() => _act(RoomsEvents.rematch, null);
 
   /// Host, in the lobby: the house rules for the next match. Everyone's Ready is cleared.
-  Future<void> setRules(RoomRules rules) => _act(RoomsEvents.setRules, rules);
+  Future<void> setRules(GameRules rules) => _act(RoomsEvents.setRules, rules);
 
   /// Invites friends ([userIds], at most [maxInvitesPerEvent]) to this room.
   Future<void> invite(List<String> userIds) => _act(RoomsEvents.invite, userIds);

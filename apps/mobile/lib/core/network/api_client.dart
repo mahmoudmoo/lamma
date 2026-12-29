@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/env.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/core/network/error_mapper.dart';
 import 'package:lamma/core/network/request_id.dart';
@@ -23,6 +24,9 @@ class RequestIdInterceptor extends Interceptor {
   }
 }
 
+/// Names the games this app can show (`SUPPORTED_GAMES_HEADER`, LAM-74).
+const supportedGamesHeader = 'x-lamma-games';
+
 /// The REST client every repository uses.
 ///
 /// It is the boundary between dio and the rest of the app: callers pass a [JsonDecoder] and get
@@ -40,13 +44,17 @@ class ApiClient {
     required String baseUrl,
     List<Interceptor> authInterceptors = const [],
     HttpClientAdapter? adapter,
+    List<GameType> games = const [],
   }) {
     final dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
-        headers: {'accept': 'application/json'},
+        headers: {
+          'accept': 'application/json',
+          if (games.isNotEmpty) supportedGamesHeader: games.map((game) => game.wire).join(','),
+        },
       ),
     );
     if (adapter != null) dio.httpClientAdapter = adapter;
@@ -120,6 +128,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient.create(
     baseUrl: Env.apiUrl,
     authInterceptors: ref.watch(authInterceptorsProvider),
+    games: ref.watch(declaredGamesProvider),
   );
   ref.onDispose(client.close);
   return client;

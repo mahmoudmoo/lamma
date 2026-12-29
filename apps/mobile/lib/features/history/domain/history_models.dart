@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 
@@ -138,10 +139,14 @@ class MatchDetail {
     required this.mySeat,
     required this.rounds,
     this.rules,
+    this.gameType = GameType.estimation,
   });
 
   factory MatchDetail.fromJson(Object? json) {
     final map = _map(json);
+    // Only Estimation's rounds and rules are read; Tarneeb's come with its table (LAM-76).
+    final gameType = GameType.parse(map['gameType']);
+    final estimation = gameType == GameType.estimation;
     final ended = map['endedAt'] as String?;
     return MatchDetail(
       id: map['id'] as String,
@@ -151,13 +156,17 @@ class MatchDetail {
       players: _players(map['players']),
       standings: _standings(map['standings']),
       mySeat: map['mySeat'] as int,
-      rounds: [for (final round in _list(map['rounds'])) HistoryRound.fromJson(round)]
-        ..sort((a, b) => a.number.compareTo(b.number)),
-      rules: map['rules'] == null ? null : RoomRules.fromJson(map['rules']),
+      gameType: gameType,
+      rounds: [
+        if (estimation)
+          for (final round in _list(map['rounds'])) HistoryRound.fromJson(round),
+      ]..sort((a, b) => a.number.compareTo(b.number)),
+      rules: !estimation || map['rules'] == null ? null : RoomRules.fromJson(map['rules']),
     );
   }
 
   final String id;
+  final GameType gameType;
 
   /// The house rules it was played by (LAM-68); null when they can't be read.
   final RoomRules? rules;
