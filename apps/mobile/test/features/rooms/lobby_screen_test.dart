@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/router.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/application/match_start.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
@@ -177,6 +179,9 @@ void main() {
         // The table opens for match-2 (the fake server has no such match to show).
         expect(tester.widget<TableScreen>(find.byType(TableScreen)).matchId, 'match-2');
         expect(backend.rooms.rooms[roomId]!.status, RoomStatus.playing);
+        // It opens as a match that starts now, so its first deal is shown (LAM-82).
+        final app = ProviderScope.containerOf(tester.element(find.byType(TableScreen)));
+        expect(app.read(matchStartProvider).take('match-2'), isTrue);
       });
 
       testWidgets('a guest joins by code, readies up, and becomes host when the host leaves', (

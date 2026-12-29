@@ -27,4 +27,5 @@ one is a painter, a card back and its colours, added to `TableLook.choices`.
 `table_look_contrast_test.dart` measures every look in that list. The new Home (LAM-80) shows a card
 per game from `GameType.values`: a new game adds its drawing in `game_drawing.dart` and its short line.
 The scores on the table and the strip pulled down from the top (LAM-81) are in
-`lib/features/match/presentation/live`; a new game describes its scores in a `LiveScores`.
+`lib/features/match/presentation/live`; a new game describes its scores in a `LiveScores`. The cards'
+movements (LAM-82) are in its `motion` folder and are the same for every game.

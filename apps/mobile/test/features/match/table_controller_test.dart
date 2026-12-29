@@ -1,4 +1,5 @@
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/app_failure.dart';
@@ -6,6 +7,7 @@ import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/auth/application/realtime_link.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/match/application/match_connection.dart';
+import 'package:lamma/features/match/application/match_start.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
@@ -14,6 +16,9 @@ import '../../helpers/fake_backend.dart';
 import 'match_fixtures.dart';
 
 void main() {
+  // The controller asks the binding whether the app is on the screen.
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeBackend backend;
   late ProviderContainer container;
 
@@ -78,6 +83,49 @@ void main() {
     backend.match.sendView({...viewJson(version: 9), 'matchId': 'other'});
     await pumpEventQueue();
     expect(table().view.version, 7);
+  });
+
+  test('a view is live only when the player was there to see it happen', () async {
+    await open(viewJson(version: 5));
+    expect(table().live, isFalse, reason: 'opening a running match');
+    Future<bool> next(int version) async {
+      backend.match.sendView(viewJson(version: version));
+      await pumpEventQueue();
+      expect(table().view.version, version);
+      return table().live;
+    }
+
+    expect(await next(6), isTrue);
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    expect(await next(7), isFalse, reason: 'a hidden app');
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(table().live, isFalse, reason: 'back, and nothing new happened');
+    expect(await next(8), isTrue);
+  });
+
+  test('what happened while the connection was down is not live', () async {
+    await open(viewJson(version: 5));
+    backend.match.socket!.serverDisconnect();
+    backend.match.views[matchId] = viewJson(version: 6);
+    await container.read(matchRealtimeClientProvider).whenConnected();
+    await pumpEventQueue();
+    expect((table().view.version, table().live), (6, false));
+    backend.match.sendView(viewJson(version: 7));
+    await pumpEventQueue();
+    expect((table().view.version, table().live), (7, true));
+  });
+
+  test('a match that has just started opens live, once', () async {
+    container.read(matchStartProvider).starting = matchId;
+    await open();
+    expect(table().live, isTrue);
+    container.invalidate(tableControllerProvider(matchId));
+    await container.read(tableControllerProvider(matchId).future);
+    expect(table().live, isFalse);
   });
 
   test('sends a legal move once and shows it as chosen until the next view', () async {

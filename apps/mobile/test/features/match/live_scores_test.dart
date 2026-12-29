@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lamma/features/match/presentation/live/motion/live_trick.dart';
 import 'package:lamma/features/match/presentation/live/score_count.dart';
-import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fonts.dart';
@@ -330,8 +330,8 @@ void main() {
     expect(find.byKey(const Key('trick-area')), findsOneWidget);
     expect(find.byKey(const Key('round-over')), findsNothing);
     expect(find.byKey(const ValueKey('seat-points-0')), findsOneWidget);
-    await tester.pump(TrickArea.hold);
-    await tester.pump(TrickArea.slide);
+    await tester.pump(LiveTrick.hold);
+    await tester.pump(LiveTrick.gather);
     expect(find.byKey(const Key('round-over')), findsOneWidget);
   });
 

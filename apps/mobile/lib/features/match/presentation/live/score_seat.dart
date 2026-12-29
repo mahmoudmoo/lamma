@@ -7,6 +7,8 @@ import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/live/live_scores.dart';
+import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
+import 'package:lamma/features/match/presentation/live/motion/trick_won_mark.dart';
 import 'package:lamma/features/match/presentation/live/score_count.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
@@ -83,25 +85,32 @@ class ScoredPicture extends StatelessWidget {
   final bool muted;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    // Room for the badge, so the seat's own box holds all of it.
-    padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        SeatPicture(table: table, seat: seat, size: size, voice: voice, muted: muted),
-        if (table.view.showsRoundScore)
-          Positioned.fill(child: _RoundPoints(table: table, seat: seat)),
-        Positioned(
-          // Kept while the points come and go before it, or the total would not count.
-          key: const ValueKey('score'),
-          top: -8,
-          right: -10,
-          child: ScoreBadge(table: table, seat: seat),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final motion = TableMotionScope.maybeOf(context);
+    return Padding(
+      // Room for the badge, so the seat's own box holds all of it.
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+      child: Stack(
+        // Where the cards fly from and to.
+        key: motion?.seat(seat),
+        clipBehavior: Clip.none,
+        children: [
+          SeatPicture(table: table, seat: seat, size: size, voice: voice, muted: muted),
+          if (table.view.showsRoundScore)
+            Positioned.fill(child: _RoundPoints(table: table, seat: seat))
+          else if (motion != null)
+            Positioned.fill(child: Center(child: TrickWonMark(motion: motion, seat: seat))),
+          Positioned(
+            // Kept while the points come and go before it, or the total would not count.
+            key: const ValueKey('score'),
+            top: -8,
+            right: -10,
+            child: ScoreBadge(table: table, seat: seat),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RoundPoints extends StatelessWidget {

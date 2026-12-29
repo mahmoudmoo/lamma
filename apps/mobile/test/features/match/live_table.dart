@@ -41,6 +41,7 @@ class LiveTable {
     Locale locale = const Locale('en'),
     Size size = const Size(360, 800),
     List<String> names = const ['Mahmoud', 'Omar', 'Ahmed', 'Sara'],
+    bool newLook = true,
   }) async {
     final backend = FakeBackend();
     final people = [
@@ -68,7 +69,7 @@ class LiveTable {
       backend: backend,
       email: 'p0@lamma.example',
       locale: locale,
-      overrides: [newLookEnabledProvider.overrideWithValue(true)],
+      overrides: [newLookEnabledProvider.overrideWithValue(newLook)],
     );
     tester.view.physicalSize = size;
     container.read(routerProvider).go(AppRoutes.match(matchId));
