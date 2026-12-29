@@ -1,6 +1,6 @@
 import { HttpException, Logger } from '@nestjs/common';
 
-import { DEFAULT_ROOM_RULES, type GameType } from '@lamma/shared';
+import { DEFAULT_ROOM_RULES, DEFAULT_TARNEEB_RULES, type GameType } from '@lamma/shared';
 
 import { RoomStatus } from '../generated/prisma/client';
 import { RoomCodeGenerator } from './room-code';
@@ -27,6 +27,10 @@ const ZED = '44444444-4444-4444-8444-444444444444';
 const NAMELESS = '55555555-5555-4555-8555-555555555555';
 const ROOM = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const NOW = new Date('2026-12-18T16:00:00.000Z');
+
+/** What an app installed before LAM-74 can show, and one that knows every game. */
+const OLD_APP = ['ESTIMATION'] as const;
+const NEW_APP = ['ESTIMATION', 'TARNEEB'] as const;
 
 function user(id: string, username: string): PublicUserRecord {
   return { id, username, displayName: username, avatarUrl: null };
@@ -285,7 +289,7 @@ describe('RoomsService', () => {
     it('opens a lobby with the host in seat 0, taking the player lock first', async () => {
       const { db, service } = setup();
 
-      await expect(service.create(HOST, 'ESTIMATION')).resolves.toEqual({
+      await expect(service.create(HOST, 'ESTIMATION', OLD_APP)).resolves.toEqual({
         id: 'room-1',
         code: 'NEWONE',
       });
@@ -299,7 +303,7 @@ describe('RoomsService', () => {
       const mine = { ...DEFAULT_ROOM_RULES, rounds: 9, riskRule: false };
       rules.defaultFor.mockResolvedValueOnce({ ruleConfig: mine, custom: true });
 
-      await service.create(HOST, 'ESTIMATION');
+      await service.create(HOST, 'ESTIMATION', OLD_APP);
 
       expect(rules.defaultFor).toHaveBeenCalledWith(HOST, 'ESTIMATION');
       expect(db.room('room-1').ruleConfig).toEqual(mine);
@@ -309,14 +313,16 @@ describe('RoomsService', () => {
       const { db, service } = setup(['ABCDEF', 'FRESH1']);
       db.addRoom([bot(), bot(), bot(), bot()], { status: RoomStatus.CLOSED });
 
-      await expect(service.create(HOST, 'ESTIMATION')).resolves.toMatchObject({ code: 'FRESH1' });
+      await expect(service.create(HOST, 'ESTIMATION', OLD_APP)).resolves.toMatchObject({
+        code: 'FRESH1',
+      });
     });
 
     it('gives up after ten taken codes', async () => {
       const { db, service } = setup(Array<string>(10).fill('ABCDEF'));
       db.addRoom([bot(), bot(), bot(), bot()], { status: RoomStatus.CLOSED });
 
-      await expect(service.create(HOST, 'ESTIMATION')).rejects.toThrow(
+      await expect(service.create(HOST, 'ESTIMATION', OLD_APP)).rejects.toThrow(
         'Could not find an unused room code',
       );
     });
@@ -325,7 +331,7 @@ describe('RoomsService', () => {
       const { db, service } = setup();
       db.addRoom([human(NOUR), human(HOST), EMPTY, EMPTY], { hostId: NOUR });
 
-      await expect(rejection(service.create(HOST, 'ESTIMATION'))).resolves.toEqual({
+      await expect(rejection(service.create(HOST, 'ESTIMATION', OLD_APP))).resolves.toEqual({
         status: 409,
         code: 'ALREADY_IN_ROOM',
       });
@@ -333,7 +339,7 @@ describe('RoomsService', () => {
 
     it('403 before the player has a username', async () => {
       const { service } = setup();
-      await expect(rejection(service.create(NAMELESS, 'ESTIMATION'))).resolves.toEqual({
+      await expect(rejection(service.create(NAMELESS, 'ESTIMATION', OLD_APP))).resolves.toEqual({
         status: 403,
         code: 'FORBIDDEN',
       });
@@ -345,7 +351,7 @@ describe('RoomsService', () => {
       const { db, service } = setup();
       db.addRoom([human(HOST, true), human(NOUR), bot('EASY'), EMPTY]);
 
-      const state = await service.get(NOUR, ROOM);
+      const state = await service.get(NOUR, ROOM, OLD_APP);
 
       expect(state.seats).toEqual([
         { seat: 0, kind: 'HUMAN', user: USERS.get(HOST), ready: true },
@@ -360,8 +366,12 @@ describe('RoomsService', () => {
       const { db, service } = setup();
       db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
 
-      await expect(rejection(service.get(ZED, ROOM))).resolves.toMatchObject({ status: 404 });
-      await expect(rejection(service.get(ZED, 'nope'))).resolves.toMatchObject({ status: 404 });
+      await expect(rejection(service.get(ZED, ROOM, OLD_APP))).resolves.toMatchObject({
+        status: 404,
+      });
+      await expect(rejection(service.get(ZED, 'nope', OLD_APP))).resolves.toMatchObject({
+        status: 404,
+      });
     });
   });
 
@@ -370,7 +380,7 @@ describe('RoomsService', () => {
       const { db, events, service } = setup();
       db.addRoom([human(HOST, true), bot(), EMPTY, EMPTY]);
 
-      const state = await service.joinByCode(NOUR, 'ABCDEF');
+      const state = await service.joinByCode(NOUR, 'ABCDEF', OLD_APP);
 
       expect(state.seats[2]).toMatchObject({ kind: 'HUMAN', user: { id: NOUR }, ready: false });
       expect(db.locks).toEqual([`player:${NOUR}`, `room:${ROOM}`]);
@@ -382,7 +392,7 @@ describe('RoomsService', () => {
       db.addRoom([human(HOST, true), human(SAM), bot(), bot('EASY')]);
       db.invites.set(`${ROOM}:${NOUR}`, HOST);
 
-      const state = await service.joinByCode(NOUR, 'ABCDEF');
+      const state = await service.joinByCode(NOUR, 'ABCDEF', OLD_APP);
 
       expect(state.seats[2]).toMatchObject({ kind: 'HUMAN', user: { id: NOUR } });
       expect(db.invites.size).toBe(0);
@@ -392,7 +402,9 @@ describe('RoomsService', () => {
       const { db, service } = setup();
       db.addRoom([human(HOST, true), human(NOUR), bot(), bot()], { status: RoomStatus.PLAYING });
 
-      await expect(service.joinByCode(NOUR, 'ABCDEF')).resolves.toMatchObject({ id: ROOM });
+      await expect(service.joinByCode(NOUR, 'ABCDEF', OLD_APP)).resolves.toMatchObject({
+        id: ROOM,
+      });
     });
 
     it.each([
@@ -403,7 +415,7 @@ describe('RoomsService', () => {
       const { db, service } = setup();
       db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY], overrides);
 
-      await expect(rejection(service.joinByCode(NOUR, code))).resolves.toEqual({
+      await expect(rejection(service.joinByCode(NOUR, code, OLD_APP))).resolves.toEqual({
         status,
         code: errorCode,
       });
@@ -415,7 +427,7 @@ describe('RoomsService', () => {
       const extra = '66666666-6666-4666-8666-666666666666';
       USERS.set(extra, user(extra, 'extra'));
 
-      await expect(rejection(service.joinByCode(extra, 'ABCDEF'))).resolves.toEqual({
+      await expect(rejection(service.joinByCode(extra, 'ABCDEF', OLD_APP))).resolves.toEqual({
         status: 409,
         code: 'ROOM_FULL',
       });
@@ -430,7 +442,7 @@ describe('RoomsService', () => {
         hostId: NOUR,
       });
 
-      await expect(rejection(service.joinByCode(NOUR, 'ABCDEF'))).resolves.toEqual({
+      await expect(rejection(service.joinByCode(NOUR, 'ABCDEF', OLD_APP))).resolves.toEqual({
         status: 409,
         code: 'ALREADY_IN_ROOM',
       });
@@ -483,8 +495,8 @@ describe('RoomsService', () => {
       db.invites.set(`${ROOM}:${NOUR}`, HOST);
       db.invites.set(`${ROOM}:${SAM}`, HOST);
 
-      await expect(service.respondToInvite(SAM, ROOM, false)).resolves.toBeNull();
-      const state = await service.respondToInvite(NOUR, ROOM, true);
+      await expect(service.respondToInvite(SAM, ROOM, false, OLD_APP)).resolves.toBeNull();
+      const state = await service.respondToInvite(NOUR, ROOM, true, OLD_APP);
 
       expect(state?.seats[1]).toMatchObject({ user: { id: NOUR } });
       expect(db.invites.size).toBe(0);
@@ -495,7 +507,9 @@ describe('RoomsService', () => {
       const { db, service } = setup();
       db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY]);
 
-      await expect(rejection(service.respondToInvite(NOUR, ROOM, true))).resolves.toMatchObject({
+      await expect(
+        rejection(service.respondToInvite(NOUR, ROOM, true, OLD_APP)),
+      ).resolves.toMatchObject({
         status: 404,
       });
     });
@@ -514,6 +528,66 @@ describe('RoomsService', () => {
           createdAt: NOW.toISOString(),
         },
       ]);
+    });
+  });
+
+  // LAM-74: an app without a Tarneeb table is told to update, and nothing changes in the room.
+  describe('an app that does not know the game', () => {
+    const TARNEEB = { gameType: 'TARNEEB', ruleConfig: { ...DEFAULT_TARNEEB_RULES } } as const;
+    const UPDATE = { status: 409, code: 'APP_UPDATE_REQUIRED' };
+
+    it('can neither open, join, accept nor read a Tarneeb room, and takes no seat', async () => {
+      const { db, events, service } = setup();
+      await expect(rejection(service.create(ZED, 'TARNEEB', OLD_APP))).resolves.toEqual(UPDATE);
+      db.addRoom([human(HOST, true), EMPTY, EMPTY, EMPTY], TARNEEB);
+      db.invites.set(`${ROOM}:${NOUR}`, HOST);
+
+      for (const refused of [
+        service.joinByCode(NOUR, 'ABCDEF', OLD_APP),
+        service.respondToInvite(NOUR, ROOM, true, OLD_APP),
+        service.get(HOST, ROOM, OLD_APP),
+      ]) {
+        await expect(rejection(refused)).resolves.toEqual(UPDATE);
+      }
+
+      expect(db.room().seats.filter((seat) => seat.userId !== null)).toHaveLength(1);
+      expect(events.state).not.toHaveBeenCalled();
+      // The invitation waits for the update; it can also be declined as always.
+      expect(db.invites.size).toBe(1);
+      await service.respondToInvite(NOUR, ROOM, false, OLD_APP);
+      expect(db.invites.size).toBe(0);
+    });
+
+    it('learns nothing about a room it is not in, and can always leave one', async () => {
+      const { db, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR), EMPTY, EMPTY], TARNEEB);
+
+      await expect(rejection(service.get(ZED, ROOM, OLD_APP))).resolves.toMatchObject({
+        status: 404,
+      });
+      await service.leave(NOUR);
+      expect(db.room().seats[1]).toMatchObject({ userId: null });
+    });
+
+    it('while an app that knows it plays', async () => {
+      const { db, rules, service } = setup();
+      rules.defaultFor.mockResolvedValueOnce({ ruleConfig: DEFAULT_TARNEEB_RULES, custom: false });
+      await service.create(HOST, 'TARNEEB', NEW_APP);
+      expect(rules.defaultFor).toHaveBeenCalledWith(HOST, 'TARNEEB');
+
+      await expect(service.joinByCode(NOUR, 'NEWONE', NEW_APP)).resolves.toMatchObject({
+        gameType: 'TARNEEB',
+        rules: DEFAULT_TARNEEB_RULES,
+      });
+      expect(db.room('room-1').ruleConfig).toEqual(DEFAULT_TARNEEB_RULES);
+      await service.setReady(NOUR, true);
+      await expect(
+        rejection(service.setRules(HOST, { ...DEFAULT_ROOM_RULES })),
+      ).resolves.toMatchObject({ code: 'VALIDATION_ERROR' });
+      await service.setRules(HOST, { ...DEFAULT_TARNEEB_RULES, targetScore: 41 });
+      await service.setReady(NOUR, true);
+      await service.start(HOST);
+      expect(db.games).toEqual(['TARNEEB']);
     });
   });
 
@@ -1046,17 +1120,17 @@ describe('RoomsService', () => {
   describe('presence', () => {
     it('re-reads presence for whoever joined, was kicked, started playing or left', async () => {
       const { db, presence, service } = setup();
-      await service.create(HOST, 'ESTIMATION');
+      await service.create(HOST, 'ESTIMATION', OLD_APP);
       expect(presence.refresh).toHaveBeenLastCalledWith([HOST]);
 
-      await service.joinByCode(NOUR, 'NEWONE');
+      await service.joinByCode(NOUR, 'NEWONE', OLD_APP);
       expect(presence.refresh).toHaveBeenLastCalledWith([NOUR]);
 
       await service.kick(HOST, NOUR);
       expect(presence.refresh).toHaveBeenLastCalledWith([NOUR]);
 
       db.invites.set(`room-1:${SAM}`, HOST);
-      await service.respondToInvite(SAM, 'room-1', true);
+      await service.respondToInvite(SAM, 'room-1', true, OLD_APP);
       expect(presence.refresh).toHaveBeenLastCalledWith([SAM]);
 
       await service.setReady(SAM, true);
@@ -1073,7 +1147,7 @@ describe('RoomsService', () => {
 
       await service.setReady(NOUR, true);
       await service.addBot(HOST, 2, 'EASY');
-      await service.respondToInvite(SAM, ROOM, false);
+      await service.respondToInvite(SAM, ROOM, false, OLD_APP);
 
       expect(presence.refresh).not.toHaveBeenCalled();
     });

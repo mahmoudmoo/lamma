@@ -108,6 +108,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorNetwork => 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.';
 
   @override
+  String get errorAppUpdateRequired =>
+      'النسخة اللي عندك من لمّة مفيهاش اللعبة دي. حدّث التطبيق وجرّب تاني.';
+
+  @override
   String get errorGeneric => 'حصلت مشكلة. جرّب تاني.';
 
   @override

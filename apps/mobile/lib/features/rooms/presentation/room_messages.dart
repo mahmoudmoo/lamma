@@ -15,10 +15,17 @@ String roomFailureText(AppLocalizations l10n, Object? error) {
     AppErrorCode.playersNotReady => l10n.roomErrorNotReady,
     AppErrorCode.notFriends => l10n.roomErrorNotFriends,
     AppErrorCode.notHost => l10n.roomErrorNotHost,
+    AppErrorCode.appUpdateRequired => l10n.errorAppUpdateRequired,
     AppErrorCode.rateLimited => l10n.authErrorRateLimited,
     _ => l10n.errorGeneric,
   };
 }
+
+/// The message for a match, live or finished, that did not open.
+String matchLoadFailureText(AppLocalizations l10n, Object? error) =>
+    error is AppFailure && error.code == AppErrorCode.appUpdateRequired
+        ? l10n.errorAppUpdateRequired
+        : l10n.tableLoadFailed;
 
 /// The message shown on Home after the player is out of a room, or null when they left themselves.
 String? roomExitText(AppLocalizations l10n, RoomExit exit) => switch (exit) {

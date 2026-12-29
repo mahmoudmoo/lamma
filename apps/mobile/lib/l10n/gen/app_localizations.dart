@@ -291,6 +291,12 @@ abstract class AppLocalizations {
   /// **'Can\'t reach the server. Check your connection and try again.'**
   String get errorNetwork;
 
+  /// The room or match plays a game this version of the app can't show.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Lamma doesn\'t have that game yet. Update the app and try again.'**
+  String get errorAppUpdateRequired;
+
   /// Generic failure message.
   ///
   /// In en, this message translates to:

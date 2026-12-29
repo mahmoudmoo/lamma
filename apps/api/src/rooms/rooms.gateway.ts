@@ -28,6 +28,7 @@ import {
 
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
 import { socketAuth } from '../auth/ws/socket-auth';
+import { gamesOfSocket } from '../game/supported-games';
 import { LobbyLimiter } from './lobby.limiter';
 import { RoomsEvents, userChannel } from './rooms.events';
 import { RoomsService } from './rooms.service';
@@ -87,11 +88,14 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
     }
   }
 
-  /** Subscribes this connection to a room the player sits in and returns its lobby. */
+  /**
+   * Subscribes this connection to a room the player sits in and returns its lobby. An app that can't
+   * show the room's game is refused, so no `room:state` it can't read ever follows.
+   */
   @SubscribeMessage(RoomClientEvent.JOIN)
   join(@ConnectedSocket() socket: Socket, @MessageBody() payload: unknown): Promise<RoomAck> {
     return this.run(socket, RoomJoinPayloadSchema, payload, async (userId, { roomId }) => {
-      const state = await this.rooms.get(userId, roomId);
+      const state = await this.rooms.get(userId, roomId, gamesOfSocket(socket));
       await this.events.subscribe(socket, roomId);
       return state;
     });
@@ -109,7 +113,12 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
   @SubscribeMessage(RoomClientEvent.INVITE_RESPOND)
   respond(@ConnectedSocket() socket: Socket, @MessageBody() payload: unknown): Promise<RoomAck> {
     return this.run(socket, RoomInviteRespondPayloadSchema, payload, async (userId, data) => {
-      const state = await this.rooms.respondToInvite(userId, data.roomId, data.accept);
+      const state = await this.rooms.respondToInvite(
+        userId,
+        data.roomId,
+        data.accept,
+        gamesOfSocket(socket),
+      );
       if (state !== null) {
         await this.events.subscribe(socket, state.id);
       }

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { PublicUserSchema } from './friends';
 import { GameTypeSchema, RequestedGameTypeSchema } from './games';
-import { RoomRulesSchema } from './rules';
+import { RoomRulesSchema, TarneebRulesSchema } from './rules';
 
 /** Seats at a Lamma table (GAME_RULES §1). */
 export const SEAT_COUNT = 4;
@@ -58,25 +58,29 @@ export const LobbySeatSchema = z.discriminatedUnion('kind', [
 ]);
 export type LobbySeat = z.infer<typeof LobbySeatSchema>;
 
-/**
- * What every member of a room sees (`GET /rooms/:id`, `room:state`). The lobby holds no hidden
- * information, so all members get the same view.
- */
-export const LobbyStateSchema = z.object({
+/** What a lobby shows whatever its game is. */
+const LobbyBaseSchema = z.object({
   id: z.uuid(),
   code: z.string(),
   status: RoomStatusSchema,
   hostId: z.uuid(),
-  /** Fixed when the room opens; a rematch plays the same game. Tells what `rules` holds. */
-  gameType: GameTypeSchema,
   seats: z.array(LobbySeatSchema).length(SEAT_COUNT),
-  rules: RoomRulesSchema,
   /**
    * While the host's rematch waits on the players (LAM-62): players still not ready at this time
    * give their seat to a bot, and the match starts. Null otherwise.
    */
   rematchUntil: z.iso.datetime().nullable(),
 });
+
+/**
+ * What every member of a room sees (`GET /rooms/:id`, `room:state`). The lobby holds no hidden
+ * information, so all members get the same view. `gameType` is fixed when the room opens (a rematch
+ * plays the same game) and tells what `rules` holds.
+ */
+export const LobbyStateSchema = z.discriminatedUnion('gameType', [
+  LobbyBaseSchema.extend({ gameType: z.literal('ESTIMATION'), rules: RoomRulesSchema }),
+  LobbyBaseSchema.extend({ gameType: z.literal('TARNEEB'), rules: TarneebRulesSchema }),
+]);
 export type LobbyState = z.infer<typeof LobbyStateSchema>;
 
 /**

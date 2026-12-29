@@ -22,6 +22,7 @@ import {
 } from '@lamma/shared';
 
 import { FriendsRepository, type PublicUserRecord } from '../friends/friends.repository';
+import { requireGame, type SupportedGames } from '../game/supported-games';
 import { RoomStatus } from '../generated/prisma/client';
 import { MatchService } from '../match/match.service';
 import { PresenceService } from '../presence/presence.service';
@@ -164,9 +165,15 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
    * rules.
    *
    * @throws ForbiddenException before the caller has picked a username.
-   * @throws ConflictException `ALREADY_IN_ROOM` when they already sit in an open room.
+   * @throws ConflictException `ALREADY_IN_ROOM` when they already sit in an open room;
+   *   `APP_UPDATE_REQUIRED` when their app can't show the game they ask for.
    */
-  async create(userId: string, gameType: GameType): Promise<CreateRoomResult> {
+  async create(
+    userId: string,
+    gameType: GameType,
+    games: SupportedGames,
+  ): Promise<CreateRoomResult> {
+    requireGame(games, gameType);
     await this.requirePlayer(userId);
     const { ruleConfig } = await this.rules.defaultFor(userId, gameType);
     const created = await this.rooms.transaction(async (tx) => {
@@ -184,12 +191,16 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * The lobby view of a room the caller sits in. Anyone else gets 404, so room ids can't be probed.
+   *
+   * @throws ConflictException `APP_UPDATE_REQUIRED` when the caller's app can't show its game (they
+   *   took the seat with another one).
    */
-  async get(userId: string, roomId: string): Promise<LobbyState> {
+  async get(userId: string, roomId: string, games: SupportedGames): Promise<LobbyState> {
     const room = await this.rooms.findRoom(roomId);
     if (room === null || seatOf(room, userId) === undefined) {
       throw roomNotFound();
     }
+    requireGame(games, room.gameType);
     return toLobbyState(room);
   }
 
@@ -197,9 +208,10 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
    * Takes a seat in the lobby the code opens: the first empty seat, else one a bot holds.
    *
    * @throws NotFoundException for an unknown code or a closed room.
-   * @throws ConflictException `ROOM_FULL`, `ROOM_STARTED` or `ALREADY_IN_ROOM`.
+   * @throws ConflictException `ROOM_FULL`, `ROOM_STARTED`, `ALREADY_IN_ROOM` or
+   *   `APP_UPDATE_REQUIRED`.
    */
-  async joinByCode(userId: string, code: string): Promise<LobbyState> {
+  async joinByCode(userId: string, code: string, games: SupportedGames): Promise<LobbyState> {
     await this.requirePlayer(userId);
     const state = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
@@ -210,7 +222,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
           message: 'No room with that code',
         });
       }
-      return this.seatPlayer(tx, userId, roomId);
+      return this.seatPlayer(tx, userId, roomId, games);
     });
     this.events.state(state);
     this.presenceChanged([userId]);
@@ -222,11 +234,14 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
    *
    * @returns the lobby after accepting, or null after declining.
    * @throws NotFoundException when accepting an invitation the caller doesn't have.
+   * @throws ConflictException as {@link joinByCode}. After `APP_UPDATE_REQUIRED` the invitation is
+   *   still there, to accept once the app is updated.
    */
   async respondToInvite(
     userId: string,
     roomId: string,
     accept: boolean,
+    games: SupportedGames,
   ): Promise<LobbyState | null> {
     if (!accept) {
       await this.rooms.transaction((tx) => tx.deleteInvite(roomId, userId));
@@ -238,7 +253,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
       if (!(await tx.hasInvite(roomId, userId))) {
         throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: 'Invite not found' });
       }
-      return this.seatPlayer(tx, userId, roomId);
+      return this.seatPlayer(tx, userId, roomId, games);
     });
     this.events.state(state);
     this.presenceChanged([userId]);
@@ -623,13 +638,19 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Seats a player who holds the room's code or an invitation; the caller holds their lock. */
-  private async seatPlayer(tx: RoomsTx, userId: string, roomId: string): Promise<LobbyState> {
+  private async seatPlayer(
+    tx: RoomsTx,
+    userId: string,
+    roomId: string,
+    games: SupportedGames,
+  ): Promise<LobbyState> {
     const current = await tx.openRoomIdOf(userId);
     await tx.lockRoom(roomId);
     const room = await tx.findRoom(roomId);
     if (room === null || room.status === RoomStatus.CLOSED) {
       throw roomNotFound();
     }
+    requireGame(games, room.gameType);
     if (seatOf(room, userId) !== undefined) {
       return toLobbyState(room);
     }

@@ -31,6 +31,8 @@ function setup(userId: string | null = ME, limiter = new LobbyLimiter()) {
   const events = { attach: jest.fn(), subscribe: jest.fn().mockResolvedValue(undefined) };
   const socket = {
     data: { userId: userId ?? undefined },
+    // An app installed before LAM-74: it does not say which games it can show.
+    handshake: { auth: { token: 'a.b.c' } as Record<string, unknown> },
     join: jest.fn().mockResolvedValue(undefined),
   };
   const gateway = new RoomsGateway(
@@ -68,11 +70,23 @@ describe('RoomsGateway', () => {
       ok: true,
       state: STATE,
     });
-    expect(service.get).toHaveBeenCalledWith(ME, ROOM);
+    expect(service.get).toHaveBeenCalledWith(ME, ROOM, ['ESTIMATION']);
     expect(events.subscribe).toHaveBeenCalledWith(asSocket, ROOM);
     expect(service.get.mock.invocationCallOrder[0]).toBeLessThan(
       events.subscribe.mock.invocationCallOrder[0] ?? 0,
     );
+  });
+
+  it('tells the service which games the app declared (LAM-74)', async () => {
+    const { gateway, service, socket, asSocket } = setup();
+    socket.handshake.auth.games = ['ESTIMATION', 'TARNEEB'];
+
+    await gateway.join(asSocket, { roomId: ROOM });
+    await gateway.respond(asSocket, { roomId: ROOM, accept: true });
+
+    const games = ['ESTIMATION', 'TARNEEB'];
+    expect(service.get).toHaveBeenCalledWith(ME, ROOM, games);
+    expect(service.respondToInvite).toHaveBeenCalledWith(ME, ROOM, true, games);
   });
 
   it('a failed membership check subscribes nothing', async () => {

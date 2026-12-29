@@ -27,6 +27,9 @@ enum AppErrorCode {
   playersNotReady('PLAYERS_NOT_READY'),
   matchNotFound('MATCH_NOT_FOUND'),
   notInMatch('NOT_IN_MATCH'),
+
+  /// The room or match plays a game this version of the app has no table for.
+  appUpdateRequired('APP_UPDATE_REQUIRED'),
   rateLimited('RATE_LIMITED'),
 
   /// 401 on Google sign-in: the API rejected the Google ID token.

@@ -554,6 +554,16 @@ void main() {
         expect(find.byType(HomeScreen), findsOneWidget);
       });
 
+      testWidgets('a match of a game this version does not have says to update', (tester) async {
+        backend.match.refuseJoin = 'APP_UPDATE_REQUIRED';
+        await openTable(tester, callView);
+        expect(find.text(l10n.errorAppUpdateRequired), findsOneWidget);
+        expect(find.byKey(const Key('call-panel')), findsNothing);
+        await tester.tap(find.byKey(const Key('table-back-home')));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomeScreen), findsOneWidget);
+      });
+
       testWidgets('a match that does not open offers a retry and the way home', (tester) async {
         backend.match.refuseJoin = 'MATCH_NOT_FOUND';
         await openTable(tester, callView);

@@ -5,13 +5,15 @@ import {
   DEFAULT_RULE_CONFIG,
   estimationGame,
   resolveRuleConfig,
+  resolveTarneebRuleConfig,
   type RuleConfigOverrides,
   scoreRound,
+  tarneebGame,
 } from '@lamma/engine';
 import { SeededRng } from '@lamma/engine/testing';
-import { STANDARD_SCORING_RULES } from '@lamma/shared';
+import { DEFAULT_TARNEEB_RULES, STANDARD_SCORING_RULES } from '@lamma/shared';
 
-import { HistoryService, rulesOf } from './history.service';
+import { estimationRulesOf, HistoryService, tarneebRulesOf } from './history.service';
 
 import type { HistoryRepository, MatchRow, RoundRow } from './history.repository';
 
@@ -20,6 +22,7 @@ const YOU = '22222222-2222-4222-8222-222222222222';
 const M1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const ROOM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const M2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const ALL_GAMES = ['ESTIMATION', 'TARNEEB'] as const;
 const STARTED = new Date('2026-12-18T16:00:00.000Z');
 const ENDED = new Date('2026-12-18T16:40:00.000Z');
 const RANKING = [
@@ -174,7 +177,7 @@ describe('HistoryService', () => {
       .mockResolvedValueOnce({ ...match(), rounds: [SCORED, DEALT], snapshot: null })
       .mockResolvedValueOnce(null);
 
-    await expect(service.get(ME, M1)).resolves.toEqual({
+    await expect(service.get(ME, M1, ALL_GAMES)).resolves.toEqual({
       id: M1,
       roomId: ROOM,
       gameType: 'ESTIMATION',
@@ -210,9 +213,53 @@ describe('HistoryService', () => {
       rules: null,
     });
     expect(repository.findForPlayer).toHaveBeenCalledWith(M1, ME);
-    await expect(rejection(service.get(YOU, M1))).resolves.toEqual({
+    await expect(rejection(service.get(YOU, M1, ALL_GAMES))).resolves.toEqual({
       status: 404,
       code: 'NOT_FOUND',
+    });
+  });
+
+  it('shows a Tarneeb match by team, to an app that knows the game (LAM-74)', async () => {
+    const { repository, service } = setup();
+    // TARNEEB_RULES §7 — partners share their total and their place.
+    const ranking = [
+      { seat: 1, total: 33, place: 1 },
+      { seat: 3, total: 33, place: 1 },
+      { seat: 0, total: -4, place: 3 },
+      { seat: 2, total: -4, place: 3 },
+    ];
+    const call = { buyer: 1, contract: { tricks: 8, trump: 'hearts' } };
+    const { state } = tarneebGame.start(
+      resolveTarneebRuleConfig({ targetScore: 41 }),
+      { rng: new SeededRng(3) },
+      0,
+    );
+    const row = {
+      ...match({ gameType: 'TARNEEB', finalScores: { totals: [-4, 33], ranking } }),
+      rounds: [{ ...SCORED, call, estimates: null, tricks: [3, 10], scores: [0, 10] }, DEALT],
+      snapshot: { state: tarneebGame.toSnapshot(state) },
+    };
+    repository.findForPlayer.mockResolvedValue(row);
+    repository.finishedOf.mockResolvedValue([row]);
+
+    const detail = await service.get(ME, M1, ALL_GAMES);
+    expect(detail).toMatchObject({
+      gameType: 'TARNEEB',
+      standings: ranking,
+      rounds: [
+        { number: 1, call, tricks: [3, 10], scores: [0, 10] },
+        { number: 2, call: null, tricks: null, scores: null },
+      ],
+      rules: { ...DEFAULT_TARNEEB_RULES, targetScore: 41 },
+    });
+    expect(detail.rounds[0]).not.toHaveProperty('estimates');
+
+    await expect(rejection(service.get(ME, M1, ['ESTIMATION']))).resolves.toEqual({
+      status: 409,
+      code: 'APP_UPDATE_REQUIRED',
+    });
+    await expect(service.list(ME, { limit: 5 })).resolves.toMatchObject({
+      items: [{ gameType: 'TARNEEB', myPlace: 3, standings: ranking }],
     });
   });
 
@@ -224,18 +271,21 @@ describe('HistoryService', () => {
       snapshot: null,
     });
 
-    await expect(service.get(ME, M1)).resolves.toMatchObject({ endedAt: null, standings: null });
+    await expect(service.get(ME, M1, ALL_GAMES)).resolves.toMatchObject({
+      endedAt: null,
+      standings: null,
+    });
   });
 
   it('fails loudly when the player is missing from the match it was found by', async () => {
     const { repository, service } = setup();
     repository.findForPlayer.mockResolvedValueOnce({ ...match(), rounds: [], snapshot: null });
 
-    await expect(service.get(YOU.replace('2', '3'), M1)).rejects.toThrow('not in match');
+    await expect(service.get(YOU.replace('2', '3'), M1, ALL_GAMES)).rejects.toThrow('not in match');
   });
 });
 
-describe('rulesOf', () => {
+describe('the rules in a snapshot', () => {
   const rules = {
     rounds: 9,
     minCall: 5,
@@ -258,23 +308,33 @@ describe('rulesOf', () => {
   };
 
   it('reads the rules a match started with from its snapshot', () => {
-    expect(rulesOf('ESTIMATION', snapshotOf(rules))).toEqual(expected);
+    expect(estimationRulesOf(snapshotOf(rules))).toEqual(expected);
   });
 
   it('reads a match dealt before the risk rule could be turned off', () => {
     const snapshot = snapshotOf(rules) as { match: { config: { riskRule?: boolean } } };
     delete snapshot.match.config.riskRule;
 
-    expect(rulesOf('ESTIMATION', snapshot)).toEqual({ ...expected, riskRule: true });
+    expect(estimationRulesOf(snapshot)).toEqual({ ...expected, riskRule: true });
+  });
+
+  it('reads a match of its own game only', () => {
+    const { state } = tarneebGame.start(resolveTarneebRuleConfig(), { rng: new SeededRng(3) }, 0);
+    const tarneeb = tarneebGame.toSnapshot(state);
+
+    expect(tarneebRulesOf(tarneeb)).toEqual(DEFAULT_TARNEEB_RULES);
+    expect(estimationRulesOf(tarneeb)).toBeNull();
+    expect(tarneebRulesOf(snapshotOf(rules))).toBeNull();
+    expect(tarneebRulesOf(undefined)).toBeNull();
   });
 
   it('gives null for a missing or unreadable state', () => {
     const broken = snapshotOf(rules) as { match: { config: { rounds: unknown } } };
     broken.match.config.rounds = 'x';
 
-    expect(rulesOf('ESTIMATION', undefined)).toBeNull();
-    expect(rulesOf('ESTIMATION', broken)).toBeNull();
+    expect(estimationRulesOf(undefined)).toBeNull();
+    expect(estimationRulesOf(broken)).toBeNull();
     // A turn timer no room can have.
-    expect(rulesOf('ESTIMATION', snapshotOf({ ...rules, turnTimeoutMs: 12_000 }))).toBeNull();
+    expect(estimationRulesOf(snapshotOf({ ...rules, turnTimeoutMs: 12_000 }))).toBeNull();
   });
 });

@@ -109,6 +109,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNetwork => 'Can\'t reach the server. Check your connection and try again.';
 
   @override
+  String get errorAppUpdateRequired =>
+      'This version of Lamma doesn\'t have that game yet. Update the app and try again.';
+
+  @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override

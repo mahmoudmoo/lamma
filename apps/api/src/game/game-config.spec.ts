@@ -1,8 +1,13 @@
 import { GAME_TYPES, resolveRuleConfig, resolveTarneebRuleConfig } from '@lamma/engine';
-import { DEFAULT_ROOM_RULES, GameTypeSchema, standardRulesFor } from '@lamma/shared';
+import {
+  DEFAULT_ROOM_RULES,
+  DEFAULT_TARNEEB_RULES,
+  GameTypeSchema,
+  standardRulesFor,
+} from '@lamma/shared';
 
 import { GameType as StoredGameType } from '../generated/prisma/client';
-import { gameConfigOf, ruleConfigOf } from './game-config';
+import { gameConfigOf, ruleConfigOf, tarneebRuleConfigOf } from './game-config';
 
 describe('ruleConfigOf', () => {
   it('turns a room rules row into the engine config', () => {
@@ -33,28 +38,41 @@ describe('ruleConfigOf', () => {
   });
 });
 
-/** In the engine, but not open to players yet: Tarneeb until LAM-74. */
-const NOT_OPEN: readonly string[] = ['TARNEEB'];
+describe('tarneebRuleConfigOf', () => {
+  it('turns a room rules row into the engine config', () => {
+    expect(
+      tarneebRuleConfigOf({
+        ...DEFAULT_TARNEEB_RULES,
+        targetScore: 41,
+        minBid: 6,
+        turnSeconds: 15,
+        scoring: { kabootMade: 52, kabootMissed: 13 },
+      }),
+    ).toEqual({
+      ...resolveTarneebRuleConfig(),
+      targetScore: 41,
+      minBid: 6,
+      turnTimeoutMs: 15_000,
+      scoring: { kabootMade: 52, kabootMissed: 13 },
+    });
+  });
+});
 
 describe('gameConfigOf', () => {
-  it('has a config for every open game, which engine, contracts and database agree on', () => {
-    const open = GAME_TYPES.filter((type) => !NOT_OPEN.includes(type));
-    expect(GameTypeSchema.options).toEqual(open);
-    expect(Object.values(StoredGameType)).toEqual(open);
+  it('has a config for every game, which engine, contracts and database agree on', () => {
+    expect(GameTypeSchema.options).toEqual(GAME_TYPES);
+    expect(Object.values(StoredGameType)).toEqual(GAME_TYPES);
     for (const type of GameTypeSchema.options) {
       expect(() => gameConfigOf(type, standardRulesFor(type))).not.toThrow();
     }
   });
 
-  it('refuses to start a game that is not open yet, whatever its rules are', () => {
-    expect(GAME_TYPES).toContain('TARNEEB');
-    for (const rules of [{}, { ...DEFAULT_ROOM_RULES }, resolveTarneebRuleConfig()]) {
-      expect(() => gameConfigOf('TARNEEB', rules)).toThrow('not open yet');
-    }
-  });
-
   it('translates the rules of the room with those of its game', () => {
     expect(gameConfigOf('ESTIMATION', { ...DEFAULT_ROOM_RULES })).toEqual(resolveRuleConfig());
-    expect(() => gameConfigOf('ESTIMATION', { target: 31 })).toThrow();
+    expect(gameConfigOf('TARNEEB', { ...DEFAULT_TARNEEB_RULES })).toEqual(
+      resolveTarneebRuleConfig(),
+    );
+    expect(() => gameConfigOf('ESTIMATION', { ...DEFAULT_TARNEEB_RULES })).toThrow();
+    expect(() => gameConfigOf('TARNEEB', { ...DEFAULT_ROOM_RULES })).toThrow();
   });
 });

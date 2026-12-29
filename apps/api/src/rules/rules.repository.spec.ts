@@ -31,6 +31,23 @@ describe('RulesRepository', () => {
     });
   });
 
+  it('keeps each game in its own column (LAM-74)', async () => {
+    const { prisma, repository } = setup();
+    prisma.user.findUnique.mockResolvedValueOnce({ defaultTarneebRules: { targetScore: 41 } });
+
+    await expect(repository.defaultOf(ME, 'TARNEEB')).resolves.toEqual({ targetScore: 41 });
+    await repository.saveDefault(ME, 'TARNEEB', { targetScore: 61 });
+
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: ME },
+      select: { defaultTarneebRules: true },
+    });
+    expect(prisma.user.updateMany).toHaveBeenCalledWith({
+      where: { id: ME },
+      data: { defaultTarneebRules: { targetScore: 61 } },
+    });
+  });
+
   it('saves and clears a default, and reports a missing account', async () => {
     const { prisma, repository } = setup();
     prisma.user.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });

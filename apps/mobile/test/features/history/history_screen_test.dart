@@ -231,6 +231,15 @@ void main() {
         expect(find.byKey(const Key('rules-maxDash-value')), findsNothing);
       });
 
+      testWidgets('a match of a game this version does not have says to update', (tester) async {
+        backend.match.history.add(summary('m-1'));
+        await openHistory(tester);
+        backend.match.failNext = const AppFailure(code: AppErrorCode.appUpdateRequired);
+        await tester.tap(find.byKey(const ValueKey('history-m-1')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.errorAppUpdateRequired), findsOneWidget);
+      });
+
       testWidgets('a match that fails to load can be tried again', (tester) async {
         backend.match
           ..history.add(summary('m-1'))

@@ -22,11 +22,11 @@ describe('HistoryController', () => {
       nextCursor: null,
     });
     await expect(
-      controller.get(principal, Object.assign(new MatchIdParamDto(), { id: M1 })),
+      controller.get(principal, Object.assign(new MatchIdParamDto(), { id: M1 }), ['ESTIMATION']),
     ).resolves.toEqual({
       id: M1,
     });
     expect(service.list).toHaveBeenCalledWith(ME, { limit: 20 });
-    expect(service.get).toHaveBeenCalledWith(ME, M1);
+    expect(service.get).toHaveBeenCalledWith(ME, M1, ['ESTIMATION']);
   });
 });

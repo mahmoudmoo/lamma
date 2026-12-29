@@ -4,7 +4,7 @@ import { WebSocketGateway } from '@nestjs/websockets';
 import { io, type Socket } from 'socket.io-client';
 import request from 'supertest';
 
-import { ApiErrorSchema, HealthResponseSchema } from '@lamma/shared';
+import { ApiErrorSchema, HealthResponseSchema, SUPPORTED_GAMES_HEADER } from '@lamma/shared';
 
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
@@ -84,6 +84,16 @@ describe('API bootstrap (integration)', () => {
 
       expect(res.headers['access-control-allow-origin']).toBe(ALLOWED_ORIGIN);
       expect(res.headers['access-control-allow-credentials']).toBe('true');
+    });
+
+    it('lets the web app say which games it can show (LAM-74)', async () => {
+      const res = await request(app.getHttpServer())
+        .options('/rooms')
+        .set('Origin', ALLOWED_ORIGIN)
+        .set('Access-Control-Request-Method', 'POST')
+        .set('Access-Control-Request-Headers', `authorization,${SUPPORTED_GAMES_HEADER}`);
+
+      expect(res.headers['access-control-allow-headers']).toContain(SUPPORTED_GAMES_HEADER);
     });
 
     it('does not grant a foreign origin', async () => {

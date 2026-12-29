@@ -5,9 +5,11 @@ import {
   ApiErrorSchema,
   CreateRoomResultSchema,
   DEFAULT_ROOM_RULES,
+  DEFAULT_TARNEEB_RULES,
   DefaultRulesSchema,
   LobbyStateSchema,
   RoomRulesSchema,
+  TarneebRulesSchema,
 } from '@lamma/shared';
 
 import { AppModule } from '../../src/app.module';
@@ -62,6 +64,47 @@ describe('House rules (integration)', () => {
     expect(RoomRulesSchema.parse(res.body)).toEqual(DEFAULT_ROOM_RULES);
   });
 
+  it('keeps the default rules of each game apart (LAM-74)', async () => {
+    const { id, auth } = await host();
+    const url = '/me/default-rules';
+    const standard = await http()
+      .get('/rules/standard?gameType=TARNEEB')
+      .set('Authorization', auth)
+      .expect(200);
+    expect(TarneebRulesSchema.parse(standard.body)).toEqual(DEFAULT_TARNEEB_RULES);
+
+    const mine = { ...DEFAULT_TARNEEB_RULES, targetScore: 61, minBid: 8 };
+    const put = (body: object) => http().put(url).set('Authorization', auth).send(body);
+    const get = async (query = '') => {
+      const res = await http().get(`${url}${query}`).set('Authorization', auth).expect(200);
+      return DefaultRulesSchema.parse(res.body);
+    };
+    await put({ ruleConfig: NINE }).expect(200);
+    await put({ gameType: 'TARNEEB', ruleConfig: mine }).expect(200);
+    await put({ gameType: 'TARNEEB', ruleConfig: NINE }).expect(400);
+    expect(await get()).toEqual({ ruleConfig: NINE, custom: true });
+    expect(await get('?gameType=TARNEEB')).toEqual({ ruleConfig: mine, custom: true });
+
+    // A new Tarneeb room starts with them.
+    const opened = await http()
+      .post('/rooms')
+      .set('Authorization', auth)
+      .set('x-lamma-games', 'ESTIMATION,TARNEEB')
+      .send({ gameType: 'TARNEEB' })
+      .expect(201);
+    const room = await db.prisma.room.findUniqueOrThrow({
+      where: { id: CreateRoomResultSchema.parse(opened.body).id },
+    });
+    expect(room).toMatchObject({ hostId: id, gameType: 'TARNEEB', ruleConfig: mine });
+
+    await http().delete(`${url}?gameType=TARNEEB`).set('Authorization', auth).expect(200);
+    expect(await get('?gameType=TARNEEB')).toEqual({
+      ruleConfig: DEFAULT_TARNEEB_RULES,
+      custom: false,
+    });
+    expect(await get()).toEqual({ ruleConfig: NINE, custom: true });
+  });
+
   it('rules belong to a game: Estimation when none is named, 400 for one that does not exist', async () => {
     const { auth } = await host();
     const named = await http()
@@ -78,7 +121,7 @@ describe('House rules (integration)', () => {
 
     const refused = [
       await http().get('/rules/standard?gameType=TRIX').set('Authorization', auth),
-      await http().get('/rules/standard?gameType=TARNEEB').set('Authorization', auth),
+
       await http().get('/me/default-rules?gameType=TRIX').set('Authorization', auth),
       await http().delete('/me/default-rules?gameType=TRIX').set('Authorization', auth),
       await http()

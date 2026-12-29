@@ -9,6 +9,7 @@ import 'package:lamma/features/history/presentation/history_screen.dart';
 import 'package:lamma/features/match/domain/deal_check.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/rooms/presentation/room_messages.dart';
 import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
 /// One past match (LAM-62): the final standings, then every round with its call, what each seat
@@ -40,7 +41,7 @@ class MatchDetailScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(l10n.tableLoadFailed, textAlign: TextAlign.center),
+                    Text(matchLoadFailureText(l10n, error), textAlign: TextAlign.center),
                     const SizedBox(height: 12),
                     OutlinedButton(
                       key: const Key('history-retry'),

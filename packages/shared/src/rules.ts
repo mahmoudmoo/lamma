@@ -90,9 +90,53 @@ export const DEFAULT_ROOM_RULES: RoomRules = Object.freeze({
   scoring: STANDARD_SCORING_RULES,
 });
 
+/** TARNEEB_RULES §7 — the target scores a host can set. */
+export const MIN_TARNEEB_TARGET = 10;
+export const MAX_TARNEEB_TARGET = 100;
+
+/**
+ * The ⚙️ house rules a Tarneeb room plays with (LAM-74). Nothing here has a fallback: these rules
+ * have been complete since the first Tarneeb room, so a missing one means rules of another game. A
+ * rule with one confirmed option (TARNEEB_RULES §9) allows only that one.
+ */
+export const TarneebRulesSchema = z.object({
+  /** §7 — the match ends after the round in which a team reaches this total. */
+  targetScore: z.number().int().min(MIN_TARNEEB_TARGET).max(MAX_TARNEEB_TARGET),
+  /** §3.1 — the lowest bid. */
+  minBid: z.number().int().min(5).max(9),
+  /** §5.6 — seconds per turn before the seat's bot plays. */
+  turnSeconds: z.literal(TURN_SECONDS_OPTIONS),
+  /** §3.6 — when all four pass: the next dealer deals again. */
+  allPass: z.literal('redeal'),
+  /** §4.2 — whether Sans (no trump) may be bid. */
+  sansAllowed: z.literal(false),
+  /** §5.1 — what the Buyer may lead the first trick with. */
+  firstLead: z.literal('anyCard'),
+  /** §6 — the scores that are not simply a number of tricks. */
+  scoring: z.object({
+    /** Bid 13 and made it: `+` this. */
+    kabootMade: points.min(1),
+    /** Bid 13 and missed: `−` this. */
+    kabootMissed: points,
+  }),
+});
+export type TarneebRules = z.infer<typeof TarneebRulesSchema>;
+
+/** The standard Tarneeb rules, confirmed on 2026-12-29 (TARNEEB_RULES §9). */
+export const DEFAULT_TARNEEB_RULES: TarneebRules = Object.freeze({
+  targetScore: 31,
+  minBid: 7,
+  turnSeconds: 30,
+  allPass: 'redeal',
+  sansAllowed: false,
+  firstLead: 'anyCard',
+  scoring: Object.freeze({ kabootMade: 26, kabootMissed: 26 }),
+});
+
 /** The house rules each game is played by. */
 interface RulesOfGame {
   ESTIMATION: RoomRules;
+  TARNEEB: TarneebRules;
 }
 
 /** The house rules of any one game. */
@@ -101,9 +145,11 @@ export type GameRules = RulesOfGame[GameType];
 /** Per game: a {@link GameType} without a schema or standard rules does not compile. */
 const RULES_SCHEMAS: { readonly [G in GameType]: z.ZodType<RulesOfGame[G]> } = {
   ESTIMATION: RoomRulesSchema,
+  TARNEEB: TarneebRulesSchema,
 };
 const STANDARD_RULES: { readonly [G in GameType]: RulesOfGame[G] } = {
   ESTIMATION: DEFAULT_ROOM_RULES,
+  TARNEEB: DEFAULT_TARNEEB_RULES,
 };
 
 /** What validates the house rules of a room (or a saved default) that plays `gameType`. */
@@ -143,5 +189,9 @@ export const RoomSetRulesPayloadSchema = z.object({
  * `GET` and `PUT /me/default-rules` answer: the rules the caller's new rooms start with, and
  * whether they are their own (false: the standard rules).
  */
-export const DefaultRulesSchema = z.object({ ruleConfig: RoomRulesSchema, custom: z.boolean() });
+export const DefaultRulesSchema = z.object({
+  /** Rules of the game that was asked for; no rules fit both schemas. */
+  ruleConfig: z.union([RoomRulesSchema, TarneebRulesSchema]),
+  custom: z.boolean(),
+});
 export type DefaultRules = z.infer<typeof DefaultRulesSchema>;

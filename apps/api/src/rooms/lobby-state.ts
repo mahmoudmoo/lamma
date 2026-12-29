@@ -27,5 +27,6 @@ export function toLobbyState(room: RoomRecord): LobbyState {
     seats: room.seats.map(toLobbySeat),
     rules: rulesSchemaFor(room.gameType).parse(room.ruleConfig),
     rematchUntil: room.rematchUntil?.toISOString() ?? null,
-  };
+    // The rules were just read as the rules of this very game.
+  } as LobbyState;
 }

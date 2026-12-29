@@ -1,12 +1,12 @@
+import { CardIdSchema } from './deck';
 import {
+  actionSchemaFor,
   BETWEEN_ROUNDS_MS,
   BOT_DELAY_MAX_MS,
   BOT_DELAY_MIN_MS,
-  CardIdSchema,
   MATCH_NAMESPACE,
   MatchAckSchema,
   MatchActionPayloadSchema,
-  MatchActionSchema,
   MatchClientEvent,
   MATCH_ACTION_RATE_LIMIT,
   MATCH_ACTION_RATE_WINDOW_MS,
@@ -51,7 +51,8 @@ describe('match', () => {
     expect(TrumpSchema.options).toEqual(['clubs', 'diamonds', 'hearts', 'spades', 'sans']);
   });
 
-  it('parses every kind of move and refuses others', () => {
+  it('parses every kind of Estimation move and refuses others', () => {
+    const schema = actionSchemaFor('ESTIMATION');
     for (const action of [
       { type: 'PASS' },
       { type: 'CALL', tricks: 5, trump: 'sans' },
@@ -59,12 +60,37 @@ describe('match', () => {
       { type: 'ESTIMATE', tricks: 0 },
       { type: 'PLAY_CARD', card: 12 },
     ]) {
-      expect(MatchActionSchema.parse(action)).toEqual(action);
+      expect(schema.parse(action)).toEqual(action);
     }
-    expect(MatchActionSchema.safeParse({ type: 'CALL', tricks: 5, trump: 'stars' }).success).toBe(
-      false,
-    );
-    expect(MatchActionSchema.safeParse({ type: 'DEAL' }).success).toBe(false);
+    for (const action of [
+      { type: 'CALL', tricks: 5, trump: 'stars' },
+      { type: 'DEAL' },
+      { type: 'BID', tricks: 7, trump: 'spades' },
+    ]) {
+      expect(schema.safeParse(action).success).toBe(false);
+    }
+  });
+
+  it('parses every kind of Tarneeb move, drops unknown fields and refuses others (LAM-74)', () => {
+    const schema = actionSchemaFor('TARNEEB');
+    for (const action of [
+      { type: 'PASS' },
+      { type: 'BID', tricks: 7, trump: 'clubs' },
+      { type: 'PLAY_CARD', card: 51 },
+    ]) {
+      expect(schema.parse({ ...action, seat: 2 })).toEqual(action);
+    }
+    for (const action of [
+      { type: 'BID', tricks: 7, trump: 'sans' },
+      { type: 'BID', tricks: 14, trump: 'spades' },
+      { type: 'BID', tricks: 7 },
+      { type: 'CALL', tricks: 7, trump: 'spades' },
+      { type: 'DASH_CALL' },
+      { type: 'ESTIMATE', tricks: 3 },
+      { type: 'PLAY_CARD', card: 52 },
+    ]) {
+      expect(schema.safeParse(action).success).toBe(false);
+    }
   });
 
   it('parses join and action payloads', () => {
@@ -80,6 +106,11 @@ describe('match', () => {
         clientSeq: -1,
       }).success,
     ).toBe(false);
+    for (const action of [undefined, null, 'PASS', {}, { type: 1 }]) {
+      expect(
+        MatchActionPayloadSchema.safeParse({ matchId: MATCH, action, clientSeq: 1 }).success,
+      ).toBe(false);
+    }
   });
 
   it('describes errors, acks, views and events', () => {
@@ -108,6 +139,8 @@ describe('match', () => {
       },
     };
     expect(MatchViewPayloadSchema.parse(view)).toEqual(view);
+    // The same view under another game's name is not that game's view.
+    expect(MatchViewPayloadSchema.safeParse({ ...view, gameType: 'TARNEEB' }).success).toBe(false);
     expect(
       MatchEventPayloadSchema.parse({
         matchId: MATCH,

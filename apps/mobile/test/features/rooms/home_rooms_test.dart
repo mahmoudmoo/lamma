@@ -128,6 +128,20 @@ void main() {
         expect(find.byType(HomeScreen), findsOneWidget);
       });
 
+      testWidgets('an invitation to a game this version does not have says to update', (
+        tester,
+      ) async {
+        final saraRoom = backend.rooms.openRoomAs(sara);
+        backend.rooms.inviteAs(from: sara, to: nour, roomId: saraRoom);
+        await signIn(tester);
+        backend.rooms.failNext = AppErrorCode.appUpdateRequired;
+
+        await tester.tap(find.byKey(Key('invite-accept-$saraRoom')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.errorAppUpdateRequired), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
+      });
+
       testWidgets('a failed decline keeps the invitation and says why', (tester) async {
         final saraRoom = backend.rooms.openRoomAs(sara);
         backend.rooms.inviteAs(from: sara, to: nour, roomId: saraRoom);

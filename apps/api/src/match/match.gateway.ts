@@ -19,6 +19,7 @@ import {
 
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
 import { socketAuth } from '../auth/ws/socket-auth';
+import { gamesOfSocket } from '../game/supported-games';
 import { MatchEvents } from './match.events';
 import { MatchLimiter } from './match.limiter';
 import { MatchService } from './match.service';
@@ -80,7 +81,7 @@ export class MatchGateway implements OnGatewayInit<Namespace>, OnGatewayDisconne
       };
     }
     try {
-      return await this.matches.join(socket, userId, parsed.data.matchId);
+      return await this.matches.join(socket, userId, parsed.data.matchId, gamesOfSocket(socket));
     } catch (error) {
       this.logger.error(error);
       return {

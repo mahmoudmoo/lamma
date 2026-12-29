@@ -17,6 +17,7 @@ void main() {
     expect(messages[AppErrorCode.notFriends], l10n.roomErrorNotFriends);
     expect(messages[AppErrorCode.notHost], l10n.roomErrorNotHost);
     expect(messages[AppErrorCode.roomFull], l10n.roomErrorFull);
+    expect(messages[AppErrorCode.appUpdateRequired], l10n.errorAppUpdateRequired);
     expect(messages[AppErrorCode.unknown], l10n.errorGeneric);
     expect(roomFailureText(l10n, StateError('boom')), l10n.errorGeneric);
   });

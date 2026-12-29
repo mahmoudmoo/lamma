@@ -9,6 +9,7 @@ import { Prisma, type GameType } from '../generated/prisma/client';
  */
 const COLUMN_OF = {
   ESTIMATION: 'defaultRuleConfig',
+  TARNEEB: 'defaultTarneebRules',
 } as const satisfies Record<GameType, keyof Prisma.UserSelect>;
 
 /** Database access for a player's default house rules (LAM-68). */

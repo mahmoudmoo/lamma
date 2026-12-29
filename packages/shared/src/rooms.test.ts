@@ -1,5 +1,5 @@
 import * as rooms from './rooms';
-import { DEFAULT_ROOM_RULES } from './rules';
+import { DEFAULT_ROOM_RULES, DEFAULT_TARNEEB_RULES } from './rules';
 
 const {
   BotLevelSchema,
@@ -110,6 +110,13 @@ describe('lobby state', () => {
   it('accepts a full lobby view', () => {
     expect(LobbyStateSchema.parse(STATE)).toEqual(STATE);
     expect(RoomStatusSchema.options).toEqual(['LOBBY', 'PLAYING', 'CLOSED']);
+  });
+
+  it('holds the rules of its own game (LAM-74)', () => {
+    const tarneeb = { ...STATE, gameType: 'TARNEEB', rules: DEFAULT_TARNEEB_RULES };
+    expect(LobbyStateSchema.parse(tarneeb)).toEqual(tarneeb);
+    expect(LobbyStateSchema.safeParse({ ...STATE, gameType: 'TARNEEB' }).success).toBe(false);
+    expect(LobbyStateSchema.safeParse({ ...tarneeb, gameType: 'ESTIMATION' }).success).toBe(false);
   });
 
   it('needs exactly four seats numbered 0-3', () => {
