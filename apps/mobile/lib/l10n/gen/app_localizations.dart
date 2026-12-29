@@ -2949,6 +2949,24 @@ abstract class AppLocalizations {
   /// **'Lost'**
   String get historyLost;
 
+  /// Title of the page that picks how the player's own card table looks, its row in the profile, and the label of its button on the table (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'Table look'**
+  String get lookTitle;
+
+  /// Under the title of the table look page.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see it. Your friends keep their own table.'**
+  String get lookOnlyYou;
+
+  /// Name of the default table look: green cloth with a gold frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic felt'**
+  String get lookClassicFelt;
+
   /// History row of a team game.
   ///
   /// In en, this message translates to:

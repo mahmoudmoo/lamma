@@ -3,8 +3,20 @@ import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 
-/// What a seat's badge says, and its colours.
-typedef SeatBadge = ({InlineSpan text, Color background, Color foreground});
+/// How strongly a seat's badge stands out; the table's look gives each tone its colours.
+enum SeatTone {
+  /// What a seat took, or that it passed.
+  quiet,
+
+  /// What a seat said that no longer leads.
+  said,
+
+  /// The highest call so far, or the contract.
+  leading,
+}
+
+/// What a seat's badge says, and how strongly.
+typedef SeatBadge = ({InlineSpan text, SeatTone tone});
 
 /// The part of the match results that depends on the game.
 typedef GameResults = ({String title, List<Widget> body, String rematchLabel});

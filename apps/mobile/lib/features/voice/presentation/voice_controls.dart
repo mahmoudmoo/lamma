@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/voice/application/voice_controller.dart';
 import 'package:lamma/features/voice/domain/voice_models.dart';
 
@@ -219,7 +220,7 @@ class _RoundButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        backgroundColor: active ? LammaColors.feltDark : LammaColors.redSuit,
+        backgroundColor: active ? TableLookScope.of(context).box : LammaColors.redSuit,
         fixedSize: const Size(44, 44),
       ),
       color: Colors.white,

@@ -2377,6 +2377,18 @@
   "@historyLost": {
     "description": "History row of a team game."
   },
+  "lookTitle": "Table look",
+  "@lookTitle": {
+    "description": "Title of the page that picks how the player's own card table looks, its row in the profile, and the label of its button on the table (icon only)."
+  },
+  "lookOnlyYou": "Only you see it. Your friends keep their own table.",
+  "@lookOnlyYou": {
+    "description": "Under the title of the table look page."
+  },
+  "lookClassicFelt": "Classic felt",
+  "@lookClassicFelt": {
+    "description": "Name of the default table look: green cloth with a gold frame."
+  },
   "historyWithAgainst": "With {partner}, against {others}",
   "@historyWithAgainst": {
     "description": "History row of a team game.",

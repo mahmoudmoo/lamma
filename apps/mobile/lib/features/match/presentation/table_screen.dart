@@ -13,6 +13,11 @@ import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
 import 'package:lamma/features/chat/presentation/chat_sheet.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
+import 'package:lamma/features/looks/application/table_look_controller.dart';
+import 'package:lamma/features/looks/domain/table_look.dart';
+import 'package:lamma/features/looks/presentation/look_paint.dart';
+import 'package:lamma/features/looks/presentation/table_look_button.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
@@ -171,6 +176,13 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         if (seat != null) _flash(seat, message);
       });
     }
+    final look = ref.watch(tableLookProvider);
+    return TableLookScope(look: look, child: _page(async, look));
+  }
+
+  Widget _page(AsyncValue<TableState> async, TableLook look) {
+    final l10n = context.l10n;
+    final table = async.valueOrNull;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -181,20 +193,28 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           unawaited(_confirmLeave());
         }
       },
-      child: Scaffold(
-        backgroundColor: LammaColors.felt,
-        body: DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white),
-          child:
-              table == null
-                  ? async.hasError
-                      ? _LoadFailed(
-                        message: matchLoadFailureText(l10n, async.error),
-                        onRetry: () => ref.invalidate(provider),
-                      )
-                      : const Center(child: CircularProgressIndicator(color: Colors.white))
-                  : _table(table),
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Behind the scaffold, which gets shorter while the chat's keyboard slides in: the table
+          // would be painted again for every step of it.
+          if (look.background != null) LookBackground(safe: MediaQuery.viewPaddingOf(context)),
+          Scaffold(
+            backgroundColor: look.background == null ? look.table : Colors.transparent,
+            body: DefaultTextStyle.merge(
+              style: const TextStyle(color: Colors.white),
+              child:
+                  table == null
+                      ? async.hasError
+                          ? _LoadFailed(
+                            message: matchLoadFailureText(l10n, async.error),
+                            onRetry: () => ref.invalidate(_provider(widget.matchId)),
+                          )
+                          : const Center(child: CircularProgressIndicator(color: Colors.white))
+                      : _table(table),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -290,7 +310,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               bottom: false,
               child: Container(
                 key: const Key('table-reconnecting'),
-                color: LammaColors.gold,
+                color: ref.watch(tableLookProvider).accent,
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
                 child: Text(
                   context.l10n.lobbyReconnecting,
@@ -382,6 +402,7 @@ class _Felt extends StatelessWidget {
                 bottom: 8,
                 child: VoiceButtons(roomId: table.roomId, myId: myId),
               ),
+              const PositionedDirectional(end: 8, bottom: 8, child: TableLookButton()),
               if (bubbles[me] != null)
                 Align(
                   alignment: Alignment.bottomCenter,
@@ -476,7 +497,7 @@ class _Header extends StatelessWidget {
             tooltip: l10n.tableScores,
             onPressed: () => unawaited(game.showScores(context, table)),
             style: IconButton.styleFrom(
-              backgroundColor: LammaColors.feltDark,
+              backgroundColor: TableLookScope.of(context).box,
               fixedSize: const Size(44, 44),
             ),
             color: Colors.white,
@@ -540,7 +561,7 @@ class _TurnLine extends StatelessWidget {
       style: TextStyle(
         fontSize: 14,
         fontWeight: turn == view.seat ? FontWeight.w700 : FontWeight.w500,
-        color: turn == view.seat ? Colors.white : const Color(0xFFCFE3DA),
+        color: turn == view.seat ? Colors.white : TableLookScope.of(context).softText,
       ),
     );
   }

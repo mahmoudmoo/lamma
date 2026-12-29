@@ -8,6 +8,7 @@ import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
@@ -63,9 +64,10 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
 
     final results = tableGameOf(view.gameType).results(l10n, _table);
 
-    return ColoredBox(
+    final look = TableLookScope.of(context);
+
+    return KeyedSubtree(
       key: const Key('match-over'),
-      color: LammaColors.felt,
       child: SafeArea(
         child: LayoutBuilder(
           builder:
@@ -81,18 +83,18 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
                           Text(
                             l10n.resultsOver(view.roundsScored),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 14, color: Color(0xFFCFE3DA)),
+                            style: TextStyle(fontSize: 14, color: look.softText),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             results.title,
                             key: const Key('results-title'),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Lalezar',
                               fontSize: 40,
                               height: 1.2,
-                              color: LammaColors.gold,
+                              color: look.accentOnTable,
                             ),
                           ),
                           const SizedBox(height: 24),
@@ -109,10 +111,10 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
                                       l10n.lobbyRematch(clockText(left)),
                                       key: const Key('results-rematch-wait'),
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: LammaColors.gold,
+                                        color: look.accentOnTable,
                                       ),
                                     ),
                               ),
@@ -137,7 +139,7 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.white,
                                 backgroundColor: Colors.transparent,
-                                side: const BorderSide(color: Color(0xFF5E9C86)),
+                                side: BorderSide(color: look.outline),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(LammaRadii.control),
                                 ),
@@ -173,7 +175,7 @@ class _GoldButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: LammaColors.gold,
+          backgroundColor: TableLookScope.of(context).accent,
           foregroundColor: LammaColors.ink,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LammaRadii.control)),
         ),
@@ -192,16 +194,14 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = TableLookScope.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: LammaColors.feltDark,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: BoxDecoration(color: look.box, borderRadius: BorderRadius.circular(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFFA9D1C1))),
+          Text(label, style: TextStyle(fontSize: 12, color: look.label)),
           const SizedBox(height: 2),
           Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ],

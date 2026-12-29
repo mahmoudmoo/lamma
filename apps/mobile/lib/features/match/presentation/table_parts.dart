@@ -7,6 +7,7 @@ import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
@@ -52,6 +53,7 @@ class SeatAvatar extends StatelessWidget {
       size: size,
     );
     if (!ring) return avatar;
+    final look = TableLookScope.of(context);
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -60,8 +62,8 @@ class SeatAvatar extends StatelessWidget {
               speaking
                   ? LammaColors.speaking
                   : turn
-                  ? LammaColors.gold
-                  : LammaColors.feltDark,
+                  ? look.accent
+                  : look.box,
           width: 3,
         ),
       ),
@@ -142,6 +144,7 @@ class SeatPanel extends StatelessWidget {
     final badge = this.badge;
     final tag = this.tag;
     final message = bubble;
+    final look = TableLookScope.of(context);
     final panel = SizedBox(
       key: ValueKey('seat-$seat'),
       width: 108,
@@ -167,8 +170,7 @@ class SeatPanel extends StatelessWidget {
                   child: CircleAvatar(
                     key: ValueKey('seat-voice-${voice.name}-$seat'),
                     radius: 11,
-                    backgroundColor:
-                        voice == SeatVoice.micMuted ? LammaColors.redSuit : LammaColors.feltDark,
+                    backgroundColor: voice == SeatVoice.micMuted ? LammaColors.redSuit : look.box,
                     child: Icon(
                       voice == SeatVoice.micMuted
                           ? Icons.mic_off_rounded
@@ -179,14 +181,18 @@ class SeatPanel extends StatelessWidget {
                   ),
                 ),
               if (muted)
-                const PositionedDirectional(
+                PositionedDirectional(
                   end: -4,
                   bottom: -2,
                   child: CircleAvatar(
-                    key: Key('seat-muted'),
+                    key: const Key('seat-muted'),
                     radius: 11,
-                    backgroundColor: LammaColors.feltDark,
-                    child: Icon(Icons.speaker_notes_off_outlined, size: 13, color: Colors.white),
+                    backgroundColor: look.box,
+                    child: const Icon(
+                      Icons.speaker_notes_off_outlined,
+                      size: 13,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               if (tag != null)
@@ -199,7 +205,7 @@ class SeatPanel extends StatelessWidget {
                     child: _Badge(
                       key: ValueKey('seat-tag-$seat'),
                       span: TextSpan(text: tag),
-                      background: LammaColors.partner,
+                      background: look.partner,
                       foreground: LammaColors.ink,
                     ),
                   ),
@@ -218,8 +224,12 @@ class SeatPanel extends StatelessWidget {
             _Badge(
               key: ValueKey('seat-badge-$seat'),
               span: badge.text,
-              background: badge.background,
-              foreground: badge.foreground,
+              background: switch (badge.tone) {
+                SeatTone.quiet => look.box,
+                SeatTone.said => LammaColors.surface,
+                SeatTone.leading => look.accent,
+              },
+              foreground: badge.tone == SeatTone.quiet ? Colors.white : LammaColors.ink,
             ),
           ],
           if (table.autoSeats.contains(seat)) ...[
@@ -227,8 +237,8 @@ class SeatPanel extends StatelessWidget {
             _Badge(
               key: ValueKey('seat-auto-$seat'),
               span: TextSpan(text: l10n.tableAuto),
-              background: const Color(0xFF5E9C86),
-              foreground: Colors.white,
+              background: look.auto,
+              foreground: look.onAuto,
             ),
           ],
         ],
@@ -333,7 +343,7 @@ class FeltBox extends StatelessWidget {
     width: 170,
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: LammaColors.feltDark,
+      color: TableLookScope.of(context).box,
       borderRadius: BorderRadius.circular(LammaRadii.card),
     ),
     child: Column(
@@ -342,7 +352,7 @@ class FeltBox extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12, color: Color(0xFFA9D1C1)),
+          style: TextStyle(fontSize: 12, color: TableLookScope.of(context).label),
         ),
         const SizedBox(height: 2),
         ...children,
@@ -355,20 +365,25 @@ class FeltBox extends StatelessWidget {
 class HeaderChip extends StatelessWidget {
   const HeaderChip({
     required this.text,
-    this.background = LammaColors.feltDark,
+    this.background,
     this.foreground = Colors.white,
     super.key,
   });
 
   final InlineSpan text;
-  final Color background;
+
+  /// The look's box colour unless the fact stands out.
+  final Color? background;
   final Color foreground;
 
   @override
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 32),
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(
+      color: background ?? TableLookScope.of(context).box,
+      borderRadius: BorderRadius.circular(16),
+    ),
     child: Text.rich(
       text,
       maxLines: 1,
@@ -479,7 +494,7 @@ class _TrickAreaState extends State<TrickArea> {
                 height: 76,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  border: Border.all(color: const Color(0xFF5E9C86), width: 2),
+                  border: Border.all(color: TableLookScope.of(context).outline, width: 2),
                 ),
               ),
             ),

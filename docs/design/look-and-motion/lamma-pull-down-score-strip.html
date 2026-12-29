@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lamma_pull_down_score_strip</title>
+<style>
+#pd{position:relative;width:280px;height:420px;margin:0 auto;border-radius:20px;overflow:hidden;background:#0F5A43;color:#fff}
+#pd .q{position:absolute;width:80px;text-align:center;font-size:12px}
+#pd .q i{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:#D9D2C3;color:#1B1F1D;font-size:20px}
+#pd .q span{background:#E2A33B;color:#412402;border-radius:10px;padding:1px 8px;font-weight:500}
+#sh{position:absolute;left:0;right:0;top:-272px;height:300px;transition:top .25s ease-out;touch-action:none}
+#sh .in{height:272px;box-sizing:border-box;background:#F5F1E8;color:#1B1F1D;padding:14px 12px 0}
+#sh table{width:100%;border-collapse:collapse;font-size:13px;text-align:center;table-layout:fixed}
+#sh td,#sh th{padding:6px 0;border-bottom:.5px solid #E3DDD0;font-weight:400}
+#sh th,#sh .tt td{font-weight:500}
+#pd #hd{display:block;margin:0 auto;height:28px;width:150px;border:0;border-radius:0 0 14px 14px;background:#E2A33B;color:#412402;font-size:13px;cursor:grab;touch-action:none}
+</style>
+<h2 class="sr-only">شريطة فوق الترابيزة تتسحب لتحت وتظهر سكور الأدوار اللي فاتت</h2>
+<div id="pd" dir="rtl">
+<div class="q" style="left:100px;top:60px"><i class="ti ti-robot" aria-hidden="true"></i>بوت 2 <span>31</span></div>
+<div class="q" style="left:8px;top:190px"><i class="ti ti-robot" aria-hidden="true"></i>بوت 1 <span>18</span></div>
+<div class="q" style="left:192px;top:190px"><i class="ti ti-robot" aria-hidden="true"></i>بوت 3 <span>24</span></div>
+<div class="q" style="left:100px;top:335px"><i class="ti ti-user" aria-hidden="true"></i>إنت <span>27</span></div>
+<div id="sh"><div class="in"><table><tr><th>الدور</th><th>إنت</th><th>بوت 1</th><th>بوت 2</th><th>بوت 3</th></tr><tr><td>1</td><td>13</td><td>12</td><td>−2</td><td>11</td></tr><tr><td>2</td><td>−1</td><td>14</td><td>13</td><td>12</td></tr><tr><td>3</td><td>15</td><td>−8</td><td>20</td><td>1</td></tr><tr class="tt"><td>المجموع</td><td>27</td><td>18</td><td>31</td><td>24</td></tr></table><p style="margin:12px 0 0;font-size:12px;color:#5B635F;text-align:center">الدور الأخير: التوزيع سليم</p></div>
+<button id="hd" aria-expanded="false"><i class="ti ti-chevron-down" aria-hidden="true"></i> السكور</button></div></div>
+<script>
+(function(){var s=document.getElementById('sh'),h=document.getElementById('hd'),o=false,y0=null,b=0,mv=false;
+function set(v){o=v;s.style.transition='top .25s ease-out';s.style.top=(v?0:-272)+'px';h.setAttribute('aria-expanded',v)}
+h.onpointerdown=function(e){y0=e.clientY;b=o?0:-272;mv=false;h.setPointerCapture(e.pointerId);s.style.transition='none'};
+h.onpointermove=function(e){if(y0===null)return;var d=e.clientY-y0;if(Math.abs(d)>4)mv=true;s.style.top=Math.max(-272,Math.min(0,b+d))+'px'};
+h.onpointerup=function(e){if(y0===null)return;var d=e.clientY-y0;y0=null;if(mv)set(o?d>-50:d>50)};
+h.onpointercancel=function(){y0=null;set(o)};
+h.onclick=function(){if(mv){mv=false;return}set(!o)}})();
+</script>

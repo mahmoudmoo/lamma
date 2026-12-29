@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lamma/app/app_shell.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/startup.dart';
+import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/auth/presentation/onboarding_screen.dart';
 import 'package:lamma/features/auth/presentation/sign_in_screen.dart';
@@ -12,6 +13,7 @@ import 'package:lamma/features/history/presentation/history_screen.dart';
 import 'package:lamma/features/history/presentation/match_detail_screen.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/install/presentation/install_screen.dart';
+import 'package:lamma/features/looks/presentation/look_picker_screen.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/profile/presentation/profile_screen.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
@@ -84,6 +86,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      if (ref.read(newLookEnabledProvider))
+        GoRoute(path: AppRoutes.tableLook, builder: (context, state) => const LookPickerScreen()),
       GoRoute(
         path: '/match/:id',
         builder: (context, state) => TableScreen(matchId: state.pathParameters['id']!),

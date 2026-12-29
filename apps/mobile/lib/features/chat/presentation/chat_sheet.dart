@@ -9,6 +9,7 @@ import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/stickers/application/stickers_controller.dart';
 import 'package:lamma/features/stickers/domain/sticker_models.dart';
 import 'package:lamma/features/stickers/presentation/sticker_image.dart';
@@ -69,7 +70,7 @@ class ChatButton extends ConsumerWidget {
       style:
           onDark
               ? IconButton.styleFrom(
-                backgroundColor: LammaColors.feltDark,
+                backgroundColor: TableLookScope.of(context).box,
                 fixedSize: const Size(44, 44),
               )
               : null,
@@ -77,7 +78,7 @@ class ChatButton extends ConsumerWidget {
       icon: Badge(
         key: const Key('chat-unread'),
         isLabelVisible: unread > 0,
-        backgroundColor: LammaColors.gold,
+        backgroundColor: TableLookScope.of(context).accent,
         textColor: LammaColors.ink,
         label: Text(unread > 9 ? '9+' : '$unread'),
         child: const Icon(Icons.chat_bubble_outline_rounded, size: 20),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
@@ -26,6 +27,7 @@ class EstimationTable extends TableGame {
     final contract = round.contract;
     final calling = round.phase == RoundPhase.calling || round.phase == RoundPhase.redeal;
     final balance = balanceText(l10n, round);
+    final look = TableLookScope.of(context);
     return [
       HeaderChip(
         key: const Key('table-round'),
@@ -37,7 +39,7 @@ class EstimationTable extends TableGame {
         ),
       ),
       if (calling)
-        HeaderChip(text: TextSpan(text: l10n.tableCalling), foreground: const Color(0xFFCFE3DA))
+        HeaderChip(text: TextSpan(text: l10n.tableCalling), foreground: look.softText)
       else if (contract != null)
         HeaderChip(
           key: const Key('table-trump'),
@@ -49,7 +51,7 @@ class EstimationTable extends TableGame {
         HeaderChip(
           key: const Key('table-balance'),
           text: TextSpan(text: balance),
-          background: LammaColors.gold,
+          background: look.accent,
           foreground: LammaColors.ink,
         ),
     ];
@@ -61,15 +63,11 @@ class EstimationTable extends TableGame {
     final text = seatBadgeText(l10n, round, seat);
     if (text == null) return null;
     if (round.phase != RoundPhase.calling) {
-      return (text: text, background: LammaColors.feltDark, foreground: Colors.white);
+      return (text: text, tone: SeatTone.quiet);
     }
     final status = round.seats[seat];
     final called = status.lastCall != null && !status.passed;
-    return (
-      text: text,
-      background: called ? LammaColors.gold : LammaColors.surface,
-      foreground: LammaColors.ink,
-    );
+    return (text: text, tone: called ? SeatTone.leading : SeatTone.said);
   }
 
   @override

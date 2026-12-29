@@ -476,5 +476,8 @@
   "tarneebRematch": "ماتش تاني بنفس الشركا",
   "historyWon": "كسبت",
   "historyLost": "خسرت",
+  "lookTitle": "شكل الترابيزة",
+  "lookOnlyYou": "إنت بس اللي بتشوفه، وأصحابك كل واحد وترابيزته.",
+  "lookClassicFelt": "جوخ كلاسيك",
   "historyWithAgainst": "مع {partner} ضد {others}"
 }
