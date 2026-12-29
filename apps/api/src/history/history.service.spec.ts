@@ -1,5 +1,14 @@
 import { HttpException } from '@nestjs/common';
 
+import {
+  createMatch,
+  DEFAULT_RULE_CONFIG,
+  estimationGame,
+  resolveRuleConfig,
+  type RuleConfigOverrides,
+  scoreRound,
+} from '@lamma/engine';
+import { SeededRng } from '@lamma/engine/testing';
 import { STANDARD_SCORING_RULES } from '@lamma/shared';
 
 import { HistoryService, rulesOf } from './history.service';
@@ -65,8 +74,28 @@ const SCORED: RoundRow = {
   call: { caller: 1, contract: { tricks: 5, trump: 'hearts' } },
   estimates: [3, 5, 0, null],
   tricks: [3, 5, 1, 4],
-  scores: [13, 15, -1, -4],
+  // What the runtime stores: the engine's score of each seat.
+  scores: scoreRound(
+    {
+      caller: 1,
+      balance: 'under',
+      seats: [
+        { estimate: 3, tricks: 3, dashCall: false },
+        { estimate: 5, tricks: 5, dashCall: false },
+        { estimate: 0, tricks: 1, dashCall: false },
+        { estimate: 2, tricks: 4, dashCall: false },
+      ],
+    },
+    DEFAULT_RULE_CONFIG,
+  ),
 };
+const TOTALS = (SCORED.scores as { total: number }[]).map((score) => score.total);
+
+/** A snapshot as the runtime saves it, for a match dealt with these rules. */
+function snapshotOf(overrides: RuleConfigOverrides): object {
+  const { state } = createMatch(resolveRuleConfig(overrides), { rng: new SeededRng(3) }, 0);
+  return estimationGame.toSnapshot(state) as object;
+}
 
 function setup() {
   const repository = { finishedOf: jest.fn(), findForPlayer: jest.fn() };
@@ -164,7 +193,7 @@ describe('HistoryService', () => {
           call: SCORED.call,
           estimates: SCORED.estimates,
           tricks: SCORED.tricks,
-          scores: SCORED.scores,
+          scores: TOTALS,
         },
         {
           number: 2,
@@ -207,34 +236,45 @@ describe('HistoryService', () => {
 });
 
 describe('rulesOf', () => {
-  const config = {
+  const rules = {
     rounds: 9,
     minCall: 5,
-    maxCall: 13,
     dashCallEnabled: false,
     maxDashCallsPerRound: 1,
     allPass: 'dealerMustCall',
     riskRule: false,
     turnTimeoutMs: 45_000,
     scoring: { ...STANDARD_SCORING_RULES, dashCall: 70 },
+  } as const;
+  const expected = {
+    rounds: 9,
+    minCall: 5,
+    dashCall: false,
+    maxDashCallsPerRound: 1,
+    turnSeconds: 45,
+    allPass: 'dealerMustCall',
+    riskRule: false,
+    scoring: { ...STANDARD_SCORING_RULES, dashCall: 70 },
   };
 
-  it('reads the rules a match started with from its engine state', () => {
-    expect(rulesOf('ESTIMATION', { config, status: 'IN_ROUND' })).toEqual({
-      rounds: 9,
-      minCall: 5,
-      dashCall: false,
-      maxDashCallsPerRound: 1,
-      turnSeconds: 45,
-      allPass: 'dealerMustCall',
-      riskRule: false,
-      scoring: { ...STANDARD_SCORING_RULES, dashCall: 70 },
-    });
+  it('reads the rules a match started with from its snapshot', () => {
+    expect(rulesOf('ESTIMATION', snapshotOf(rules))).toEqual(expected);
+  });
+
+  it('reads a match dealt before the risk rule could be turned off', () => {
+    const snapshot = snapshotOf(rules) as { match: { config: { riskRule?: boolean } } };
+    delete snapshot.match.config.riskRule;
+
+    expect(rulesOf('ESTIMATION', snapshot)).toEqual({ ...expected, riskRule: true });
   });
 
   it('gives null for a missing or unreadable state', () => {
+    const broken = snapshotOf(rules) as { match: { config: { rounds: unknown } } };
+    broken.match.config.rounds = 'x';
+
     expect(rulesOf('ESTIMATION', undefined)).toBeNull();
-    expect(rulesOf('ESTIMATION', { config: { ...config, rounds: 'x' } })).toBeNull();
-    expect(rulesOf('ESTIMATION', { config: { ...config, turnTimeoutMs: 12_000 } })).toBeNull();
+    expect(rulesOf('ESTIMATION', broken)).toBeNull();
+    // A turn timer no room can have.
+    expect(rulesOf('ESTIMATION', snapshotOf({ ...rules, turnTimeoutMs: 12_000 }))).toBeNull();
   });
 });

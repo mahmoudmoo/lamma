@@ -39,6 +39,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           location: state.matchedLocation,
         ),
     routes: [
+      // The "Page Not Found" screen's Home button goes here.
+      GoRoute(path: '/', redirect: (context, state) => AppRoutes.home),
       GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
       GoRoute(path: AppRoutes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(path: AppRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),

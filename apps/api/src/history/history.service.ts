@@ -83,7 +83,18 @@ function seatOf(match: MatchRow, userId: string): MatchSeat['seat'] {
   return mine.seat;
 }
 
-function roundOf(round: RoundRow): RoundResult {
+/**
+ * Estimation's `Round.scores` as the match runtime writes it: the engine's score of each seat, in
+ * seat order (LAM-77). The API promises only each total, which is what installed apps read.
+ */
+const StoredSeatScoresSchema = z.array(z.object({ total: z.number().int() })).length(4);
+
+/** Each game keeps its round scores in its own format; null until the round is scored. */
+const SCORES_OF: Readonly<Record<GameType, (scores: unknown) => number[]>> = {
+  ESTIMATION: (scores) => StoredSeatScoresSchema.parse(scores).map((score) => score.total),
+};
+
+function roundOf(gameType: GameType, round: RoundRow): RoundResult {
   return RoundResultSchema.parse({
     number: round.number,
     dealer: round.dealer,
@@ -93,30 +104,34 @@ function roundOf(round: RoundRow): RoundResult {
     call: round.call,
     estimates: round.estimates,
     tricks: round.tricks,
-    scores: round.scores,
+    // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
+    scores: round.scores === null ? null : SCORES_OF[gameType](round.scores),
   });
 }
 
-/** Estimation's engine rules as stored in a match's snapshot. */
-const StoredConfigSchema = z.object({
-  config: z.object({
-    rounds: z.number(),
-    minCall: z.number(),
-    dashCallEnabled: z.boolean(),
-    maxDashCallsPerRound: z.number(),
-    allPass: z.enum(['redeal', 'dealerMustCall']),
-    riskRule: z.boolean(),
-    turnTimeoutMs: z.number(),
-    scoring: z.unknown(),
+/** Estimation's engine rules as stored in a match's snapshot (`MatchSnapshot` of the engine). */
+const StoredSnapshotSchema = z.object({
+  match: z.object({
+    config: z.object({
+      rounds: z.number(),
+      minCall: z.number(),
+      dashCallEnabled: z.boolean(),
+      maxDashCallsPerRound: z.number(),
+      allPass: z.enum(['redeal', 'dealerMustCall']),
+      // Matches dealt before LAM-68 have no such field: the risk rule was always on then.
+      riskRule: z.boolean().optional(),
+      turnTimeoutMs: z.number(),
+      scoring: z.unknown(),
+    }),
   }),
 });
 
 function estimationRulesOf(state: unknown): RoomRules | null {
-  const stored = StoredConfigSchema.safeParse(state);
+  const stored = StoredSnapshotSchema.safeParse(state);
   if (!stored.success) {
     return null;
   }
-  const { config } = stored.data;
+  const { config } = stored.data.match;
   const rules = RoomRulesSchema.safeParse({
     rounds: config.rounds,
     minCall: config.minCall,
@@ -186,7 +201,7 @@ export class HistoryService {
       players: playersOf(match),
       standings: standingsOf(match),
       mySeat: seatOf(match, userId),
-      rounds: match.rounds.map(roundOf),
+      rounds: match.rounds.map((round) => roundOf(match.gameType, round)),
       rules: rulesOf(match.gameType, match.snapshot?.state),
     };
   }
