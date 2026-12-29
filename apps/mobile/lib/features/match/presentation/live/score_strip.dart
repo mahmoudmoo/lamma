@@ -88,9 +88,13 @@ class ScoreStripState extends State<ScoreStrip> with SingleTickerProviderStateMi
     }
   }
 
+  /// The tab got its focus from a finger or the mouse, so it needs no focus ring.
+  bool _touched = false;
+
   double get _height => _sheet.currentContext?.size?.height ?? 300;
 
   void _dragStart(DragStartDetails _) {
+    _touched = true;
     _shown.stop();
     setState(() => _visible = true);
   }
@@ -193,6 +197,10 @@ class ScoreStripState extends State<ScoreStrip> with SingleTickerProviderStateMi
     child: InkWell(
       key: const Key('score-strip-tab'),
       focusNode: _tab,
+      onTapDown: (_) => _touched = true,
+      onFocusChange: (focused) {
+        if (!focused) _touched = false;
+      },
       onTap: () => _moveTo(open: !_open),
       splashFactory: NoSplash.splashFactory,
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -207,6 +215,7 @@ class ScoreStripState extends State<ScoreStrip> with SingleTickerProviderStateMi
             builder: (context, child) {
               final focused =
                   _tab.hasFocus &&
+                  !_touched &&
                   FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
               return Container(
                 key: const Key('score-strip-tab-face'),

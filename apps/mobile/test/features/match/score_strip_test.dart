@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,14 +121,24 @@ void main() {
       testWidgets('works with the keyboard alone', (tester) async {
         await LiveTable.open(tester, estimation(), locale: locale);
         final node = Focus.of(tester.element(face));
+        Color ring() =>
+            ((tester.widget<Container>(face).decoration! as BoxDecoration).border! as Border)
+                .top
+                .color;
+        // A click with the mouse leaves no ring behind.
+        await tester.tap(tab, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        await tester.tap(tab, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        expect(ring(), Colors.transparent);
+        node.unfocus();
+        await tester.pump();
         for (var i = 0; i < 20 && !node.hasPrimaryFocus; i++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
         }
         expect(node.hasPrimaryFocus, isTrue);
-        final border =
-            (tester.widget<Container>(face).decoration! as BoxDecoration).border! as Border;
-        expect(border.top.color, Colors.white);
+        expect(ring(), Colors.white);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
         expect(sheet, findsOneWidget);
