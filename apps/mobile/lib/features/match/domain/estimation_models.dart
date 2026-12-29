@@ -176,6 +176,7 @@ final class EstimationRoundView extends RoundView {
   final Bid? highestCall;
   final int? highestCaller;
   final int? caller;
+  @override
   final Bid? contract;
   final List<int> estimationOrder;
   final int? totalEstimate;

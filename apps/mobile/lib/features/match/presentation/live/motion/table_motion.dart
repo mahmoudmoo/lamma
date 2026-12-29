@@ -3,20 +3,24 @@ import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/card_back_image.dart';
+import 'package:lamma/features/match/presentation/live/motion/trump_flash.dart';
 
-/// The table's movements (LAM-82), for both games.
+/// The table's movements (LAM-82, LAM-83), for both games.
 ///
 /// The server's state is the truth and a movement only decorates it: every card is built where it
 /// belongs at once, and only its picture comes from somewhere else for a moment (`MovingCard`). So
 /// a movement that is cut short, skipped or never drawn always leaves the right cards on the table.
 ///
-/// This object is what the parts of one table share: where things are, the running deal, and the
-/// trick that just reached its winner. `ScoreFelt` owns it.
+/// This object is what the parts of one table share: where things are, the running deal, the trump
+/// that just cut a trick, and the trick that just reached its winner. `ScoreFelt` owns it.
 class TableMotion {
   TableMotion(TickerProvider vsync)
-    : _deal = AnimationController(vsync: vsync, duration: DealTimes.total, value: 1);
+    : _deal = AnimationController(vsync: vsync, duration: DealTimes.total, value: 1),
+      _flash = AnimationController(vsync: vsync, duration: TrumpCut.total, value: 1);
 
   final AnimationController _deal;
+  final AnimationController _flash;
+  TrumpCut? _trumpCut;
   final _won = ValueNotifier<TrickWon?>(null);
   final _cuts = ValueNotifier<int>(0);
   final List<GlobalKey> _seats = [
@@ -33,8 +37,17 @@ class TableMotion {
   /// On the player's hand.
   final GlobalKey hand = GlobalKey(debugLabel: 'hand');
 
+  /// On the played cards.
+  final GlobalKey trick = GlobalKey(debugLabel: 'trick');
+
   /// The running deal, 0 to 1 over [DealTimes.total]; 1 at rest.
   Animation<double> get deal => _deal;
+
+  /// The running trump flash, 0 to 1 over [TrumpCut.total]; 1 at rest.
+  Animation<double> get flash => _flash;
+
+  /// The trump the flash is about.
+  TrumpCut? get trumpCut => _trumpCut;
 
   /// The last trick that reached its winner; null once there is nothing to show about it.
   ValueNotifier<TrickWon?> get won => _won;
@@ -52,9 +65,18 @@ class TableMotion {
     if (_deal.value < 1) _deal.value = 1;
   }
 
+  /// Flashes for a trump that is on its way to the table. One flash at a time: a higher trump that
+  /// follows at once does not start another.
+  void startFlash(TrumpCut cut) {
+    if (_flash.value < 1) return;
+    _trumpCut = cut;
+    _flash.forward(from: 0);
+  }
+
   /// Ends every movement: the table shows the server's state as it is.
   void cut() {
     finishDeal();
+    if (_flash.value < 1) _flash.value = 1;
     _won.value = null;
     _cuts.value++;
   }
@@ -66,6 +88,7 @@ class TableMotion {
 
   void dispose() {
     _deal.dispose();
+    _flash.dispose();
     _won.dispose();
     _cuts.dispose();
     backs.dispose();

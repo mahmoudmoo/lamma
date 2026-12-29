@@ -12,6 +12,7 @@ import 'package:lamma/features/match/presentation/live/motion/dealt_backs.dart';
 import 'package:lamma/features/match/presentation/live/motion/fan_hand.dart';
 import 'package:lamma/features/match/presentation/live/motion/live_trick.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
+import 'package:lamma/features/match/presentation/live/motion/trump_flash.dart';
 import 'package:lamma/features/match/presentation/live/score_seat.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
@@ -71,7 +72,7 @@ class ScoreFelt extends StatefulWidget {
   State<ScoreFelt> createState() => _ScoreFeltState();
 }
 
-class _ScoreFeltState extends State<ScoreFelt> with SingleTickerProviderStateMixin {
+class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
   late final _motion = TableMotion(this);
 
   /// A hidden app draws nothing: what was moving when it went away is over when it is back.
@@ -205,6 +206,8 @@ class _ScoreFeltState extends State<ScoreFelt> with SingleTickerProviderStateMix
     final top = seatAt(TableSide.top);
     return Stack(
       children: [
+        // Under every seat and card.
+        Positioned.fill(child: TrumpRing(motion: _motion)),
         // Not mirrored in Arabic: a seat is where it is at a real table (Standards §11).
         Positioned(
           top: 0,

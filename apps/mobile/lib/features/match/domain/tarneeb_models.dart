@@ -111,6 +111,7 @@ final class TarneebRoundView extends RoundView {
 
   /// The highest bidder once the bidding is over, with their [contract] (TARNEEB_RULES §3.5).
   final int? buyer;
+  @override
   final Bid? contract;
 
   /// Tricks taken so far, per team.
