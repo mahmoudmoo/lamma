@@ -55,6 +55,7 @@ const storedRoom = {
   code: 'ABCDEF',
   hostId: A,
   status: RoomStatus.LOBBY,
+  gameType: 'ESTIMATION',
   ruleConfig: {},
   rematchUntil: null,
   seats: [
@@ -102,9 +103,10 @@ describe('RoomsTx', () => {
     prisma.room.count.mockResolvedValueOnce(1);
 
     await expect(tx.codeExists('ABCDEF')).resolves.toBe(true);
-    await expect(tx.createRoom(A, 'ABCDEF', { rounds: 18 })).resolves.toBe(R);
+    await expect(tx.createRoom(A, 'ABCDEF', 'ESTIMATION', { rounds: 18 })).resolves.toBe(R);
 
     const [args] = prisma.room.create.mock.calls[0] as [{ data: { seats: { create: object[] } } }];
+    expect(args.data).toMatchObject({ gameType: 'ESTIMATION', ruleConfig: { rounds: 18 } });
     expect(args.data.seats.create).toEqual([
       { seat: 0, userId: A, isBot: false, botLevel: null, ready: true },
       { seat: 1, userId: null, isBot: false, botLevel: null, ready: false },
@@ -138,7 +140,7 @@ describe('RoomsTx', () => {
       { seat: 0, userId: A, botLevel: null },
       { seat: 1, userId: null, botLevel: 'EASY' as const },
     ];
-    await expect(tx.createMatch(R, players)).resolves.toBe('m1');
+    await expect(tx.createMatch(R, 'ESTIMATION', players)).resolves.toBe('m1');
 
     expect(prisma.room.update).toHaveBeenCalledWith({ where: { id: R }, data: { hostId: B } });
     expect(prisma.room.update).toHaveBeenCalledWith({
@@ -146,7 +148,7 @@ describe('RoomsTx', () => {
       data: { status: RoomStatus.PLAYING },
     });
     expect(prisma.match.create).toHaveBeenCalledWith({
-      data: { roomId: R, players: { create: players } },
+      data: { roomId: R, gameType: 'ESTIMATION', players: { create: players } },
       select: { id: true },
     });
   });
@@ -237,10 +239,12 @@ describe('RoomsRepository', () => {
   it('lists invitations to open lobbies, newest first', async () => {
     const { prisma, repository } = setup();
     const at = new Date();
-    prisma.roomInvite.findMany.mockResolvedValue([{ roomId: R, createdAt: at, from: pub(A) }]);
+    prisma.roomInvite.findMany.mockResolvedValue([
+      { roomId: R, createdAt: at, room: { gameType: 'ESTIMATION' }, from: pub(A) },
+    ]);
 
     await expect(repository.listInvitesFor(B)).resolves.toEqual([
-      { roomId: R, createdAt: at, from: pub(A) },
+      { roomId: R, gameType: 'ESTIMATION', createdAt: at, from: pub(A) },
     ]);
     expect(prisma.roomInvite.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { toId: B, room: { status: RoomStatus.LOBBY } } }),

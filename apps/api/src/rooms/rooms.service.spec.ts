@@ -1,6 +1,6 @@
 import { HttpException, Logger } from '@nestjs/common';
 
-import { DEFAULT_ROOM_RULES } from '@lamma/shared';
+import { DEFAULT_ROOM_RULES, type GameType } from '@lamma/shared';
 
 import { RoomStatus } from '../generated/prisma/client';
 import { RoomCodeGenerator } from './room-code';
@@ -47,6 +47,8 @@ class FakeDb {
   rooms = new Map<string, RoomRecord>();
   invites = new Map<string, string>(); // `${roomId}:${toId}` → fromId
   matches: string[] = [];
+  /** The game of each created match. */
+  games: string[] = [];
   /** Who plays each seat, per created match. */
   players: MatchSeatPlayer[][] = [];
   /** Rooms that have played a match to its end. */
@@ -59,6 +61,7 @@ class FakeDb {
       code: 'ABCDEF',
       hostId: HOST,
       status: RoomStatus.LOBBY,
+      gameType: 'ESTIMATION',
       ruleConfig: { ...DEFAULT_ROOM_RULES },
       rematchUntil: null,
       seats: seats.map((occupant, seat) => FakeDb.seat(seat, occupant)),
@@ -124,7 +127,7 @@ class FakeDb {
         ),
       codeExists: (code: string) =>
         Promise.resolve([...this.rooms.values()].some((r) => r.code === code)),
-      createRoom: (hostId: string, code: string, rules: object) => {
+      createRoom: (hostId: string, code: string, gameType: GameType, rules: object) => {
         const id = `room-${String(this.rooms.size + 1)}`;
         this.addRoom(
           [
@@ -133,7 +136,7 @@ class FakeDb {
             { kind: 'EMPTY' },
             { kind: 'EMPTY' },
           ],
-          { id, code, hostId, ruleConfig: rules },
+          { id, code, hostId, gameType, ruleConfig: rules },
         );
         return Promise.resolve(id);
       },
@@ -159,8 +162,9 @@ class FakeDb {
         this.room(roomId).status = status;
         return Promise.resolve();
       },
-      createMatch: (roomId: string, players: MatchSeatPlayer[]) => {
+      createMatch: (roomId: string, gameType: string, players: MatchSeatPlayer[]) => {
         this.matches.push(roomId);
+        this.games.push(gameType);
         this.players.push(players);
         return Promise.resolve(`match-${String(this.matches.length)}`);
       },
@@ -281,7 +285,10 @@ describe('RoomsService', () => {
     it('opens a lobby with the host in seat 0, taking the player lock first', async () => {
       const { db, service } = setup();
 
-      await expect(service.create(HOST)).resolves.toEqual({ id: 'room-1', code: 'NEWONE' });
+      await expect(service.create(HOST, 'ESTIMATION')).resolves.toEqual({
+        id: 'room-1',
+        code: 'NEWONE',
+      });
 
       expect(db.locks).toEqual([`player:${HOST}`]);
       expect(db.room('room-1').ruleConfig).toEqual(DEFAULT_ROOM_RULES);
@@ -292,9 +299,9 @@ describe('RoomsService', () => {
       const mine = { ...DEFAULT_ROOM_RULES, rounds: 9, riskRule: false };
       rules.defaultFor.mockResolvedValueOnce({ ruleConfig: mine, custom: true });
 
-      await service.create(HOST);
+      await service.create(HOST, 'ESTIMATION');
 
-      expect(rules.defaultFor).toHaveBeenCalledWith(HOST);
+      expect(rules.defaultFor).toHaveBeenCalledWith(HOST, 'ESTIMATION');
       expect(db.room('room-1').ruleConfig).toEqual(mine);
     });
 
@@ -302,21 +309,23 @@ describe('RoomsService', () => {
       const { db, service } = setup(['ABCDEF', 'FRESH1']);
       db.addRoom([bot(), bot(), bot(), bot()], { status: RoomStatus.CLOSED });
 
-      await expect(service.create(HOST)).resolves.toMatchObject({ code: 'FRESH1' });
+      await expect(service.create(HOST, 'ESTIMATION')).resolves.toMatchObject({ code: 'FRESH1' });
     });
 
     it('gives up after ten taken codes', async () => {
       const { db, service } = setup(Array<string>(10).fill('ABCDEF'));
       db.addRoom([bot(), bot(), bot(), bot()], { status: RoomStatus.CLOSED });
 
-      await expect(service.create(HOST)).rejects.toThrow('Could not find an unused room code');
+      await expect(service.create(HOST, 'ESTIMATION')).rejects.toThrow(
+        'Could not find an unused room code',
+      );
     });
 
     it('409 ALREADY_IN_ROOM while the player sits in an open room', async () => {
       const { db, service } = setup();
       db.addRoom([human(NOUR), human(HOST), EMPTY, EMPTY], { hostId: NOUR });
 
-      await expect(rejection(service.create(HOST))).resolves.toEqual({
+      await expect(rejection(service.create(HOST, 'ESTIMATION'))).resolves.toEqual({
         status: 409,
         code: 'ALREADY_IN_ROOM',
       });
@@ -324,7 +333,7 @@ describe('RoomsService', () => {
 
     it('403 before the player has a username', async () => {
       const { service } = setup();
-      await expect(rejection(service.create(NAMELESS))).resolves.toEqual({
+      await expect(rejection(service.create(NAMELESS, 'ESTIMATION'))).resolves.toEqual({
         status: 403,
         code: 'FORBIDDEN',
       });
@@ -439,6 +448,7 @@ describe('RoomsService', () => {
       expect(events.invite).toHaveBeenCalledTimes(1);
       expect(events.invite).toHaveBeenCalledWith(NOUR, {
         roomId: ROOM,
+        gameType: 'ESTIMATION',
         from: USERS.get(HOST),
         createdAt: NOW.toISOString(),
       });
@@ -493,11 +503,16 @@ describe('RoomsService', () => {
     it('lists invitations with ISO dates', async () => {
       const { repository, service } = setup();
       repository.listInvitesFor.mockResolvedValue([
-        { roomId: ROOM, from: USERS.get(HOST), createdAt: NOW },
+        { roomId: ROOM, gameType: 'ESTIMATION', from: USERS.get(HOST), createdAt: NOW },
       ]);
 
       await expect(service.listInvites(NOUR)).resolves.toEqual([
-        { roomId: ROOM, from: USERS.get(HOST), createdAt: NOW.toISOString() },
+        {
+          roomId: ROOM,
+          gameType: 'ESTIMATION',
+          from: USERS.get(HOST),
+          createdAt: NOW.toISOString(),
+        },
       ]);
     });
   });
@@ -637,6 +652,23 @@ describe('RoomsService', () => {
       expect(events.state).toHaveBeenCalledWith(state);
     });
 
+    it.each([
+      ['an illegal value', { ...NINE, rounds: 31 }],
+      ["another game's rules", { target: 41, turnSeconds: 30 }],
+      ['nothing', undefined],
+    ])("400 for %s, by the room's own game", async (_label, rules) => {
+      const { db, events, service } = setup();
+      db.addRoom([human(HOST, true), human(NOUR, true), EMPTY, EMPTY]);
+
+      await expect(rejection(service.setRules(HOST, rules))).resolves.toEqual({
+        status: 400,
+        code: 'VALIDATION_ERROR',
+      });
+      expect(db.room(ROOM).ruleConfig).toEqual(DEFAULT_ROOM_RULES);
+      expect(db.room(ROOM).seats[1]?.ready).toBe(true);
+      expect(events.state).not.toHaveBeenCalled();
+    });
+
     it('403 NOT_HOST for anyone else', async () => {
       const { db, service } = setup();
       db.addRoom([human(HOST, true), human(NOUR, true), EMPTY, EMPTY]);
@@ -746,6 +778,7 @@ describe('RoomsService', () => {
         rematchUntil: null,
       });
       expect(matches.start).toHaveBeenCalledWith('match-1');
+      expect(db.games).toEqual(['ESTIMATION']);
     });
 
     it('gives the players 30 seconds and starts once the last one is ready', async () => {
@@ -1013,7 +1046,7 @@ describe('RoomsService', () => {
   describe('presence', () => {
     it('re-reads presence for whoever joined, was kicked, started playing or left', async () => {
       const { db, presence, service } = setup();
-      await service.create(HOST);
+      await service.create(HOST, 'ESTIMATION');
       expect(presence.refresh).toHaveBeenLastCalledWith([HOST]);
 
       await service.joinByCode(NOUR, 'NEWONE');

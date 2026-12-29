@@ -12,11 +12,13 @@ import {
 import {
   ErrorCode,
   REMATCH_SECONDS,
+  rulesSchemaFor,
   type BotLevel,
   type CreateRoomResult,
+  type GameRules,
+  type GameType,
   type LobbyState,
   type RoomInvite,
-  type RoomRules,
 } from '@lamma/shared';
 
 import { FriendsRepository, type PublicUserRecord } from '../friends/friends.repository';
@@ -51,6 +53,22 @@ function roomStarted(): ConflictException {
     code: ErrorCode.ROOM_STARTED,
     message: 'This room has already started',
   });
+}
+
+/**
+ * House rules as the room's game knows them.
+ *
+ * @throws BadRequestException `VALIDATION_ERROR` for anything else, another game's rules included.
+ */
+function rulesFor(gameType: GameType, ruleConfig: unknown): GameRules {
+  const parsed = rulesSchemaFor(gameType).safeParse(ruleConfig);
+  if (!parsed.success) {
+    throw new BadRequestException({
+      code: ErrorCode.VALIDATION_ERROR,
+      message: parsed.error.issues.map((issue) => issue.message).join('; '),
+    });
+  }
+  return parsed.data;
 }
 
 function seatTaken(): ConflictException {
@@ -141,22 +159,23 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Opens a lobby with the caller as host in seat 0, playing the host's default house rules
-   * (LAM-68), else the standard rules.
+   * Opens a lobby for one game (LAM-71; it never changes, a rematch included) with the caller as
+   * host in seat 0, playing the host's default house rules of that game (LAM-68), else the standard
+   * rules.
    *
    * @throws ForbiddenException before the caller has picked a username.
    * @throws ConflictException `ALREADY_IN_ROOM` when they already sit in an open room.
    */
-  async create(userId: string): Promise<CreateRoomResult> {
+  async create(userId: string, gameType: GameType): Promise<CreateRoomResult> {
     await this.requirePlayer(userId);
-    const { ruleConfig } = await this.rules.defaultFor(userId);
+    const { ruleConfig } = await this.rules.defaultFor(userId, gameType);
     const created = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
       if ((await tx.openRoomIdOf(userId)) !== null) {
         throw alreadyInRoom();
       }
       const code = await this.unusedCode(tx);
-      const id = await tx.createRoom(userId, code, { ...ruleConfig });
+      const id = await tx.createRoom(userId, code, gameType, { ...ruleConfig });
       return { id, code };
     });
     this.presenceChanged([userId]);
@@ -251,7 +270,12 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
         const createdAt = await tx.upsertInvite(room.id, userId, toId);
         invites.push({
           toId,
-          invite: { roomId: room.id, from: me, createdAt: createdAt.toISOString() },
+          invite: {
+            roomId: room.id,
+            gameType: room.gameType,
+            from: me,
+            createdAt: createdAt.toISOString(),
+          },
         });
       }
       return invites;
@@ -266,6 +290,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
     const invites = await this.rooms.listInvitesFor(userId);
     return invites.map((invite) => ({
       roomId: invite.roomId,
+      gameType: invite.gameType,
       from: invite.from,
       createdAt: invite.createdAt.toISOString(),
     }));
@@ -334,14 +359,17 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Host only, lobby only (LAM-68): the house rules of the next match, already validated. Every
-   * other player's Ready is cleared, so nobody starts a match under rules they haven't seen. A match
-   * under way keeps the rules it started with (they live in its snapshot).
+   * Host only, lobby only (LAM-68): the house rules of the next match, validated here because only
+   * the room knows its game. Every other player's Ready is cleared, so nobody starts a match under
+   * rules they haven't seen. A match under way keeps the rules it started with (they live in its
+   * snapshot).
+   *
+   * @throws BadRequestException `VALIDATION_ERROR` for rules the room's game doesn't have.
    */
-  setRules(userId: string, rules: RoomRules): Promise<LobbyState> {
+  setRules(userId: string, ruleConfig: unknown): Promise<LobbyState> {
     return this.changeMyLobby(userId, async (tx, room) => {
       requireHost(room, userId);
-      await tx.setRules(room.id, { ...rules });
+      await tx.setRules(room.id, { ...rulesFor(room.gameType, ruleConfig) });
       await tx.clearReady(room.id, room.hostId);
       return undefined;
     });
@@ -427,7 +455,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
         players.push({ seat: seat.seat, userId: null, botLevel: 'NORMAL' });
       }
     }
-    const matchId = await tx.createMatch(room.id, players);
+    const matchId = await tx.createMatch(room.id, room.gameType, players);
     await tx.setStatus(room.id, RoomStatus.PLAYING);
     await tx.deleteInvites(room.id);
     if (room.rematchUntil !== null) {

@@ -6,7 +6,7 @@ import {
   type OnModuleDestroy,
 } from '@nestjs/common';
 
-import { gameFor, type DealSource, type GameType, type Seat } from '@lamma/engine';
+import { gameFor, type DealSource, type Seat } from '@lamma/engine';
 import {
   MatchErrorCode,
   MatchServerEvent,
@@ -27,9 +27,6 @@ import type { Socket } from 'socket.io';
 
 /** Told when a match ended and its room is back in the lobby. */
 export type MatchEndedListener = (roomId: string, matchId: string) => void;
-
-/** Every room plays Estimation until rooms and matches store their game (LAM-71). */
-const GAME_TYPE: GameType = 'ESTIMATION';
 
 function seatPlayersOf(record: MatchRecord): SeatPlayer[] {
   return record.seats.map((seat) => ({
@@ -104,7 +101,7 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
       if (record?.snapshot !== null || this.runtimes.has(matchId)) {
         return;
       }
-      const game = gameFor(GAME_TYPE);
+      const game = gameFor(record.gameType);
       const config = gameConfigOf(game.type, record.ruleConfig);
       const firstDealer = this.randomness.rng.randomInt(4) as Seat;
       const { state, events } = game.start(config, this.randomness, firstDealer);
@@ -198,7 +195,7 @@ export class MatchService implements OnApplicationBootstrap, OnModuleDestroy {
   private async resume(matchId: string): Promise<void> {
     const record = await this.repository.findLive(matchId);
     if (record?.snapshot == null || this.runtimes.has(matchId)) return;
-    const game = gameFor(GAME_TYPE);
+    const game = gameFor(record.gameType);
     const state = game.fromSnapshot(record.snapshot.state);
     this.track(
       new MatchRuntime(

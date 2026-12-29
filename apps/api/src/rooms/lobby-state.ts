@@ -1,4 +1,4 @@
-import { RoomRulesSchema, type LobbySeat, type LobbyState } from '@lamma/shared';
+import { rulesSchemaFor, type LobbySeat, type LobbyState } from '@lamma/shared';
 
 import type { RoomRecord, SeatRecord } from './rooms.repository';
 
@@ -23,8 +23,9 @@ export function toLobbyState(room: RoomRecord): LobbyState {
     code: room.code,
     status: room.status,
     hostId: room.hostId,
+    gameType: room.gameType,
     seats: room.seats.map(toLobbySeat),
-    rules: RoomRulesSchema.parse(room.ruleConfig),
+    rules: rulesSchemaFor(room.gameType).parse(room.ruleConfig),
     rematchUntil: room.rematchUntil?.toISOString() ?? null,
   };
 }

@@ -368,6 +368,7 @@ describe('Match gateway (integration)', () => {
     await expect(join(after, matchId)).resolves.toEqual({ ok: true, seat: 0 });
     await waitFor(() => after.views.length > 0);
     expect(last(after).version).toBeGreaterThanOrEqual(saved);
+    expect(last(after).gameType).toBe('ESTIMATION');
   });
 
   async function versionOf(matchId: string): Promise<number> {

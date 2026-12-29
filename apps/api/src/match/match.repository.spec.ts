@@ -37,6 +37,7 @@ describe('MatchRepository', () => {
     prisma.match.findFirst.mockResolvedValueOnce({
       id: MATCH,
       roomId: ROOM,
+      gameType: 'ESTIMATION',
       room: { hostId: HOST, ruleConfig: { rounds: 1 }, seats: [] },
       snapshot: { state: {}, version: 2 },
     });
@@ -44,6 +45,7 @@ describe('MatchRepository', () => {
       id: MATCH,
       roomId: ROOM,
       hostId: HOST,
+      gameType: 'ESTIMATION',
       ruleConfig: { rounds: 1 },
       seats: [],
       snapshot: { state: {}, version: 2 },

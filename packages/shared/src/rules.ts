@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { RequestedGameTypeSchema, type GameType } from './games';
+
 /** GAME_RULES §5.4 — the turn timers a host can pick. */
 export const TURN_SECONDS_OPTIONS = [15, 30, 45, 60] as const;
 
@@ -50,7 +52,7 @@ export const STANDARD_SCORING_RULES: ScoringRules = Object.freeze({
 });
 
 /**
- * The ⚙️ house rules a room plays with (LAM-68). The host edits them in the lobby; a match keeps the
+ * The ⚙️ house rules an Estimation room plays with (LAM-68). The host edits them in the lobby; a match keeps the
  * rules it started with. Rules stored before LAM-68 had only the first five fields, so the others
  * fall back to the standard values when they are missing.
  */
@@ -76,7 +78,7 @@ export const RoomRulesSchema = z.object({
 });
 export type RoomRules = z.infer<typeof RoomRulesSchema>;
 
-/** The standard rules confirmed for Lamma in LAM-53 (`GET /rules/standard`). */
+/** The standard Estimation rules confirmed for Lamma in LAM-53 (`GET /rules/standard`). */
 export const DEFAULT_ROOM_RULES: RoomRules = Object.freeze({
   rounds: 18,
   minCall: 4,
@@ -88,9 +90,54 @@ export const DEFAULT_ROOM_RULES: RoomRules = Object.freeze({
   scoring: STANDARD_SCORING_RULES,
 });
 
-/** `PUT /me/default-rules` body, and `room:setRules` payload. */
-export const RulesBodySchema = z.object({ ruleConfig: RoomRulesSchema });
+/** The house rules each game is played by. */
+interface RulesOfGame {
+  ESTIMATION: RoomRules;
+}
+
+/** The house rules of any one game. */
+export type GameRules = RulesOfGame[GameType];
+
+/** Per game: a {@link GameType} without a schema or standard rules does not compile. */
+const RULES_SCHEMAS: { readonly [G in GameType]: z.ZodType<RulesOfGame[G]> } = {
+  ESTIMATION: RoomRulesSchema,
+};
+const STANDARD_RULES: { readonly [G in GameType]: RulesOfGame[G] } = {
+  ESTIMATION: DEFAULT_ROOM_RULES,
+};
+
+/** What validates the house rules of a room (or a saved default) that plays `gameType`. */
+export function rulesSchemaFor(gameType: GameType): z.ZodType<GameRules> {
+  // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
+  return RULES_SCHEMAS[gameType];
+}
+
+/** The rules `gameType` is played by unless the host changes them. */
+export function standardRulesFor(gameType: GameType): GameRules {
+  // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
+  return STANDARD_RULES[gameType];
+}
+
+/** `PUT /me/default-rules` body: `ruleConfig` must be rules of the game it names. */
+export const RulesBodySchema = z
+  .object({ gameType: RequestedGameTypeSchema, ruleConfig: z.unknown() })
+  .transform(({ gameType, ruleConfig }, ctx) => {
+    const rules = rulesSchemaFor(gameType).safeParse(ruleConfig);
+    if (rules.success) return { gameType, ruleConfig: rules.data };
+    for (const { path, message } of rules.error.issues) {
+      ctx.addIssue({ code: 'custom', path: ['ruleConfig', ...path], message });
+    }
+    return z.NEVER;
+  });
 export type RulesBody = z.infer<typeof RulesBodySchema>;
+
+/**
+ * `room:setRules` payload. The room knows its game, so the server checks `ruleConfig` with
+ * {@link rulesSchemaFor} once it has read the room; here it only has to be an object.
+ */
+export const RoomSetRulesPayloadSchema = z.object({
+  ruleConfig: z.record(z.string(), z.unknown()),
+});
 
 /**
  * `GET` and `PUT /me/default-rules` answer: the rules the caller's new rooms start with, and

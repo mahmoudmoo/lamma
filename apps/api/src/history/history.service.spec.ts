@@ -31,6 +31,7 @@ function match(overrides: Partial<MatchRow> = {}): MatchRow {
   return {
     id: M1,
     roomId: ROOM,
+    gameType: 'ESTIMATION',
     startedAt: STARTED,
     endedAt: ENDED,
     finalScores: { totals: [31, 40, 31, -5], ranking: RANKING },
@@ -95,6 +96,7 @@ describe('HistoryService', () => {
     expect(page.items).toEqual([
       {
         id: M1,
+        gameType: 'ESTIMATION',
         startedAt: STARTED.toISOString(),
         endedAt: ENDED.toISOString(),
         players: [
@@ -146,6 +148,7 @@ describe('HistoryService', () => {
     await expect(service.get(ME, M1)).resolves.toEqual({
       id: M1,
       roomId: ROOM,
+      gameType: 'ESTIMATION',
       startedAt: STARTED.toISOString(),
       endedAt: ENDED.toISOString(),
       players: expect.any(Array) as unknown,
@@ -217,7 +220,7 @@ describe('rulesOf', () => {
   };
 
   it('reads the rules a match started with from its engine state', () => {
-    expect(rulesOf({ config, status: 'IN_ROUND' })).toEqual({
+    expect(rulesOf('ESTIMATION', { config, status: 'IN_ROUND' })).toEqual({
       rounds: 9,
       minCall: 5,
       dashCall: false,
@@ -230,8 +233,8 @@ describe('rulesOf', () => {
   });
 
   it('gives null for a missing or unreadable state', () => {
-    expect(rulesOf(undefined)).toBeNull();
-    expect(rulesOf({ config: { ...config, rounds: 'x' } })).toBeNull();
-    expect(rulesOf({ config: { ...config, turnTimeoutMs: 12_000 } })).toBeNull();
+    expect(rulesOf('ESTIMATION', undefined)).toBeNull();
+    expect(rulesOf('ESTIMATION', { config: { ...config, rounds: 'x' } })).toBeNull();
+    expect(rulesOf('ESTIMATION', { config: { ...config, turnTimeoutMs: 12_000 } })).toBeNull();
   });
 });

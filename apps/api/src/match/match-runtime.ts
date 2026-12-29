@@ -138,6 +138,7 @@ export class MatchRuntime {
     const deadline = this.deadline?.version === this.version ? this.deadline.at : null;
     return {
       matchId: this.matchId,
+      gameType: this.game.type,
       seat,
       version: this.version,
       deadline: deadline === null ? null : new Date(deadline).toISOString(),

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { PublicUserSchema } from './friends';
+import { GameTypeSchema } from './games';
 import { CardIdSchema, TrumpSchema } from './match';
 import { SeatedBotLevelSchema, SeatSchema } from './rooms';
 import { RoomRulesSchema } from './rules';
@@ -48,6 +49,7 @@ export type Standing = z.infer<typeof StandingSchema>;
 /** One row of the match history list. */
 export const MatchSummarySchema = z.object({
   id: z.uuid(),
+  gameType: GameTypeSchema,
   startedAt: z.iso.datetime(),
   endedAt: z.iso.datetime(),
   players: z.array(MatchSeatSchema).length(4),
@@ -95,6 +97,7 @@ export const MatchDetailSchema = z.object({
   id: z.uuid(),
   /** The room it was played in: its lobby is where the players go back for a rematch. */
   roomId: z.uuid(),
+  gameType: GameTypeSchema,
   startedAt: z.iso.datetime(),
   /** Null while the match is still being played. */
   endedAt: z.iso.datetime().nullable(),

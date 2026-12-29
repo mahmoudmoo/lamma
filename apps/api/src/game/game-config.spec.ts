@@ -1,6 +1,7 @@
-import { resolveRuleConfig } from '@lamma/engine';
-import { DEFAULT_ROOM_RULES } from '@lamma/shared';
+import { GAME_TYPES, resolveRuleConfig } from '@lamma/engine';
+import { DEFAULT_ROOM_RULES, GameTypeSchema, standardRulesFor } from '@lamma/shared';
 
+import { GameType as StoredGameType } from '../generated/prisma/client';
 import { gameConfigOf, ruleConfigOf } from './game-config';
 
 describe('ruleConfigOf', () => {
@@ -33,6 +34,14 @@ describe('ruleConfigOf', () => {
 });
 
 describe('gameConfigOf', () => {
+  it('has a config for every game, which engine, contracts and database agree on', () => {
+    expect(GameTypeSchema.options).toEqual(GAME_TYPES);
+    expect(Object.values(StoredGameType)).toEqual(GAME_TYPES);
+    for (const type of GAME_TYPES) {
+      expect(() => gameConfigOf(type, standardRulesFor(type))).not.toThrow();
+    }
+  });
+
   it('translates the rules of the room with those of its game', () => {
     expect(gameConfigOf('ESTIMATION', { ...DEFAULT_ROOM_RULES })).toEqual(resolveRuleConfig());
     expect(() => gameConfigOf('ESTIMATION', { target: 31 })).toThrow();

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { GameTypeSchema } from './games';
 import { SeatSchema } from './rooms';
 
 /** Socket.IO namespace of a live match (LAM-59). */
@@ -104,6 +105,8 @@ export type MatchAck = z.infer<typeof MatchAckSchema>;
  */
 export const MatchViewPayloadSchema = z.object({
   matchId: z.uuid(),
+  /** Tells what `legal` and `view` hold. */
+  gameType: GameTypeSchema,
   seat: SeatSchema,
   version: z.number().int().min(0),
   deadline: z.iso.datetime().nullable(),

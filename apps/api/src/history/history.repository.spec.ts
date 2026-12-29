@@ -49,7 +49,10 @@ describe('HistoryRepository', () => {
     await expect(repository.findForPlayer(M1, ME)).resolves.toBeNull();
 
     expect(prisma.match.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: M1, players: { some: { userId: ME } } } }),
+      expect.objectContaining({
+        where: { id: M1, players: { some: { userId: ME } } },
+        select: expect.objectContaining({ gameType: true }) as unknown,
+      }),
     );
   });
 });

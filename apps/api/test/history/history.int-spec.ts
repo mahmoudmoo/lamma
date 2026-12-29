@@ -91,7 +91,12 @@ describe('Match history (integration)', () => {
       .expect(200);
     const page1 = MatchHistoryPageSchema.parse(first.body);
     expect(page1.items.map((m) => m.id)).toEqual([ids[1], ids[2]]);
-    expect(page1.items[0]).toMatchObject({ mySeat: 0, myPlace: 2, standings: RANKING });
+    expect(page1.items[0]).toMatchObject({
+      gameType: 'ESTIMATION',
+      mySeat: 0,
+      myPlace: 2,
+      standings: RANKING,
+    });
     expect(page1.items[0]?.players.map((p) => p.user?.username ?? p.botLevel)).toEqual([
       'ali',
       'nour',
@@ -159,6 +164,7 @@ describe('Match history (integration)', () => {
       .expect(200);
     const detail = MatchDetailSchema.parse(res.body);
     expect(detail).toMatchObject({ id: match.id, roomId: room.id, mySeat: 1, standings: RANKING });
+    expect(detail.gameType).toBe('ESTIMATION');
     expect(detail.rules).toMatchObject({ rounds: 9, turnSeconds: 45, minCall: 4, dashCall: true });
     expect(detail.rounds.map((r) => r.number)).toEqual([1, 2]);
     expect(detail.rounds[1]).toMatchObject({ deckOrder: null, salt: null, scores: null });

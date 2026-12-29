@@ -6,7 +6,7 @@ import {
   toPublicUser,
   type PublicUserRecord,
 } from '../friends/friends.repository';
-import { Prisma, RoomStatus, type BotLevel } from '../generated/prisma/client';
+import { Prisma, RoomStatus, type BotLevel, type GameType } from '../generated/prisma/client';
 
 /** One of a room's four seats as stored: empty, a player or a bot. */
 export interface SeatRecord {
@@ -23,6 +23,7 @@ export interface RoomRecord {
   code: string;
   hostId: string;
   status: RoomStatus;
+  gameType: GameType;
   ruleConfig: unknown;
   /** Set while a rematch waits on the players (LAM-62). */
   rematchUntil: Date | null;
@@ -36,6 +37,7 @@ export type MatchSeatPlayer =
 
 export interface InviteRecord {
   roomId: string;
+  gameType: GameType;
   from: PublicUserRecord;
   createdAt: Date;
 }
@@ -54,6 +56,7 @@ const ROOM_SELECT = {
   code: true,
   hostId: true,
   status: true,
+  gameType: true,
   ruleConfig: true,
   rematchUntil: true,
   seats: {
@@ -140,11 +143,17 @@ export class RoomsTx {
   }
 
   /** A new lobby with the host ready in seat 0 and seats 1-3 empty. */
-  async createRoom(hostId: string, code: string, rules: Prisma.InputJsonObject): Promise<string> {
+  async createRoom(
+    hostId: string,
+    code: string,
+    gameType: GameType,
+    rules: Prisma.InputJsonObject,
+  ): Promise<string> {
     const room = await this.tx.room.create({
       data: {
         code,
         hostId,
+        gameType,
         ruleConfig: rules,
         seats: {
           create: [0, 1, 2, 3].map((seat) =>
@@ -183,10 +192,17 @@ export class RoomsTx {
     await this.tx.room.update({ where: { id: roomId }, data: { status } });
   }
 
-  /** A new match of the room, with who plays each seat as it is dealt (its history, LAM-62). */
-  async createMatch(roomId: string, players: readonly MatchSeatPlayer[]): Promise<string> {
+  /**
+   * A new match of the room, playing the room's game, with who plays each seat as it is dealt (its
+   * history, LAM-62).
+   */
+  async createMatch(
+    roomId: string,
+    gameType: GameType,
+    players: readonly MatchSeatPlayer[],
+  ): Promise<string> {
     const match = await this.tx.match.create({
-      data: { roomId, players: { create: players.map((player) => ({ ...player })) } },
+      data: { roomId, gameType, players: { create: players.map((player) => ({ ...player })) } },
       select: { id: true },
     });
     return match.id;
@@ -277,9 +293,19 @@ export class RoomsRepository {
   async listInvitesFor(userId: string): Promise<InviteRecord[]> {
     const invites = await this.prisma.roomInvite.findMany({
       where: { toId: userId, room: { status: RoomStatus.LOBBY } },
-      select: { roomId: true, createdAt: true, from: { select: PUBLIC_USER_SELECT } },
+      select: {
+        roomId: true,
+        createdAt: true,
+        room: { select: { gameType: true } },
+        from: { select: PUBLIC_USER_SELECT },
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     });
-    return invites.map((invite) => ({ ...invite, from: toPublicUser(invite.from) }));
+    return invites.map(({ roomId, createdAt, room, from }) => ({
+      roomId,
+      gameType: room.gameType,
+      from: toPublicUser(from),
+      createdAt,
+    }));
   }
 }

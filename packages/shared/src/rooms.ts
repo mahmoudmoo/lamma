@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { PublicUserSchema } from './friends';
+import { GameTypeSchema, RequestedGameTypeSchema } from './games';
 import { RoomRulesSchema } from './rules';
 
 /** Seats at a Lamma table (GAME_RULES §1). */
@@ -66,6 +67,8 @@ export const LobbyStateSchema = z.object({
   code: z.string(),
   status: RoomStatusSchema,
   hostId: z.uuid(),
+  /** Fixed when the room opens; a rematch plays the same game. Tells what `rules` holds. */
+  gameType: GameTypeSchema,
   seats: z.array(LobbySeatSchema).length(SEAT_COUNT),
   rules: RoomRulesSchema,
   /**
@@ -75,6 +78,16 @@ export const LobbyStateSchema = z.object({
   rematchUntil: z.iso.datetime().nullable(),
 });
 export type LobbyState = z.infer<typeof LobbyStateSchema>;
+
+/**
+ * `POST /rooms` body. Apps installed before LAM-71 send no body at all, which opens an Estimation
+ * room.
+ */
+export const CreateRoomBodySchema = z.preprocess(
+  (body) => body ?? {},
+  z.object({ gameType: RequestedGameTypeSchema }),
+);
+export type CreateRoomBody = z.infer<typeof CreateRoomBodySchema>;
 
 /** `POST /rooms` answer. */
 export const CreateRoomResultSchema = z.object({ id: z.uuid(), code: z.string() });
@@ -89,6 +102,7 @@ export const RoomIdParamSchema = z.object({ id: z.uuid() });
 /** A pending invitation (`GET /invites`, `invite:received`). */
 export const RoomInviteSchema = z.object({
   roomId: z.uuid(),
+  gameType: GameTypeSchema,
   from: PublicUserSchema,
   createdAt: z.iso.datetime(),
 });

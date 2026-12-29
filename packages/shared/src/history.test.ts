@@ -55,6 +55,7 @@ describe('match history', () => {
   it('lists a finished match with the caller place', () => {
     const summary = {
       id: ID,
+      gameType: 'ESTIMATION',
       startedAt: AT,
       endedAt: AT,
       players: PLAYERS,
@@ -96,6 +97,7 @@ describe('match history', () => {
     const detail = {
       id: ID,
       roomId: ID,
+      gameType: 'ESTIMATION',
       startedAt: AT,
       endedAt: null,
       players: PLAYERS,

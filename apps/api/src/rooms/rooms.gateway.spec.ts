@@ -116,6 +116,20 @@ describe('RoomsGateway', () => {
     expect(service.leave).toHaveBeenCalledWith(ME);
   });
 
+  it('room:setRules leaves the rules to the room’s game, but they must be an object', async () => {
+    const { gateway, service, asSocket } = setup();
+    await gateway.setRules(asSocket, { ruleConfig: { target: 41 } });
+    expect(service.setRules).toHaveBeenCalledWith(ME, { target: 41 });
+
+    for (const payload of [undefined, {}, { ruleConfig: null }, { ruleConfig: [1] }]) {
+      await expect(gateway.setRules(asSocket, payload)).resolves.toMatchObject({
+        ok: false,
+        error: { code: 'VALIDATION_ERROR' },
+      });
+    }
+    expect(service.setRules).toHaveBeenCalledTimes(1);
+  });
+
   it('accepting an invite subscribes the socket; declining does not', async () => {
     const { gateway, service, events, asSocket } = setup();
 

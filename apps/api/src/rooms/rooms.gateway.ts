@@ -20,8 +20,8 @@ import {
   RoomKickPayloadSchema,
   RoomReadyPayloadSchema,
   RoomRemoveBotPayloadSchema,
+  RoomSetRulesPayloadSchema,
   RoomSitPayloadSchema,
-  RulesBodySchema,
   type LobbyState,
   type RoomAck,
 } from '@lamma/shared';
@@ -174,7 +174,7 @@ export class RoomsGateway implements OnGatewayInit<Namespace>, OnGatewayConnecti
 
   @SubscribeMessage(RoomClientEvent.SET_RULES)
   setRules(@ConnectedSocket() socket: Socket, @MessageBody() payload: unknown): Promise<RoomAck> {
-    return this.run(socket, RulesBodySchema, payload, (userId, { ruleConfig }) =>
+    return this.run(socket, RoomSetRulesPayloadSchema, payload, (userId, { ruleConfig }) =>
       this.rooms.setRules(userId, ruleConfig),
     );
   }

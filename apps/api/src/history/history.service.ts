@@ -6,6 +6,8 @@ import {
   RoomRulesSchema,
   RoundResultSchema,
   StandingSchema,
+  type GameRules,
+  type GameType,
   type MatchDetail,
   type MatchHistoryPage,
   type MatchHistoryQuery,
@@ -95,11 +97,7 @@ function roundOf(round: RoundRow): RoundResult {
   });
 }
 
-/**
- * Match history (LAM-62): a player's finished matches, and any match they played round by round,
- * with each round's commitment and reveal so the app can check the deal.
- */
-/** The engine's rules as stored in a match's snapshot. */
+/** Estimation's engine rules as stored in a match's snapshot. */
 const StoredConfigSchema = z.object({
   config: z.object({
     rounds: z.number(),
@@ -113,11 +111,7 @@ const StoredConfigSchema = z.object({
   }),
 });
 
-/**
- * The house rules a match was played by (LAM-68), read from the engine state it kept: the rules it
- * started with, never the room's rules now. Null when the snapshot is gone or unreadable.
- */
-export function rulesOf(state: unknown): RoomRules | null {
+function estimationRulesOf(state: unknown): RoomRules | null {
   const stored = StoredConfigSchema.safeParse(state);
   if (!stored.success) {
     return null;
@@ -136,6 +130,24 @@ export function rulesOf(state: unknown): RoomRules | null {
   return rules.success ? rules.data : null;
 }
 
+/** Each game keeps its rules in its own snapshot format. */
+const RULES_OF: Readonly<Record<GameType, (state: unknown) => GameRules | null>> = {
+  ESTIMATION: estimationRulesOf,
+};
+
+/**
+ * The house rules a match was played by (LAM-68), read from the engine state it kept: the rules it
+ * started with, never the room's rules now. Null when the snapshot is gone or unreadable.
+ */
+export function rulesOf(gameType: GameType, state: unknown): GameRules | null {
+  // eslint-disable-next-line security/detect-object-injection -- a GameType is a key of the record
+  return RULES_OF[gameType](state);
+}
+
+/**
+ * Match history (LAM-62): a player's finished matches, and any match they played round by round,
+ * with each round's commitment and reveal so the app can check the deal.
+ */
 @Injectable()
 export class HistoryService {
   constructor(private readonly history: HistoryRepository) {}
@@ -168,13 +180,14 @@ export class HistoryService {
     return {
       id: match.id,
       roomId: match.roomId,
+      gameType: match.gameType,
       startedAt: match.startedAt.toISOString(),
       endedAt: match.endedAt?.toISOString() ?? null,
       players: playersOf(match),
       standings: standingsOf(match),
       mySeat: seatOf(match, userId),
       rounds: match.rounds.map(roundOf),
-      rules: rulesOf(match.snapshot?.state),
+      rules: rulesOf(match.gameType, match.snapshot?.state),
     };
   }
 
@@ -187,6 +200,7 @@ export class HistoryService {
     }
     return {
       id: match.id,
+      gameType: match.gameType,
       startedAt: match.startedAt.toISOString(),
       endedAt: match.endedAt.toISOString(),
       players: playersOf(match),
