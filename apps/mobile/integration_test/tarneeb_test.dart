@@ -48,7 +48,8 @@ void main() {
 
     TableState? table() => app.container.read(tableControllerProvider(matchId)).valueOrNull;
 
-    // Bid the lowest bid allowed when the partner has not bid, else pass; play the first legal card.
+    // Bid the lowest bid allowed once, then leave the bidding to the bots, who know what their hands
+    // are worth: the match stays short. Play the first legal card.
     var bids = 0;
     var roundScores = 0;
     var scoreOnScreen = false;
@@ -71,8 +72,7 @@ void main() {
       final view = state.view as TarneebMatchView;
       switch (view.round.phase) {
         case RoundPhase.bidding when find.byKey(const Key('bid-panel')).evaluate().isNotEmpty:
-          final canBid = view.legal.any((move) => move is BidAction);
-          final bid = canBid && view.round.seats[partnerOf(view.seat)].lastBid == null;
+          final bid = bids == 0 && view.legal.any((move) => move is BidAction);
           await tester.tap(find.byKey(Key(bid ? 'bid-submit' : 'bid-pass')));
           if (bid) bids++;
         case RoundPhase.playing:
@@ -85,7 +85,7 @@ void main() {
 
     // One team reached the target and is named the winner; every earlier round showed its score.
     final last = table()!.view as TarneebMatchView;
-    expect(bids, greaterThan(0));
+    expect(bids, 1);
     expect(roundScores, last.history.length - 1);
     final mine = last.totals[last.myTeam];
     final others = last.totals[last.otherTeam];
