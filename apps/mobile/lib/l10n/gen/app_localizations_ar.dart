@@ -15,7 +15,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brandWordmark => 'لمّة';
 
   @override
-  String get appTagline => 'استيميشن مع صحابك — صوت وشات وستيكرز\nوالورق بيتوزّع بالعدل';
+  String get appTagline => 'استيميشن وطرنيب مع صحابك — صوت وشات وستيكرز\nوالورق بيتوزّع بالعدل';
 
   @override
   String get loadingLabel => 'جاري التحميل';
@@ -179,7 +179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGreeting => 'أهلاً';
 
   @override
-  String get homeHeroTitle => 'يلا نلعب استيميشن';
+  String get homeHeroTitle => 'يلا نلعب ورق';
 
   @override
   String get homeHeroBody => 'افتح أوضة واعزم صحابك — والكراسي الفاضية يقعد عليها بوت.';
@@ -605,11 +605,6 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'العزومة اتبعتت',
     );
     return '$_temp0';
-  }
-
-  @override
-  String homeInviteFrom(String name) {
-    return '$name عازمك على أوضة';
   }
 
   @override
@@ -1497,13 +1492,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameTarneebHint => 'فريقين: كل اتنين شركا قاعدين قصاد بعض.';
 
   @override
-  String get appTaglineGames =>
-      'استيميشن وطرنيب مع صحابك — صوت وشات وستيكرز\nوالورق بيتوزّع بالعدل';
-
-  @override
-  String get homeHeroTitleGames => 'يلا نلعب ورق';
-
-  @override
   String homeInviteFromGame(String name, String game) {
     return '$name عازمك على $game';
   }
@@ -1555,8 +1543,121 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rulesTarneebFirstLead => 'اللي اشترى يبدأ أول لمّة بأي ورقة';
 
   @override
-  String get tableNotReady => 'ترابيزة الطرنيب لسه مش جاهزة.';
+  String get tarneebPartner => 'شريكك';
 
   @override
-  String get historyTarneebRounds => 'تفاصيل الأدوار في الطرنيب لسه مش ظاهرة.';
+  String get tarneebBidding => 'وقت الطلب';
+
+  @override
+  String get tarneebHighestBid => 'أعلى طلب';
+
+  @override
+  String get tarneebNoBidYet => 'لسه محدش طلب';
+
+  @override
+  String get tarneebBidTitle => 'طلبك';
+
+  @override
+  String tarneebBidButton(String bid) {
+    return 'اطلب $bid';
+  }
+
+  @override
+  String tarneebBuyer(String bid) {
+    return 'اشترى $bid';
+  }
+
+  @override
+  String tarneebTook(int won) {
+    return 'خد $won';
+  }
+
+  @override
+  String tarneebTookOf(int won, int bid) {
+    return 'طلب $bid · خد $won';
+  }
+
+  @override
+  String tarneebYouMade(String bid) {
+    return 'إنت طلبت $bid وجبتها';
+  }
+
+  @override
+  String tarneebYouMissed(String bid) {
+    return 'إنت طلبت $bid ووقعت';
+  }
+
+  @override
+  String tarneebMade(String name, String bid) {
+    return '$name طلب $bid وجابها';
+  }
+
+  @override
+  String tarneebMissed(String name, String bid) {
+    return '$name طلب $bid ووقع';
+  }
+
+  @override
+  String get tarneebReasonMade => 'جاب الطلب: نقطة على كل لمّة';
+
+  @override
+  String get tarneebReasonMissed => 'ماجابش الطلب: بيتخصم من النقط';
+
+  @override
+  String get tarneebKabootMade => 'طلب الـ١٣ كلها وجابها';
+
+  @override
+  String get tarneebKabootMissed => 'طلب الـ١٣ كلها ووقع';
+
+  @override
+  String get tarneebReasonNone => 'الطلب اتجاب: مفيش نقط';
+
+  @override
+  String get tarneebReasonDefended => 'الطلب وقع: نقطة على كل لمّة';
+
+  @override
+  String tarneebTotalOf(String total, int target) {
+    return 'المجموع $total من $target';
+  }
+
+  @override
+  String get tarneebDealVerifiedBody => 'ترتيب الورق اتقفل بعلامة قبل الطلب، واتكشف دلوقتي وطابق.';
+
+  @override
+  String get tarneebDealCode => 'العلامة اللي اتبعتت قبل الطلب';
+
+  @override
+  String get tarneebBidColumn => 'الطلب';
+
+  @override
+  String get tarneebYourTeamWon => 'فريقك كسب!';
+
+  @override
+  String get tarneebOtherTeamWon => 'الفريق التاني كسب';
+
+  @override
+  String get tarneebLastRound => 'آخر دور';
+
+  @override
+  String get tarneebBestRound => 'أحسن دور لفريقك';
+
+  @override
+  String get tarneebBidsMade => 'طلبات فريقك جابها';
+
+  @override
+  String get tarneebNeverBought => 'ماشتريتوش خالص';
+
+  @override
+  String get tarneebRematch => 'ماتش تاني بنفس الشركا';
+
+  @override
+  String get historyWon => 'كسبت';
+
+  @override
+  String get historyLost => 'خسرت';
+
+  @override
+  String historyWithAgainst(String partner, String others) {
+    return 'مع $partner ضد $others';
+  }
 }

@@ -715,7 +715,7 @@ class RulesLink extends StatelessWidget {
   const RulesLink({required this.rules, this.onDark = false, super.key});
 
   /// Null when they can't be read.
-  final RoomRules? rules;
+  final GameRules? rules;
   final bool onDark;
 
   @override

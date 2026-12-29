@@ -44,11 +44,26 @@ class _Adapter implements HttpClientAdapter {
 }
 
 void main() {
-  test('the build offers Estimation only unless it was built with the flag', () {
-    final container = ProviderContainer();
+  test('every build tells the API it has both games', () async {
+    expect(declaredGames, [GameType.estimation, GameType.tarneeb]);
+    Object? sent;
+    final container = ProviderContainer(
+      overrides: [
+        authInterceptorsProvider.overrideWithValue([
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              sent = options.headers[supportedGamesHeader];
+              handler.resolve(
+                Response(requestOptions: options, data: {'id': 'room-1', 'code': 'K7P2Q9'}),
+              );
+            },
+          ),
+        ]),
+      ],
+    );
     addTearDown(container.dispose);
-    expect(container.read(tarneebEnabledProvider), isFalse);
-    expect(container.read(declaredGamesProvider), isEmpty);
+    await RoomsApi(container.read(apiClientProvider)).create();
+    expect(sent, 'ESTIMATION,TARNEEB');
   });
 
   test('a game is read from the wire; none means Estimation, an unknown one is refused', () {

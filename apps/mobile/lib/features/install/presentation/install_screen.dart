@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
-import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/brand_mark.dart';
 import 'package:lamma/core/widgets/language_switch.dart';
@@ -47,7 +46,7 @@ class InstallScreen extends ConsumerWidget {
                 Center(child: BrandWordmark(l10n.brandWordmark)),
                 const SizedBox(height: 6),
                 Text(
-                  appTagline(l10n, tarneeb: ref.watch(tarneebEnabledProvider)),
+                  l10n.appTagline,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge?.copyWith(color: muted, height: 1.6),
                 ),

@@ -16,5 +16,6 @@ Android + web client. Not a pnpm workspace: run everything from the repo root wi
 The API base URL comes from `--dart-define=API_URL=…` (the scripts pass `API_URL` from the
 environment, default `http://localhost:4000`).
 
-Tarneeb is off unless the app is built with `--dart-define=TARNEEB=true` (no table yet, LAM-76):
-`pnpm mobile:run:web --dart-define=TARNEEB=true`.
+`lib/features/match/presentation` holds the table every game shares; `estimation/` and `tarneeb/`
+hold what each game adds to it (`TableGame`). A new game adds its models, its folder and a line in
+`tableGameOf`.

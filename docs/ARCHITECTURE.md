@@ -247,10 +247,12 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
 - `gameType` is in the lobby view, invites, `match:view`, history items and match details, always.
 - Requests may leave it out: that means Estimation, whatever games are added later, because apps
   installed before LAM-71 never send it (they open a room with no body at all).
-- The contracts are in `packages/shared/src/games.ts`: `ESTIMATION` and `TARNEEB` (LAM-74). The app's
-  game picker, lobby and rules (LAM-75) are behind one build flag, `--dart-define=TARNEEB=true`
-  (`tarneebEnabledProvider`), off in released builds until the table exists (LAM-76). With it off the
-  app declares no games, so the API treats it as Estimation only.
+- The contracts are in `packages/shared/src/games.ts`: `ESTIMATION` and `TARNEEB` (LAM-74). The app
+  offers both in every build (LAM-76) and asks which one when a room is opened.
+- In the app, `features/match/presentation` is the table every game shares: seats, hand, trick,
+  clock, voice, chat, stickers, reconnecting, round score frame and results frame. A game adds its
+  own parts by implementing `TableGame` in its folder (`estimation/`, `tarneeb/`), with its views in
+  `domain/<game>_models.dart`; `tableGameOf` picks it from the match's `gameType`.
 
 ### Which games an app can show (LAM-74)
 

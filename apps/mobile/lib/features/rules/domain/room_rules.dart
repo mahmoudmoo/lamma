@@ -272,6 +272,16 @@ final class TarneebRules extends GameRules {
     );
   }
 
+  /// The rules as the match engine keeps them (a table's `config`).
+  factory TarneebRules.fromEngineConfig(Object? json) {
+    if (json is! Map) return standard;
+    final timeout = json['turnTimeoutMs'] as num?;
+    return TarneebRules.fromJson({
+      ...json,
+      'turnSeconds': timeout == null ? null : (timeout / 1000).round(),
+    });
+  }
+
   /// The rules confirmed in TARNEEB_RULES §9.
   static const standard = TarneebRules();
 

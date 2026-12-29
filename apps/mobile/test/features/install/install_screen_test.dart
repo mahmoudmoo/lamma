@@ -43,6 +43,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(QrImageView), findsOneWidget);
+        await tester.scrollUntilVisible(find.text(l10n.installScan), 200);
         // The QR code is labelled for screen readers with the text under it.
         expect(find.bySemanticsLabel(l10n.installScan), findsNWidgets(2));
         expect(

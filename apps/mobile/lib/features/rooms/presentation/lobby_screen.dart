@@ -347,16 +347,15 @@ class _LobbyBody extends ConsumerWidget {
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                           ),
                         ),
-                        if (ref.watch(tarneebEnabledProvider))
-                          Text(
-                            gameName(l10n, lobby.gameType),
-                            key: const Key('lobby-game'),
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: LammaColors.felt,
-                            ),
+                        Text(
+                          gameName(l10n, lobby.gameType),
+                          key: const Key('lobby-game'),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: LammaColors.felt,
                           ),
+                        ),
                         Text(
                           l10n.lobbySeated(lobby.taken),
                           key: const Key('lobby-seated'),

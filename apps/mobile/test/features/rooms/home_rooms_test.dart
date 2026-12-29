@@ -49,6 +49,14 @@ void main() {
       Future<void> signIn(WidgetTester tester) =>
           pumpSignedIn(tester, backend: backend, email: 'nour@lamma.example', locale: locale);
 
+      /// Asks for a new room of Estimation.
+      Future<void> newRoom(WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('home-new-room')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('game-ESTIMATION')));
+        await tester.pumpAndSettle();
+      }
+
       testWidgets('pending invitations show on Home; Decline and Join answer them', (tester) async {
         final saraRoom = backend.rooms.openRoomAs(sara);
         final omarRoom = backend.rooms.openRoomAs(omar);
@@ -58,13 +66,13 @@ void main() {
         await signIn(tester);
 
         expect(find.text(l10n.homeNoInvites), findsNothing);
-        expect(find.text(l10n.homeInviteFrom('Sara')), findsOneWidget);
-        expect(find.text(l10n.homeInviteFrom('Omar')), findsOneWidget);
+        expect(find.text(l10n.homeInviteFromGame('Sara', l10n.gameEstimation)), findsOneWidget);
+        expect(find.text(l10n.homeInviteFromGame('Omar', l10n.gameEstimation)), findsOneWidget);
         expect(find.byKey(const Key('invite-banner')), findsNothing, reason: 'not new');
 
         await tester.tap(find.byKey(Key('invite-decline-$omarRoom')));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.homeInviteFrom('Omar')), findsNothing);
+        expect(find.text(l10n.homeInviteFromGame('Omar', l10n.gameEstimation)), findsNothing);
 
         await tester.tap(find.byKey(Key('invite-accept-$saraRoom')));
         await tester.pumpAndSettle();
@@ -83,13 +91,16 @@ void main() {
         final banner = find.byKey(const Key('invite-banner'));
         expect(banner, findsOneWidget);
         expect(
-          find.descendant(of: banner, matching: find.text(l10n.homeInviteFrom('Sara'))),
+          find.descendant(
+            of: banner,
+            matching: find.text(l10n.homeInviteFromGame('Sara', l10n.gameEstimation)),
+          ),
           findsOneWidget,
         );
         await tester.tap(find.byKey(const Key('invite-banner-later')));
         await tester.pumpAndSettle();
         expect(banner, findsNothing);
-        expect(find.text(l10n.homeInviteFrom('Sara')), findsOneWidget);
+        expect(find.text(l10n.homeInviteFromGame('Sara', l10n.gameEstimation)), findsOneWidget);
 
         // Answered from Home while a new banner shows: the banner goes too.
         final omarRoom = backend.rooms.openRoomAs(omar);
@@ -151,7 +162,7 @@ void main() {
         await tester.tap(find.byKey(Key('invite-decline-$saraRoom')));
         await tester.pumpAndSettle();
         expect(find.text(l10n.authErrorRateLimited), findsOneWidget);
-        expect(find.text(l10n.homeInviteFrom('Sara')), findsOneWidget);
+        expect(find.text(l10n.homeInviteFromGame('Sara', l10n.gameEstimation)), findsOneWidget);
       });
 
       testWidgets('already in another room: leave it and continue, or stay', (tester) async {
@@ -159,16 +170,14 @@ void main() {
         backend.rooms.joinAs(nour, saraRoom);
         await signIn(tester);
 
-        await tester.tap(find.byKey(const Key('home-new-room')));
-        await tester.pumpAndSettle();
+        await newRoom(tester);
         expect(find.text(l10n.roomErrorAlreadyIn), findsOneWidget);
         await tester.tap(find.text(l10n.actionCancel));
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);
         expect(backend.rooms.myRoom?.id, saraRoom);
 
-        await tester.tap(find.byKey(const Key('home-new-room')));
-        await tester.pumpAndSettle();
+        await newRoom(tester);
         await tester.tap(find.byKey(const Key('room-leave-other')));
         await tester.pumpAndSettle();
         expect(find.byType(LobbyScreen), findsOneWidget);
@@ -181,8 +190,7 @@ void main() {
         backend.rooms.joinAs(nour, saraRoom);
         await signIn(tester);
 
-        await tester.tap(find.byKey(const Key('home-new-room')));
-        await tester.pumpAndSettle();
+        await newRoom(tester);
         backend.rooms.failNext = AppErrorCode.rateLimited;
         await tester.tap(find.byKey(const Key('room-leave-other')));
         await tester.pumpAndSettle();
@@ -193,8 +201,7 @@ void main() {
       testWidgets('a failed new room says why', (tester) async {
         await signIn(tester);
         backend.rooms.failNext = AppErrorCode.network;
-        await tester.tap(find.byKey(const Key('home-new-room')));
-        await tester.pumpAndSettle();
+        await newRoom(tester);
         expect(find.text(l10n.errorNetwork), findsOneWidget);
         expect(backend.rooms.rooms.values.where((r) => r.status == RoomStatus.lobby), isEmpty);
       });

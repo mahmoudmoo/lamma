@@ -65,6 +65,8 @@ void main() {
         await signIn(tester);
         await tester.tap(find.byKey(const Key('home-new-room')));
         await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('game-ESTIMATION')));
+        await tester.pumpAndSettle();
         expect(find.byType(LobbyScreen), findsOneWidget);
         return backend.rooms.myRoom!.id;
       }

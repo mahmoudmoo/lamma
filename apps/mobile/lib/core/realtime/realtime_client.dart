@@ -271,7 +271,7 @@ final realtimeClientProvider = Provider<RealtimeClient>((ref) {
     url: Uri.parse(Env.apiUrl),
     readToken: ref.watch(accessTokenReaderProvider),
     socketFactory: ref.watch(realtimeSocketFactoryProvider),
-    games: ref.watch(declaredGamesProvider),
+    games: declaredGames,
   );
   ref.onDispose(client.dispose);
   return client;

@@ -248,6 +248,8 @@ void main() {
         backend.rules.failNext = const AppFailure(code: AppErrorCode.network);
         await tester.tap(find.byKey(const Key('profile-house-rules')));
         await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('game-ESTIMATION')));
+        await tester.pumpAndSettle();
         expect(find.byKey(const Key('rules-load-failed')), findsOneWidget);
         await tester.tap(find.byKey(const Key('rules-retry')));
         await tester.pumpAndSettle();
@@ -260,6 +262,8 @@ void main() {
         expect(backend.rules.defaults[sara.id]?.rounds, 13);
 
         await tester.tap(find.byKey(const Key('profile-house-rules')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('game-ESTIMATION')));
         await tester.pumpAndSettle();
         expect(value(tester, 'rounds'), '13');
         await tester.tap(find.byKey(const Key('rules-reset')));

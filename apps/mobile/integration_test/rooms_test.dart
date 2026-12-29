@@ -14,6 +14,7 @@ import 'package:lamma/l10n/gen/app_localizations.dart';
 import 'support/memory_secure_store.dart';
 import 'support/pump_until.dart';
 import 'support/scripted_player.dart';
+import 'support/table_steps.dart';
 import 'support/test_app.dart';
 
 /// LAM-60 journey, in the real app on Chrome against the real API and Postgres: the host opens a
@@ -54,7 +55,7 @@ void main() {
     await pumpUntilFound(tester, find.byKey(const Key('home-name')));
 
     // Open a room.
-    await tester.tap(find.byKey(const Key('home-new-room')));
+    await openRoom(tester, 'ESTIMATION');
     await pumpUntilFound(tester, find.text(l10n.lobbyTitle('Host Player')));
     expect(find.byType(LobbyScreen), findsOneWidget);
 
