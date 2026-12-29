@@ -29,6 +29,9 @@ export type EngineErrorCode =
   | 'RISK_TOTAL_13'
   | 'CARD_NOT_IN_HAND'
   | 'MUST_FOLLOW_SUIT'
+  // Tarneeb's bidding — TARNEEB_RULES §3.1–§3.2.
+  | 'BID_TOO_LOW'
+  | 'BID_NOT_HIGHER'
   | 'NO_ROUND_IN_PROGRESS'
   | 'ROUND_IN_PROGRESS'
   | 'MATCH_OVER'

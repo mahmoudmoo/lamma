@@ -78,6 +78,7 @@ describe('House rules (integration)', () => {
 
     const refused = [
       await http().get('/rules/standard?gameType=TRIX').set('Authorization', auth),
+      await http().get('/rules/standard?gameType=TARNEEB').set('Authorization', auth),
       await http().get('/me/default-rules?gameType=TRIX').set('Authorization', auth),
       await http().delete('/me/default-rules?gameType=TRIX').set('Authorization', auth),
       await http()

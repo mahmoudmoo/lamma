@@ -1,4 +1,4 @@
-import { GAME_TYPES, resolveRuleConfig } from '@lamma/engine';
+import { GAME_TYPES, resolveRuleConfig, resolveTarneebRuleConfig } from '@lamma/engine';
 import { DEFAULT_ROOM_RULES, GameTypeSchema, standardRulesFor } from '@lamma/shared';
 
 import { GameType as StoredGameType } from '../generated/prisma/client';
@@ -33,12 +33,23 @@ describe('ruleConfigOf', () => {
   });
 });
 
+/** In the engine, but not open to players yet: Tarneeb until LAM-74. */
+const NOT_OPEN: readonly string[] = ['TARNEEB'];
+
 describe('gameConfigOf', () => {
-  it('has a config for every game, which engine, contracts and database agree on', () => {
-    expect(GameTypeSchema.options).toEqual(GAME_TYPES);
-    expect(Object.values(StoredGameType)).toEqual(GAME_TYPES);
-    for (const type of GAME_TYPES) {
+  it('has a config for every open game, which engine, contracts and database agree on', () => {
+    const open = GAME_TYPES.filter((type) => !NOT_OPEN.includes(type));
+    expect(GameTypeSchema.options).toEqual(open);
+    expect(Object.values(StoredGameType)).toEqual(open);
+    for (const type of GameTypeSchema.options) {
       expect(() => gameConfigOf(type, standardRulesFor(type))).not.toThrow();
+    }
+  });
+
+  it('refuses to start a game that is not open yet, whatever its rules are', () => {
+    expect(GAME_TYPES).toContain('TARNEEB');
+    for (const rules of [{}, { ...DEFAULT_ROOM_RULES }, resolveTarneebRuleConfig()]) {
+      expect(() => gameConfigOf('TARNEEB', rules)).toThrow('not open yet');
     }
   });
 

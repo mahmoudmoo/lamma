@@ -47,6 +47,7 @@ describe('Engineering Standards §10 — fair-dealing guards', () => {
       'fairDeal',
       'gameFor',
       'estimationGame',
+      'tarneebGame',
     ]) {
       expect(Object.keys(engine)).toContain(name);
     }

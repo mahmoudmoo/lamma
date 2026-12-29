@@ -1,11 +1,15 @@
-import { assertFullDeck, type Card, isSeat, SEAT_COUNT } from '../core/cards';
-import { verifyDeck } from '../core/commitment';
-import { EngineError } from '../core/errors';
+import { isSeat, SEAT_COUNT } from '../core/cards';
+import {
+  assertDealIntact,
+  deepFreeze,
+  invalidSnapshot as invalid,
+  isRecord,
+} from '../core/snapshot';
 import { resolveRuleConfig } from './config';
 
 import type { MatchStatus } from '../contract/game';
 import type { MatchState } from './match';
-import type { RoundPhase, RoundState } from './round';
+import type { RoundPhase } from './round';
 
 /**
  * Version of the {@link MatchSnapshot} format. Bump it (and teach {@link fromSnapshot} to migrate the
@@ -26,30 +30,6 @@ const ROUND_PHASES: readonly RoundPhase[] = ['CALLING', 'ESTIMATING', 'PLAYING',
 /** Serializes a match to plain JSON data (no class instances, no frozen objects). */
 export function toSnapshot(match: MatchState): MatchSnapshot {
   return JSON.parse(JSON.stringify({ version: SNAPSHOT_VERSION, match })) as MatchSnapshot;
-}
-
-function invalid(message: string): never {
-  throw new EngineError('INVALID_SNAPSHOT', message);
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    Object.values(value).forEach(deepFreeze);
-    Object.freeze(value);
-  }
-  return value;
-}
-
-/** The cards still in hands plus every card already played in the round. */
-function roundCards(round: RoundState): Card[] {
-  return [
-    ...round.hands.flat(),
-    ...round.completedTricks.flatMap((trick) => trick.plays.map((play) => play.card)),
-    ...round.currentTrick.map((play) => play.card),
-  ];
 }
 
 /**
@@ -83,12 +63,6 @@ export function fromSnapshot(snapshot: unknown): MatchState {
   const data = structuredClone(match) as unknown as MatchState;
   // Re-validate the house rules: a snapshot cannot smuggle in a config a room could not have.
   const config = resolveRuleConfig(data.config);
-  const { deckOrder, salt, commitment } = data.deal;
-  if (!verifyDeck(deckOrder, salt, commitment)) invalid('The deal does not match its commitment');
-  try {
-    assertFullDeck(roundCards(data.round));
-  } catch {
-    invalid('The round does not hold exactly the 52 cards of one deck');
-  }
+  assertDealIntact(data.deal, data.round);
   return deepFreeze({ ...data, config, round: { ...data.round, config } });
 }

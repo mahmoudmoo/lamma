@@ -15,6 +15,7 @@ const config = {
     '!src/**/*.test.ts',
     '!src/test-utils.ts',
     '!src/estimation/bots/bot-test-helpers.ts',
+    '!src/tarneeb/test-helpers.ts',
   ],
   coverageThreshold: {
     global: { lines: 95, branches: 90, functions: 95, statements: 95 },

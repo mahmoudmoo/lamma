@@ -4,7 +4,13 @@ import { EngineError } from '../core/errors';
 import { SECRET_FIELDS } from '../core/secrets';
 import { resolveRuleConfig } from '../estimation/config';
 import { GAME_TYPES, gameFor } from '../registry';
-import { ESTIMATION_PUBLIC_LISTS, expectEngineError, numberListsIn } from '../test-utils';
+import { resolveTarneebRuleConfig } from '../tarneeb/config';
+import {
+  ESTIMATION_PUBLIC_LISTS,
+  expectEngineError,
+  numberListsIn,
+  TARNEEB_PUBLIC_LISTS,
+} from '../test-utils';
 import { SeededRng } from '../testing/seeded-rng';
 
 import type { GameDefinition, GameEvent, GameType, GameView, RoundLogEntry } from './game';
@@ -12,6 +18,7 @@ import type { GameDefinition, GameEvent, GameType, GameView, RoundLogEntry } fro
 /** Short house rules for each game. A new game does not compile until it joins this suite. */
 const CONFIGS: Readonly<Record<GameType, unknown>> = {
   ESTIMATION: resolveRuleConfig({ rounds: 2 }),
+  TARNEEB: resolveTarneebRuleConfig(),
 };
 
 /**
@@ -20,6 +27,7 @@ const CONFIGS: Readonly<Record<GameType, unknown>> = {
  */
 const PUBLIC_LISTS: Readonly<Record<GameType, readonly string[]>> = {
   ESTIMATION: ESTIMATION_PUBLIC_LISTS,
+  TARNEEB: TARNEEB_PUBLIC_LISTS,
 };
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];

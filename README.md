@@ -91,7 +91,7 @@ the tests run the same code. The data model and the realtime events are in
 
 ```
 apps/api          NestJS API + Socket.IO gateways
-packages/engine   Rules engine + bots: shared core, game contract, Estimation
+packages/engine   Rules engine + bots: shared core, game contract, Estimation, Tarneeb
 packages/shared   Zod schemas, shared types and error codes
 packages/config   ESLint, Prettier and tsconfig presets
 docs/             Engineering standards, architecture (ERD), game rules, design, ADRs
