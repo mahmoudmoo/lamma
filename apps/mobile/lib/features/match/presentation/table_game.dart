@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/presentation/live/live_scores.dart';
 
 /// How strongly a seat's badge stands out; the table's look gives each tone its colours.
 enum SeatTone {
@@ -26,6 +27,9 @@ typedef GameResults = ({String title, List<Widget> body, String rematchLabel});
 /// implements this and joins `tableGameOf`.
 abstract class TableGame {
   const TableGame();
+
+  /// The scores beside the players and the strip of earlier rounds (M8, behind the new look's flag).
+  LiveScores get live;
 
   /// How far below the top the voice card and short messages float: under whatever the game shows
   /// at the top.

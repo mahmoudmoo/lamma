@@ -1716,4 +1716,63 @@ class AppLocalizationsAr extends AppLocalizations {
   String historyWithAgainst(String partner, String others) {
     return 'مع $partner ضد $others';
   }
+
+  @override
+  String get scoreStrip => 'السكور';
+
+  @override
+  String seatScore(String points) {
+    return 'السكور $points';
+  }
+
+  @override
+  String seatPoints(String points) {
+    return '$points في الدور ده';
+  }
+
+  @override
+  String get seatMade => 'جابها';
+
+  @override
+  String get seatMissed => 'وقع';
+
+  @override
+  String seatCaller(String call) {
+    return 'كول $call';
+  }
+
+  @override
+  String seatWith(int count) {
+    return 'ويذ $count';
+  }
+
+  @override
+  String seatSaid(int count) {
+    return 'قال $count';
+  }
+
+  @override
+  String roundOver(int number) {
+    return 'خلص دور $number';
+  }
+
+  @override
+  String estimationYouMade(String call) {
+    return 'إنت قلت كول $call وجبتها';
+  }
+
+  @override
+  String estimationYouMissed(String call) {
+    return 'إنت قلت كول $call ووقعت';
+  }
+
+  @override
+  String estimationMade(String name, String call) {
+    return '$name قال كول $call وجابها';
+  }
+
+  @override
+  String estimationMissed(String name, String call) {
+    return '$name قال كول $call ووقع';
+  }
 }

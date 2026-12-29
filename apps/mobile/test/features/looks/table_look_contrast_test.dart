@@ -44,12 +44,13 @@ void main() {
           ('quiet text', look.softText),
           ('labels', look.label),
           ('the team', look.partner),
-          ('the buyer', look.accent),
-          ('light red suits', suitColorFor(Suit.hearts, onDark: true)),
+          ('the buyer, points won and totals', look.accent),
+          ('light red suits and points lost', suitColorFor(Suit.hearts, onDark: true)),
         ]) {
           on('$name on a box', colour, look.box, text);
         }
         on('a podium step', look.softText, look.boxLight, text);
+        // The scores beside the players and the strip's tab (LAM-81).
         on('ink on the accent', LammaColors.ink, look.accent, text);
         on('ink on the team', LammaColors.ink, look.partner, text);
         on('the auto badge', look.onAuto, look.auto, text);

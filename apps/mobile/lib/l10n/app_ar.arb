@@ -494,5 +494,18 @@
   "lookFootballStadium": "استاد كورة",
   "lookSpace": "فضاء",
   "lookBlueZellige": "زليج أزرق",
-  "historyWithAgainst": "مع {partner} ضد {others}"
+  "historyWithAgainst": "مع {partner} ضد {others}",
+  "scoreStrip": "السكور",
+  "seatScore": "السكور {points}",
+  "seatPoints": "{points} في الدور ده",
+  "seatMade": "جابها",
+  "seatMissed": "وقع",
+  "seatCaller": "كول {call}",
+  "seatWith": "ويذ {count}",
+  "seatSaid": "قال {count}",
+  "roundOver": "خلص دور {number}",
+  "estimationYouMade": "إنت قلت كول {call} وجبتها",
+  "estimationYouMissed": "إنت قلت كول {call} ووقعت",
+  "estimationMade": "{name} قال كول {call} وجابها",
+  "estimationMissed": "{name} قال كول {call} ووقع"
 }

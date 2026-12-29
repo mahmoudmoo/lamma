@@ -5,17 +5,22 @@ import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/tarneeb_models.dart';
+import 'package:lamma/features/match/presentation/live/live_scores.dart';
 import 'package:lamma/features/match/presentation/score_views.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/match/presentation/tarneeb/bid_panel.dart';
+import 'package:lamma/features/match/presentation/tarneeb/tarneeb_live_scores.dart';
 import 'package:lamma/features/match/presentation/tarneeb/tarneeb_scores.dart';
 import 'package:lamma/features/match/presentation/tarneeb/tarneeb_texts.dart';
 
 /// Tarneeb at the shared table (LAM-76): two teams, one bid with its trump, and a score per team.
 class TarneebTable extends TableGame {
   const TarneebTable();
+
+  @override
+  LiveScores get live => const TarneebLiveScores();
 
   /// Under the header and the team strip, whose three lines grow with the player's text size.
   @override

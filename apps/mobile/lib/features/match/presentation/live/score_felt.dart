@@ -1,0 +1,374 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:lamma/core/l10n/l10n.dart';
+import 'package:lamma/features/chat/domain/chat_models.dart';
+import 'package:lamma/features/chat/presentation/chat_sheet.dart';
+import 'package:lamma/features/looks/presentation/table_look_button.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
+import 'package:lamma/features/match/application/table_controller.dart';
+import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/presentation/live/score_seat.dart';
+import 'package:lamma/features/match/presentation/table_game.dart';
+import 'package:lamma/features/match/presentation/table_games.dart';
+import 'package:lamma/features/match/presentation/table_parts.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
+import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/stickers/presentation/sticker_sheet.dart';
+import 'package:lamma/features/voice/presentation/voice_controls.dart';
+
+/// The table of the new look (LAM-81): every seat with its score, and no screen between rounds.
+///
+/// Each part has its own room, so nothing covers a score or what a seat said: the side seats keep to
+/// a column beside the played cards, the top seat lies flat above them, and the voice and look
+/// buttons are in the corners under the side seats.
+class ScoreFelt extends StatelessWidget {
+  const ScoreFelt({
+    required this.table,
+    required this.onLeave,
+    required this.onAct,
+    required this.bubbles,
+    required this.muted,
+    required this.onSeatLongPress,
+    required this.voices,
+    required this.myId,
+    required this.nextRound,
+    super.key,
+  });
+
+  /// The bar with the way out, the chat and, over its middle, the strip's tab.
+  static const barHeight = 52.0;
+
+  /// The seats of a wide window stay around the cards.
+  static const maxWidth = 760.0;
+
+  final TableState table;
+  final VoidCallback onLeave;
+  final ValueChanged<MatchAction> onAct;
+
+  /// Chat messages and stickers showing at their seats.
+  final Map<int, ChatMessage> bubbles;
+
+  /// Seats whose chat the player hid.
+  final Set<int> muted;
+  final ValueChanged<int> onSeatLongPress;
+
+  /// How each human seat shows in the voice call.
+  final Map<int, SeatVoice> voices;
+  final String? myId;
+
+  /// When the next round starts, between two rounds.
+  final DateTime nextRound;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = table.view;
+    final round = view.round;
+    final game = tableGameOf(view.gameType);
+    final myTurn = view.status == MatchStatus.inRound && view.myTurn;
+    final panel = myTurn ? game.movePanel(context, table, onAct) : null;
+    final pending = table.pending;
+    return Column(
+      children: [
+        _Bar(table: table, onLeave: onLeave),
+        game.live.header(context, table),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxWidth),
+              child: LayoutBuilder(builder: (context, box) => _seats(context, game, box.biggest)),
+            ),
+          ),
+        ),
+        // The panel takes the place of the player's own line, never of their score.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (panel != null) ...[
+              SeatAvatar(table: table, seat: view.seat, size: 22),
+              const SizedBox(width: 4),
+              ScoreBadge(table: table, seat: view.seat),
+              const SizedBox(width: 8),
+            ],
+            Flexible(child: TurnLine(table: table)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        HandView(
+          hand: round.hand,
+          playable:
+              myTurn && round.phase == RoundPhase.playing
+                  ? {for (final action in view.legal.whereType<PlayCardAction>()) action.card}
+                  : null,
+          pending: pending is PlayCardAction ? pending.card : null,
+          onPlay: (card) => onAct(PlayCardAction(card)),
+        ),
+        if (panel != null) panel else _MyLine(table: table, game: game),
+      ],
+    );
+  }
+
+  Widget _seats(BuildContext context, TableGame game, Size size) {
+    final me = table.view.seat;
+    // The cards and their tilt take 196 px in the middle.
+    final side = math.min(120, math.max((size.width - 196) / 2, 56)).toDouble();
+    final topWidth = math.min(size.width - 2 * side - 46, 260).toDouble();
+    // A move panel is open: no cards are on the table, and height is short.
+    final short = size.height < 360;
+    const topHeight = 74.0;
+    // One row of round buttons, or two while in a call.
+    final corner = short ? 58.0 : 120.0;
+    int seatAt(TableSide side) => (me + side.index) % 4;
+    ScoreSeat seat(TableSide side) => ScoreSeat(
+      table: table,
+      seat: seatAt(side),
+      flat: side == TableSide.top,
+      muted: muted.contains(seatAt(side)),
+      onLongPress: () => onSeatLongPress(seatAt(side)),
+      voice: voices[seatAt(side)] ?? SeatVoice.none,
+      bubble: short || side == TableSide.top ? null : bubbles[seatAt(side)],
+    );
+    Widget? bubble(int seat) => switch (bubbles[seat]) {
+      null => null,
+      final message => SeatBubble(
+        seat: seat,
+        message: message,
+        sender: seat == me ? null : seatName(context.l10n, table, seat),
+      ),
+    };
+    final top = seatAt(TableSide.top);
+    return Stack(
+      children: [
+        // Not mirrored in Arabic: a seat is where it is at a real table (Standards §11).
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: topHeight,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: topWidth),
+                child: seat(TableSide.top),
+              ),
+            ),
+          ),
+        ),
+        for (final where in const [TableSide.left, TableSide.right])
+          Positioned(
+            top: short ? 0 : topHeight,
+            bottom: corner,
+            left: where == TableSide.left ? 2 : null,
+            right: where == TableSide.right ? 2 : null,
+            width: side,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(width: side, child: seat(where)),
+              ),
+            ),
+          ),
+        if (short)
+          Positioned(
+            top: topHeight,
+            bottom: corner,
+            left: side + 4,
+            right: side + 4,
+            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _centre(context, game))),
+          )
+        else
+          Align(alignment: const Alignment(0, 0.1), child: _centre(context, game)),
+        PositionedDirectional(
+          start: 8,
+          bottom: 8,
+          child: VoiceButtons(
+            roomId: table.roomId,
+            myId: myId,
+            direction: short ? Axis.horizontal : Axis.vertical,
+          ),
+        ),
+        const PositionedDirectional(end: 8, bottom: 8, child: TableLookButton()),
+        // Bubbles last, each where no score is: beside the top seat, over the middle when height is
+        // short, and under the cards for the player's own.
+        if (short)
+          for (final where in const [TableSide.left, TableSide.top, TableSide.right])
+            if (bubble(seatAt(where)) case final message?)
+              Positioned(
+                top: topHeight + 2,
+                bottom: 0,
+                left: side + 4,
+                right: side + 4,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: message,
+                ),
+              ),
+        if (!short)
+          if (bubble(top) case final message?)
+            Positioned(
+              top: 6,
+              left: (size.width + topWidth) / 2,
+              right: 2,
+              child: Align(alignment: Alignment.topLeft, child: message),
+            ),
+        if (bubble(me) case final message?)
+          Positioned(
+            top: topHeight,
+            bottom: 2,
+            left: side + 4,
+            right: side + 4,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomCenter,
+              child: message,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _centre(BuildContext context, TableGame game) => switch (table.view.round.phase) {
+    // The panel names the call and its caller, and needs the height.
+    RoundPhase.estimating when table.view.myTurn => const SizedBox.shrink(),
+    RoundPhase.calling ||
+    RoundPhase.estimating ||
+    RoundPhase.bidding => game.centre(context, table),
+    RoundPhase.redeal => ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 180),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          context.l10n.tableRedeal,
+          key: const Key('table-redeal'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
+    ),
+    _ => TrickArea(
+      round: table.view.round,
+      mySeat: table.view.seat,
+      after:
+          table.view.showsRoundScore
+              ? _RoundOver(table: table, game: game, nextRound: nextRound)
+              : null,
+    ),
+  };
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.table, required this.onLeave});
+
+  final TableState table;
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: ScoreFelt.barHeight,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 12, 0),
+      child: Row(
+        children: [
+          IconButton(
+            key: const Key('table-leave'),
+            tooltip: context.l10n.tableLeave,
+            onPressed: onLeave,
+            color: Colors.white,
+            icon: const BackButtonIcon(),
+          ),
+          const Spacer(),
+          StickerButton(roomId: table.roomId),
+          const SizedBox(width: 6),
+          ChatButton(roomId: table.roomId, members: chatMembersOf(context.l10n, table)),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The middle of the table between two rounds: how the bid went and when the next one starts.
+class _RoundOver extends StatelessWidget {
+  const _RoundOver({required this.table, required this.game, required this.nextRound});
+
+  final TableState table;
+  final TableGame game;
+  final DateTime nextRound;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return FeltBox(
+      key: const Key('round-over'),
+      label: l10n.roundOver(table.view.roundNumber),
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text.rich(
+            game.live.outcome(l10n, table),
+            key: const Key('round-outcome'),
+            textAlign: TextAlign.center,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Countdown(
+          until: nextRound,
+          builder:
+              (context, left) => Text(
+                l10n.tableNextRound((left.inMilliseconds / 1000).ceil()),
+                key: const Key('round-over-next'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: TableLookScope.of(context).softText),
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The player's own seat under their hand: their picture with its score, and what they said.
+class _MyLine extends StatelessWidget {
+  const _MyLine({required this.table, required this.game});
+
+  final TableState table;
+  final TableGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final seat = table.view.seat;
+    final status = game.myStatus(l10n, table);
+    final made = table.view.showsRoundScore ? game.live.made(table, seat) : null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ScoredPicture(table: table, seat: seat, size: 40),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: l10n.tableYou),
+                  if (status != null) ...[const TextSpan(text: ' · '), status],
+                ],
+              ),
+              key: const Key('table-me'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (made != null) ...[
+            const SizedBox(width: 4),
+            MadeMark(made: made, color: Colors.white),
+          ],
+        ],
+      ),
+    );
+  }
+}

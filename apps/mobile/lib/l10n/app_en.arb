@@ -2468,5 +2468,113 @@
         "type": "String"
       }
     }
+  },
+  "scoreStrip": "Scores",
+  "@scoreStrip": {
+    "description": "Tab at the top of the table: pull it down for the earlier rounds."
+  },
+  "seatScore": "Score {points}",
+  "@seatScore": {
+    "description": "Screen reader: a player's total.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "seatPoints": "{points} this round",
+  "@seatPoints": {
+    "description": "Screen reader: a player's points in the round just played.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "seatMade": "Made it",
+  "@seatMade": {
+    "description": "Screen reader: the player took what they said."
+  },
+  "seatMissed": "Missed",
+  "@seatMissed": {
+    "description": "Screen reader: the player did not take what they said."
+  },
+  "seatCaller": "Call {call}",
+  "@seatCaller": {
+    "description": "First line of the Caller's badge.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "seatWith": "With {count}",
+  "@seatWith": {
+    "description": "First line of a seat badge: estimated the same as the Caller.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seatSaid": "Said {count}",
+  "@seatSaid": {
+    "description": "First line of a seat badge: their estimate.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roundOver": "Round {number} is over",
+  "@roundOver": {
+    "description": "In the middle of the table between two rounds.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "estimationYouMade": "You called {call} and made it",
+  "@estimationYouMade": {
+    "description": "The Caller's round in one sentence.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "estimationYouMissed": "You called {call} and missed",
+  "@estimationYouMissed": {
+    "description": "The Caller's round in one sentence.",
+    "placeholders": {
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "estimationMade": "{name} called {call} and made it",
+  "@estimationMade": {
+    "description": "The Caller's round in one sentence.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "call": {
+        "type": "String"
+      }
+    }
+  },
+  "estimationMissed": "{name} called {call} and missed",
+  "@estimationMissed": {
+    "description": "The Caller's round in one sentence.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "call": {
+        "type": "String"
+      }
+    }
   }
 }

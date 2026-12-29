@@ -3062,6 +3062,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With {partner}, against {others}'**
   String historyWithAgainst(String partner, String others);
+
+  /// Tab at the top of the table: pull it down for the earlier rounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get scoreStrip;
+
+  /// Screen reader: a player's total.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {points}'**
+  String seatScore(String points);
+
+  /// Screen reader: a player's points in the round just played.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} this round'**
+  String seatPoints(String points);
+
+  /// Screen reader: the player took what they said.
+  ///
+  /// In en, this message translates to:
+  /// **'Made it'**
+  String get seatMade;
+
+  /// Screen reader: the player did not take what they said.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get seatMissed;
+
+  /// First line of the Caller's badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {call}'**
+  String seatCaller(String call);
+
+  /// First line of a seat badge: estimated the same as the Caller.
+  ///
+  /// In en, this message translates to:
+  /// **'With {count}'**
+  String seatWith(int count);
+
+  /// First line of a seat badge: their estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Said {count}'**
+  String seatSaid(int count);
+
+  /// In the middle of the table between two rounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} is over'**
+  String roundOver(int number);
+
+  /// The Caller's round in one sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'You called {call} and made it'**
+  String estimationYouMade(String call);
+
+  /// The Caller's round in one sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'You called {call} and missed'**
+  String estimationYouMissed(String call);
+
+  /// The Caller's round in one sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} called {call} and made it'**
+  String estimationMade(String name, String call);
+
+  /// The Caller's round in one sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} called {call} and missed'**
+  String estimationMissed(String name, String call);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
