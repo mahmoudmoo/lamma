@@ -4,6 +4,7 @@ export * from './chat';
 export * from './deck';
 export * from './errors';
 export * from './friends';
+export * from './games';
 export * from './health';
 export * from './rooms';
 export * from './rules';

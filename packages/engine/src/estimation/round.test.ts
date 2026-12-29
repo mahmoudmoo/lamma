@@ -5,6 +5,7 @@ import { deal, type Hands } from '../core/deal';
 import { EngineError, type EngineErrorCode } from '../core/errors';
 import { seatValue } from '../core/seats';
 import { shuffle } from '../core/shuffle';
+import { ESTIMATION_PUBLIC_LISTS, numberListsIn } from '../test-utils';
 import { SeededRng } from '../testing/seeded-rng';
 import { beats, TRUMPS } from './bidding';
 import { DEFAULT_RULE_CONFIG, resolveRuleConfig, type RuleConfig } from './config';
@@ -578,17 +579,6 @@ describe('legalActions ⇔ apply (property)', () => {
   });
 });
 
-/** Collects every array reachable from `value` (to search a view for hidden cards). */
-function arraysIn(value: unknown, found: unknown[][] = []): unknown[][] {
-  if (Array.isArray(value)) {
-    found.push(value);
-    value.forEach((item) => arraysIn(item, found));
-  } else if (value !== null && typeof value === 'object') {
-    Object.values(value).forEach((item) => arraysIn(item, found));
-  }
-  return found;
-}
-
 const VIEW_KEYS = [
   'balance',
   'caller',
@@ -634,15 +624,30 @@ describe('Engineering Standards §10 — viewFor never contains other hands', ()
               ...view.currentTrick.map((play) => play.card),
               ...view.completedTricks.flatMap((trick) => trick.plays.map((play) => play.card)),
             ];
+            // Every other list of numbers might be cards, but for the known lists of seats and counts;
+            // those must be the round's own public ones, so they can't carry cards either.
+            const listed = numberListsIn(view, ESTIMATION_PUBLIC_LISTS).flat();
+            const { estimationOrder, handSizes, tricksWon } = state;
+            expect(view).toMatchObject({ estimationOrder, handSizes, tricksWon });
             for (const other of SEATS.filter((s) => s !== seat)) {
-              const hidden = seatValue(state.hands, other);
+              const hidden: readonly number[] = seatValue(state.hands, other);
               for (const card of hidden) expect(visibleCards).not.toContain(card);
-              if (hidden.length > 0) expect(arraysIn(view)).not.toContainEqual(hidden);
+              expect(listed.filter((card) => hidden.includes(card))).toEqual([]);
             }
           }
         });
       }),
-      { numRuns: 40 },
+      {
+        numRuns: 40,
+        // A hand of cards 1 and 3 next to an `estimationOrder` of seats 1 and 3: not a leak. Failed
+        // once in CI (seed -311234171, path "33:35:35").
+        examples: [
+          [
+            1115926272,
+            { minCall: 3, dashCallEnabled: true, maxDashCallsPerRound: 1, allPass: 'redeal' },
+          ],
+        ],
+      },
     );
   });
 });

@@ -62,6 +62,42 @@ describe('House rules (integration)', () => {
     expect(RoomRulesSchema.parse(res.body)).toEqual(DEFAULT_ROOM_RULES);
   });
 
+  it('rules belong to a game: Estimation when none is named, 400 for one that does not exist', async () => {
+    const { auth } = await host();
+    const named = await http()
+      .get('/rules/standard?gameType=ESTIMATION')
+      .set('Authorization', auth)
+      .expect(200);
+    expect(RoomRulesSchema.parse(named.body)).toEqual(DEFAULT_ROOM_RULES);
+    const saved = await http()
+      .put('/me/default-rules')
+      .set('Authorization', auth)
+      .send({ gameType: 'ESTIMATION', ruleConfig: NINE })
+      .expect(200);
+    expect(DefaultRulesSchema.parse(saved.body)).toEqual({ ruleConfig: NINE, custom: true });
+
+    const refused = [
+      await http().get('/rules/standard?gameType=TRIX').set('Authorization', auth),
+      await http().get('/me/default-rules?gameType=TRIX').set('Authorization', auth),
+      await http().delete('/me/default-rules?gameType=TRIX').set('Authorization', auth),
+      await http()
+        .put('/me/default-rules')
+        .set('Authorization', auth)
+        .send({ gameType: 'TRIX', ruleConfig: NINE }),
+      // Rules of another game under Estimation's name.
+      await http()
+        .put('/me/default-rules')
+        .set('Authorization', auth)
+        .send({ ruleConfig: { target: 41, turnSeconds: 30 } }),
+    ];
+    for (const res of refused) {
+      expect(res.status).toBe(400);
+      expect(ApiErrorSchema.parse(res.body).error.code).toBe('VALIDATION_ERROR');
+    }
+    const kept = await http().get('/me/default-rules').set('Authorization', auth).expect(200);
+    expect(DefaultRulesSchema.parse(kept.body)).toEqual({ ruleConfig: NINE, custom: true });
+  });
+
   it('a saved default is what the host’s next room starts with, until they reset it', async () => {
     const me = await host();
     const before = await http().get('/me/default-rules').set('Authorization', me.auth).expect(200);

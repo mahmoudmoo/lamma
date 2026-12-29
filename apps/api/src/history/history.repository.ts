@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service';
 import { PUBLIC_USER_SELECT, type SelectedUser } from '../friends/friends.repository';
-import { Prisma, type BotLevel } from '../generated/prisma/client';
+import { Prisma, type BotLevel, type GameType } from '../generated/prisma/client';
 
 /** A seat of a match as it was dealt. */
 export interface MatchSeatRow {
@@ -16,6 +16,7 @@ export interface MatchRow {
   id: string;
   /** The room the match was played in; its lobby is where a rematch starts. */
   roomId: string;
+  gameType: GameType;
   startedAt: Date;
   endedAt: Date | null;
   finalScores: unknown;
@@ -43,6 +44,7 @@ export interface HistoryCursor {
 const MATCH_SELECT = {
   id: true,
   roomId: true,
+  gameType: true,
   startedAt: true,
   endedAt: true,
   finalScores: true,

@@ -39,8 +39,8 @@ model User {
   usernameChangedAt DateTime? @db.Timestamptz(3)
   displayName       String
   avatarUrl         String?
-  /// The house rules this player's new rooms start with (LAM-68); null: the standard rules.
-  /// Validated by `RoomRulesSchema` on the way in and out.
+  /// The house rules this player's new Estimation rooms start with (LAM-68); null: the standard
+  /// rules. Validated by `RoomRulesSchema` on the way in and out. Another game gets its own column.
   defaultRuleConfig Json?
   createdAt         DateTime  @default(now()) @db.Timestamptz(3)
 
@@ -143,6 +143,11 @@ enum RoomStatus {
   CLOSED
 }
 
+/// The card games of the engine's registry (LAM-71).
+enum GameType {
+  ESTIMATION
+}
+
 enum BotLevel {
   EASY
   NORMAL
@@ -155,7 +160,9 @@ model Room {
   code         String     @unique
   hostId       String     @db.Uuid
   status       RoomStatus @default(LOBBY)
-  /// The ⚙️ options of GAME_RULES.md chosen for this room (validated by packages/shared).
+  /// Fixed when the room opens. The default also covers rows written by an API older than LAM-71.
+  gameType     GameType   @default(ESTIMATION)
+  /// The ⚙️ options of the game's rules file chosen for this room (validated by packages/shared).
   ruleConfig   Json
   /// While set, the lobby is waiting on a rematch (LAM-62): players not ready by then give their
   /// seat to a bot and the match starts.
@@ -214,6 +221,8 @@ model RoomInvite {
 model Match {
   id          String    @id @default(uuid()) @db.Uuid
   roomId      String    @db.Uuid
+  /// The room's game, copied when the match starts: what restores its snapshot and reads its rounds.
+  gameType    GameType  @default(ESTIMATION)
   startedAt   DateTime  @default(now()) @db.Timestamptz(3)
   endedAt     DateTime? @db.Timestamptz(3)
   /// Final score per seat, set when the match ends.

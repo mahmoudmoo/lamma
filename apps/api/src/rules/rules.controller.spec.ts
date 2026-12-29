@@ -1,7 +1,7 @@
 import { DEFAULT_ROOM_RULES } from '@lamma/shared';
 
 import { RulesController } from './rules.controller';
-import { RulesBodyDto } from './rules.dto';
+import { GameTypeQueryDto, RulesBodyDto } from './rules.dto';
 
 import type { RulesService } from './rules.service';
 
@@ -18,18 +18,21 @@ describe('RulesController', () => {
     };
     const controller = new RulesController(service as unknown as RulesService);
     const principal = { userId: ME };
+    const gameType = 'ESTIMATION' as const;
+    const query = Object.assign(new GameTypeQueryDto(), { gameType });
 
-    expect(controller.standard()).toBe(DEFAULT_ROOM_RULES);
-    await expect(controller.getDefault(principal)).resolves.toEqual(answer);
+    expect(controller.standard(query)).toBe(DEFAULT_ROOM_RULES);
+    await expect(controller.getDefault(principal, query)).resolves.toEqual(answer);
     await expect(
       controller.saveDefault(
         principal,
-        Object.assign(new RulesBodyDto(), { ruleConfig: DEFAULT_ROOM_RULES }),
+        Object.assign(new RulesBodyDto(), { gameType, ruleConfig: DEFAULT_ROOM_RULES }),
       ),
     ).resolves.toEqual({ ...answer, custom: true });
-    await expect(controller.resetDefault(principal)).resolves.toEqual(answer);
-    expect(service.defaultFor).toHaveBeenCalledWith(ME);
-    expect(service.saveDefault).toHaveBeenCalledWith(ME, DEFAULT_ROOM_RULES);
-    expect(service.resetDefault).toHaveBeenCalledWith(ME);
+    await expect(controller.resetDefault(principal, query)).resolves.toEqual(answer);
+    expect(service.standard).toHaveBeenCalledWith(gameType);
+    expect(service.defaultFor).toHaveBeenCalledWith(ME, gameType);
+    expect(service.saveDefault).toHaveBeenCalledWith(ME, gameType, DEFAULT_ROOM_RULES);
+    expect(service.resetDefault).toHaveBeenCalledWith(ME, gameType);
   });
 });

@@ -3,7 +3,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestj
 import type { CreateRoomResult, LobbyState, RoomInvite } from '@lamma/shared';
 
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JoinRoomDto, RoomIdParamDto } from './dto/rooms.dto';
+import { CreateRoomDto, JoinRoomDto, RoomIdParamDto } from './dto/rooms.dto';
 import { RoomsService } from './rooms.service';
 
 import type { AuthPrincipal } from '../auth/principal';
@@ -17,10 +17,16 @@ import type { AuthPrincipal } from '../auth/principal';
 export class RoomsController {
   constructor(private readonly rooms: RoomsService) {}
 
-  /** 201 `{ id, code }` with the caller as host in seat 0 · 403 no username · 409 ALREADY_IN_ROOM. */
+  /**
+   * 201 `{ id, code }` with the caller as host in seat 0 · 400 unknown game · 403 no username ·
+   * 409 ALREADY_IN_ROOM. Without a `gameType`, or without a body, the room plays Estimation.
+   */
   @Post('rooms')
-  create(@CurrentUser() principal: AuthPrincipal): Promise<CreateRoomResult> {
-    return this.rooms.create(principal.userId);
+  create(
+    @CurrentUser() principal: AuthPrincipal,
+    @Body() body: CreateRoomDto,
+  ): Promise<CreateRoomResult> {
+    return this.rooms.create(principal.userId, body.gameType);
   }
 
   /** 200 lobby state · 404 for anyone who doesn't sit in the room. */

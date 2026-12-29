@@ -15,6 +15,27 @@ export function expectEngineError(fn: () => unknown, code: EngineErrorCode): voi
   expect((error as EngineError).code).toBe(code);
 }
 
+/** The number lists of Estimation's round view that are seats or counts, never cards. */
+export const ESTIMATION_PUBLIC_LISTS = ['estimationOrder', 'handSizes', 'tricksWon'] as const;
+
+/**
+ * The numbers of every list reachable from a round view, to search it for hidden cards (Engineering
+ * Standards §10). `publicLists` names the view's own fields that are known to hold seats or counts:
+ * card ids are small numbers, so seats `[1, 3]` would look like two hidden cards. Everything else is
+ * returned, a field of the same name deeper in the view included.
+ */
+export function numberListsIn(view: object, publicLists: readonly string[]): number[][] {
+  const search = (value: unknown): number[][] => {
+    if (typeof value !== 'object' || value === null) return [];
+    const nested = Object.values(value).flatMap(search);
+    if (!Array.isArray(value)) return nested;
+    return [value.filter((item): item is number => typeof item === 'number'), ...nested];
+  };
+  return Object.entries(view)
+    .filter(([field]) => !publicLists.includes(field))
+    .flatMap(([, value]) => search(value));
+}
+
 /** A scripted deal: the four hands and the 52 legal plays, in order, that give `tricks`. */
 export interface TrickScript {
   readonly hands: Hands;

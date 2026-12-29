@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service';
 import { SnapshotVersionConflictError } from '../game/game-snapshot.repository';
-import { Prisma, RoomStatus, type BotLevel } from '../generated/prisma/client';
+import { Prisma, RoomStatus, type BotLevel, type GameType } from '../generated/prisma/client';
 
 /** A seat of the match's table, as the room holds it now. */
 export interface MatchSeatRecord {
@@ -17,6 +17,8 @@ export interface MatchRecord {
   id: string;
   roomId: string;
   hostId: string;
+  /** The match's own game, which is also the one that reads its snapshot. */
+  gameType: GameType;
   ruleConfig: unknown;
   seats: MatchSeatRecord[];
   snapshot: { state: unknown; version: number } | null;
@@ -43,6 +45,7 @@ export type RoundWrite =
 const MATCH_SELECT = {
   id: true,
   roomId: true,
+  gameType: true,
   room: {
     select: {
       hostId: true,
@@ -63,6 +66,7 @@ function toMatchRecord(match: SelectedMatch): MatchRecord {
     id: match.id,
     roomId: match.roomId,
     hostId: match.room.hostId,
+    gameType: match.gameType,
     ruleConfig: match.room.ruleConfig,
     seats: match.room.seats,
     snapshot: match.snapshot,

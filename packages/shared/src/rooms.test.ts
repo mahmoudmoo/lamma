@@ -44,6 +44,7 @@ const STATE = {
   code: 'ABCDEF',
   status: 'LOBBY',
   hostId: ID,
+  gameType: 'ESTIMATION',
   seats: [
     { seat: 0, kind: 'HUMAN', user: USER, ready: true },
     { seat: 1, kind: 'BOT', level: 'HARD' },
@@ -132,7 +133,12 @@ describe('REST bodies', () => {
       code: 'ABCDEF',
     });
     expect(RoomIdParamSchema.safeParse({ id: 'nope' }).success).toBe(false);
-    const invite = { roomId: ID, from: USER, createdAt: '2026-12-18T16:00:00.000Z' };
+    const invite = {
+      roomId: ID,
+      gameType: 'ESTIMATION',
+      from: USER,
+      createdAt: '2026-12-18T16:00:00.000Z',
+    };
     expect(RoomInviteSchema.parse(invite)).toEqual(invite);
   });
 });

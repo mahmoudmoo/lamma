@@ -1,6 +1,13 @@
 import { Logger } from '@nestjs/common';
 
-import { createMatch, resolveRuleConfig, toSnapshot } from '@lamma/engine';
+import {
+  createMatch,
+  gameFor,
+  resolveRuleConfig,
+  toSnapshot,
+  type GameDefinition,
+  type GameType,
+} from '@lamma/engine';
 import { SeededRng } from '@lamma/engine/testing';
 import { DEFAULT_ROOM_RULES, MatchServerEvent } from '@lamma/shared';
 
@@ -12,6 +19,15 @@ import type { MatchEvents } from './match.events';
 import type { MatchRecord, MatchRepository } from './match.repository';
 import type { MatchTiming } from './match.tokens';
 import type { Socket } from 'socket.io';
+
+// The real registry, but for one test that adds a second game to it.
+jest.mock('@lamma/engine', () => {
+  const actual = jest.requireActual<object>('@lamma/engine');
+  return { ...actual, gameFor: jest.fn() };
+});
+interface Engine {
+  gameFor: typeof gameFor;
+}
 
 const MATCH = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -25,6 +41,7 @@ function record(overrides: Partial<MatchRecord> = {}): MatchRecord {
     id: MATCH,
     roomId: ROOM,
     hostId: ALI,
+    gameType: 'ESTIMATION',
     ruleConfig: { ...DEFAULT_ROOM_RULES },
     seats: [
       { seat: 0, userId: ALI, isBot: false, botLevel: null },
@@ -72,6 +89,8 @@ function socket(id = 's1') {
 let logError: jest.SpyInstance;
 
 beforeEach(() => {
+  const { gameFor: realGameFor } = jest.requireActual<Engine>('@lamma/engine');
+  jest.mocked(gameFor).mockImplementation(realGameFor);
   jest.useFakeTimers();
   logError = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
   jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
@@ -225,6 +244,62 @@ describe('MatchService', () => {
     );
     await service.onApplicationBootstrap();
     await service.onModuleDestroy();
+  });
+
+  it('restores each match with its own game', async () => {
+    const { repository, events, service } = setup();
+    const estimation = gameFor('ESTIMATION');
+    const other: GameDefinition = {
+      ...estimation,
+      type: 'OTHER' as GameType,
+      fromSnapshot: (snapshot) => estimation.fromSnapshot((snapshot as { other: unknown }).other),
+    };
+    const games = new Map<string, GameDefinition>([
+      ['ESTIMATION', estimation],
+      ['OTHER', other],
+    ]);
+    jest.mocked(gameFor).mockImplementation((type) => games.get(type) ?? estimation);
+    const { state } = createMatch(resolveRuleConfig(), { rng: new SeededRng(1) }, 0);
+    const saved = new Map([
+      [MATCH, record({ snapshot: { state: toSnapshot(state), version: 7 } })],
+      [
+        OTHER,
+        record({
+          id: OTHER,
+          roomId: 'r2',
+          gameType: other.type,
+          snapshot: { state: { other: toSnapshot(state) }, version: 3 },
+        }),
+      ],
+    ]);
+    repository.liveMatchIds.mockResolvedValue([...saved.keys()]);
+    repository.findLive.mockImplementation((id: string) => Promise.resolve(saved.get(id) ?? null));
+
+    await service.onApplicationBootstrap();
+
+    expect(logError).not.toHaveBeenCalled();
+    expect(service.matchOfRoom('r2')).toBe(OTHER);
+    const viewOf = (gameType: string): unknown => expect.objectContaining({ gameType }) as unknown;
+    expect(events.view).toHaveBeenCalledWith(MATCH, ALI, viewOf('ESTIMATION'));
+    expect(events.view).toHaveBeenCalledWith(OTHER, ALI, viewOf('OTHER'));
+    await service.onModuleDestroy();
+  });
+
+  it('does not start a match of a game this release does not have', async () => {
+    const { repository, service } = setup();
+
+    repository.findLive.mockResolvedValue(record({ gameType: 'TRIX' as GameType }));
+
+    await service.start(MATCH);
+
+    expect(repository.begin).not.toHaveBeenCalled();
+    expect(service.matchOfRoom(ROOM)).toBeNull();
+    expect(logError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: expect.objectContaining({ code: 'UNKNOWN_GAME' }) as unknown,
+      }),
+      'Could not start a match',
+    );
   });
 
   it('reloads a match from storage when a save lost the race', async () => {

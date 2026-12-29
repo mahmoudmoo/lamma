@@ -1,4 +1,4 @@
-import { JoinRoomDto, RoomIdParamDto } from './dto/rooms.dto';
+import { CreateRoomDto, JoinRoomDto, RoomIdParamDto } from './dto/rooms.dto';
 import { RoomsController } from './rooms.controller';
 
 import type { RoomsService } from './rooms.service';
@@ -18,12 +18,13 @@ describe('RoomsController', () => {
   it('passes the signed-in player to every route', async () => {
     const { service, controller } = setup();
 
-    await expect(controller.create(principal)).resolves.toEqual({ id: 'r1', code: 'ABCDEF' });
+    const room = Object.assign(new CreateRoomDto(), { gameType: 'ESTIMATION' as const });
+    await expect(controller.create(principal, room)).resolves.toEqual({ id: 'r1', code: 'ABCDEF' });
     await controller.join(principal, Object.assign(new JoinRoomDto(), { code: 'ABCDEF' }));
     await controller.get(principal, Object.assign(new RoomIdParamDto(), { id: 'r1' }));
     await controller.invites(principal);
 
-    expect(service.create).toHaveBeenCalledWith('u1');
+    expect(service.create).toHaveBeenCalledWith('u1', 'ESTIMATION');
     expect(service.joinByCode).toHaveBeenCalledWith('u1', 'ABCDEF');
     expect(service.get).toHaveBeenCalledWith('u1', 'r1');
     expect(service.listInvites).toHaveBeenCalledWith('u1');

@@ -33,15 +33,18 @@ afterEach(() => {
 
 describe('RulesService', () => {
   it('serves the standard rules', () => {
-    expect(setup().service.standard()).toBe(DEFAULT_ROOM_RULES);
+    expect(setup().service.standard('ESTIMATION')).toBe(DEFAULT_ROOM_RULES);
   });
 
   it("gives a player's saved default, else the standard rules", async () => {
     const { repository, service } = setup();
     repository.defaultOf.mockResolvedValueOnce(NINE);
 
-    await expect(service.defaultFor(ME)).resolves.toEqual({ ruleConfig: NINE, custom: true });
-    await expect(service.defaultFor(ME)).resolves.toEqual({
+    await expect(service.defaultFor(ME, 'ESTIMATION')).resolves.toEqual({
+      ruleConfig: NINE,
+      custom: true,
+    });
+    await expect(service.defaultFor(ME, 'ESTIMATION')).resolves.toEqual({
       ruleConfig: DEFAULT_ROOM_RULES,
       custom: false,
     });
@@ -52,26 +55,29 @@ describe('RulesService', () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     repository.defaultOf.mockResolvedValueOnce({ ...NINE, rounds: 99 });
 
-    await expect(service.defaultFor(ME)).resolves.toEqual({
+    await expect(service.defaultFor(ME, 'ESTIMATION')).resolves.toEqual({
       ruleConfig: DEFAULT_ROOM_RULES,
       custom: false,
     });
-    expect(warn).toHaveBeenCalledWith({ userId: ME }, expect.any(String) as unknown);
+    expect(warn).toHaveBeenCalledWith(
+      { userId: ME, gameType: 'ESTIMATION' },
+      expect.any(String) as unknown,
+    );
   });
 
   it('saves and resets the default', async () => {
     const { repository, service } = setup();
 
-    await expect(service.saveDefault(ME, NINE)).resolves.toEqual({
+    await expect(service.saveDefault(ME, 'ESTIMATION', NINE)).resolves.toEqual({
       ruleConfig: NINE,
       custom: true,
     });
-    await expect(service.resetDefault(ME)).resolves.toEqual({
+    await expect(service.resetDefault(ME, 'ESTIMATION')).resolves.toEqual({
       ruleConfig: DEFAULT_ROOM_RULES,
       custom: false,
     });
-    expect(repository.saveDefault).toHaveBeenNthCalledWith(1, ME, NINE);
-    expect(repository.saveDefault).toHaveBeenNthCalledWith(2, ME, null);
+    expect(repository.saveDefault).toHaveBeenNthCalledWith(1, ME, 'ESTIMATION', NINE);
+    expect(repository.saveDefault).toHaveBeenNthCalledWith(2, ME, 'ESTIMATION', null);
   });
 
   it('401 when the account no longer exists', async () => {
@@ -79,8 +85,8 @@ describe('RulesService', () => {
     repository.defaultOf.mockResolvedValueOnce(undefined);
     repository.saveDefault.mockResolvedValue(false);
 
-    await expect(statusOf(service.defaultFor(ME))).resolves.toBe(401);
-    await expect(statusOf(service.saveDefault(ME, NINE))).resolves.toBe(401);
-    await expect(statusOf(service.resetDefault(ME))).resolves.toBe(401);
+    await expect(statusOf(service.defaultFor(ME, 'ESTIMATION'))).resolves.toBe(401);
+    await expect(statusOf(service.saveDefault(ME, 'ESTIMATION', NINE))).resolves.toBe(401);
+    await expect(statusOf(service.resetDefault(ME, 'ESTIMATION'))).resolves.toBe(401);
   });
 });

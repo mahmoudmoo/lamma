@@ -4,7 +4,7 @@ import { EngineError } from '../core/errors';
 import { SECRET_FIELDS } from '../core/secrets';
 import { resolveRuleConfig } from '../estimation/config';
 import { GAME_TYPES, gameFor } from '../registry';
-import { expectEngineError } from '../test-utils';
+import { ESTIMATION_PUBLIC_LISTS, expectEngineError, numberListsIn } from '../test-utils';
 import { SeededRng } from '../testing/seeded-rng';
 
 import type { GameDefinition, GameEvent, GameType, GameView, RoundLogEntry } from './game';
@@ -12,6 +12,14 @@ import type { GameDefinition, GameEvent, GameType, GameView, RoundLogEntry } fro
 /** Short house rules for each game. A new game does not compile until it joins this suite. */
 const CONFIGS: Readonly<Record<GameType, unknown>> = {
   ESTIMATION: resolveRuleConfig({ rounds: 2 }),
+};
+
+/**
+ * The lists of a game's round view that hold seats or counts, not cards. Any list that is not named
+ * here is searched for hidden cards, so a new field is checked by default.
+ */
+const PUBLIC_LISTS: Readonly<Record<GameType, readonly string[]>> = {
+  ESTIMATION: ESTIMATION_PUBLIC_LISTS,
 };
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];
@@ -49,18 +57,6 @@ function playMatch(game: GameDefinition, seed: number): Moment[] {
   return moments;
 }
 
-/** Every array of cards-like numbers reachable from `value`. */
-function numberArraysIn(value: unknown): number[][] {
-  if (Array.isArray(value)) {
-    if (value.length > 0 && value.every((item) => typeof item === 'number')) return [value];
-    return value.flatMap(numberArraysIn);
-  }
-  if (typeof value === 'object' && value !== null) {
-    return Object.values(value).flatMap(numberArraysIn);
-  }
-  return [];
-}
-
 describe.each(GAME_TYPES.map((type) => [type, gameFor(type)] as const))(
   'game contract: %s',
   (type, game) => {
@@ -92,6 +88,7 @@ describe.each(GAME_TYPES.map((type) => [type, gameFor(type)] as const))(
 
     // Engineering Standards §10 — hidden information.
     it('a seat view holds its own hand and never another hand', () => {
+      const publicLists = new Map(Object.entries(PUBLIC_LISTS)).get(type) ?? [];
       for (const { state } of moments) {
         const views = viewsOf(state);
         const hands = views.map((view) => view.round.hand);
@@ -105,12 +102,9 @@ describe.each(GAME_TYPES.map((type) => [type, gameFor(type)] as const))(
             expect(view.round).not.toHaveProperty(field);
           }
           // `history` reveals finished deals to everyone; the live round reveals nothing.
-          const visible = numberArraysIn(view.round).map((cards) => JSON.stringify(cards));
-          hands.forEach((hand, other) => {
-            // Shorter arrays are ambiguous (four counts can look like four cards).
-            if (other !== seat && hand.length > 4) {
-              expect(visible).not.toContain(JSON.stringify(hand));
-            }
+          const listed = numberListsIn(view.round, publicLists).flat();
+          hands.forEach((hand: readonly number[], other) => {
+            if (other !== seat) expect(listed.filter((n) => hand.includes(n))).toEqual([]);
           });
         });
       }

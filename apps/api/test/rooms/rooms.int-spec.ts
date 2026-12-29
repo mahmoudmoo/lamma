@@ -184,6 +184,34 @@ describe('Rooms and lobby (integration)', () => {
       expect(state.seats[0]).toMatchObject({ user: { id: host.id }, ready: true });
     });
 
+    it('POST /rooms without a game (an older app) opens an Estimation room', async () => {
+      const bodies = [undefined, {}, { gameType: 'ESTIMATION' }];
+      for (const body of bodies) {
+        const host = await player();
+        const res = await http()
+          .post('/rooms')
+          .set('Authorization', host.auth)
+          .send(body)
+          .expect(201);
+        const { id } = CreateRoomResultSchema.parse(res.body);
+        const lobby = await http().get(`/rooms/${id}`).set('Authorization', host.auth).expect(200);
+        expect(LobbyStateSchema.parse(lobby.body).gameType).toBe('ESTIMATION');
+      }
+    });
+
+    it('400 for a game that does not exist, and no room opens', async () => {
+      const host = await player();
+      for (const gameType of ['TRIX', 'estimation', null]) {
+        const res = await http()
+          .post('/rooms')
+          .set('Authorization', host.auth)
+          .send({ gameType })
+          .expect(400);
+        expect(errorCode(res.body)).toBe('VALIDATION_ERROR');
+      }
+      await expect(db.prisma.room.count()).resolves.toBe(0);
+    });
+
     it('409 ALREADY_IN_ROOM: one open room per player, hosting or seated', async () => {
       const host = await player();
       const { code } = await createRoom(host);
@@ -492,6 +520,14 @@ describe('Rooms and lobby (integration)', () => {
           await act(socket, RoomClientEvent.SET_RULES, { ruleConfig: { ...nine, rounds: 31 } }),
         ),
       ).toBe('VALIDATION_ERROR');
+      // Another game's rules are not this room's.
+      expect(
+        failCode(
+          await act(socket, RoomClientEvent.SET_RULES, {
+            ruleConfig: { target: 41, turnSeconds: 30 },
+          }),
+        ),
+      ).toBe('VALIDATION_ERROR');
       okState(await act(guestSocket, RoomClientEvent.READY, { ready: true }));
 
       const heard = next(guestSocket, RoomServerEvent.STATE);
@@ -541,8 +577,15 @@ describe('Rooms and lobby (integration)', () => {
       const starting = next(socket, RoomServerEvent.MATCH_STARTING);
       const started = okState(await act(guestSocket, RoomClientEvent.READY, { ready: true }));
 
-      expect(started).toMatchObject({ status: 'PLAYING', rematchUntil: null });
+      expect(started).toMatchObject({
+        status: 'PLAYING',
+        gameType: 'ESTIMATION',
+        rematchUntil: null,
+      });
       const { matchId } = MatchStartingPayloadSchema.parse(await starting);
+      await expect(
+        db.prisma.match.findUniqueOrThrow({ where: { id: matchId }, select: { gameType: true } }),
+      ).resolves.toEqual({ gameType: 'ESTIMATION' });
       const players = await db.prisma.matchPlayer.findMany({ where: { matchId, userId: who.id } });
       expect(players).toHaveLength(1);
     });

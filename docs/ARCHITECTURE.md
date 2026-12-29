@@ -42,7 +42,7 @@ erDiagram
         citext username UK "case-insensitive"
         text displayName
         text avatarUrl "nullable"
-        jsonb defaultRuleConfig "nullable: house rules for new rooms"
+        jsonb defaultRuleConfig "nullable: house rules for new Estimation rooms"
         timestamptz createdAt
     }
     AuthIdentity {
@@ -75,7 +75,8 @@ erDiagram
         text code UK "invite code"
         uuid hostId FK
         enum status "LOBBY PLAYING CLOSED"
-        jsonb ruleConfig
+        enum gameType "default ESTIMATION"
+        jsonb ruleConfig "of its game"
         timestamptz rematchUntil "nullable"
     }
     RoomSeat {
@@ -97,6 +98,7 @@ erDiagram
     Match {
         uuid id PK
         uuid roomId FK
+        enum gameType "the room's, default ESTIMATION"
         timestamptz startedAt
         timestamptz endedAt "nullable"
         jsonb finalScores "nullable"
@@ -230,12 +232,21 @@ bots, and the host starts the match. A player sits in at most one open room (lob
 lobby lives in Postgres (`Room` + its four `RoomSeat` rows + `RoomInvite`), so a restart loses
 nothing. Contract: `packages/shared/src/rooms.ts`.
 
-| Method | Path          | Body       | Result                                                                                                                                  |
-| ------ | ------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/rooms`      |            | 201 `{ id, code }`, host ready in seat 0 · 403 no username yet · 409 `ALREADY_IN_ROOM`                                                  |
-| GET    | `/rooms/:id`  |            | 200 lobby state · 404 for anyone not seated (room ids can't be probed)                                                                  |
-| POST   | `/rooms/join` | `{ code }` | 200 lobby state, first empty seat else a bot's · 404 unknown code or closed room · 409 `ROOM_FULL` / `ROOM_STARTED` / `ALREADY_IN_ROOM` |
-| GET    | `/invites`    |            | 200 `{ roomId, from, createdAt }` to lobbies that still take players, newest first                                                      |
+| Method | Path          | Body            | Result                                                                                                                                  |
+| ------ | ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/rooms`      | `{ gameType? }` | 201 `{ id, code }`, host ready in seat 0 · 400 unknown game · 403 no username yet · 409 `ALREADY_IN_ROOM`                               |
+| GET    | `/rooms/:id`  |                 | 200 lobby state · 404 for anyone not seated (room ids can't be probed)                                                                  |
+| POST   | `/rooms/join` | `{ code }`      | 200 lobby state, first empty seat else a bot's · 404 unknown code or closed room · 409 `ROOM_FULL` / `ROOM_STARTED` / `ALREADY_IN_ROOM` |
+| GET    | `/invites`    |                 | 200 `{ roomId, gameType, from, createdAt }` to lobbies that still take players, newest first                                            |
+
+### Which game a room plays (LAM-71)
+
+- `Room.gameType` is fixed when the room opens. Every match copies it to `Match.gameType`, a rematch
+  included, and that is what starts, restores and reads the match.
+- `gameType` is in the lobby view, invites, `match:view`, history items and match details, always.
+- Requests may leave it out: that means Estimation, whatever games are added later, because apps
+  installed before LAM-71 never send it (they open a room with no body at all).
+- The contracts are in `packages/shared/src/games.ts`; only `ESTIMATION` can be chosen today.
 
 Codes are 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O, 1/I/L), drawn with
 `crypto.randomInt`, and typed case-insensitively.
@@ -261,14 +272,14 @@ event. Every client event is Zod-validated and answered with an ack
 | `room:rematch`        |                      | host, after a finished match: same table again (see Rematch below)      |
 | `room:setRules`       | `{ ruleConfig }`     | host, lobby only: the room's house rules (see House rules below)        |
 
-| Server → client   | To                 | Payload                       |
-| ----------------- | ------------------ | ----------------------------- |
-| `room:state`      | the room's members | the full lobby view           |
-| `invite:received` | the invitee        | `{ roomId, from, createdAt }` |
-| `room:kicked`     | the kicked player  | `{ roomId }`                  |
-| `room:replaced`   | a replaced player  | `{ roomId }`                  |
-| `room:closed`     | the room's members | `{ roomId }`                  |
-| `match:starting`  | the room's members | `{ roomId, matchId }`         |
+| Server → client   | To                 | Payload                                 |
+| ----------------- | ------------------ | --------------------------------------- |
+| `room:state`      | the room's members | the full lobby view                     |
+| `invite:received` | the invitee        | `{ roomId, gameType, from, createdAt }` |
+| `room:kicked`     | the kicked player  | `{ roomId }`                            |
+| `room:replaced`   | a replaced player  | `{ roomId }`                            |
+| `room:closed`     | the room's members | `{ roomId }`                            |
+| `match:starting`  | the room's members | `{ roomId, matchId }`                   |
 
 Lobby events (`room:sit` … `room:start`, `room:setRules`, `room:invite`) act on the caller's own open room, so their
 payloads carry no room id. Every connection joins its player's `user:<id>` channel on connect; it
@@ -385,7 +396,9 @@ The runtime knows no game. It holds an opaque state and reaches it only through 
 - Each game owns its snapshot format and version. Estimation's is still version 1, unchanged.
 - To add a game: write its rules file, add a folder with its `GameDefinition`, extend `GameType` and
   the registry, and add its config to `contract/game.test.ts` and `apps/api/src/game/game-config.ts`
-  (both fail to compile until you do). Lint keeps `core` and `contract` free of any game, and
+  (both fail to compile until you do). Then extend `GameTypeSchema` in `packages/shared` with its
+  rules schema and standard rules, and the database enum (`ALTER TYPE "GameType" ADD VALUE`) with a
+  column on `User` for its default rules (`rules.repository.ts`). Lint keeps `core` and `contract` free of any game, and
   `apps/api/src/match` free of any game's functions.
 
 ### Socket namespace `/match`
@@ -400,7 +413,7 @@ Zod-validated; the seat always comes from the token's player.
 
 | Server → client | To                                | Payload                                                                                                                                                                                             |
 | --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `match:view`    | one player's own sockets          | `{ matchId, seat, version, deadline, legal, view }`: own hand, public state, legal moves                                                                                                            |
+| `match:view`    | one player's own sockets          | `{ matchId, gameType, seat, version, deadline, legal, view }`: own hand, public state, legal moves                                                                                                  |
 | `match:event`   | every player of the match         | `{ matchId, version, event }`: engine events (`ROUND_STARTED` with the commitment, `CARD_PLAYED`, `DECK_REVEALED` with `deckOrder` and `salt`, `MATCH_ENDED`, …) and `AUTO_PLAYED { seat, reason }` |
 | `match:error`   | the socket whose move was refused | `{ clientSeq, code, reason?, message }`; `ILLEGAL_ACTION` carries the engine reason (`NOT_YOUR_TURN`, `MUST_FOLLOW_SUIT`, …)                                                                        |
 
@@ -487,6 +500,8 @@ Contract: `packages/shared/src/rules.ts` (`RoomRulesSchema`, `DEFAULT_ROOM_RULES
   on and how many a round allows (1–3, so someone is always left to call), the turn time (15, 30, 45
   or 60 s), what an all-pass deal does, the risk rule (§4.4) and the scoring numbers. Rows saved
   before LAM-68 have only the first five; the rest default to the standard rules when read.
+- The rules are the ones of the room's game (LAM-71): `rulesSchemaFor(gameType)` reads and checks
+  them everywhere, so another game's rules are refused. The list above is Estimation's.
 - The host sends `room:setRules` with the whole set (400 `VALIDATION_ERROR` outside the bounds,
   403 `NOT_HOST`, 409 `ROOM_STARTED` once a match runs). Every other player's Ready is cleared, so
   nobody starts on rules they didn't see, and the room hears the new `room:state`.
@@ -496,7 +511,9 @@ Contract: `packages/shared/src/rules.ts` (`RoomRulesSchema`, `DEFAULT_ROOM_RULES
 
 ### Default rules
 
-Each player can keep their own rules; a room they open starts with them.
+Each player can keep their own rules for each game; a room they open starts with them. Every route
+takes an optional `gameType` (in the query, or in the `PUT` body): Estimation when missing, 400
+`VALIDATION_ERROR` for an unknown game.
 
 | Route                      | Answer                                                                |
 | -------------------------- | --------------------------------------------------------------------- |
@@ -505,7 +522,7 @@ Each player can keep their own rules; a room they open starts with them.
 | `PUT /me/default-rules`    | saves `{ ruleConfig }` (400 `VALIDATION_ERROR` outside the bounds)    |
 | `DELETE /me/default-rules` | goes back to the standard rules                                       |
 
-They live in `User.defaultRuleConfig` (`null` means standard). A stored default that no longer
+Estimation's live in `User.defaultRuleConfig` (`null` means standard). A stored default that no longer
 passes the schema is logged and treated as standard.
 
 ## Room chat (LAM-63)

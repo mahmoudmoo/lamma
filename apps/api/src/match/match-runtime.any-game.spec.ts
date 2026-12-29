@@ -195,7 +195,7 @@ describe('MatchRuntime with a game that is not Estimation', () => {
     runtime.start(first.events);
     const hand = views[0]?.view.round.hand ?? [];
     expect(hand).toHaveLength(13);
-    expect(views[0]).toMatchObject({ seat: 3, view: { teams: [0, 0] } });
+    expect(views[0]).toMatchObject({ gameType: 'SWAP', seat: 3, view: { teams: [0, 0] } });
     expect(views[0]?.legal).toHaveLength(13);
     expect(views[0]?.deadline).toBe(new Date(Date.now() + TURN_MS).toISOString());
 

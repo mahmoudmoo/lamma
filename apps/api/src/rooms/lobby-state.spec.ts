@@ -28,12 +28,14 @@ describe('lobby state', () => {
       code: 'ABCDEF',
       hostId: '22222222-2222-4222-8222-222222222222',
       status: RoomStatus.LOBBY,
+      gameType: 'ESTIMATION',
       ruleConfig: DEFAULT_ROOM_RULES,
       rematchUntil: null,
       seats: [seat({ userId: 'gone' })],
     };
 
     expect(toLobbyState(room).seats).toEqual([{ seat: 0, kind: 'EMPTY' }]);
+    expect(toLobbyState(room)).toMatchObject({ gameType: 'ESTIMATION', rules: DEFAULT_ROOM_RULES });
   });
 
   it('refuses stored rules that are not valid', () => {
@@ -42,6 +44,7 @@ describe('lobby state', () => {
       code: 'ABCDEF',
       hostId: 'h',
       status: RoomStatus.LOBBY,
+      gameType: 'ESTIMATION',
       ruleConfig: { rounds: 'many' },
       rematchUntil: null,
       seats: [],

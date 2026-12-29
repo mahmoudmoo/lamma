@@ -94,6 +94,7 @@ describe('match', () => {
     ).toBe(false);
     const view = {
       matchId: MATCH,
+      gameType: 'ESTIMATION',
       seat: 1,
       version: 4,
       deadline: '2026-12-18T10:00:00.000Z',
