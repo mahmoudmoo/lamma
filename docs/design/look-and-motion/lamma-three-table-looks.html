@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lamma_three_table_looks</title>
+<h2 class="sr-only">ثلاثة اقتراحات لشكل ترابيزة لمّة: جوخ كلاسيك، قهوة بلدي، وسهرة رمضان</h2>
+<div id="lk" dir="rtl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px"></div>
+<script>
+(function(){
+var L=[
+{n:'1. جوخ كلاسيك',k:'a',bg:'#0F5A43',hi:'#2F9673',lo:'#04271C',ln:'#E2A33B',bx:'#0B4635',bk:'#8E2A2A',nf:'.8',no:.5},
+{n:'2. قهوة بلدي',k:'b',bg:'#7A4A26',hi:'#A66A38',lo:'#2E180A',ln:'#E8C07A',bx:'#43260F',bk:'#1F5C66',nf:'.012 .35',no:.75},
+{n:'3. سهرة رمضان',k:'c',bg:'#1B2350',hi:'#3D4C9A',lo:'#080B22',ln:'#F0B94D',bx:'#11173A',bk:'#6A2C70',nf:'.9',no:.3}];
+function card(x,y,r,t,s,w){var red=/[♥♦]/.test(s),c=red?'#C2332B':'#1B1F1D',h=w*1.46;return '<g transform="translate('+x+' '+y+') rotate('+r+')"><rect x="'+(-w/2+1)+'" y="'+(-h/2+3)+'" width="'+w+'" height="'+h+'" rx="5" fill="#000" opacity=".3"/><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="5" fill="#fff" stroke="#C9C2B2" stroke-width=".7"/><text x="'+(-w/2+4)+'" y="'+(-h/2+13)+'" font-size="12" font-weight="500" style="fill:'+c+'">'+t+'</text><text x="'+(w/2-4)+'" y="'+(h/2-5)+'" text-anchor="end" font-size="17" style="fill:'+c+'">'+s+'</text></g>'}
+function deco(l){var o='',i;
+if(l.k==='a')return '<ellipse cx="105" cy="178" rx="72" ry="88" fill="none" stroke="'+l.ln+'" stroke-opacity=".35" stroke-width="1.2"/>';
+if(l.k==='b'){for(i=1;i<5;i++)o+='<line x1="'+i*42+'" y1="0" x2="'+i*42+'" y2="390" stroke="#2E180A" stroke-opacity=".6" stroke-width="1.5"/>';
+o+='<circle cx="105" cy="178" r="80" fill="#C99A4A" stroke="#7D5520" stroke-width="2"/><circle cx="105" cy="178" r="72" fill="none" stroke="#7D5520" stroke-opacity=".7" stroke-dasharray="3 4"/>';
+for(i=0;i<16;i++)o+='<ellipse cx="105" cy="126" rx="5" ry="15" fill="none" stroke="#7D5520" stroke-opacity=".45" transform="rotate('+i*22.5+' 105 178)"/>';
+return o}
+[[28,58,15],[182,48,8],[62,36,0]].forEach(function(p){var x=p[0],y=p[1];o+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+y+'" stroke="#F0B94D" stroke-opacity=".7"/><circle cx="'+x+'" cy="'+(y+13)+'" r="20" fill="#F0B94D" opacity=".18"/><path d="M'+(x-5)+' '+y+'h10l4 7-3 17h-12l-3-17z" fill="#F0B94D"/><path d="M'+x+' '+(y+2)+'v20M'+(x-7)+' '+(y+8)+'h14" stroke="#8A3B12" stroke-width="1.2"/>'});
+for(i=0;i<8;i++)o+='<rect x="55" y="128" width="100" height="100" fill="none" stroke="#F0B94D" stroke-opacity=".28" transform="rotate('+i*11.25+' 105 178)"/>';
+for(i=0;i<26;i++)o+='<circle cx="'+(i*47%205)+'" cy="'+(i*83%300)+'" r="'+(i%3?.8:1.4)+'" fill="#fff" opacity=".6"/>';return o}
+function seat(x,y,l,t){return '<circle cx="'+x+'" cy="'+y+'" r="16" fill="#D9D2C3" stroke="'+(t?l.ln:l.bx)+'" stroke-width="2.5"/><circle cx="'+x+'" cy="'+(y-3)+'" r="4.5" fill="#1B1F1D"/><path d="M'+(x-8)+' '+(y+10)+'a8 7 0 0 1 16 0z" fill="#1B1F1D"/>'}
+function back(x,y,l){var o='<g transform="translate('+x+' '+y+')"><rect width="26" height="38" rx="4" fill="'+l.bk+'" stroke="#fff" stroke-width="2"/>';o+='<path d="M13 6l8 13-8 13-8-13z" fill="none" stroke="'+l.ln+'"/><path d="M13 12l4 7-4 7-4-7z" fill="'+l.ln+'"/></g>';return o}
+document.getElementById('lk').innerHTML=L.map(function(l){
+var H=[['A','♠'],['Q','♠'],['7','♠'],['K','♥'],['9','♥'],['J','♣'],['4','♦']];
+return '<div style="text-align:center"><p style="margin:0 0 8px;font-weight:500">'+l.n+'</p><svg viewBox="0 0 210 390" width="100%" style="max-width:230px;direction:ltr" role="img" aria-label="'+l.n+'"><defs><clipPath id="q'+l.k+'"><rect width="210" height="390" rx="18"/></clipPath><radialGradient id="g'+l.k+'" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="'+l.hi+'" stop-opacity=".8"/><stop offset=".6" stop-color="'+l.bg+'" stop-opacity="0"/><stop offset="1" stop-color="'+l.lo+'" stop-opacity=".85"/></radialGradient><filter id="f'+l.k+'"><feTurbulence type="fractalNoise" baseFrequency="'+l.nf+'" numOctaves="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.28"/></filter></defs><g clip-path="url(#q'+l.k+')"><rect width="210" height="390" fill="'+l.bg+'"/><rect width="210" height="390" filter="url(#f'+l.k+')" opacity="'+l.no+'"/><rect width="210" height="390" fill="url(#g'+l.k+')"/>'+deco(l)
++'<rect x="64" y="8" width="82" height="24" rx="12" fill="'+l.bx+'"/><text x="105" y="24" text-anchor="middle" font-size="12" style="fill:'+l.ln+'">24 : 18</text>'
++seat(105,66,l)+seat(24,178,l,1)+seat(186,178,l)
++card(105,145,3,'10','♥',34)+card(74,180,-9,'5','♥',34)+card(136,180,8,'A','♥',34)+card(105,212,-3,'7','♠',34)+back(12,262,l)
++H.map(function(c,i){var m=i-3;return card(105+m*26,340+m*m*1.8,m*5,c[0],c[1],38)}).join('')+'</g></svg><button onclick="sendPrompt(\'عاجبني شكل '+l.n+'\')">ده عاجبني ↗</button></div>'}).join('');
+})();
+</script>

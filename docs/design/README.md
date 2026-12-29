@@ -28,3 +28,8 @@ table, where seats stay relative to the player (you are always at the bottom).
 - Felt `#0F5A43`, felt dark `#0B4635`, felt light `#136B50`, gold `#E2A33B`, red suit `#C2332B`, success `#0F7A4F`
 - Fonts: IBM Plex Sans Arabic (UI), Lalezar (logo and stickers only), Inter for Latin
 - Radii: 12–16 px controls and cards, 24 px sheets; touch targets ≥ 44 px
+
+## Later previews
+
+[look-and-motion/](look-and-motion/README.md) holds the approved previews of M8: the table looks, the
+dark home screen, the scores beside the players and the motion.

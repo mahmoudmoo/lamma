@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lamma_home_three_layouts</title>
+<h2 class="sr-only">ثلاثة اقتراحات للصفحة الرئيسية في لمّة، كل واحد فيه كارت للاستيميشن وكارت للطرنيب وخلفية مختلفة</h2>
+<div id="hm" dir="rtl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px"></div>
+<script>
+(function(){
+function cd(x,y,r,t,s,w){var c=/[♥♦]/.test(s)?'#C2332B':'#1B1F1D',h=w*1.45;return '<g transform="translate('+x+' '+y+') rotate('+r+')"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+w*.12+'" fill="#fff" stroke="#C9C2B2" stroke-width=".7"/><text x="'+(-w/2+w*.12)+'" y="'+(-h/2+w*.38)+'" font-size="'+w*.36+'" font-weight="500" style="fill:'+c+'">'+t+'</text><text x="0" y="'+h*.36+'" text-anchor="middle" font-size="'+w*.62+'" style="fill:'+c+'">'+s+'</text></g>'}
+function est(x,y,w){return cd(x-w*.75,y+w*.12,-16,'K','♥',w)+cd(x+w*.75,y+w*.12,16,'10','♦',w)+cd(x,y,0,'A','♠',w)+'<circle cx="'+(x+w*1.05)+'" cy="'+(y-w*.72)+'" r="'+w*.36+'" fill="#E2A33B"/><text x="'+(x+w*1.05)+'" y="'+(y-w*.56)+'" text-anchor="middle" font-size="'+w*.46+'" font-weight="500" style="fill:#412402">5؟</text>'}
+function tar(x,y,w){return cd(x-w*.42,y,-9,'A','♠',w)+cd(x+w*.42,y,9,'K','♠',w)+'<path transform="translate('+(x-w*.5)+' '+(y-w*1.42)+') scale('+w/24+')" d="M0 14L-1 2l7 6 6-9 6 9 7-6-1 12z" fill="#E2A33B"/>'}
+function t(x,y,s,f,c,a){return '<text x="'+x+'" y="'+y+'" font-size="'+f+'" text-anchor="'+(a||'middle')+'" direction="rtl" font-weight="500" style="fill:'+c+'">'+s+'</text>'}
+function box(x,y,w,h,f){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="'+f+'"/>'}
+function pat(k){var o='',i,j;
+if(k==='a'){for(i=0;i<7;i++)for(j=0;j<11;j++)o+='<text x="'+(i*36+(j%2)*18)+'" y="'+(j*38+20)+'" font-size="17" text-anchor="middle" opacity=".09" style="fill:#0F5A43">'+'♠♥♣♦'[(i+j)%4]+'</text>';return o}
+if(k==='b'){for(i=0;i<6;i++)for(j=0;j<10;j++)o+='<g transform="translate('+i*42+' '+j*42+')" fill="none" stroke="#B5803A" stroke-opacity=".28"><rect x="-13" y="-13" width="26" height="26"/><rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/></g>';return o}
+return '<circle cx="105" cy="150" r="170" fill="#2F9673" opacity=".28"/><circle cx="105" cy="150" r="105" fill="#2F9673" opacity=".25"/><g opacity=".1"><text x="22" y="330" font-size="120" text-anchor="middle" style="fill:#fff">♣</text><text x="190" y="95" font-size="110" text-anchor="middle" style="fill:#fff">♦</text></g>'}
+function top(c,m){return '<circle cx="188" cy="24" r="11" fill="#D9D2C3"/>'+t(172,28,'أهلاً محمود',11,c,'start')+t(16,30,'لمّة',18,m,'end')}
+function nav(bg,c,a){return '<rect y="354" width="210" height="36" fill="'+bg+'"/>'+t(172,376,'الرئيسية',11,a)+t(105,376,'الأصحاب',11,c)+t(38,376,'حسابي',11,c)}
+var G='#0F5A43',N='#7A2430',W='#fff',S='#D9EAE3',P='#F6D9D5';
+var O=[
+{k:'a',n:'1. كارتين جنب بعض',d:'خلفية فاتحة بنقشة الكوتشينة',bg:'#F5F1E8',b:top('#1B1F1D',G)+t(196,64,'هتلعب إيه؟',15,'#1B1F1D','start')
++box(109,76,90,150,G)+est(154,126,30)+t(154,186,'استيميشن',14,W)+t(154,206,'كل واحد لنفسه',11,S)
++box(11,76,90,150,N)+tar(56,130,32)+t(56,186,'طرنيب',14,W)+t(56,206,'إنت وشريكك',11,P)
++box(11,238,188,32,W)+t(105,258,'ادخل بكود',12,G)+t(196,294,'عزومات',12,'#1B1F1D','start')+box(11,302,188,38,W)+t(105,325,'مفيش عزومات دلوقتي',11,'#5B635F')+nav(W,'#5B635F',G)},
+{k:'b',n:'2. بانرين فوق بعض',d:'خلفية رملي بنقشة عربي',bg:'#EFE2C8',b:top('#1B1F1D',G)
++box(11,48,188,100,G)+est(52,102,32)+t(186,90,'استيميشن',17,W,'start')+t(186,110,'كل واحد لنفسه',11,S,'start')+t(186,132,'العب ‹',12,'#F0B94D','start')
++box(11,158,188,100,N)+tar(52,214,34)+t(186,200,'طرنيب',17,W,'start')+t(186,220,'إنت وشريكك',11,P,'start')+t(186,242,'العب ‹',12,'#F0B94D','start')
++box(11,268,188,32,W)+t(105,288,'ادخل بكود',12,G)+box(11,308,188,36,W)+t(105,330,'مفيش عزومات دلوقتي',11,'#5B635F')+nav(W,'#5B635F',G)},
+{k:'c',n:'3. ترابيزة غامقة',d:'خلفية خضرا زي ترابيزة اللعب',bg:'#0B4635',b:top(W,'#F0B94D')+t(105,68,'هتلعب إيه؟',16,W)
++box(108,82,91,176,'#F5F1E8')+est(153,140,30)+t(153,208,'استيميشن',14,'#1B1F1D')+t(153,226,'كل واحد لنفسه',11,'#5B635F')+box(118,234,70,17,'#E2A33B')+t(153,247,'العب',11,'#412402')
++box(11,82,91,176,'#F5F1E8')+tar(56,146,32)+t(56,208,'طرنيب',14,'#1B1F1D')+t(56,226,'إنت وشريكك',11,'#5B635F')+box(21,234,70,17,'#E2A33B')+t(56,247,'العب',11,'#412402')
++'<rect x="11" y="270" width="188" height="32" rx="14" fill="none" stroke="#5E9C86"/>'+t(105,290,'ادخل بكود',12,W)+box(11,310,188,34,'#136B50')+t(105,331,'مفيش عزومات دلوقتي',11,S)+nav('#083528','#A9D1C1','#F0B94D')}];
+document.getElementById('hm').innerHTML=O.map(function(o){return '<div style="text-align:center"><p style="margin:0;font-weight:500">'+o.n+'</p><p style="margin:0 0 8px;font-size:13px;color:var(--text-secondary)">'+o.d+'</p><svg viewBox="0 0 210 390" width="100%" style="max-width:230px" role="img" aria-label="'+o.n+'، '+o.d+'"><defs><clipPath id="h'+o.k+'"><rect width="210" height="390" rx="18"/></clipPath></defs><g clip-path="url(#h'+o.k+')"><rect width="210" height="390" fill="'+o.bg+'"/>'+pat(o.k)+o.b+'</g><rect x=".5" y=".5" width="209" height="389" rx="18" fill="none" stroke="#878787" stroke-opacity=".5"/></svg><button onclick="sendPrompt(\'للصفحة الرئيسية عاجبني '+o.n+'\')">ده عاجبني ↗</button></div>'}).join('');
+})();
+</script>
