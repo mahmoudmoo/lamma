@@ -33,9 +33,10 @@ export type RoundWrite =
   | {
       kind: 'score';
       number: number;
-      call: Prisma.InputJsonValue;
-      estimates: Prisma.InputJsonValue;
-      tricks: Prisma.InputJsonValue;
+      /** What the game has no such thing as is left out, and its column stays null. */
+      call?: Prisma.InputJsonValue;
+      estimates?: Prisma.InputJsonValue;
+      tricks?: Prisma.InputJsonValue;
       scores: Prisma.InputJsonValue;
     };
 
@@ -201,9 +202,9 @@ async function applyWrites(
         await tx.round.update({
           where,
           data: {
-            call: write.call,
-            estimates: write.estimates,
-            tricks: write.tricks,
+            call: write.call ?? Prisma.DbNull,
+            estimates: write.estimates ?? Prisma.DbNull,
+            tricks: write.tricks ?? Prisma.DbNull,
             scores: write.scores,
           },
         });

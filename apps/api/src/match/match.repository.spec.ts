@@ -108,6 +108,20 @@ describe('MatchRepository', () => {
     });
   });
 
+  it('leaves empty what a game does not have: no call, estimates or tricks', async () => {
+    const { tx, repository } = setup();
+    await repository.persist(MATCH, {}, 0, [{ kind: 'score', number: 2, scores: [8, 0] }]);
+    expect(tx.round.update).toHaveBeenCalledWith({
+      where: { matchId_number: { matchId: MATCH, number: 2 } },
+      data: {
+        call: Prisma.DbNull,
+        estimates: Prisma.DbNull,
+        tricks: Prisma.DbNull,
+        scores: [8, 0],
+      },
+    });
+  });
+
   it('refuses a stale version', async () => {
     const { tx, repository } = setup();
     tx.gameSnapshot.updateMany.mockResolvedValueOnce({ count: 0 });
