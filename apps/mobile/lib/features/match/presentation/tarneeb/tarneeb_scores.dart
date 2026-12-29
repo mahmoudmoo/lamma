@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/tarneeb_models.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
@@ -181,16 +182,19 @@ GameResults tarneebResults(AppLocalizations l10n, TableState table) {
       _TeamResult(table: table, team: won ? view.otherTeam : mine, winner: false),
       if (last != null) ...[
         const SizedBox(height: 18),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '${l10n.tarneebLastRound}: '),
-              outcomeSpan(l10n, table.players, last, mySeat: view.seat, onDark: true),
-            ],
-          ),
-          key: const Key('results-last-round'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 14, color: Color(0xFFCFE3DA)),
+        Builder(
+          builder:
+              (context) => Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '${l10n.tarneebLastRound}: '),
+                    outcomeSpan(l10n, table.players, last, mySeat: view.seat, onDark: true),
+                  ],
+                ),
+                key: const Key('results-last-round'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: TableLookScope.of(context).softText),
+              ),
         ),
         const SizedBox(height: 14),
         _Stats(view: view),
@@ -212,11 +216,12 @@ class _TeamResult extends StatelessWidget {
     final l10n = context.l10n;
     final view = tarneebView(table);
     final ink = winner ? LammaColors.ink : Colors.white;
+    final look = TableLookScope.of(context);
     return Container(
       key: ValueKey('team-result-$team'),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
       decoration: BoxDecoration(
-        color: winner ? LammaColors.gold : LammaColors.feltDark,
+        color: winner ? look.accent : look.box,
         borderRadius: BorderRadius.circular(LammaRadii.card),
       ),
       child: Row(

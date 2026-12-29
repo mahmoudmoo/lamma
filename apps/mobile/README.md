@@ -19,3 +19,8 @@ environment, default `http://localhost:4000`).
 `lib/features/match/presentation` holds the table every game shares; `estimation/` and `tarneeb/`
 hold what each game adds to it (`TableGame`). A new game adds its models, its folder and a line in
 `tableGameOf`.
+
+The new look (M8) is off unless the app is built with `--dart-define=NEW_LOOK=true`, until LAM-84:
+`pnpm mobile:run:web --dart-define=NEW_LOOK=true`. `lib/features/looks` holds the table looks: a new
+one is a painter, a card back and its colours, added to `TableLook.choices`.
+`table_look_contrast_test.dart` measures every look in that list.

@@ -6,6 +6,7 @@ import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/stickers/application/stickers_controller.dart';
 import 'package:lamma/features/stickers/data/sticker_cropper.dart';
 import 'package:lamma/features/stickers/data/sticker_picker.dart';
@@ -53,7 +54,7 @@ class StickerButton extends StatelessWidget {
     style:
         onDark
             ? IconButton.styleFrom(
-              backgroundColor: LammaColors.feltDark,
+              backgroundColor: TableLookScope.of(context).box,
               fixedSize: const Size(44, 44),
             )
             : null,

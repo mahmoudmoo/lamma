@@ -1664,6 +1664,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyLost => 'Lost';
 
   @override
+  String get lookTitle => 'Table look';
+
+  @override
+  String get lookOnlyYou => 'Only you see it. Your friends keep their own table.';
+
+  @override
+  String get lookClassicFelt => 'Classic felt';
+
+  @override
   String historyWithAgainst(String partner, String others) {
     return 'With $partner, against $others';
   }

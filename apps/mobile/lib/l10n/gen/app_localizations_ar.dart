@@ -1657,6 +1657,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get historyLost => 'خسرت';
 
   @override
+  String get lookTitle => 'شكل الترابيزة';
+
+  @override
+  String get lookOnlyYou => 'إنت بس اللي بتشوفه، وأصحابك كل واحد وترابيزته.';
+
+  @override
+  String get lookClassicFelt => 'جوخ كلاسيك';
+
+  @override
   String historyWithAgainst(String partner, String others) {
     return 'مع $partner ضد $others';
   }

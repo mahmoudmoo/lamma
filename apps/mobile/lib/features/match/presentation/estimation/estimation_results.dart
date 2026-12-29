@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
@@ -103,6 +104,7 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = standing.place == 1;
     final size = first ? 64.0 : 54.0;
+    final look = TableLookScope.of(context);
     return Column(
       key: ValueKey('standing-${standing.seat}'),
       mainAxisSize: MainAxisSize.min,
@@ -110,7 +112,7 @@ class _Step extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: first ? Border.all(color: LammaColors.gold, width: 3) : null,
+            border: first ? Border.all(color: look.accentOnTable, width: 3) : null,
           ),
           child: PlayerAvatar(player: table.playerAt(standing.seat), name: name, size: size),
         ),
@@ -127,7 +129,7 @@ class _Step extends StatelessWidget {
           alignment: Alignment.topCenter,
           padding: const EdgeInsets.only(top: 10),
           decoration: BoxDecoration(
-            color: first ? LammaColors.gold : LammaColors.feltLight,
+            color: first ? look.accent : look.boxLight,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
           ),
           child: Text(
@@ -135,7 +137,7 @@ class _Step extends StatelessWidget {
             style: TextStyle(
               fontSize: first ? 34 : 28,
               fontWeight: FontWeight.w700,
-              color: first ? LammaColors.ink : const Color(0xFFCFE3DA),
+              color: first ? LammaColors.ink : look.softText,
             ),
           ),
         ),
@@ -157,9 +159,9 @@ class _LowerPlace extends StatelessWidget {
     return Container(
       key: ValueKey('standing-${standing.seat}'),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
-      decoration: const BoxDecoration(
-        color: LammaColors.feltDark,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: TableLookScope.of(context).box,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
       ),
       child: Row(
         children: [

@@ -23,6 +23,9 @@ abstract final class AppRoutes {
   /// One past match, round by round.
   static String historyMatch(String id) => '/history/${Uri.encodeComponent(id)}';
 
+  /// Picks how the player's own table looks (LAM-78).
+  static const tableLook = '/table-look';
+
   /// A match in progress (the card table).
   static String match(String id) => '/match/${Uri.encodeComponent(id)}';
 }

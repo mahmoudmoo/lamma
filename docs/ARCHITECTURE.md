@@ -253,6 +253,10 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
   clock, voice, chat, stickers, reconnecting, round score frame and results frame. A game adds its
   own parts by implementing `TableGame` in its folder (`estimation/`, `tarneeb/`), with its views in
   `domain/<game>_models.dart`; `tableGameOf` picks it from the match's `gameType`.
+- The table reads its colours from the `TableLook` around it (`features/looks`, LAM-78): a background
+  painter, a card back and the colours of seats, chips and accents. The player's choice is kept on the
+  device and never sent to the server. A look's background is painted once per size into an image, so
+  moves and clock ticks do not repaint it. Behind `--dart-define=NEW_LOOK=true` until LAM-84.
 
 ### Which games an app can show (LAM-74)
 

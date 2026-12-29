@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
+import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/tarneeb_models.dart';
@@ -38,28 +39,19 @@ class TarneebTable extends TableGame {
     final round = tarneebView(table).round;
     final contract = round.contract;
     if (round.buyer == seat && contract != null) {
-      return (
-        text: callSpan(l10n, contract, iconSize: 13),
-        background: LammaColors.gold,
-        foreground: LammaColors.ink,
-      );
+      return (text: callSpan(l10n, contract, iconSize: 13), tone: SeatTone.leading);
     }
     if (contract != null) return null;
     final status = round.seats[seat];
     if (status.passed) {
-      return (
-        text: TextSpan(text: l10n.tablePassed),
-        background: LammaColors.feltDark,
-        foreground: Colors.white,
-      );
+      return (text: TextSpan(text: l10n.tablePassed), tone: SeatTone.quiet);
     }
     final bid = status.lastBid;
     return bid == null
         ? null
         : (
           text: callSpan(l10n, bid, iconSize: 13),
-          background: round.highestBidder == seat ? LammaColors.gold : LammaColors.surface,
-          foreground: LammaColors.ink,
+          tone: round.highestBidder == seat ? SeatTone.leading : SeatTone.said,
         );
   }
 
@@ -187,10 +179,11 @@ class TeamStrip extends StatelessWidget {
     final won = round.teamTricks[team];
     final mine = team == view.myTeam;
     final buying = buyer != null && teamOfSeat(buyer) == team;
+    final look = TableLookScope.of(context);
     return Container(
       key: ValueKey('team-$team'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: _box(LammaColors.feltDark, mine ? LammaColors.partner : null),
+      decoration: _box(look.box, mine ? look.partner : null),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -198,7 +191,7 @@ class TeamStrip extends StatelessWidget {
             teamLabel(l10n, team, mySeat: view.seat),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: LammaColors.partner),
+            style: TextStyle(fontSize: 12, color: look.partner),
           ),
           Text.rich(
             TextSpan(
@@ -224,7 +217,7 @@ class TeamStrip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: buying ? LammaColors.gold : Colors.white,
+                color: buying ? look.accent : Colors.white,
               ),
             ),
         ],
@@ -239,7 +232,7 @@ class TeamStrip extends StatelessWidget {
     if (contract == null || buyer == null) {
       return Container(
         alignment: Alignment.center,
-        decoration: _box(LammaColors.feltDark),
+        decoration: _box(TableLookScope.of(context).box),
         child: Text(
           l10n.tarneebBidding,
           textAlign: TextAlign.center,
