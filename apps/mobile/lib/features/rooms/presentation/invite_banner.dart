@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/rooms/application/invites_controller.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/room_entry.dart';
+import 'package:lamma/features/rooms/presentation/room_messages.dart';
 
 /// Shows an invitation the moment it arrives, over whatever screen is open, with a short
 /// vibration. Join opens the lobby; Later leaves it in the Home inbox.
@@ -70,7 +72,12 @@ class _InviteBannerHostState extends ConsumerState<InviteBannerHost> {
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: _Banner(invite: invite, onJoin: () => _join(invite), onLater: _close),
+                child: _Banner(
+                  invite: invite,
+                  text: inviteText(context.l10n, invite, naming: ref.watch(tarneebEnabledProvider)),
+                  onJoin: () => _join(invite),
+                  onLater: _close,
+                ),
               ),
             ),
           ),
@@ -80,9 +87,15 @@ class _InviteBannerHostState extends ConsumerState<InviteBannerHost> {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.invite, required this.onJoin, required this.onLater});
+  const _Banner({
+    required this.invite,
+    required this.text,
+    required this.onJoin,
+    required this.onLater,
+  });
 
   final RoomInvite invite;
+  final String text;
   final VoidCallback onJoin;
   final VoidCallback onLater;
 
@@ -105,7 +118,7 @@ class _Banner extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  l10n.homeInviteFrom(from.displayName),
+                  text,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

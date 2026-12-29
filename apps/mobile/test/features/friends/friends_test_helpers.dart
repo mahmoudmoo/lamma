@@ -12,10 +12,16 @@ Future<ProviderContainer> pumpSignedIn(
   required FakeBackend backend,
   required String email,
   Locale locale = const Locale('en'),
+  List<Override> overrides = const [],
 }) async {
   final store = MemorySecureStore();
   store.values[RefreshTokenStorage.key] = backend.issueRefreshToken(email: email);
-  final container = await tester.pumpLammaApp(deviceLocale: locale, backend: backend, store: store);
+  final container = await tester.pumpLammaApp(
+    deviceLocale: locale,
+    backend: backend,
+    store: store,
+    overrides: overrides,
+  );
   await tester.pumpAndSettle();
   return container;
 }

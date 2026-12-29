@@ -2102,5 +2102,119 @@
         "type": "String"
       }
     }
+  },
+  "gameEstimation": "Estimation",
+  "@gameEstimation": {
+    "description": "Name of the Estimation game."
+  },
+  "gameTarneeb": "Tarneeb",
+  "@gameTarneeb": {
+    "description": "Name of the Tarneeb game."
+  },
+  "gamePickerTitle": "What are we playing?",
+  "@gamePickerTitle": {
+    "description": "Title of the game picker for a new room."
+  },
+  "gameEstimationHint": "Everyone for themselves: say your tricks and make them.",
+  "@gameEstimationHint": {
+    "description": "One line about Estimation."
+  },
+  "gameTarneebHint": "Two teams: partners sit facing each other.",
+  "@gameTarneebHint": {
+    "description": "One line about Tarneeb."
+  },
+  "appTaglineGames": "Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly",
+  "@appTaglineGames": {
+    "description": "The tagline when the app offers both games."
+  },
+  "homeHeroTitleGames": "Let's play cards",
+  "@homeHeroTitleGames": {
+    "description": "Title of the play card when the app offers both games."
+  },
+  "homeInviteFromGame": "{name} invited you to play {game}",
+  "@homeInviteFromGame": {
+    "description": "An invitation that names the game.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyYourTeam": "Your team",
+  "@lobbyYourTeam": {
+    "description": "Seat label: you or your partner."
+  },
+  "lobbyOtherTeam": "Other team",
+  "@lobbyOtherTeam": {
+    "description": "Seat label: an opponent."
+  },
+  "lobbyTeamsHint": "Partners face each other. Move to another empty seat to change partner.",
+  "@lobbyTeamsHint": {
+    "description": "How teams are chosen in the Tarneeb lobby."
+  },
+  "rulesSummaryTarget": "to {count}",
+  "@rulesSummaryTarget": {
+    "description": "Rules summary: the score that ends a Tarneeb match.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesSummaryMinBid": "min bid {count}",
+  "@rulesSummaryMinBid": {
+    "description": "Rules summary: the lowest Tarneeb bid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesTargetScore": "Winning score",
+  "@rulesTargetScore": {
+    "description": "Tarneeb rule: the target score."
+  },
+  "rulesSectionBidding": "Bidding",
+  "@rulesSectionBidding": {
+    "description": "Tarneeb rules section."
+  },
+  "rulesMinBid": "Lowest bid",
+  "@rulesMinBid": {
+    "description": "Tarneeb rule."
+  },
+  "rulesKabootMade": "Bid 13 and made it: add",
+  "@rulesKabootMade": {
+    "description": "Tarneeb scoring rule."
+  },
+  "rulesKabootMissed": "Bid 13 and missed: take off",
+  "@rulesKabootMissed": {
+    "description": "Tarneeb scoring rule."
+  },
+  "rulesSectionFixed": "Always",
+  "@rulesSectionFixed": {
+    "description": "Tarneeb rules nobody can change."
+  },
+  "rulesTarneebRedeal": "All four pass: the cards are dealt again",
+  "@rulesTarneebRedeal": {
+    "description": "Fixed Tarneeb rule."
+  },
+  "rulesTarneebNoSans": "No Sans: every bid names a trump suit",
+  "@rulesTarneebNoSans": {
+    "description": "Fixed Tarneeb rule."
+  },
+  "rulesTarneebFirstLead": "The buyer leads the first trick with any card",
+  "@rulesTarneebFirstLead": {
+    "description": "Fixed Tarneeb rule."
+  },
+  "tableNotReady": "The Tarneeb table isn't ready yet.",
+  "@tableNotReady": {
+    "description": "Shown instead of the table of a Tarneeb match."
+  },
+  "historyTarneebRounds": "Round by round isn't shown for Tarneeb yet.",
+  "@historyTarneebRounds": {
+    "description": "Tarneeb match details."
   }
 }

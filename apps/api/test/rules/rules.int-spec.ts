@@ -30,7 +30,7 @@ const NINE = {
 };
 
 describe('House rules (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/brand_mark.dart';
 import 'package:lamma/core/widgets/google_logo.dart';
@@ -89,7 +90,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     Center(child: BrandWordmark(l10n.brandWordmark)),
                     const SizedBox(height: 6),
                     Text(
-                      l10n.appTagline,
+                      appTagline(l10n, tarneeb: ref.watch(tarneebEnabledProvider)),
                       textAlign: TextAlign.center,
                       style: Theme.of(
                         context,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/domain/me.dart';
@@ -220,6 +221,7 @@ class FakeRoomsServer {
       'code': room.code,
       'status': room.status.wire,
       'hostId': room.hostId,
+      'gameType': room.gameType.wire,
       'rules': room.rules.toJson(),
       if (room.rematchUntil != null) 'rematchUntil': room.rematchUntil!.toIso8601String(),
       'seats': [
@@ -332,7 +334,7 @@ class FakeRoomsServer {
         return null;
       case 'room:setRules':
         final room = hostOnly();
-        room.rules = RoomRules.fromJson(data['ruleConfig']);
+        room.rules = GameRules.fromJson(room.gameType, data['ruleConfig']);
         for (final human in room.seats.whereType<_Human>()) {
           human.ready = false;
         }
@@ -388,14 +390,18 @@ class FakeRoomsServer {
     _broadcast(roomId);
   }
 
-  FakeRoom _create(String userId) {
+  FakeRoom _create(String userId, [GameType game = GameType.estimation]) {
     _maybeFail();
     if (_roomOf(userId) != null) throw _failure(AppErrorCode.alreadyInRoom);
     final n = ++_counter;
     final room =
         FakeRoom('room-$n', 'CODE${n.toString().padLeft(2, '0')}', userId)
           ..seats[0] = _Human(userId)
-          ..rules = _backend.rules.defaults[userId] ?? RoomRules.standard;
+          ..rules =
+              (game == GameType.estimation
+                  ? _backend.rules.defaults[userId]
+                  : _backend.rules.tarneebDefaults[userId]) ??
+              GameRules.standardFor(game);
     rooms[room.id] = room;
     return room;
   }
@@ -437,6 +443,7 @@ class FakeRoomsServer {
 
   Map<String, Object?> _inviteJson(FakeInvite invite) => {
     'roomId': invite.roomId,
+    'gameType': _room(invite.roomId).gameType.wire,
     'from': _publicJson(invite.fromId),
     'createdAt': invite.createdAt.toIso8601String(),
   };
@@ -488,7 +495,9 @@ class FakeRoom {
   bool playedMatch = false;
 
   /// The house rules for the next match (LAM-68).
-  RoomRules rules = RoomRules.standard;
+  GameRules rules = RoomRules.standard;
+
+  GameType get gameType => rules.gameType;
 
   /// null = empty, [_Human] = a player, [BotLevel] = a bot.
   final seats = List<Object?>.filled(seatCount, null);
@@ -537,8 +546,8 @@ class _FakeRoomsApi extends RoomsApi {
   final FakeRoomsServer _server;
 
   @override
-  Future<CreatedRoom> create() async {
-    final room = _server._create(_server._me);
+  Future<CreatedRoom> create([GameType game = GameType.estimation]) async {
+    final room = _server._create(_server._me, game);
     return CreatedRoom(id: room.id, code: room.code);
   }
 

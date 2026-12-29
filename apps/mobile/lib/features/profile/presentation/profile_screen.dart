@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/l10n/locale_controller.dart';
 import 'package:lamma/core/network/app_failure.dart';
@@ -15,6 +16,7 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/profile/application/avatar_controller.dart';
 import 'package:lamma/features/profile/data/avatar_picker.dart';
 import 'package:lamma/features/profile/presentation/profile_sheets.dart';
+import 'package:lamma/features/rooms/presentation/game_picker.dart';
 import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
 /// The player's own profile (prototype `Profile`): picture, name and username, the rows that edit
@@ -77,7 +79,10 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileRow(
                   key: const Key('profile-house-rules'),
                   label: l10n.profileHouseRules,
-                  onTap: () => unawaited(showDefaultRulesSheet(context)),
+                  onTap:
+                      () => unawaited(
+                        _houseRules(context, askGame: ref.read(tarneebEnabledProvider)),
+                      ),
                 ),
                 _ProfileRow(
                   key: const Key('profile-language'),
@@ -107,6 +112,17 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// The defaults are kept per game, so with more than one the player says which first.
+  static Future<void> _houseRules(BuildContext context, {required bool askGame}) async {
+    var game = GameType.estimation;
+    if (askGame) {
+      final chosen = await showGamePicker(context, title: context.l10n.profileHouseRules);
+      if (chosen == null || !context.mounted) return;
+      game = chosen;
+    }
+    await showDefaultRulesSheet(context, game: game);
   }
 
   static Future<void> _editName(BuildContext context, Me user) async {

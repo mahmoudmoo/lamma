@@ -22,7 +22,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 
 describe('Voice tokens (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

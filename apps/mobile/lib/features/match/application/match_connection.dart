@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/env.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/match/data/match_events.dart';
 
@@ -13,6 +14,7 @@ final matchRealtimeClientProvider = Provider<RealtimeClient>((ref) {
     url: matchSocketUrl(Env.apiUrl),
     readToken: ref.watch(accessTokenReaderProvider),
     socketFactory: ref.watch(realtimeSocketFactoryProvider),
+    games: ref.watch(declaredGamesProvider),
   );
   ref.onDispose(client.dispose);
   return client;

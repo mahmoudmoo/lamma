@@ -1480,4 +1480,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String installOpenFailed(String url) {
     return 'مقدرناش نفتح التنزيل. انسخ اللينك ده في المتصفح: $url';
   }
+
+  @override
+  String get gameEstimation => 'الاستيميشن';
+
+  @override
+  String get gameTarneeb => 'الطرنيب';
+
+  @override
+  String get gamePickerTitle => 'هنلعب إيه؟';
+
+  @override
+  String get gameEstimationHint => 'كل واحد لنفسه: قول لمّاتك وجيبها.';
+
+  @override
+  String get gameTarneebHint => 'فريقين: كل اتنين شركا قاعدين قصاد بعض.';
+
+  @override
+  String get appTaglineGames =>
+      'استيميشن وطرنيب مع صحابك — صوت وشات وستيكرز\nوالورق بيتوزّع بالعدل';
+
+  @override
+  String get homeHeroTitleGames => 'يلا نلعب ورق';
+
+  @override
+  String homeInviteFromGame(String name, String game) {
+    return '$name عازمك على $game';
+  }
+
+  @override
+  String get lobbyYourTeam => 'فريقك';
+
+  @override
+  String get lobbyOtherTeam => 'الفريق التاني';
+
+  @override
+  String get lobbyTeamsHint => 'الشركا قاعدين قصاد بعض. اقعد على كرسي فاضي تاني عشان تغيّر شريكك.';
+
+  @override
+  String rulesSummaryTarget(int count) {
+    return 'لحد $count';
+  }
+
+  @override
+  String rulesSummaryMinBid(int count) {
+    return 'أقل طلب $count';
+  }
+
+  @override
+  String get rulesTargetScore => 'النقط اللي تكسّب';
+
+  @override
+  String get rulesSectionBidding => 'الطلب';
+
+  @override
+  String get rulesMinBid => 'أقل طلب';
+
+  @override
+  String get rulesKabootMade => 'طلب ١٣ وجابها: ياخد';
+
+  @override
+  String get rulesKabootMissed => 'طلب ١٣ ووقع: يتخصم';
+
+  @override
+  String get rulesSectionFixed => 'ثابت';
+
+  @override
+  String get rulesTarneebRedeal => 'لو الأربعة قالوا باس الورق يتوزّع تاني';
+
+  @override
+  String get rulesTarneebNoSans => 'مفيش سانس: كل طلب بيحدد الطرنيب';
+
+  @override
+  String get rulesTarneebFirstLead => 'اللي اشترى يبدأ أول لمّة بأي ورقة';
+
+  @override
+  String get tableNotReady => 'ترابيزة الطرنيب لسه مش جاهزة.';
+
+  @override
+  String get historyTarneebRounds => 'تفاصيل الأدوار في الطرنيب لسه مش ظاهرة.';
 }

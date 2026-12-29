@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/widgets/avatar.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
@@ -12,6 +13,7 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/rooms/application/invites_controller.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
+import 'package:lamma/features/rooms/presentation/game_picker.dart';
 import 'package:lamma/features/rooms/presentation/join_code_dialog.dart';
 import 'package:lamma/features/rooms/presentation/room_entry.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
@@ -125,7 +127,15 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _newRoom() => _open(() async => (await ref.read(roomsApiProvider).create()).id);
+  Future<void> _newRoom() async {
+    var game = GameType.estimation;
+    if (ref.read(tarneebEnabledProvider)) {
+      final chosen = await showGamePicker(context, title: context.l10n.gamePickerTitle);
+      if (chosen == null || !mounted) return;
+      game = chosen;
+    }
+    await _open(() async => (await ref.read(roomsApiProvider).create(game)).id);
+  }
 
   Future<void> _joinWithCode() async {
     final code = await showJoinCodeDialog(context);
@@ -143,7 +153,7 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.homeHeroTitle,
+            ref.watch(tarneebEnabledProvider) ? l10n.homeHeroTitleGames : l10n.homeHeroTitle,
             style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
@@ -261,7 +271,7 @@ class _InviteRowState extends ConsumerState<InviteRow> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              l10n.homeInviteFrom(from.displayName),
+              inviteText(l10n, widget.invite, naming: ref.watch(tarneebEnabledProvider)),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.4),

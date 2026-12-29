@@ -61,7 +61,7 @@ function failCode(ack: ChatSendAck | ChatHistoryAck | StickerSendAck): string {
 }
 
 describe('Room chat (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
   let url: string;
   const sockets: ClientSocket[] = [];

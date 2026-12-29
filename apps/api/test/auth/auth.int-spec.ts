@@ -36,7 +36,7 @@ function errorCode(body: unknown): string {
 }
 
 describe('Auth API (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {
@@ -298,7 +298,7 @@ describe('Auth API (integration)', () => {
 });
 
 describe('Auth rate limit (integration)', () => {
-  useTestDatabase();
+  useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

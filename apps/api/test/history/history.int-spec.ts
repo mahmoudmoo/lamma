@@ -55,7 +55,7 @@ const RANKING = [
 ];
 
 describe('Match history (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
 
   beforeAll(async () => {

@@ -40,7 +40,7 @@ interface Player {
 }
 
 describe('Presence gateway (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
   let base: string;
   const sockets: ClientSocket[] = [];

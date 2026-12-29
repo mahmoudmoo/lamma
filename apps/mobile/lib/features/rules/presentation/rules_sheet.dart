@@ -3,20 +3,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/rules/data/rules_api.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 
 /// Saves edited rules; [asDefault] when the player also keeps them as their own default.
-typedef RulesSaver = Future<void> Function(RoomRules rules, {required bool asDefault});
+typedef RulesSaver = Future<void> Function(GameRules rules, {required bool asDefault});
 
-/// "18 rounds · min call 4 · Dash Call ✓": the rules at a glance.
-String rulesSummary(AppLocalizations l10n, RoomRules rules) => [
-  l10n.rulesSummaryRounds(rules.rounds),
-  l10n.rulesSummaryMinCall(rules.minCall),
-  if (rules.dashCall) l10n.rulesSummaryDashOn else l10n.rulesSummaryDashOff,
-].join(' · ');
+/// "18 rounds · min call 4 · Dash Call ✓", "to 31 · min bid 7": the rules at a glance.
+String rulesSummary(AppLocalizations l10n, GameRules rules) => switch (rules) {
+  RoomRules() => [
+    l10n.rulesSummaryRounds(rules.rounds),
+    l10n.rulesSummaryMinCall(rules.minCall),
+    if (rules.dashCall) l10n.rulesSummaryDashOn else l10n.rulesSummaryDashOff,
+  ],
+  TarneebRules() => [
+    l10n.rulesSummaryTarget(rules.targetScore),
+    l10n.rulesSummaryMinBid(rules.minBid),
+  ],
+}.join(' · ');
 
 /// The message for a failed save. Branches on the code, never on the message.
 String rulesFailureText(AppLocalizations l10n, Object? error) {
@@ -31,7 +38,7 @@ String rulesFailureText(AppLocalizations l10n, Object? error) {
 /// "Save as my default"; [note] says who may change them.
 Future<void> showRulesSheet(
   BuildContext context, {
-  required RoomRules rules,
+  required GameRules rules,
   RulesSaver? onSave,
   bool offerDefault = false,
   String? note,
@@ -43,24 +50,30 @@ Future<void> showRulesSheet(
   builder: (_) => RulesSheet(rules: rules, onSave: onSave, offerDefault: offerDefault, note: note),
 );
 
-/// The player's own default rules (Profile → "My group's rules"), loaded and saved over REST.
-Future<void> showDefaultRulesSheet(BuildContext context) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  backgroundColor: LammaColors.ground,
-  builder: (_) => const _DefaultRulesSheet(),
-);
+/// The player's own default rules of [game] (Profile → "My group's rules"), loaded and saved over
+/// REST.
+Future<void> showDefaultRulesSheet(BuildContext context, {GameType game = GameType.estimation}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: LammaColors.ground,
+      builder: (_) => _DefaultRulesSheet(game: game),
+    );
 
 class _DefaultRulesSheet extends ConsumerStatefulWidget {
-  const _DefaultRulesSheet();
+  const _DefaultRulesSheet({required this.game});
+
+  final GameType game;
 
   @override
   ConsumerState<_DefaultRulesSheet> createState() => _DefaultRulesSheetState();
 }
 
 class _DefaultRulesSheetState extends ConsumerState<_DefaultRulesSheet> {
-  late Future<DefaultRules> _loading = ref.read(rulesApiProvider).myDefault();
+  late Future<DefaultRules> _loading = _load();
+
+  Future<DefaultRules> _load() => ref.read(rulesApiProvider).myDefault(widget.game);
 
   @override
   Widget build(BuildContext context) => FutureBuilder<DefaultRules>(
@@ -73,7 +86,7 @@ class _DefaultRulesSheetState extends ConsumerState<_DefaultRulesSheet> {
           note: context.l10n.profileHouseRulesHint,
           onSave: (rules, {required asDefault}) async {
             final api = ref.read(rulesApiProvider);
-            await (rules.isStandard ? api.resetDefault() : api.saveDefault(rules));
+            await (rules.isStandard ? api.resetDefault(rules.gameType) : api.saveDefault(rules));
           },
         );
       }
@@ -90,7 +103,7 @@ class _DefaultRulesSheetState extends ConsumerState<_DefaultRulesSheet> {
                         key: const Key('rules-retry'),
                         onPressed: () {
                           setState(() {
-                            _loading = ref.read(rulesApiProvider).myDefault();
+                            _loading = _load();
                           });
                         },
                         child: Text(context.l10n.rulesRetry),
@@ -113,7 +126,7 @@ class RulesSheet extends StatefulWidget {
     super.key,
   });
 
-  final RoomRules rules;
+  final GameRules rules;
   final RulesSaver? onSave;
   final bool offerDefault;
   final String? note;
@@ -123,7 +136,7 @@ class RulesSheet extends StatefulWidget {
 }
 
 class _RulesSheetState extends State<RulesSheet> {
-  late RoomRules _rules = widget.rules;
+  late GameRules _rules = widget.rules;
   bool _asDefault = false;
   bool _saving = false;
   String? _error;
@@ -183,10 +196,16 @@ class _RulesSheetState extends State<RulesSheet> {
               ),
             ),
           Expanded(
-            child: RulesEditor(
-              rules: _rules,
-              onChanged: _editable ? (rules) => setState(() => _rules = rules) : null,
-            ),
+            child: switch (_rules) {
+              final RoomRules rules => RulesEditor(
+                rules: rules,
+                onChanged: _editable ? (next) => setState(() => _rules = next) : null,
+              ),
+              final TarneebRules rules => TarneebRulesEditor(
+                rules: rules,
+                onChanged: _editable ? (next) => setState(() => _rules = next) : null,
+              ),
+            },
           ),
           if (_editable)
             DecoratedBox(
@@ -230,7 +249,9 @@ class _RulesSheetState extends State<RulesSheet> {
                                 onPressed:
                                     _rules.isStandard
                                         ? null
-                                        : () => setState(() => _rules = RoomRules.standard),
+                                        : () => setState(
+                                          () => _rules = GameRules.standardFor(_rules.gameType),
+                                        ),
                                 child: Text(l10n.rulesReset),
                               ),
                             ),
@@ -271,7 +292,7 @@ class _RulesSheetState extends State<RulesSheet> {
 class RulesBadge extends StatelessWidget {
   const RulesBadge({required this.rules, super.key});
 
-  final RoomRules rules;
+  final GameRules rules;
 
   @override
   Widget build(BuildContext context) {
@@ -425,6 +446,110 @@ class RulesEditor extends StatelessWidget {
             min: 1,
             max: 4,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every Tarneeb rule (TARNEEB_RULES): the numbers a host can change, then the confirmed ones
+/// everyone plays by. Read-only when [onChanged] is null.
+class TarneebRulesEditor extends StatelessWidget {
+  const TarneebRulesEditor({required this.rules, this.onChanged, super.key});
+
+  final TarneebRules rules;
+  final ValueChanged<TarneebRules>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final change = onChanged;
+    _Stepper stepper(
+      String field,
+      String label,
+      int value,
+      TarneebRules Function(int value) apply, {
+      required int min,
+      required int max,
+    }) => _Stepper(
+      field: field,
+      label: label,
+      value: value,
+      min: min,
+      max: max,
+      onChanged: change == null ? null : (v) => change(apply(v)),
+    );
+    return SingleChildScrollView(
+      key: const Key('rules-list'),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Section(l10n.rulesSectionMatch),
+          stepper(
+            'targetScore',
+            l10n.rulesTargetScore,
+            rules.targetScore,
+            (v) => rules.copyWith(targetScore: v),
+            min: TarneebRules.minTargetScore,
+            max: TarneebRules.maxTargetScore,
+          ),
+          if (change != null)
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final preset in TarneebRules.targetPresets)
+                  ChoiceChip(
+                    key: ValueKey('rules-target-preset-$preset'),
+                    label: Text('$preset'),
+                    selected: rules.targetScore == preset,
+                    onSelected: (_) => change(rules.copyWith(targetScore: preset)),
+                  ),
+              ],
+            ),
+          _Choice<int>(
+            field: 'turn',
+            label: l10n.rulesTurnTimer,
+            value: rules.turnSeconds,
+            options: {for (final s in RoomRules.turnSecondsOptions) s: l10n.rulesSeconds(s)},
+            onChanged: change == null ? null : (v) => change(rules.copyWith(turnSeconds: v)),
+          ),
+          _Section(l10n.rulesSectionBidding),
+          stepper(
+            'minBid',
+            l10n.rulesMinBid,
+            rules.minBid,
+            (v) => rules.copyWith(minBid: v),
+            min: TarneebRules.minMinBid,
+            max: TarneebRules.maxMinBid,
+          ),
+          _Section(l10n.rulesSectionScoring),
+          stepper(
+            'kabootMade',
+            l10n.rulesKabootMade,
+            rules.kabootMade,
+            (v) => rules.copyWith(kabootMade: v),
+            min: 1,
+            max: ScoringRules.maxPoints,
+          ),
+          stepper(
+            'kabootMissed',
+            l10n.rulesKabootMissed,
+            rules.kabootMissed,
+            (v) => rules.copyWith(kabootMissed: v),
+            min: 0,
+            max: ScoringRules.maxPoints,
+          ),
+          _Section(l10n.rulesSectionFixed),
+          for (final fixed in [
+            l10n.rulesTarneebRedeal,
+            l10n.rulesTarneebNoSans,
+            l10n.rulesTarneebFirstLead,
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text(fixed, style: const TextStyle(fontSize: 14)),
+            ),
         ],
       ),
     );

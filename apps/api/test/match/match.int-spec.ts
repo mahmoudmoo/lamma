@@ -83,7 +83,7 @@ function waitFor(check: () => boolean, timeoutMs = 10_000): Promise<void> {
 }
 
 describe('Match gateway (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
   let base: string;
   const sockets: ClientSocket[] = [];

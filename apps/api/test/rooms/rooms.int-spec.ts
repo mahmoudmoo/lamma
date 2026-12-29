@@ -66,7 +66,7 @@ function failCode(ack: RoomAck): string {
 }
 
 describe('Rooms and lobby (integration)', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase(() => app);
   let app: INestApplication<App>;
   let url: string;
   const sockets: ClientSocket[] = [];

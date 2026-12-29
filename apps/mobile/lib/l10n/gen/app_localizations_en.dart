@@ -1485,4 +1485,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String installOpenFailed(String url) {
     return 'Couldn\'t open the download. Copy this link into your browser: $url';
   }
+
+  @override
+  String get gameEstimation => 'Estimation';
+
+  @override
+  String get gameTarneeb => 'Tarneeb';
+
+  @override
+  String get gamePickerTitle => 'What are we playing?';
+
+  @override
+  String get gameEstimationHint => 'Everyone for themselves: say your tricks and make them.';
+
+  @override
+  String get gameTarneebHint => 'Two teams: partners sit facing each other.';
+
+  @override
+  String get appTaglineGames =>
+      'Estimation and Tarneeb with your friends — voice, chat and stickers,\nand the cards are dealt fairly';
+
+  @override
+  String get homeHeroTitleGames => 'Let\'s play cards';
+
+  @override
+  String homeInviteFromGame(String name, String game) {
+    return '$name invited you to play $game';
+  }
+
+  @override
+  String get lobbyYourTeam => 'Your team';
+
+  @override
+  String get lobbyOtherTeam => 'Other team';
+
+  @override
+  String get lobbyTeamsHint =>
+      'Partners face each other. Move to another empty seat to change partner.';
+
+  @override
+  String rulesSummaryTarget(int count) {
+    return 'to $count';
+  }
+
+  @override
+  String rulesSummaryMinBid(int count) {
+    return 'min bid $count';
+  }
+
+  @override
+  String get rulesTargetScore => 'Winning score';
+
+  @override
+  String get rulesSectionBidding => 'Bidding';
+
+  @override
+  String get rulesMinBid => 'Lowest bid';
+
+  @override
+  String get rulesKabootMade => 'Bid 13 and made it: add';
+
+  @override
+  String get rulesKabootMissed => 'Bid 13 and missed: take off';
+
+  @override
+  String get rulesSectionFixed => 'Always';
+
+  @override
+  String get rulesTarneebRedeal => 'All four pass: the cards are dealt again';
+
+  @override
+  String get rulesTarneebNoSans => 'No Sans: every bid names a trump suit';
+
+  @override
+  String get rulesTarneebFirstLead => 'The buyer leads the first trick with any card';
+
+  @override
+  String get tableNotReady => 'The Tarneeb table isn\'t ready yet.';
+
+  @override
+  String get historyTarneebRounds => 'Round by round isn\'t shown for Tarneeb yet.';
 }
