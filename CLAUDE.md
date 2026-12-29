@@ -8,8 +8,10 @@ Guidance for AI coding agents (and humans) working in this repository.
   workflow, PR template, testing policy (§7), CI (§8), security & fairness baseline (§10), UI rules
   (§11) and the global Definition of Done (§12). If anything here disagrees with it, ENGINEERING.md
   wins.
-- **[docs/GAME_RULES.md](docs/GAME_RULES.md)** is the source of truth for the Estimation rules. Engine
-  code cites its sections (`// GAME_RULES §4.3 — …`) and every section has tests.
+- Each game has its own rules file, the source of truth for that game:
+  **[docs/GAME_RULES.md](docs/GAME_RULES.md)** for Estimation and
+  **[docs/TARNEEB_RULES.md](docs/TARNEEB_RULES.md)** for Tarneeb. Engine code cites the sections
+  (`// GAME_RULES §4.3 — …`, `// TARNEEB_RULES §3.2 — …`) and every section has tests.
 - The approved UI is the prototype (https://claude.ai/artifact/VsA6oajkMsWv4sK8LA1jeC); its source
   and tokens live in `docs/design/`.
 
@@ -17,7 +19,8 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 - `apps/api` — NestJS API + Socket.IO gateways · `apps/mobile` — Flutter app (not a pnpm workspace,
   use `pnpm mobile:*`)
-- `packages/engine` — pure-TS rules engine and bots (no I/O) · `packages/shared` — Zod schemas for
+- `packages/engine` — pure-TS rules engine and bots (no I/O): `src/core` is shared by every game,
+  `src/contract` is what a game implements, one folder per game · `packages/shared` — Zod schemas for
   REST bodies and every socket event · `packages/config` — ESLint, Prettier, tsconfig presets
 
 ## API module pattern

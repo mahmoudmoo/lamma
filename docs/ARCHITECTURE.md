@@ -363,6 +363,31 @@ through one queue, so two moves never interleave. A move is checked by the engin
 `GameSnapshot` at its next `version` and the `Round` rows, in one transaction) and only then sent
 out, so nobody sees a move the server could lose. Contract: `packages/shared/src/match.ts`.
 
+### Games behind one contract (LAM-70)
+
+The runtime knows no game. It holds an opaque state and reaches it only through a `GameDefinition`
+(`packages/engine/src/contract/game.ts`), found in the registry by `GameType` (`gameFor`).
+
+| Folder in `packages/engine/src` | What it holds                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `core/`                         | Shared by every game: cards, RNG, shuffle, commitment, `fairDeal`, trick winner, follow suit |
+| `contract/`                     | `GameDefinition` and its types                                                               |
+| `estimation/`                   | Estimation: call, estimates, scoring, match, snapshot, bot, and its `estimationGame`         |
+| `registry.ts`                   | `GameType` → game                                                                            |
+
+- The contract covers start, apply, legal actions, a seat's view, the next deal, turn, status, turn
+  timeout, bot decision, snapshot to and from, final standings and the round log. It assumes no
+  tricks, trump, caller or individual scores: `finalStandings` has one total per scoring side (a
+  seat or a team) and one ranking row per seat, and a `score` log entry leaves out the call,
+  estimates or tricks a game does not have.
+- A bot gets a seat's **view**, never the state, so the contract itself keeps hidden cards from it.
+- Types are erased in the registry, so a game checks every action, config and snapshot at run time.
+- Each game owns its snapshot format and version. Estimation's is still version 1, unchanged.
+- To add a game: write its rules file, add a folder with its `GameDefinition`, extend `GameType` and
+  the registry, and add its config to `contract/game.test.ts` and `apps/api/src/game/game-config.ts`
+  (both fail to compile until you do). Lint keeps `core` and `contract` free of any game, and
+  `apps/api/src/match` free of any game's functions.
+
 ### Socket namespace `/match`
 
 The handshake checks the access token and `WsAuthGuard` re-checks it on every event. Payloads are
@@ -380,7 +405,7 @@ Zod-validated; the seat always comes from the token's player.
 | `match:error`   | the socket whose move was refused | `{ clientSeq, code, reason?, message }`; `ILLEGAL_ACTION` carries the engine reason (`NOT_YOUR_TURN`, `MUST_FOLLOW_SUIT`, …)                                                                        |
 
 - A socket joins `match:<id>` (public events) and `match:<id>:user:<userId>` (its player's view)
-  only after `match:join` proved a seat. A view is built by the engine's `matchViewFor`, so it holds
+  only after `match:join` proved a seat. A view is built by the game's `viewFor`, so it holds
   the viewer's hand and no other, and no deck secret of a live deal.
 - `version` grows by one with every saved move; a client drops a view older than the one it shows.
 
