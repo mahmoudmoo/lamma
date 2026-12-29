@@ -1723,4 +1723,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyWithAgainst(String partner, String others) {
     return 'With $partner, against $others';
   }
+
+  @override
+  String get scoreStrip => 'Scores';
+
+  @override
+  String seatScore(String points) {
+    return 'Score $points';
+  }
+
+  @override
+  String seatPoints(String points) {
+    return '$points this round';
+  }
+
+  @override
+  String get seatMade => 'Made it';
+
+  @override
+  String get seatMissed => 'Missed';
+
+  @override
+  String seatCaller(String call) {
+    return 'Call $call';
+  }
+
+  @override
+  String seatWith(int count) {
+    return 'With $count';
+  }
+
+  @override
+  String seatSaid(int count) {
+    return 'Said $count';
+  }
+
+  @override
+  String roundOver(int number) {
+    return 'Round $number is over';
+  }
+
+  @override
+  String estimationYouMade(String call) {
+    return 'You called $call and made it';
+  }
+
+  @override
+  String estimationYouMissed(String call) {
+    return 'You called $call and missed';
+  }
+
+  @override
+  String estimationMade(String name, String call) {
+    return '$name called $call and made it';
+  }
+
+  @override
+  String estimationMissed(String name, String call) {
+    return '$name called $call and missed';
+  }
 }

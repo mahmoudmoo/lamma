@@ -5,10 +5,12 @@ import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/presentation/estimation/estimation_live_scores.dart';
 import 'package:lamma/features/match/presentation/estimation/estimation_panels.dart';
 import 'package:lamma/features/match/presentation/estimation/estimation_results.dart';
 import 'package:lamma/features/match/presentation/estimation/estimation_scores.dart';
 import 'package:lamma/features/match/presentation/estimation/estimation_texts.dart';
+import 'package:lamma/features/match/presentation/live/live_scores.dart';
 import 'package:lamma/features/match/presentation/score_views.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
@@ -18,6 +20,9 @@ import 'package:lamma/features/match/presentation/table_texts.dart';
 /// per seat.
 class EstimationTable extends TableGame {
   const EstimationTable();
+
+  @override
+  LiveScores get live => const EstimationLiveScores();
 
   @override
   List<Widget> headerChips(BuildContext context, TableState table) {

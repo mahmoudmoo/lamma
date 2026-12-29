@@ -146,10 +146,18 @@ class VoiceBanner extends ConsumerWidget {
 /// The player's two call buttons: their microphone, and the whole call for them. While not in
 /// the call (after "Not now"), one button joins it.
 class VoiceButtons extends ConsumerWidget {
-  const VoiceButtons({required this.roomId, required this.myId, super.key});
+  const VoiceButtons({
+    required this.roomId,
+    required this.myId,
+    this.direction = Axis.vertical,
+    super.key,
+  });
 
   final String roomId;
   final String? myId;
+
+  /// Side by side where the table is short.
+  final Axis direction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -168,7 +176,8 @@ class VoiceButtons extends ConsumerWidget {
     }
     if (!voice.inCall) return const SizedBox.shrink();
     final speaking = voice.peers[myId]?.speaking ?? false;
-    return Column(
+    return Flex(
+      direction: direction,
       mainAxisSize: MainAxisSize.min,
       children: [
         _RoundButton(
@@ -179,7 +188,7 @@ class VoiceButtons extends ConsumerWidget {
           ring: voice.micOn && speaking,
           onPressed: () => unawaited(controller.toggleMic()),
         ),
-        const SizedBox(height: 8),
+        const SizedBox.square(dimension: 8),
         _RoundButton(
           key: const Key('voice-call'),
           tooltip: voice.callMuted ? l10n.voiceUnmuteCall : l10n.voiceMuteCall,

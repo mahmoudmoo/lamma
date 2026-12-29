@@ -99,6 +99,77 @@ class PlayerAvatar extends StatelessWidget {
   }
 }
 
+/// A seat's avatar with its marks: talking, muted or not in the call, and its chat hidden.
+class SeatPicture extends StatelessWidget {
+  const SeatPicture({
+    required this.table,
+    required this.seat,
+    this.size = 52,
+    this.voice = SeatVoice.none,
+    this.muted = false,
+    super.key,
+  });
+
+  final TableState table;
+  final int seat;
+  final double size;
+  final SeatVoice voice;
+
+  /// The player hid this seat's chat.
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = TableLookScope.of(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Semantics(
+          label: switch (voice) {
+            SeatVoice.speaking => l10n.voiceSpeaking(seatName(l10n, table, seat)),
+            SeatVoice.micMuted => l10n.voiceMicOff(seatName(l10n, table, seat)),
+            SeatVoice.notInCall => l10n.voiceNotInCall(seatName(l10n, table, seat)),
+            _ => null,
+          },
+          child: SeatAvatar(
+            table: table,
+            seat: seat,
+            size: size,
+            speaking: voice == SeatVoice.speaking,
+          ),
+        ),
+        if (voice == SeatVoice.micMuted || voice == SeatVoice.notInCall)
+          PositionedDirectional(
+            start: -4,
+            bottom: -2,
+            child: CircleAvatar(
+              key: ValueKey('seat-voice-${voice.name}-$seat'),
+              radius: 11,
+              backgroundColor: voice == SeatVoice.micMuted ? LammaColors.redSuit : look.box,
+              child: Icon(
+                voice == SeatVoice.micMuted ? Icons.mic_off_rounded : Icons.headset_off_rounded,
+                size: 13,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        if (muted)
+          PositionedDirectional(
+            end: -4,
+            bottom: -2,
+            child: CircleAvatar(
+              key: const Key('seat-muted'),
+              radius: 11,
+              backgroundColor: look.box,
+              child: const Icon(Icons.speaker_notes_off_outlined, size: 13, color: Colors.white),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Another player's seat: avatar, name, what they called or took, and "auto" when a bot covers.
 class SeatPanel extends StatelessWidget {
   const SeatPanel({
@@ -154,47 +225,7 @@ class SeatPanel extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              Semantics(
-                label: switch (voice) {
-                  SeatVoice.speaking => l10n.voiceSpeaking(seatName(l10n, table, seat)),
-                  SeatVoice.micMuted => l10n.voiceMicOff(seatName(l10n, table, seat)),
-                  SeatVoice.notInCall => l10n.voiceNotInCall(seatName(l10n, table, seat)),
-                  _ => null,
-                },
-                child: SeatAvatar(table: table, seat: seat, speaking: voice == SeatVoice.speaking),
-              ),
-              if (voice == SeatVoice.micMuted || voice == SeatVoice.notInCall)
-                PositionedDirectional(
-                  start: -4,
-                  bottom: -2,
-                  child: CircleAvatar(
-                    key: ValueKey('seat-voice-${voice.name}-$seat'),
-                    radius: 11,
-                    backgroundColor: voice == SeatVoice.micMuted ? LammaColors.redSuit : look.box,
-                    child: Icon(
-                      voice == SeatVoice.micMuted
-                          ? Icons.mic_off_rounded
-                          : Icons.headset_off_rounded,
-                      size: 13,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              if (muted)
-                PositionedDirectional(
-                  end: -4,
-                  bottom: -2,
-                  child: CircleAvatar(
-                    key: const Key('seat-muted'),
-                    radius: 11,
-                    backgroundColor: look.box,
-                    child: const Icon(
-                      Icons.speaker_notes_off_outlined,
-                      size: 13,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+              SeatPicture(table: table, seat: seat, voice: voice, muted: muted),
               if (tag != null)
                 // Over the picture, not under the name: the seat stays as tall as any other.
                 Positioned(
@@ -202,7 +233,7 @@ class SeatPanel extends StatelessWidget {
                   left: -25,
                   right: -25,
                   child: Center(
-                    child: _Badge(
+                    child: SeatPill(
                       key: ValueKey('seat-tag-$seat'),
                       span: TextSpan(text: tag),
                       background: look.partner,
@@ -221,7 +252,7 @@ class SeatPanel extends StatelessWidget {
           ),
           if (badge != null) ...[
             const SizedBox(height: 4),
-            _Badge(
+            SeatPill(
               key: ValueKey('seat-badge-$seat'),
               span: badge.text,
               background: switch (badge.tone) {
@@ -234,7 +265,7 @@ class SeatPanel extends StatelessWidget {
           ],
           if (table.autoSeats.contains(seat)) ...[
             const SizedBox(height: 4),
-            _Badge(
+            SeatPill(
               key: ValueKey('seat-auto-$seat'),
               span: TextSpan(text: l10n.tableAuto),
               background: look.auto,
@@ -309,8 +340,14 @@ class ChatBubble extends StatelessWidget {
   );
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.span, required this.background, required this.foreground, super.key});
+/// A small rounded label at a seat: what it said, or what it is.
+class SeatPill extends StatelessWidget {
+  const SeatPill({
+    required this.span,
+    required this.background,
+    required this.foreground,
+    super.key,
+  });
 
   final InlineSpan span;
   final Color background;
@@ -395,10 +432,13 @@ class HeaderChip extends StatelessWidget {
 /// The trick being played, each card in front of the seat that played it. A finished trick stays
 /// a moment, then slides to its winner (≤ 300 ms, or at once with reduced motion).
 class TrickArea extends StatefulWidget {
-  const TrickArea({required this.round, required this.mySeat, super.key});
+  const TrickArea({required this.round, required this.mySeat, this.after, super.key});
 
   final RoundView round;
   final int mySeat;
+
+  /// Shown once the round is over and its last trick has gone to its winner.
+  final Widget? after;
 
   /// How long a finished trick stays before it goes to its winner.
   static const hold = Duration(milliseconds: 900);
@@ -474,6 +514,8 @@ class _TrickAreaState extends State<TrickArea> {
   @override
   Widget build(BuildContext context) {
     final finished = _finished;
+    final after = widget.after;
+    if (after != null && finished == null && widget.round.phase == RoundPhase.ended) return after;
     final collecting = _collecting && finished != null;
     final plays = finished?.plays ?? widget.round.currentTrick;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -673,4 +715,73 @@ class _CountdownState extends State<Countdown> {
 
   @override
   Widget build(BuildContext context) => widget.builder(context, _left);
+}
+
+/// Whose move it is and how long they have: "Your turn · 0:21 left".
+class TurnLine extends StatelessWidget {
+  const TurnLine({required this.table, super.key});
+
+  final TableState table;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = table.view;
+    final round = view.round;
+    final turn = round.turn;
+    if (view.status != MatchStatus.inRound || turn == null) return const SizedBox(height: 22);
+    final deadline = view.deadline;
+    return Countdown(
+      until: deadline,
+      builder: (context, left) => _line(context, deadline == null ? view.turnTimeout : left),
+    );
+  }
+
+  Widget _line(BuildContext context, Duration left) {
+    final l10n = context.l10n;
+    final view = table.view;
+    final round = view.round;
+    final turn = round.turn!;
+    final time = clockText(left);
+    final led = round.ledSuit;
+    final mustFollow =
+        round.phase == RoundPhase.playing &&
+        led != null &&
+        round.hand.any((card) => card.suit == led);
+    final InlineSpan text;
+    if (turn == view.seat) {
+      text =
+          mustFollow
+              ? sentenceWith(
+                (slot) => l10n.tableYourTurnFollow(slot, time),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: SuitIconOnFelt(suit: led),
+                ),
+              )
+              : TextSpan(text: l10n.tableYourTurn(time));
+    } else {
+      text = TextSpan(text: l10n.tableTheirTurn(seatName(l10n, table, turn), time));
+    }
+    return Text.rich(
+      text,
+      key: const Key('table-turn'),
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: turn == view.seat ? FontWeight.w700 : FontWeight.w500,
+        color: turn == view.seat ? Colors.white : TableLookScope.of(context).softText,
+      ),
+    );
+  }
+}
+
+/// A suit in light colours, for sentences on the felt.
+class SuitIconOnFelt extends StatelessWidget {
+  const SuitIconOnFelt({required this.suit, super.key});
+
+  final Suit suit;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text.rich(trumpSpan(context.l10n, Trump.values[suit.index], onDark: true));
 }

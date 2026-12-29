@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
+import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
+import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import 'support/memory_secure_store.dart';
@@ -16,11 +19,12 @@ import 'support/test_app.dart';
 
 /// LAM-61 journey, in the real app on Chrome against the real API and Postgres: a player opens a
 /// room, fills it with three bots and plays a whole round from the table — calling (or passing),
-/// estimating and playing every card — until the round's result shows with its deal checked.
+/// estimating and playing every card — until the round's result shows with its deal checked. In the
+/// new look (LAM-81) the result is on the table itself, and the deal's check is in the strip.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('you and three bots play a full round', (tester) async {
+  Future<void> playRound(WidgetTester tester, {required bool newLook}) async {
     final l10n = lookupAppLocalizations(const Locale('en'));
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final me = await ScriptedPlayer.signUp(
@@ -31,11 +35,22 @@ void main() {
     addTearDown(me.dispose);
     final store = MemorySecureStore();
     await store.write(RefreshTokenStorage.key, me.session.refreshToken);
-    final app = await TestApp.launch(tester, store: store);
+    final app = await TestApp.launch(
+      tester,
+      store: store,
+      overrides: [newLookEnabledProvider.overrideWithValue(newLook)],
+    );
     await pumpUntilFound(tester, find.byKey(const Key('home-name')));
 
     // A room with three bots.
-    await openRoom(tester, 'ESTIMATION');
+    if (newLook) {
+      final card = find.byKey(const Key('home-play-ESTIMATION'));
+      await tester.ensureVisible(card);
+      await tester.pump();
+      await tester.tap(card);
+    } else {
+      await openRoom(tester, 'ESTIMATION');
+    }
     await pumpUntilFound(tester, find.text(l10n.lobbyTitle('Table Player')));
     await startWithBots(tester, l10n);
     expect(find.text(l10n.tableRound(1, 18)), findsOneWidget);
@@ -47,7 +62,8 @@ void main() {
     // dealt again), take the first number the rules allow, and play the first legal card.
     var cardsPlayed = 0;
     final deadline = DateTime.now().add(const Duration(minutes: 4));
-    while (find.byKey(const Key('round-score')).evaluate().isEmpty) {
+    final result = find.byKey(Key(newLook ? 'round-over' : 'round-score'));
+    while (result.evaluate().isEmpty) {
       if (DateTime.now().isAfter(deadline)) {
         fail('No round result after 4 minutes. On screen: ${visibleTexts()}');
       }
@@ -75,10 +91,32 @@ void main() {
 
     // Every card of the hand went down, and the result explains the round.
     expect(cardsPlayed, 13);
+    if (newLook) {
+      expect(find.byKey(const Key('round-score')), findsNothing);
+      final totals = (table()!.view as EstimationMatchView).totals;
+      await tester.tap(find.byKey(const Key('score-strip-tab')));
+      await pumpUntilFound(tester, find.byKey(const ValueKey('strip-round-1')));
+      for (var seat = 0; seat < 4; seat++) {
+        final shown = tester.widget<Text>(find.byKey(ValueKey('strip-total-$seat'))).data;
+        expect(shown, pointsText(totals[seat]));
+      }
+      expect(find.byKey(const Key('deal-verified')), findsOneWidget);
+      return;
+    }
     expect(find.text(l10n.tableRoundResult), findsOneWidget);
     for (var seat = 0; seat < 4; seat++) {
       expect(find.byKey(ValueKey('round-score-row-$seat')), findsOneWidget);
     }
     expect(find.byKey(const Key('deal-verified')), findsOneWidget);
-  });
+  }
+
+  testWidgets(
+    'you and three bots play a full round',
+    (tester) => playRound(tester, newLook: false),
+  );
+
+  testWidgets(
+    'in the new look, the round’s scores are at the seats and in the strip',
+    (tester) => playRound(tester, newLook: true),
+  );
 }
