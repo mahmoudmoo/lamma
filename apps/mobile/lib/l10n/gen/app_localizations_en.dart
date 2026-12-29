@@ -1580,7 +1580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tarneebTookOf(int won, int bid) {
-    return 'Took $won of $bid';
+    return 'Bid $bid · took $won';
   }
 
   @override

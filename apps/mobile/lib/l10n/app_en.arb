@@ -2239,7 +2239,7 @@
       }
     }
   },
-  "tarneebTookOf": "Took {won} of {bid}",
+  "tarneebTookOf": "Bid {bid} · took {won}",
   "@tarneebTookOf": {
     "description": "Tricks the buying team has taken, against its bid.",
     "placeholders": {

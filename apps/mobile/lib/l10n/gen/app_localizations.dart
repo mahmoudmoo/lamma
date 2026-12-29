@@ -2808,7 +2808,7 @@ abstract class AppLocalizations {
   /// Tricks the buying team has taken, against its bid.
   ///
   /// In en, this message translates to:
-  /// **'Took {won} of {bid}'**
+  /// **'Bid {bid} · took {won}'**
   String tarneebTookOf(int won, int bid);
 
   /// A scored round the player's bid won.

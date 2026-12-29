@@ -452,7 +452,7 @@
   "tarneebBidButton": "اطلب {bid}",
   "tarneebBuyer": "اشترى {bid}",
   "tarneebTook": "خد {won}",
-  "tarneebTookOf": "خد {won} من {bid}",
+  "tarneebTookOf": "طلب {bid} · خد {won}",
   "tarneebYouMade": "إنت طلبت {bid} وجبتها",
   "tarneebYouMissed": "إنت طلبت {bid} ووقعت",
   "tarneebMade": "{name} طلب {bid} وجابها",

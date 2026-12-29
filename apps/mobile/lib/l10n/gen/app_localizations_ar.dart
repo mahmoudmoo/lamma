@@ -1574,7 +1574,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tarneebTookOf(int won, int bid) {
-    return 'خد $won من $bid';
+    return 'طلب $bid · خد $won';
   }
 
   @override
