@@ -7,17 +7,14 @@ import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
-import 'package:lamma/core/new_look.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/chat/application/chat_controller.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
-import 'package:lamma/features/chat/presentation/chat_sheet.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/looks/application/table_look_controller.dart';
 import 'package:lamma/features/looks/domain/table_look.dart';
 import 'package:lamma/features/looks/presentation/look_paint.dart';
-import 'package:lamma/features/looks/presentation/table_look_button.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
@@ -25,21 +22,18 @@ import 'package:lamma/features/match/presentation/live/motion/table_motion.dart'
 import 'package:lamma/features/match/presentation/live/score_felt.dart';
 import 'package:lamma/features/match/presentation/live/score_strip.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
-import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
-import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
-import 'package:lamma/features/stickers/presentation/sticker_sheet.dart';
 import 'package:lamma/features/voice/application/voice_controller.dart';
 import 'package:lamma/features/voice/domain/voice_models.dart';
 import 'package:lamma/features/voice/presentation/voice_controls.dart';
 
-/// The card table (`m-table-call`, `m-table-play`, `m-round-score`): the player at the bottom with
-/// their hand, the other three seats around the felt, the move panels, the round's result and the
-/// score sheet. Seats sit where they do at a real table, in both languages.
+/// The card table (`m-table-call`, `m-table-play`): the player at the bottom with their hand, the
+/// other three seats around the felt with their scores, the move panels and the strip of earlier
+/// rounds. Seats sit where they do at a real table, in both languages.
 class TableScreen extends ConsumerStatefulWidget {
   const TableScreen({required this.matchId, super.key});
 
@@ -156,6 +150,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final l10n = context.l10n;
     final provider = _provider(widget.matchId);
     ref.listen(provider, (previous, next) {
+      if (next.error is MatchIsOver) return context.go(AppRoutes.historyMatch(widget.matchId));
       final before = previous?.valueOrNull;
       final now = next.valueOrNull;
       if (now == null) return;
@@ -166,8 +161,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       if (before != null &&
           before.view.status != MatchStatus.ended &&
           now.view.status == MatchStatus.ended &&
-          followsOn(before, now) &&
-          ref.read(newLookEnabledProvider)) {
+          followsOn(before, now)) {
         _sawEndOf = widget.matchId;
       }
     });
@@ -214,14 +208,14 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         children: [
           // Behind the scaffold, which gets shorter while the chat's keyboard slides in: the table
           // would be painted again for every step of it.
-          if (look.background != null) LookBackground(safe: MediaQuery.viewPaddingOf(context)),
+          LookBackground(safe: MediaQuery.viewPaddingOf(context)),
           Scaffold(
-            backgroundColor: look.background == null ? look.table : Colors.transparent,
+            backgroundColor: Colors.transparent,
             body: DefaultTextStyle.merge(
               style: const TextStyle(color: Colors.white),
               child:
                   table == null
-                      ? async.hasError
+                      ? async.hasError && async.error is! MatchIsOver
                           ? _LoadFailed(
                             message: matchLoadFailureText(l10n, async.error),
                             onRetry: () => ref.invalidate(_provider(widget.matchId)),
@@ -244,8 +238,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final reconnecting = connection != null && connection != RealtimeStatus.connected;
     final game = tableGameOf(view.gameType);
     final nextRound = (_scoredAt ?? clock.now()).add(betweenRounds);
-    final liveScores = ref.watch(newLookEnabledProvider);
-    final overlayTop = liveScores ? game.live.overlayTop(context) : game.overlayTop(context);
+    final overlayTop = game.live.overlayTop(context);
     final mutes = ref.watch(chatMutesProvider);
     final muted = {
       for (final player in table.players)
@@ -260,29 +253,17 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     return Stack(
       children: [
         SafeArea(
-          child:
-              liveScores
-                  ? ScoreFelt(
-                    table: table,
-                    onLeave: _confirmLeave,
-                    onAct: _act,
-                    bubbles: _bubbles,
-                    muted: muted,
-                    onSeatLongPress: (seat) => _toggleMute(table, seat),
-                    voices: voices,
-                    myId: myId,
-                    nextRound: nextRound,
-                  )
-                  : _Felt(
-                    table: table,
-                    onLeave: _confirmLeave,
-                    onAct: _act,
-                    bubbles: _bubbles,
-                    muted: muted,
-                    onSeatLongPress: (seat) => _toggleMute(table, seat),
-                    voices: voices,
-                    myId: myId,
-                  ),
+          child: ScoreFelt(
+            table: table,
+            onLeave: _confirmLeave,
+            onAct: _act,
+            bubbles: _bubbles,
+            muted: muted,
+            onSeatLongPress: (seat) => _toggleMute(table, seat),
+            voices: voices,
+            myId: myId,
+            nextRound: nextRound,
+          ),
         ),
         Positioned(
           top: overlayTop,
@@ -299,15 +280,6 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                     : VoiceBanner(roomId: table.roomId),
           ),
         ),
-        if (view.showsRoundScore && !liveScores)
-          Positioned.fill(
-            child: Countdown(
-              until: nextRound,
-              builder:
-                  (context, left) =>
-                      game.roundScore(table, secondsLeft: (left.inMilliseconds / 1000).ceil()),
-            ),
-          ),
         if (_notice != null)
           Positioned(
             top: overlayTop,
@@ -335,7 +307,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         if (reconnecting)
           Positioned(
             // Under the strip's tab, which stays in reach.
-            top: liveScores ? ScoreFelt.barHeight : 0,
+            top: ScoreFelt.barHeight,
             left: 0,
             right: 0,
             child: SafeArea(
@@ -356,229 +328,12 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               ),
             ),
           ),
-        if (liveScores) Positioned.fill(child: ScoreStrip(key: _strip, table: table)),
+        Positioned.fill(child: ScoreStrip(key: _strip, table: table)),
       ],
     );
   }
 
   void _act(MatchAction action) => ref.read(_provider(widget.matchId).notifier).act(action);
-}
-
-class _Felt extends StatelessWidget {
-  const _Felt({
-    required this.table,
-    required this.onLeave,
-    required this.onAct,
-    required this.bubbles,
-    required this.muted,
-    required this.onSeatLongPress,
-    required this.voices,
-    required this.myId,
-  });
-
-  /// How each human seat shows in the voice call.
-  final Map<int, SeatVoice> voices;
-  final String? myId;
-
-  final TableState table;
-  final VoidCallback onLeave;
-  final ValueChanged<MatchAction> onAct;
-
-  /// Chat messages and stickers showing over their seats.
-  final Map<int, ChatMessage> bubbles;
-
-  /// Seats whose chat the player hid.
-  final Set<int> muted;
-  final ValueChanged<int> onSeatLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final view = table.view;
-    final round = view.round;
-    final me = view.seat;
-    final myTurn = view.status == MatchStatus.inRound && view.myTurn;
-    final game = tableGameOf(view.gameType);
-    final panel = myTurn ? game.movePanel(context, table, onAct) : null;
-    final playing = round.phase == RoundPhase.playing;
-    final playable =
-        myTurn && playing
-            ? {for (final action in view.legal.whereType<PlayCardAction>()) action.card}
-            : null;
-    final pending = table.pending;
-    return Column(
-      children: [
-        _Header(table: table, game: game, onLeave: onLeave),
-        if (game.strip(context, table) case final strip?) strip,
-        Expanded(
-          child: Stack(
-            children: [
-              for (final seat in [
-                for (var s = 0; s < 4; s++)
-                  if (s != me) s,
-              ])
-                _place(
-                  sideOf(seat, me),
-                  SeatPanel(
-                    table: table,
-                    seat: seat,
-                    bubble: bubbles[seat],
-                    bubbleBelow: sideOf(seat, me) == TableSide.top,
-                    muted: muted.contains(seat),
-                    onLongPress: () => onSeatLongPress(seat),
-                    voice: voices[seat] ?? SeatVoice.none,
-                    badge: game.seatBadge(context.l10n, table, seat),
-                    tag: game.seatTag(context.l10n, table, seat),
-                  ),
-                ),
-              PositionedDirectional(
-                start: 8,
-                bottom: 8,
-                child: VoiceButtons(roomId: table.roomId, myId: myId),
-              ),
-              const PositionedDirectional(end: 8, bottom: 8, child: TableLookButton()),
-              if (bubbles[me] != null)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: SeatBubble(seat: me, message: bubbles[me]!),
-                  ),
-                ),
-              Align(
-                alignment: const Alignment(0, 0.1),
-                child: switch (round.phase) {
-                  RoundPhase.calling ||
-                  RoundPhase.estimating ||
-                  RoundPhase.bidding => game.centre(context, table),
-                  RoundPhase.redeal => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 90),
-                    child: Text(
-                      context.l10n.tableRedeal,
-                      key: const Key('table-redeal'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  _ => TrickArea(round: round, mySeat: me),
-                },
-              ),
-            ],
-          ),
-        ),
-        TurnLine(table: table),
-        const SizedBox(height: 6),
-        HandView(
-          hand: round.hand,
-          playable: playable,
-          pending: pending is PlayCardAction ? pending.card : null,
-          onPlay: (card) => onAct(PlayCardAction(card)),
-        ),
-        if (panel != null) panel else _MyLine(table: table, game: game),
-      ],
-    );
-  }
-
-  /// Puts a seat where it sits at a real table (not mirrored in Arabic: Standards §11).
-  static Widget _place(TableSide side, Widget seat) => switch (side) {
-    TableSide.top => Align(
-      alignment: Alignment.topCenter,
-      child: Padding(padding: const EdgeInsets.only(top: 8), child: seat),
-    ),
-    TableSide.left => Align(
-      alignment: const Alignment(-1, -0.15),
-      child: Padding(padding: const EdgeInsets.only(left: 6), child: seat),
-    ),
-    TableSide.right => Align(
-      alignment: const Alignment(1, -0.15),
-      child: Padding(padding: const EdgeInsets.only(right: 6), child: seat),
-    ),
-    TableSide.bottom => const SizedBox.shrink(),
-  };
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.table, required this.game, required this.onLeave});
-
-  final TableState table;
-  final TableGame game;
-  final VoidCallback onLeave;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 12, 4),
-      child: Row(
-        children: [
-          IconButton(
-            key: const Key('table-leave'),
-            tooltip: l10n.tableLeave,
-            onPressed: onLeave,
-            color: Colors.white,
-            icon: const BackButtonIcon(),
-          ),
-          Expanded(
-            child: Wrap(spacing: 6, runSpacing: 6, children: game.headerChips(context, table)),
-          ),
-          const SizedBox(width: 6),
-          StickerButton(roomId: table.roomId),
-          const SizedBox(width: 6),
-          ChatButton(roomId: table.roomId, members: chatMembersOf(l10n, table)),
-          const SizedBox(width: 6),
-          IconButton(
-            key: const Key('table-scores'),
-            tooltip: l10n.tableScores,
-            onPressed: () => unawaited(game.showScores(context, table)),
-            style: IconButton.styleFrom(
-              backgroundColor: TableLookScope.of(context).box,
-              fixedSize: const Size(44, 44),
-            ),
-            color: Colors.white,
-            icon: const Icon(Icons.bar_chart_rounded, size: 20),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The player's own line under their hand: "You · Call 5 ♠ · took 2".
-class _MyLine extends StatelessWidget {
-  const _MyLine({required this.table, required this.game});
-
-  final TableState table;
-  final TableGame game;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final seat = table.view.seat;
-    final badge = game.myStatus(l10n, table);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SeatAvatar(table: table, seat: seat, size: 36),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: l10n.tableYou),
-                  if (badge != null) ...[const TextSpan(text: ' · '), badge],
-                ],
-              ),
-              key: const Key('table-me'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _LoadFailed extends StatelessWidget {

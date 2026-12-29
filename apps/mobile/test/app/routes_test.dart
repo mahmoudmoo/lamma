@@ -21,8 +21,12 @@ void main() {
       user: Me(id: 'u1', displayName: 'nour', username: 'nour', needsOnboarding: false),
     );
 
-    String? redirect(AsyncValue<void> startup, SessionState session, String location) =>
-        redirectFor(startup: startup, session: session, location: location);
+    String? redirect(
+      AsyncValue<void> startup,
+      SessionState session,
+      String location, {
+      String? wanted,
+    }) => redirectFor(startup: startup, session: session, location: location, wanted: wanted);
 
     test('the install page is open in every state (LAM-66)', () {
       for (final startup in [loading, done]) {
@@ -64,6 +68,23 @@ void main() {
       expect(redirect(done, player, AppRoutes.onboarding), AppRoutes.home);
       expect(redirect(done, player, AppRoutes.home), isNull);
       expect(redirect(done, player, AppRoutes.room('1')), isNull);
+    });
+
+    test('the splash goes on to the page the app was opened on, for a player only', () {
+      final match = AppRoutes.match('1');
+      expect(redirect(loading, player, AppRoutes.splash, wanted: match), isNull);
+      expect(redirect(done, player, AppRoutes.splash, wanted: match), match);
+      expect(redirect(done, player, AppRoutes.signIn, wanted: match), AppRoutes.home);
+      expect(redirect(done, signedOut, AppRoutes.splash, wanted: match), AppRoutes.signIn);
+      expect(redirect(done, newcomer, AppRoutes.splash, wanted: match), AppRoutes.onboarding);
+    });
+
+    test('only a room or a match is come back to', () {
+      expect(isGameLocation(AppRoutes.room('1')), isTrue);
+      expect(isGameLocation(AppRoutes.match('1')), isTrue);
+      for (final other in [AppRoutes.home, AppRoutes.friends, AppRoutes.historyMatch('1'), '/']) {
+        expect(isGameLocation(other), isFalse, reason: other);
+      }
     });
   });
 }

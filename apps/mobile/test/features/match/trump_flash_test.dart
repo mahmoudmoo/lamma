@@ -350,14 +350,6 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('with the flag off nothing flashes', (tester) async {
-    final round = MotionRound(GameType.tarneeb);
-    final table = await LiveTable.open(tester, round.view, newLook: false);
-    await play(tester, table, round, [cardOf(1, Suit.clubs), cardOf(2, Suit.spades)]);
-    expect(find.byType(TrumpRing), findsNothing);
-    await tester.pumpAndSettle();
-  });
-
   test('each movement of the flash takes at most 300 ms (Standards §11)', () {
     for (final time in [TrumpCut.ring, TrumpCut.shake]) {
       expect(time, lessThanOrEqualTo(const Duration(milliseconds: 300)));

@@ -18,7 +18,7 @@ void main() {
       // Two phones, and a computer's window on the web.
       for (final size in const [Size(360, 800), Size(412, 915), Size(1280, 720)]) {
         test('is readable on the painted table at ${size.width.toInt()} px', () async {
-          final table = await brightest(look.table, look.background!, size);
+          final table = await brightest(look.table, look.background, size);
           void on(String what, Color colour, double least) => expect(
             contrast(colour, table),
             greaterThanOrEqualTo(least),

@@ -45,7 +45,7 @@ void main() {
       Future<void> open(WidgetTester tester) =>
           pumpSignedIn(tester, backend: backend, email: 'nour@lamma.example', locale: locale);
 
-      testWidgets('greets the player; rooms open from the play card; nobody online yet', (
+      testWidgets('greets the player; a card opens a room, a code joins one; nobody online yet', (
         tester,
       ) async {
         backend.friendsApi.befriend(nour, omar);
@@ -55,10 +55,8 @@ void main() {
         expect(find.text('Nour Adel'), findsOneWidget);
         expect(find.text('N'), findsOneWidget, reason: 'the initial avatar');
         expect(find.text(l10n.homeNoInvites), findsOneWidget);
-        expect(
-          tester.widget<FilledButton>(find.byKey(const Key('home-new-room'))).onPressed,
-          isNotNull,
-        );
+        expect(find.byKey(const Key('home-play-ESTIMATION')), findsOneWidget);
+        expect(find.byKey(const Key('home-play-TARNEEB')), findsOneWidget);
         expect(
           tester.widget<OutlinedButton>(find.byKey(const Key('home-join-code'))).onPressed,
           isNotNull,
@@ -101,15 +99,19 @@ void main() {
       testWidgets('"Add" opens the search, "See all" opens the friends list', (tester) async {
         await open(tester);
 
-        await tester.tap(find.byKey(const Key('home-add-friend')));
-        await tester.pumpAndSettle();
+        Future<void> tap(String key) async {
+          await tester.ensureVisible(find.byKey(Key(key)));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(Key(key)));
+          await tester.pumpAndSettle();
+        }
+
+        await tap('home-add-friend');
         expect(find.byType(FriendsScreen), findsOneWidget);
         expect(find.byKey(const Key('friend-search-field')), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('nav-home')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('home-see-all')));
-        await tester.pumpAndSettle();
+        await tap('nav-home');
+        await tap('home-see-all');
         expect(find.byType(FriendsScreen), findsOneWidget);
         expect(find.text(l10n.friendsEmpty), findsOneWidget);
       });

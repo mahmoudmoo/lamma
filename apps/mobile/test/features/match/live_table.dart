@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/router.dart';
 import 'package:lamma/app/routes.dart';
-import 'package:lamma/core/new_look.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
@@ -16,7 +15,7 @@ import '../friends/friends_test_helpers.dart';
 import 'match_fixtures.dart';
 import 'tarneeb_fixtures.dart';
 
-/// A table of the new look (LAM-81) with four people, all in one room so they can chat.
+/// A table with four people, all in one room so they can chat.
 class LiveTable {
   LiveTable._(this.tester, this.backend, this.people, this.roomId, this.container);
 
@@ -41,7 +40,6 @@ class LiveTable {
     Locale locale = const Locale('en'),
     Size size = const Size(360, 800),
     List<String> names = const ['Mahmoud', 'Omar', 'Ahmed', 'Sara'],
-    bool newLook = true,
   }) async {
     final backend = FakeBackend();
     final people = [
@@ -69,7 +67,6 @@ class LiveTable {
       backend: backend,
       email: 'p0@lamma.example',
       locale: locale,
-      overrides: [newLookEnabledProvider.overrideWithValue(newLook)],
     );
     tester.view.physicalSize = size;
     container.read(routerProvider).go(AppRoutes.match(matchId));

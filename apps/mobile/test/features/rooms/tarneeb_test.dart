@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/games.dart';
 import 'package:lamma/features/auth/domain/me.dart';
-import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/profile/presentation/profile_screen.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
@@ -51,11 +51,10 @@ void main() {
 
     Future<void> tapKey(WidgetTester tester, String key) => tap(tester, find.byKey(Key(key)));
 
-    /// Signs in, picks [game] for a new room and returns the room's id.
+    /// Signs in, taps the card of [game] and returns the room's id.
     Future<String> openRoom(WidgetTester tester, {String game = 'TARNEEB'}) async {
       await signIn(tester);
-      await tapKey(tester, 'home-new-room');
-      await tapKey(tester, 'game-$game');
+      await tapKey(tester, 'home-play-$game');
       expect(find.byType(LobbyScreen), findsOneWidget);
       return backend.rooms.myRoom!.id;
     }
@@ -76,22 +75,26 @@ void main() {
     group('Tarneeb rooms ($lang)', () {
       testWidgets('the app declares both games on its sockets', (tester) async {
         await signIn(tester);
-        expect(find.text(l10n.homeHeroTitle), findsOneWidget);
+        expect(find.text(l10n.homePickGame), findsOneWidget);
         expect(backend.rooms.socket!.auth['games'], ['ESTIMATION', 'TARNEEB']);
       });
 
-      testWidgets('New room asks which game; closing the question opens nothing', (tester) async {
+      testWidgets('Profile asks which game its rules are for; closing the question opens nothing', (
+        tester,
+      ) async {
         await signIn(tester);
-        await tapKey(tester, 'home-new-room');
-        expect(find.text(l10n.gamePickerTitle), findsOneWidget);
+        await tapKey(tester, 'nav-profile');
+        await tapKey(tester, 'profile-house-rules');
+        expect(find.byKey(const Key('game-picker')), findsOneWidget);
         expect(find.text(l10n.gameEstimation), findsOneWidget);
         expect(find.text(l10n.gameTarneeb), findsOneWidget);
 
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
 
-        expect(find.byType(HomeScreen), findsOneWidget);
-        expect(backend.rooms.myRoom, isNull);
+        expect(find.byKey(const Key('game-picker')), findsNothing);
+        expect(find.byKey(const Key('rules-save')), findsNothing);
+        expect(find.byType(ProfileScreen), findsOneWidget);
       });
 
       testWidgets('an Estimation room says so and keeps its grid of seats', (tester) async {

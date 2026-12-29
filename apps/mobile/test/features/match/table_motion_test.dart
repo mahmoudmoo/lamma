@@ -8,20 +8,17 @@ import 'package:lamma/app/routes.dart';
 import 'package:lamma/core/games.dart';
 import 'package:lamma/features/looks/presentation/look_paint.dart';
 import 'package:lamma/features/match/application/match_start.dart';
-import 'package:lamma/features/match/presentation/live/motion/dealt_backs.dart';
 import 'package:lamma/features/match/presentation/live/motion/fan_hand.dart';
 import 'package:lamma/features/match/presentation/live/motion/live_trick.dart';
-import 'package:lamma/features/match/presentation/live/motion/moving_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
 import 'package:lamma/features/match/presentation/live/motion/trick_won_mark.dart';
-import 'package:lamma/features/match/presentation/table_parts.dart';
 
 import '../../helpers/fonts.dart';
 import 'live_table.dart';
 import 'match_fixtures.dart';
 import 'motion_round.dart';
 
-/// LAM-82: the movements of the new look's table. Whatever happens to a movement, the screen must
+/// LAM-82: the table's movements. Whatever happens to a movement, the screen must
 /// show the server's cards: `expectTrue` holds in every frame, `expectAtRest` once it is over.
 void main() {
   setUpAll(loadAppFonts);
@@ -498,25 +495,6 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^(\d+|[AKQJ]) [♣♦♥♠]$')), findsNWidgets(13));
     handle.dispose();
   });
-
-  for (final game in [GameType.estimation, GameType.tarneeb]) {
-    testWidgets('with the flag off, ${game.name} keeps today’s table', (tester) async {
-      final round = MotionRound(game);
-      final table = await LiveTable.open(tester, round.view, newLook: false);
-      round.dealAgain();
-      await table.send(round.view);
-      expect(find.byType(HandView), findsOneWidget);
-      round.startPlay();
-      await table.send(round.view);
-      round.play();
-      await table.send(round.view);
-      expect(find.byType(TrickArea), findsOneWidget);
-      for (final type in [MovingCard, FanHand, LiveTrick, DealtBacks, TrickWonMark]) {
-        expect(find.byType(type), findsNothing, reason: '$type');
-      }
-      await tester.pumpAndSettle();
-    });
-  }
 
   test('every movement takes at most 300 ms (Standards §11), and a whole deal little over 1 s', () {
     for (final time in [

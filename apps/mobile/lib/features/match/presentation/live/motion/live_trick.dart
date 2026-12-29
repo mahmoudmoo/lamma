@@ -12,7 +12,7 @@ import 'package:lamma/features/match/presentation/live/motion/trump_flash.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 
-/// The trick being played in the new look: each card flies from its seat, or from the player's
+/// The trick being played: each card flies from its seat, or from the player's
 /// hand, to its place in front of it. A trump that cuts the trick flashes ([TrumpCut]). A finished trick stays a moment, then gathers to its winner.
 ///
 /// The cards of the trick being played are always all here. The finished trick is the only thing

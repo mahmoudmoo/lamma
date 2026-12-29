@@ -170,8 +170,10 @@ final Override authInterceptorsOverride = authInterceptorsProvider.overrideWith(
 });
 
 /// Gives the realtime handshake the session's access token (read again for every attempt, so a
-/// reconnect after a refresh uses the new one). The app's root scope includes it.
+/// reconnect after a refresh uses the new one), refreshed first when the server said it expired.
+/// The app's root scope includes it.
 final Override accessTokenReaderOverride = accessTokenReaderProvider.overrideWith((ref) {
   final session = ref.read(sessionControllerProvider.notifier);
-  return () async => session.accessToken;
+  return ({expired}) async =>
+      expired == null ? session.accessToken : session.refreshAccessToken(expired);
 });

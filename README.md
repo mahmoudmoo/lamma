@@ -34,12 +34,12 @@ own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and
 
 ## Screenshots
 
-|         | English                                                                       | العربية                                                                      |
-| ------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Home    | <img src="docs/screenshots/lam-52/home-en.png" width="220" alt="Home">        | <img src="docs/screenshots/lam-52/home-ar.png" width="220" alt="الرئيسية">   |
-| Room    | <img src="docs/screenshots/lam-60/lobby-en.png" width="220" alt="Room lobby"> | <img src="docs/screenshots/lam-60/lobby-ar.png" width="220" alt="الأوضة">    |
-| Table   | <img src="docs/screenshots/lam-61/play-en.png" width="220" alt="Game table">  | <img src="docs/screenshots/lam-63/table-ar.png" width="220" alt="الترابيزة"> |
-| Results | <img src="docs/screenshots/lam-62/results-en.png" width="220" alt="Results">  | <img src="docs/screenshots/lam-62/results-ar.png" width="220" alt="النتيجة"> |
+|         | English                                                                                      | العربية                                                                                     |
+| ------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Home    | <img src="docs/screenshots/lam-84/home-en-360.jpg" width="220" alt="Home">                   | <img src="docs/screenshots/lam-84/home-ar-360.jpg" width="220" alt="الرئيسية">              |
+| Room    | <img src="docs/screenshots/lam-60/lobby-en.png" width="220" alt="Room lobby">                | <img src="docs/screenshots/lam-60/lobby-ar.png" width="220" alt="الأوضة">                   |
+| Table   | <img src="docs/screenshots/lam-84/estimation-table-en-360.jpg" width="220" alt="Game table"> | <img src="docs/screenshots/lam-84/tarneeb-table-ar-360.jpg" width="220" alt="الترابيزة">    |
+| Results | <img src="docs/screenshots/lam-84/estimation-results-en-360.jpg" width="220" alt="Results">  | <img src="docs/screenshots/lam-84/estimation-results-ar-360.jpg" width="220" alt="النتيجة"> |
 
 More, per feature, in [docs/screenshots](docs/screenshots).
 

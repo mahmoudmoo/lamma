@@ -22,7 +22,7 @@ import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/stickers/presentation/sticker_sheet.dart';
 import 'package:lamma/features/voice/presentation/voice_controls.dart';
 
-/// The table of the new look (LAM-81): every seat with its score, and no screen between rounds.
+/// The table (LAM-81): every seat with its score, and no screen between rounds.
 ///
 /// Each part has its own room, so nothing covers a score or what a seat said: the side seats keep to
 /// a column beside the played cards, the top seat lies flat above them, and the voice and look

@@ -248,18 +248,18 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
 - Requests may leave it out: that means Estimation, whatever games are added later, because apps
   installed before LAM-71 never send it (they open a room with no body at all).
 - The contracts are in `packages/shared/src/games.ts`: `ESTIMATION` and `TARNEEB` (LAM-74). The app
-  offers both in every build (LAM-76) and asks which one when a room is opened.
+  offers both in every build (LAM-76), each with its own card on Home.
 - In the app, `features/match/presentation` is the table every game shares: seats, hand, trick,
-  clock, voice, chat, stickers, reconnecting, round score frame and results frame. A game adds its
-  own parts by implementing `TableGame` in its folder (`estimation/`, `tarneeb/`), with its views in
-  `domain/<game>_models.dart`; `tableGameOf` picks it from the match's `gameType`.
+  clock, voice, chat, stickers, reconnecting, scores, the strip of earlier rounds and results frame. A
+  game adds its own parts by implementing `TableGame` in its folder (`estimation/`, `tarneeb/`), with
+  its views in `domain/<game>_models.dart`; `tableGameOf` picks it from the match's `gameType`.
 - The table reads its colours from the `TableLook` around it (`features/looks`, LAM-78): a background
   painter, a card back and the colours of seats, chips and accents. The player's choice is kept on the
   device and never sent to the server. A look's background is painted once per size into an image, so
-  moves and clock ticks do not repaint it. Behind `--dart-define=NEW_LOOK=true` until LAM-84.
-- Behind the same flag, the table has no screen between rounds (LAM-81, `presentation/live`): every seat
-  has its score, and the strip pulled down from the top has the earlier rounds, the last deal's check
-  and the rules. A game says what its scores are by implementing `LiveScores`. `ScoreCount` is the only
+  moves and clock ticks do not repaint it. The classic felt is the default, also when the saved look is
+  one this version does not know.
+- The table has no screen between rounds (LAM-81, `presentation/live`): every seat has its score, and
+  the strip pulled down from the top has the earlier rounds, the last deal's check and the rules. A game says what its scores are by implementing `LiveScores`. `ScoreCount` is the only
   part that moves a total, so later animations wrap it.
 - Cards move on that table (LAM-82, `presentation/live/motion`): the deal, a played card, and a trick
   gathering to its winner. The server's view is always laid out at once, and a movement only changes
@@ -273,8 +273,12 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
   table sees the match end, `MatchEnd` pops the title, counts the totals (`FinalScore`) and drops paper
   for the winners. The paper is painted behind the results and stays clear of what stands straight on
   the table (`PaperClear`). A finished match opened later shows its results at once.
-- Behind the same flag, Home is a dark table with one card per game, made from `GameType.values`; a tap
-  opens a room of that game without asking (LAM-80). Both homes share their content (`HomeTone`).
+- Home is a dark table with one card per game, made from `GameType.values`; a tap opens a room of that
+  game without asking (LAM-80).
+- The app always starts on the splash, which hides the address it was opened on. The router keeps that
+  address when it is a room or a match, and goes there once the player's session is restored, so a
+  browser refresh in a match returns to its table (LAM-84), or to its history when it ended meanwhile.
+  Every other address starts at Home.
 
 ### Which games an app can show (LAM-74)
 

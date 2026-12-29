@@ -224,14 +224,6 @@
   "@homeGreeting": {
     "description": "Greeting above the player's name on Home."
   },
-  "homeHeroTitle": "Let's play cards",
-  "@homeHeroTitle": {
-    "description": "Title of the green card on Home."
-  },
-  "homeHeroBody": "Open a room and invite your friends — empty seats get a bot.",
-  "@homeHeroBody": {
-    "description": "Body of the green card on Home."
-  },
   "homePickGame": "What will you play?",
   "@homePickGame": {
     "description": "Title above the game cards on the new Home."
@@ -263,10 +255,6 @@
   "homeEstimationCoin": "5?",
   "@homeEstimationCoin": {
     "description": "On the gold coin of the Estimation drawing: an estimate of five tricks."
-  },
-  "homeNewRoom": "New room",
-  "@homeNewRoom": {
-    "description": "Button that creates a room (enabled by LAM-60)."
   },
   "homeJoinWithCode": "Join with code",
   "@homeJoinWithCode": {
@@ -956,10 +944,6 @@
   "@tableExact": {
     "description": "Header chip: estimates total exactly 13."
   },
-  "tableScores": "Score sheet",
-  "@tableScores": {
-    "description": "Label of the score sheet button (icon only)."
-  },
   "tableLeave": "Leave match",
   "@tableLeave": {
     "description": "Label of the leave button (icon only)."
@@ -1184,81 +1168,6 @@
   "@tableRoundResult": {
     "description": "Title of the round score sheet."
   },
-  "tableScoreExact": "Made it {points}",
-  "@tableScoreExact": {
-    "description": "Score row: took exactly the number.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreMissed": "Off by {count} {points}",
-  "@tableScoreMissed": {
-    "description": "Score row: missed by count.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreCaller": "Caller {points}",
-  "@tableScoreCaller": {
-    "description": "Score row: Caller bonus or penalty.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreWith": "With {points}",
-  "@tableScoreWith": {
-    "description": "Score row: With bonus or penalty.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreDash": "Dash {points}",
-  "@tableScoreDash": {
-    "description": "Score row: Dash made or missed.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreDashCall": "Dash Call {points}",
-  "@tableScoreDashCall": {
-    "description": "Score row: Dash Call made or missed.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreOnlyWinner": "Only one who made it {points}",
-  "@tableScoreOnlyWinner": {
-    "description": "Score row: only winner bonus.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "tableScoreOnlyLoser": "Only one who missed {points}",
-  "@tableScoreOnlyLoser": {
-    "description": "Score row: only loser penalty.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
   "tableDealVerified": "The deal checks out",
   "@tableDealVerified": {
     "description": "Deal check passed."
@@ -1291,10 +1200,6 @@
         "type": "int"
       }
     }
-  },
-  "tableScoreboard": "Scores",
-  "@tableScoreboard": {
-    "description": "Title of the score sheet."
   },
   "tableScoreboardEmpty": "No round is scored yet.",
   "@tableScoreboardEmpty": {
@@ -2134,10 +2039,6 @@
   "@gameTarneeb": {
     "description": "Name of the Tarneeb game."
   },
-  "gamePickerTitle": "What are we playing?",
-  "@gamePickerTitle": {
-    "description": "Title of the game picker for a new room."
-  },
   "gameEstimationHint": "Everyone for themselves: say your tricks and make them.",
   "@gameEstimationHint": {
     "description": "One line about Estimation."
@@ -2322,42 +2223,6 @@
       },
       "bid": {
         "type": "String"
-      }
-    }
-  },
-  "tarneebReasonMade": "Made the bid: a point for every trick",
-  "@tarneebReasonMade": {
-    "description": "Why the buying team scored."
-  },
-  "tarneebReasonMissed": "Missed the bid: it comes off the score",
-  "@tarneebReasonMissed": {
-    "description": "Why the buying team lost points."
-  },
-  "tarneebKabootMade": "Bid all 13 and made it",
-  "@tarneebKabootMade": {
-    "description": "Why the buying team got the bid-of-13 points."
-  },
-  "tarneebKabootMissed": "Bid all 13 and missed",
-  "@tarneebKabootMissed": {
-    "description": "Why the buying team lost the bid-of-13 points."
-  },
-  "tarneebReasonNone": "The bid was made: no points",
-  "@tarneebReasonNone": {
-    "description": "Why the other team scored nothing."
-  },
-  "tarneebReasonDefended": "The bid was missed: a point for every trick",
-  "@tarneebReasonDefended": {
-    "description": "Why the other team scored."
-  },
-  "tarneebTotalOf": "Total {total} of {target}",
-  "@tarneebTotalOf": {
-    "description": "A team's running total against the winning score.",
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "target": {
-        "type": "int"
       }
     }
   },

@@ -10,6 +10,7 @@ import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/looks/presentation/look_paint.dart';
 import 'package:lamma/features/match/presentation/live/motion/match_end.dart';
 import 'package:lamma/features/match/presentation/live/motion/paper_fall.dart';
+import 'package:lamma/features/match/presentation/live/score_felt.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
@@ -75,13 +76,9 @@ void main() {
     GameType game, {
     Locale locale = const Locale('en'),
     Size size = const Size(360, 800),
-    bool newLook = true,
   }) async {
     final round = MotionRound(game);
-    return (
-      await LiveTable.open(tester, round.view, locale: locale, size: size, newLook: newLook),
-      round,
-    );
+    return (await LiveTable.open(tester, round.view, locale: locale, size: size), round);
   }
 
   void expectStill(WidgetTester tester, GameType game, {required bool won, String? reason}) {
@@ -322,15 +319,27 @@ void main() {
         await tester.pumpAndSettle();
         handle.dispose();
       });
+    });
+  }
 
-      testWidgets('with the flag off the results are simply shown', (tester) async {
-        final (table, round) = await open(tester, game, newLook: false);
-        await table.send(endOf(round, won: true));
-        expect(find.byType(ResultsView), findsOneWidget);
-        expect(paper, findsNothing);
-        expectStill(tester, game, won: true);
-        expect(tester.binding.transientCallbackCount, 0);
-      });
+  for (final game in [GameType.estimation, GameType.tarneeb]) {
+    testWidgets('${game.name}: on a wide window the results are as wide as the table', (
+      tester,
+    ) async {
+      const size = Size(2000, 1000);
+      final (table, round) = await open(tester, game, size: size);
+      await table.send(endOf(round, won: true));
+      await tester.pumpAndSettle();
+      final column = tester.getRect(find.byKey(const Key('match-back-home')));
+      expect(column.width, ScoreFelt.maxWidth);
+      expect(column.center.dx, size.width / 2);
+      // The paper still falls over the whole window, and the wheel scrolls from anywhere in it.
+      expect(tester.getSize(paper).width, size.width);
+      final page = find.ancestor(
+        of: find.byKey(const Key('match-back-home')),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(tester.getSize(page).width, size.width);
     });
   }
 

@@ -82,9 +82,6 @@ String signedPoints(int points) => switch (points) {
 /// A total with a real minus sign: 12, −9.
 String pointsText(int points) => points < 0 ? signedPoints(points) : '$points';
 
-/// Green for points won (or none), red for points lost, on a light card.
-Color pointsColor(int points) => points >= 0 ? LammaColors.success : const Color(0xFFA12A22);
-
 /// m:ss, never below zero.
 String clockText(Duration left) {
   final seconds = left.isNegative ? 0 : left.inSeconds;

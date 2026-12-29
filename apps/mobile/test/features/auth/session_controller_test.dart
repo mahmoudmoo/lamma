@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/api_client.dart';
 import 'package:lamma/core/network/app_failure.dart';
+import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/auth/data/auth_interceptor.dart';
 import 'package:lamma/features/auth/data/refresh_token_storage.dart';
@@ -250,6 +251,24 @@ void main() {
       expect(store.values[RefreshTokenStorage.key], isNotNull);
     });
   });
+
+  test(
+    'the socket reads the current token, and a new one once the server says it expired',
+    () async {
+      final scoped = ProviderContainer(parent: container, overrides: [accessTokenReaderOverride]);
+      addTearDown(scoped.dispose);
+      await session().signUp(email: 'new@lamma.example', password: 'pw-12345678');
+      final first = session().accessToken;
+      final read = scoped.read(accessTokenReaderProvider);
+
+      expect(await read(), first);
+      final renewed = await read(expired: first);
+      expect(renewed, isNot(first));
+      expect(renewed, session().accessToken);
+      // The other sockets were refused with the same old token: no second rotation.
+      expect(await read(expired: first), renewed);
+    },
+  );
 
   test('the interceptor override installs the auth interceptor on the API client', () {
     final scoped = ProviderContainer(overrides: [authInterceptorsOverride]);

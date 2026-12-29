@@ -46,6 +46,9 @@ class FakeMatchServer {
 
   FakeRealtimeSocket? socket;
 
+  /// When every match here ended; null while they are played.
+  DateTime? endedAt;
+
   late final api = _FakeHistoryApi(this);
 
   /// Sets up [matchId] with its players and first view.
@@ -142,7 +145,7 @@ class _FakeHistoryApi implements HistoryApi {
       id: matchId,
       roomId: _server.roomIds[matchId] ?? 'room-1',
       startedAt: DateTime.utc(2026, 12, 18, 20),
-      endedAt: null,
+      endedAt: _server.endedAt,
       players: players,
       standings: null,
       mySeat: 0,

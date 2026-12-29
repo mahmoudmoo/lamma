@@ -61,7 +61,8 @@ tests that prove it today.
 - **Threat:** a client puts another player's id in an event to act as them.
 - **Control:** no event schema has a user id field for the actor. The access token is checked in
   the handshake on every namespace and again on every event (`WsAuthGuard`); the user id comes
-  from the token. An expired token disconnects the socket with `auth:expired`.
+  from the token. An expired token disconnects the socket with `auth:expired`;
+  the app then refreshes it and reconnects (LAM-84).
 - **Proof:** `test/auth/socket-auth.int-spec.ts` (valid, missing, forged and expired tokens, and
   namespaces created later by gateways); `src/common/realtime/lamma-io.adapter.spec.ts`.
 

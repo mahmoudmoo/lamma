@@ -179,12 +179,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGreeting => 'أهلاً';
 
   @override
-  String get homeHeroTitle => 'يلا نلعب ورق';
-
-  @override
-  String get homeHeroBody => 'افتح أوضة واعزم صحابك — والكراسي الفاضية يقعد عليها بوت.';
-
-  @override
   String get homePickGame => 'هتلعب إيه؟';
 
   @override
@@ -203,9 +197,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeEstimationCoin => '5؟';
-
-  @override
-  String get homeNewRoom => 'أوضة جديدة';
 
   @override
   String get homeJoinWithCode => 'ادخل بكود';
@@ -710,9 +701,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tableExact => '١٣ بالظبط';
 
   @override
-  String get tableScores => 'جدول النقط';
-
-  @override
   String get tableLeave => 'اخرج من الماتش';
 
   @override
@@ -843,46 +831,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tableRoundResult => 'نتيجة الدور';
 
   @override
-  String tableScoreExact(String points) {
-    return 'جاب رقمه $points';
-  }
-
-  @override
-  String tableScoreMissed(int count, String points) {
-    return 'فرق $count $points';
-  }
-
-  @override
-  String tableScoreCaller(String points) {
-    return 'صاحب الكول $points';
-  }
-
-  @override
-  String tableScoreWith(String points) {
-    return 'ويذ $points';
-  }
-
-  @override
-  String tableScoreDash(String points) {
-    return 'داش $points';
-  }
-
-  @override
-  String tableScoreDashCall(String points) {
-    return 'داش كول $points';
-  }
-
-  @override
-  String tableScoreOnlyWinner(String points) {
-    return 'الوحيد اللي جاب رقمه $points';
-  }
-
-  @override
-  String tableScoreOnlyLoser(String points) {
-    return 'الوحيد اللي ماجابش رقمه $points';
-  }
-
-  @override
   String get tableDealVerified => 'التوزيع اتأكد إنه سليم';
 
   @override
@@ -904,9 +852,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String tableNextRound(int seconds) {
     return 'الدور الجاي · بيبدأ بعد $seconds';
   }
-
-  @override
-  String get tableScoreboard => 'النقط';
 
   @override
   String get tableScoreboardEmpty => 'لسه مفيش دور خلص.';
@@ -1503,9 +1448,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameTarneeb => 'الطرنيب';
 
   @override
-  String get gamePickerTitle => 'هنلعب إيه؟';
-
-  @override
   String get gameEstimationHint => 'كل واحد لنفسه: قول لمّاتك وجيبها.';
 
   @override
@@ -1615,29 +1557,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String tarneebMissed(String name, String bid) {
     return '$name طلب $bid ووقع';
-  }
-
-  @override
-  String get tarneebReasonMade => 'جاب الطلب: نقطة على كل لمّة';
-
-  @override
-  String get tarneebReasonMissed => 'ماجابش الطلب: بيتخصم من النقط';
-
-  @override
-  String get tarneebKabootMade => 'طلب الـ١٣ كلها وجابها';
-
-  @override
-  String get tarneebKabootMissed => 'طلب الـ١٣ كلها ووقع';
-
-  @override
-  String get tarneebReasonNone => 'الطلب اتجاب: مفيش نقط';
-
-  @override
-  String get tarneebReasonDefended => 'الطلب وقع: نقطة على كل لمّة';
-
-  @override
-  String tarneebTotalOf(String total, int target) {
-    return 'المجموع $total من $target';
   }
 
   @override

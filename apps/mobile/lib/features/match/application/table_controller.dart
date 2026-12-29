@@ -65,6 +65,11 @@ class TableState {
   );
 }
 
+/// The match was over before its table opened: there is no table to sit at, only its history.
+class MatchIsOver implements Exception {
+  const MatchIsOver();
+}
+
 /// One live match: joins it on the `/match` socket (`match:join`), shows every newer `match:view`,
 /// sends moves (`match:action`) and joins again after a reconnect.
 ///
@@ -117,6 +122,7 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
       }
     });
     final match = await ref.read(historyApiProvider).match(matchId);
+    if (match.endedAt != null) throw const MatchIsOver();
     await _join();
     final view = await firstView.future.timeout(answerTimeout);
     _missedViews = false;

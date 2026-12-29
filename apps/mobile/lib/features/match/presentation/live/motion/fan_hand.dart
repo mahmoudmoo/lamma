@@ -7,9 +7,9 @@ import 'package:lamma/features/match/presentation/live/motion/moving_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 
-/// The player's hand in the new look: a light fan that closes smoothly when a card leaves it, and
-/// that fills from the middle of the table when the cards are dealt. It plays like `HandView`: the
-/// cards that may be played are raised, a tap picks one, and a second tap or a swipe up plays it.
+/// The player's hand: a light fan that closes smoothly when a card leaves it, and
+/// that fills from the middle of the table when the cards are dealt. The cards
+/// that may be played are raised, a tap picks one, and a second tap or a swipe up plays it.
 class FanHand extends StatefulWidget {
   const FanHand({
     required this.motion,
