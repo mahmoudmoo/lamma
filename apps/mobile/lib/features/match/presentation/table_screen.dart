@@ -21,6 +21,7 @@ import 'package:lamma/features/looks/presentation/table_look_button.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
 import 'package:lamma/features/match/presentation/live/score_felt.dart';
 import 'package:lamma/features/match/presentation/live/score_strip.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
@@ -69,6 +70,9 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   /// The match whose table already joined the call by itself (the player agreed at an earlier
   /// table). Once per match, so "Not now" and a failed call stay as they are.
   String? _voiceAutoJoinedFor;
+
+  /// The match this screen saw end, live: only that end is played.
+  String? _sawEndOf;
 
   /// The last chat message (or sticker) of each seat, shown over it for [TableScreenBubbles.time].
   final _bubbles = <int, ChatMessage>{};
@@ -159,6 +163,13 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       final scored = now.view.status == MatchStatus.betweenRounds;
       final wasScored = before?.view.status == MatchStatus.betweenRounds;
       if (scored && !wasScored) _scoredAt = clock.now();
+      if (before != null &&
+          before.view.status != MatchStatus.ended &&
+          now.view.status == MatchStatus.ended &&
+          followsOn(before, now) &&
+          ref.read(newLookEnabledProvider)) {
+        _sawEndOf = widget.matchId;
+      }
     });
     final async = ref.watch(provider);
     final table = async.valueOrNull;
@@ -227,7 +238,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   Widget _table(TableState table) {
     final view = table.view;
     if (view.status == MatchStatus.ended) {
-      return ResultsView(table: table);
+      return ResultsView(table: table, sawEnd: _sawEndOf == widget.matchId);
     }
     final connection = ref.watch(matchConnectionProvider).valueOrNull;
     final reconnecting = connection != null && connection != RealtimeStatus.connected;

@@ -258,6 +258,9 @@ abstract class RoundView {
   final int dealer;
   final RoundPhase phase;
   final int? turn;
+
+  /// What the round is played for, with its trump; null until somebody has it.
+  Bid? get contract;
   final List<int> handSizes;
   final List<TrickPlay> currentTrick;
   final List<CompletedTrick> completedTricks;

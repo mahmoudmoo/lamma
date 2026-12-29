@@ -19,8 +19,8 @@ enum SeatTone {
 /// What a seat's badge says, and how strongly.
 typedef SeatBadge = ({InlineSpan text, SeatTone tone});
 
-/// The part of the match results that depends on the game.
-typedef GameResults = ({String title, List<Widget> body, String rematchLabel});
+/// The part of the match results that depends on the game; `won`: the player is among the winners.
+typedef GameResults = ({bool won, String title, List<Widget> body, String rematchLabel});
 
 /// What one game adds to the shared table. The table itself (seats, hand, trick, timer, voice,
 /// chat, stickers, leaving, reconnecting, rematch) is the same in every game; a new game

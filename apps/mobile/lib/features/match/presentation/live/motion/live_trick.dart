@@ -8,11 +8,12 @@ import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/moving_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
+import 'package:lamma/features/match/presentation/live/motion/trump_flash.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 
 /// The trick being played in the new look: each card flies from its seat, or from the player's
-/// hand, to its place in front of it. A finished trick stays a moment, then gathers to its winner.
+/// hand, to its place in front of it. A trump that cuts the trick flashes ([TrumpCut]). A finished trick stays a moment, then gathers to its winner.
 ///
 /// The cards of the trick being played are always all here. The finished trick is the only thing
 /// shown that the server's state has moved past, there is never more than one, and the next lead
@@ -91,11 +92,9 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
     final finished = done.length > before.round.completedTricks.length ? done.last : null;
     if (!_still) {
       final known = {for (final play in before.round.currentTrick) play.card};
-      _arriving =
-          (finished?.plays ?? now.round.currentTrick)
-              .where((play) => !known.contains(play.card))
-              .lastOrNull
-              ?.card;
+      final plays = finished?.plays ?? now.round.currentTrick;
+      _arriving = plays.where((play) => !known.contains(play.card)).lastOrNull?.card;
+      if (_arriving != null && isTrumpCut(plays, now.round.contract?.trump.suit)) _flash(plays);
     }
     if (finished != null) {
       _leaving = finished;
@@ -128,6 +127,24 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
     _leaving = null;
     _leave.stop();
   }
+
+  /// The last of [plays] cuts them.
+  void _flash(List<TrickPlay> plays) {
+    final mySeat = widget.table.view.seat;
+    final side = sideOf(plays.last.seat, mySeat);
+    widget.motion.startFlash(
+      TrumpCut(
+        centre: _spot(side) + const Offset(tableCardWidth, _height) / 2,
+        tilt: _tilt(side),
+        others: {
+          for (final play in plays.take(plays.length - 1))
+            play.card: _towards(_spot(sideOf(play.seat, mySeat)) - _spot(side)),
+        },
+      ),
+    );
+  }
+
+  static Offset _towards(Offset way) => way / way.distance;
 
   void _cut() => setState(() {
     _arriving = null;
@@ -165,6 +182,7 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
         width: 180,
         height: 190,
         child: Stack(
+          key: widget.motion.trick,
           clipBehavior: Clip.none,
           children: [
             if (round.phase == RoundPhase.playing && !plays.any((play) => play.seat == mySeat))
@@ -289,6 +307,14 @@ class _TrickCardState extends State<_TrickCard> with SingleTickerProviderStateMi
         scale: size + 0.12 * math.sin(math.pi * flown),
       );
     }
+    final shaken = widget.motion.trumpCut?.shaken(widget.play.card, widget.motion.flash.value);
+    if (shaken != null && !shaken.isRest) {
+      pose = CardPose(
+        shift: pose.shift + shaken.shift,
+        angle: pose.angle + shaken.angle,
+        scale: pose.scale,
+      );
+    }
     final winner = widget.winner;
     final gone = widget.gather.value;
     if (winner == null || gone <= 0) return pose;
@@ -305,7 +331,11 @@ class _TrickCardState extends State<_TrickCard> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) => MovingCard(
-    motion: Listenable.merge([_flight, if (widget.winner != null) widget.gather]),
+    motion: Listenable.merge([
+      _flight,
+      widget.motion.flash,
+      if (widget.winner != null) widget.gather,
+    ]),
     pose: _pose,
     child: PlayingCardView(card: widget.play.card, width: tableCardWidth),
   );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/games.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/moving_card.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 
@@ -12,9 +13,10 @@ import 'tarneeb_fixtures.dart';
 /// Plays a round the way the server does: one view per move, each a version after the last. The
 /// player is seat 0; the four hands are fixed, and the hands of the others never reach a view.
 class MotionRound {
-  MotionRound(this.game);
+  MotionRound(this.game, {this.trump = Trump.spades});
 
   final GameType game;
+  final Trump trump;
   int version = 1;
   int deal = 1;
   RoundPhase phase = RoundPhase.playing;
@@ -49,19 +51,76 @@ class MotionRound {
   }
 
   /// The seat to move plays its card number [index] (its first by default); returns the card.
-  int play([int index = 0]) {
+  int play([int index = 0]) => playCard(hands[turn][index]);
+
+  /// The seat to move plays [card].
+  int playCard(int card) {
     version++;
-    final card = hands[turn].removeAt(index);
+    if (!hands[turn].remove(card)) throw ArgumentError('Seat $turn does not hold $card');
     trick.add((turn, card));
     turn = (turn + 1) % 4;
     if (trick.length == 4) {
-      final winner = trick.reduce((a, b) => b.$2 > a.$2 ? b : a).$1;
+      final winner = trick.reduce((a, b) => _beats(b.$2, a.$2) ? b : a).$1;
       done.add((plays: [...trick], winner: winner));
       trick.clear();
       turn = winner;
       if (hand.isEmpty) phase = RoundPhase.ended;
     }
     return card;
+  }
+
+  bool _beats(int card, int best) {
+    final (a, b) = (PlayingCard(card), PlayingCard(best));
+    return a.suit == b.suit ? a.rank > b.rank : a.suit == trump.suit;
+  }
+
+  /// The last card of the match is played: the round is over and the match with it. [totals] has the
+  /// last round's points in it.
+  Map<String, Object?> endMatch({
+    required List<int> totals,
+    required List<int> lastRound,
+    int seat = 0,
+  }) {
+    version++;
+    if (game == GameType.tarneeb) {
+      return tarneebView(
+        seat: seat,
+        version: version,
+        status: 'ENDED',
+        phase: 'ENDED',
+        turn: null,
+        hand: const [],
+        totals: totals,
+        history: [tarneebRecord(scores: lastRound)],
+        ranking: teamRanking(totals),
+      );
+    }
+    final order = [0, 1, 2, 3]..sort((a, b) => totals[b].compareTo(totals[a]));
+    return viewJson(
+      seat: seat,
+      version: version,
+      status: 'ENDED',
+      phase: 'ENDED',
+      turn: null,
+      hand: const [],
+      totals: totals,
+      history: [
+        roundRecord(
+          scores: [
+            for (final (i, points) in lastRound.indexed)
+              seatScore(i, 'estimator', 3, 3, [row('exact', points)]),
+          ],
+        ),
+      ],
+      ranking: [
+        for (final i in order)
+          {
+            'seat': i,
+            'total': totals[i],
+            'place': 1 + totals.where((total) => total > totals[i]).length,
+          },
+      ],
+    );
   }
 
   Map<String, Object?> get view {
@@ -82,7 +141,7 @@ class MotionRound {
               turn: ended ? null : turn,
               legal: legal,
               buyer: said ? 0 : null,
-              contract: said ? bid(8, 'spades') : null,
+              contract: said ? bid(8, trump.wire) : null,
               hand: hand,
               history: [if (ended) tarneebRecord(roundNumber: 3)],
             )
@@ -93,7 +152,7 @@ class MotionRound {
               turn: ended ? null : turn,
               legal: legal,
               caller: said ? 0 : null,
-              contract: said ? bid(5, 'spades') : null,
+              contract: said ? bid(5, trump.wire) : null,
               seats: [for (var i = 0; i < 4; i++) seatStatus(estimate: said ? 3 : null)],
               hand: hand,
               history: [if (ended) roundRecord()],

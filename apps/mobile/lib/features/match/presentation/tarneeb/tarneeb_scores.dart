@@ -5,6 +5,7 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/tarneeb_models.dart';
+import 'package:lamma/features/match/presentation/live/motion/match_end.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
 import 'package:lamma/features/match/presentation/score_views.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
@@ -175,6 +176,7 @@ GameResults tarneebResults(AppLocalizations l10n, TableState table) {
   final won = view.totals[mine] > view.totals[view.otherTeam];
   final last = view.history.lastOrNull?.outcome;
   return (
+    won: won,
     title: won ? l10n.tarneebYourTeamWon : l10n.tarneebOtherTeamWon,
     body: [
       _TeamResult(table: table, team: won ? mine : view.otherTeam, winner: true),
@@ -246,11 +248,17 @@ class _TeamResult extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            pointsText(view.totals[team]),
-            key: ValueKey('team-result-total-$team'),
-            textDirection: TextDirection.ltr,
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: ink),
+          FinalScore(
+            before: view.totals[team] - (view.history.lastOrNull?.outcome.scores[team] ?? 0),
+            total: view.totals[team],
+            builder:
+                (context, shown) => Text(
+                  pointsText(shown),
+                  key: ValueKey('team-result-total-$team'),
+                  semanticsLabel: pointsText(view.totals[team]),
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: ink),
+                ),
           ),
         ],
       ),

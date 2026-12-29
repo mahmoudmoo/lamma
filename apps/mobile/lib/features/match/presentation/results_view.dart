@@ -10,6 +10,7 @@ import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
+import 'package:lamma/features/match/presentation/live/motion/match_end.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
@@ -21,9 +22,12 @@ import 'package:lamma/features/rooms/presentation/room_messages.dart';
 /// on. The host can ask the same table for a rematch; everyone else goes back to the room's lobby,
 /// where the rematch waits for them, or home.
 class ResultsView extends ConsumerStatefulWidget {
-  const ResultsView({required this.table, super.key});
+  const ResultsView({required this.table, this.sawEnd = false, super.key});
 
   final TableState table;
+
+  /// The player was at the table as the match ended, so its end is played (LAM-83).
+  final bool sawEnd;
 
   @override
   ConsumerState<ResultsView> createState() => _ResultsViewState();
@@ -68,94 +72,105 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
 
     return KeyedSubtree(
       key: const Key('match-over'),
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder:
-              (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: IntrinsicHeight(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            l10n.resultsOver(view.roundsScored),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 14, color: look.softText),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            results.title,
-                            key: const Key('results-title'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Lalezar',
-                              fontSize: 40,
-                              height: 1.2,
-                              color: look.accentOnTable,
+      child: MatchEnd(
+        play: widget.sawEnd && _table.live,
+        won: results.won,
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder:
+                (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.resultsOver(view.roundsScored),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 14, color: look.softText),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          ...results.body,
-                          const Spacer(),
-                          const SizedBox(height: 24),
-                          if (inRoom && !isHost && lobby.rematchUntil != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Countdown(
-                                until: lobby.rematchUntil,
-                                builder:
-                                    (context, left) => Text(
-                                      l10n.lobbyRematch(clockText(left)),
-                                      key: const Key('results-rematch-wait'),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: look.accentOnTable,
-                                      ),
-                                    ),
-                              ),
-                            ),
-                          if (inRoom)
-                            _GoldButton(
-                              key: Key(isHost ? 'results-rematch' : 'results-back-to-room'),
-                              label: isHost ? results.rematchLabel : l10n.resultsBackToRoom,
-                              onPressed:
-                                  _asking
-                                      ? null
-                                      : isHost
-                                      ? () => unawaited(_rematch())
-                                      : () => context.go(AppRoutes.room(_table.roomId)),
-                            ),
-                          if (inRoom) const SizedBox(height: 10),
-                          SizedBox(
-                            height: 50,
-                            child: OutlinedButton(
-                              key: const Key('match-back-home'),
-                              onPressed: () => context.go(AppRoutes.home),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                backgroundColor: Colors.transparent,
-                                side: BorderSide(color: look.outline),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(LammaRadii.control),
+                            const SizedBox(height: 4),
+                            TitlePop(
+                              child: Text(
+                                results.title,
+                                key: const Key('results-title'),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Lalezar',
+                                  fontSize: 40,
+                                  height: 1.2,
+                                  color: look.accentOnTable,
                                 ),
                               ),
-                              child: Text(
-                                l10n.resultsHome,
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 24),
+                            ...results.body,
+                            const Spacer(),
+                            const SizedBox(height: 24),
+                            if (inRoom && !isHost && lobby.rematchUntil != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Countdown(
+                                  until: lobby.rematchUntil,
+                                  builder:
+                                      (context, left) => Text(
+                                        l10n.lobbyRematch(clockText(left)),
+                                        key: const Key('results-rematch-wait'),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: look.accentOnTable,
+                                        ),
+                                      ),
+                                ),
+                              ),
+                            if (inRoom)
+                              _GoldButton(
+                                key: Key(isHost ? 'results-rematch' : 'results-back-to-room'),
+                                label: isHost ? results.rematchLabel : l10n.resultsBackToRoom,
+                                onPressed:
+                                    _asking
+                                        ? null
+                                        : isHost
+                                        ? () => unawaited(_rematch())
+                                        : () => context.go(AppRoutes.room(_table.roomId)),
+                              ),
+                            if (inRoom) const SizedBox(height: 10),
+                            PaperClear(
+                              child: SizedBox(
+                                height: 50,
+                                child: OutlinedButton(
+                                  key: const Key('match-back-home'),
+                                  onPressed: () => context.go(AppRoutes.home),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: Colors.transparent,
+                                    side: BorderSide(color: look.outline),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(LammaRadii.control),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    l10n.resultsHome,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+          ),
         ),
       ),
     );
