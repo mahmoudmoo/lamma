@@ -57,7 +57,7 @@ class ScriptedPlayer {
     final client =
         _rooms ??= RealtimeClient(
           url: roomsSocketUrl(Env.apiUrl),
-          readToken: () async => session.accessToken,
+          readToken: ({expired}) async => session.accessToken,
           socketFactory: SocketIoRealtimeSocket.new,
         );
     await client.connect();

@@ -24,11 +24,17 @@ void main() {
   late List<String?> tokens;
   late int tokenReads;
 
+  /// What the client passed as `expired` on each read.
+  late List<String?> expiredTokens;
+
   RealtimeClient build({Backoff backoff = const Backoff()}) {
     tokenReads = 0;
     return RealtimeClient(
       url: Uri.parse('http://api.test'),
-      readToken: () async => tokens[tokenReads++ % tokens.length],
+      readToken: ({expired}) async {
+        expiredTokens.add(expired);
+        return tokens[tokenReads++ % tokens.length];
+      },
       socketFactory: sockets.call,
       backoff: backoff,
       // No jitter: delays are exactly half of each exponential step (250, 500, 1000 ms …).
@@ -39,6 +45,7 @@ void main() {
   setUp(() {
     sockets = FakeSocketFactory();
     tokens = ['token-1'];
+    expiredTokens = [];
   });
 
   group('connect', () {
@@ -109,6 +116,36 @@ void main() {
         sockets.last.serverConnect();
         expect(client.status, RealtimeStatus.connected);
         expect(client.attempt, 0);
+      });
+    });
+
+    test('a token that runs out while connected is refreshed for the next attempt', () {
+      fakeAsync((async) {
+        tokens = ['token-1', 'token-2'];
+        final client = build();
+        unawaited(client.connect());
+        async.flushMicrotasks();
+        sockets.last
+          ..serverConnect()
+          ..serverSends('auth:expired', null)
+          ..serverDisconnect('io server disconnect');
+        async.elapse(const Duration(seconds: 1));
+        expect(expiredTokens, [null, 'token-1']);
+        expect(sockets.last.auth, {'token': 'token-2'});
+      });
+    });
+
+    test('a handshake refused for an expired token asks for a new one, any other does not', () {
+      fakeAsync((async) {
+        final client = build();
+        unawaited(client.connect());
+        async.flushMicrotasks();
+        sockets.last.serverRejects('xhr poll error');
+        async.elapse(const Duration(seconds: 1));
+        expect(expiredTokens, [null, null]);
+        sockets.last.serverRejects({'message': 'AUTH_EXPIRED'});
+        async.elapse(const Duration(seconds: 2));
+        expect(expiredTokens, [null, null, 'token-1']);
       });
     });
 
@@ -221,7 +258,7 @@ void main() {
         final token = Completer<String?>();
         final client = RealtimeClient(
           url: Uri.parse('http://api.test'),
-          readToken: () => token.future,
+          readToken: ({expired}) => token.future,
           socketFactory: sockets.call,
         );
         unawaited(client.connect());
@@ -237,7 +274,7 @@ void main() {
         final pending = <Completer<String?>>[];
         final client = RealtimeClient(
           url: Uri.parse('http://api.test'),
-          readToken: () {
+          readToken: ({expired}) {
             final completer = Completer<String?>();
             pending.add(completer);
             return completer.future;
@@ -447,7 +484,7 @@ void main() {
     test('realtimeClientProvider wires the token reader and the socket factory', () async {
       final container = ProviderContainer(
         overrides: [
-          accessTokenReaderProvider.overrideWithValue(() async => 'from-session'),
+          accessTokenReaderProvider.overrideWithValue(({expired}) async => 'from-session'),
           realtimeSocketFactoryProvider.overrideWithValue(sockets.call),
         ],
       );

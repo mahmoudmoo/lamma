@@ -24,14 +24,17 @@ enum RealtimeStatus {
   reconnecting,
 }
 
-/// Reads the current access token for the socket handshake; `null` when signed out.
-typedef AccessTokenReader = Future<String?> Function();
+/// Reads the current access token for the socket handshake; `null` when signed out. [expired] is
+/// the token the server last refused as expired: when it is still the current one, it is refreshed.
+typedef AccessTokenReader = Future<String?> Function({String? expired});
 
 /// The app's single Socket.IO connection to the API.
 ///
 /// - Authenticates in the handshake (`auth.token`), never in event payloads: the server takes the
 ///   user id from the verified token only (Standards §10). The token is read again for every
-///   attempt, so a reconnect after an access-token refresh uses the new one.
+///   attempt, so a reconnect after an access-token refresh uses the new one. When the server says
+///   the token expired, the next attempt asks for a fresh one: a long match makes no REST call
+///   whose 401 would refresh it.
 /// - Reconnects on any drop it did not ask for, with [Backoff] (exponential, capped, jittered).
 /// - `on` streams survive reconnects: handlers are re-attached to each new socket.
 /// - `emit` fails fast with [AppErrorCode.network] while disconnected instead of buffering:
@@ -71,6 +74,15 @@ class RealtimeClient {
 
   /// Bumped by every connect/disconnect so an attempt still reading its token can tell it is stale.
   int _generation = 0;
+
+  /// The token the server refused as expired, for the next attempt.
+  String? _expiredToken;
+
+  /// Sent before the server drops a socket whose token ran out (`AUTH_EXPIRED_EVENT`).
+  static const _authExpiredEvent = 'auth:expired';
+
+  /// The refusal of a handshake with an expired token (`SocketAuthError.AUTH_EXPIRED`).
+  static const _authExpiredError = 'AUTH_EXPIRED';
 
   /// Socket.IO's reason when the client itself closed the connection.
   static const _clientDisconnectReason = 'io client disconnect';
@@ -193,7 +205,7 @@ class RealtimeClient {
 
   Future<void> _open() async {
     final generation = _generation;
-    final token = await _readToken();
+    final token = await _readToken(expired: _expiredToken);
     // disconnect(), a new connect() or dispose() may have run while the token was being read.
     if (generation != _generation || !_wanted || _disposed) return;
 
@@ -212,8 +224,11 @@ class RealtimeClient {
         if (!identical(_socket, socket) || reason == _clientDisconnectReason) return;
         _scheduleReconnect();
       })
-      ..onConnectError((_) {
+      ..on(_authExpiredEvent, (_) => _expiredToken = token)
+      ..onConnectError((error) {
         if (!identical(_socket, socket)) return;
+        // The error is `{message: AUTH_EXPIRED}`, or anything at all when the server is unreachable.
+        if ('$error'.contains(_authExpiredError)) _expiredToken = token;
         _scheduleReconnect();
       });
     for (final MapEntry(key: name, value: controller) in _eventControllers.entries) {
@@ -258,7 +273,7 @@ class RealtimeClient {
 
 /// Token source for the socket handshake. Signed out (`null`) until the auth feature (LAM-49)
 /// overrides it with the session's access token.
-final accessTokenReaderProvider = Provider<AccessTokenReader>((ref) => () async => null);
+final accessTokenReaderProvider = Provider<AccessTokenReader>((ref) => ({expired}) async => null);
 
 /// How sockets are created; tests override it with a fake.
 final realtimeSocketFactoryProvider = Provider<RealtimeSocketFactory>(
