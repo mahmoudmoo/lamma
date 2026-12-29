@@ -261,6 +261,13 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
   has its score, and the strip pulled down from the top has the earlier rounds, the last deal's check
   and the rules. A game says what its scores are by implementing `LiveScores`. `ScoreCount` is the only
   part that moves a total, so later animations wrap it.
+- Cards move on that table (LAM-82, `presentation/live/motion`): the deal, a played card, and a trick
+  gathering to its winner. The server's view is always laid out at once, and a movement only changes
+  where a card is **painted** (`MovingCard`), so taps, screen readers and layout never wait for one, and
+  cutting it (`TableMotion.cut`) leaves the right cards. Only a view that arrived live, exactly one
+  version after the last, moves anything (`TableState.live`): a rejoin, a reconnect or a hidden app shows
+  its end state. A touch ends a running deal, a newer move ends an older one, and reduced motion shows
+  none.
 - Behind the same flag, Home is a dark table with one card per game, made from `GameType.values`; a tap
   opens a room of that game without asking (LAM-80). Both homes share their content (`HomeTone`).
 

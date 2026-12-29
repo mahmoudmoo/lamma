@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/core/realtime/realtime_event.dart';
+import 'package:lamma/features/match/application/match_start.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
@@ -49,6 +50,7 @@ class LobbyController extends AutoDisposeFamilyAsyncNotifier<LobbyView, String> 
       realtime.on(RoomsEvents.matchStarting).listen((event) {
         final view = state.valueOrNull;
         if (event.roomId == roomId && view != null) {
+          ref.read(matchStartProvider).starting = event.matchId;
           state = AsyncData(view.copyWith(matchId: event.matchId));
         }
       }, onError: _ignore),

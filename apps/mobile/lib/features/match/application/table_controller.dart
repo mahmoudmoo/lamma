@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lamma/core/realtime/realtime_client.dart';
 import 'package:lamma/features/history/data/history_api.dart';
 import 'package:lamma/features/match/application/match_connection.dart';
+import 'package:lamma/features/match/application/match_start.dart';
 import 'package:lamma/features/match/data/match_events.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 
@@ -18,6 +20,7 @@ class TableState {
     this.pending,
     this.autoSeats = const {},
     this.refusals = 0,
+    this.live = false,
   });
 
   final MatchView view;
@@ -37,6 +40,10 @@ class TableState {
   /// How many of this player's moves were refused; the screen says so when it grows.
   final int refusals;
 
+  /// The player was at the table when [view] happened, so what changed may be shown moving. False
+  /// for what is only being caught up with: opening a running match, a reconnect, a hidden app.
+  final bool live;
+
   MatchPlayer playerAt(int seat) =>
       players.firstWhere((player) => player.seat == seat, orElse: () => MatchPlayer(seat: seat));
 
@@ -46,6 +53,7 @@ class TableState {
     bool clearPending = false,
     Set<int>? autoSeats,
     int? refusals,
+    bool? live,
   }) => TableState(
     view: view ?? this.view,
     players: players,
@@ -53,6 +61,7 @@ class TableState {
     pending: clearPending ? null : (pending ?? this.pending),
     autoSeats: autoSeats ?? this.autoSeats,
     refusals: refusals ?? this.refusals,
+    live: live ?? this.live,
   );
 }
 
@@ -70,6 +79,9 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
   int? _pendingSeq;
   Timer? _pendingTimer;
   final Set<int> _auto = {};
+
+  /// The connection dropped, and the view that says what happened meanwhile is not here yet.
+  bool _missedViews = false;
   ({int seat, bool away})? _autoNext;
 
   @override
@@ -93,6 +105,7 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
       realtime.on(MatchEvents.error).listen(_applyRefusal, onError: _ignore),
       realtime.statusChanges.listen((status) {
         final connected = status == RealtimeStatus.connected;
+        if (!connected) _missedViews = true;
         if (connected && !wasConnected && state.hasValue) unawaited(_join().catchError(_ignore));
         wasConnected = connected;
       }),
@@ -106,13 +119,22 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
     final match = await ref.read(historyApiProvider).match(matchId);
     await _join();
     final view = await firstView.future.timeout(answerTimeout);
+    _missedViews = false;
+    final justStarted = ref.read(matchStartProvider).take(matchId);
     return TableState(
       view: view,
       players: match.players,
       roomId: match.roomId,
       autoSeats: {..._auto},
+      live: justStarted && _watching,
     );
   }
+
+  /// Whether the app is on the screen; an app that lost the focus still is.
+  static bool get _watching => switch (SchedulerBinding.instance.lifecycleState) {
+    null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+    AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => false,
+  };
 
   /// Sends [action] if it is one of this seat's legal moves and no other move waits for an answer.
   void act(MatchAction action) {
@@ -149,7 +171,9 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
       _pendingTimer?.cancel();
       _pendingSeq = null;
     }
-    state = AsyncData(current.copyWith(view: view, clearPending: answered));
+    final live = !_missedViews && _watching;
+    _missedViews = false;
+    state = AsyncData(current.copyWith(view: view, clearPending: answered, live: live));
   }
 
   /// Keeps the "auto" badges: a seat is on auto from a move its bot made because the player was

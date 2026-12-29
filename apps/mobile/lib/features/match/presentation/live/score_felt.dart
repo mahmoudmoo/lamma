@@ -8,6 +8,10 @@ import 'package:lamma/features/looks/presentation/table_look_button.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/presentation/live/motion/dealt_backs.dart';
+import 'package:lamma/features/match/presentation/live/motion/fan_hand.dart';
+import 'package:lamma/features/match/presentation/live/motion/live_trick.dart';
+import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
 import 'package:lamma/features/match/presentation/live/score_seat.dart';
 import 'package:lamma/features/match/presentation/table_game.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
@@ -22,7 +26,10 @@ import 'package:lamma/features/voice/presentation/voice_controls.dart';
 /// Each part has its own room, so nothing covers a score or what a seat said: the side seats keep to
 /// a column beside the played cards, the top seat lies flat above them, and the voice and look
 /// buttons are in the corners under the side seats.
-class ScoreFelt extends StatelessWidget {
+///
+/// It also owns the table's movements (LAM-82, [TableMotion]) and says when a deal is shown and
+/// when everything stops moving.
+class ScoreFelt extends StatefulWidget {
   const ScoreFelt({
     required this.table,
     required this.onLeave,
@@ -61,21 +68,79 @@ class ScoreFelt extends StatelessWidget {
   final DateTime nextRound;
 
   @override
-  Widget build(BuildContext context) {
+  State<ScoreFelt> createState() => _ScoreFeltState();
+}
+
+class _ScoreFeltState extends State<ScoreFelt> with SingleTickerProviderStateMixin {
+  late final _motion = TableMotion(this);
+
+  /// A hidden app draws nothing: what was moving when it went away is over when it is back.
+  late final AppLifecycleListener _lifecycle;
+  bool _opened = false;
+
+  TableState get table => widget.table;
+
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: _motion.cut);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_opened) return;
+    _opened = true;
+    // The match has just started: its first deal. Any other way in shows the table as it is.
+    if (table.live && table.view.roundNumber == 1 && isDealt(table) && !_still) {
+      _motion.startDeal();
+    }
+  }
+
+  @override
+  void didUpdateWidget(ScoreFelt old) {
+    super.didUpdateWidget(old);
+    if (old.table.view.version == table.view.version) return;
+    if (!followsOn(old.table, table)) {
+      _motion.cut();
+    } else if (isNewDeal(old.table, table)) {
+      _motion.cut();
+      if (isDealt(table) && !_still) _motion.startDeal();
+    } else if (!isDealt(table)) {
+      _motion.finishDeal();
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TableMotionScope(
+    motion: _motion,
+    child: Listener(onPointerDown: (_) => _motion.finishDeal(), child: _table(context)),
+  );
+
+  Widget _table(BuildContext context) {
     final view = table.view;
     final round = view.round;
     final game = tableGameOf(view.gameType);
     final myTurn = view.status == MatchStatus.inRound && view.myTurn;
-    final panel = myTurn ? game.movePanel(context, table, onAct) : null;
+    final panel = myTurn ? game.movePanel(context, table, widget.onAct) : null;
     final pending = table.pending;
     return Column(
       children: [
-        _Bar(table: table, onLeave: onLeave),
+        _Bar(table: table, onLeave: widget.onLeave),
         game.live.header(context, table),
         Expanded(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: maxWidth),
+              constraints: const BoxConstraints(maxWidth: ScoreFelt.maxWidth),
               child: LayoutBuilder(builder: (context, box) => _seats(context, game, box.biggest)),
             ),
           ),
@@ -94,14 +159,15 @@ class ScoreFelt extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        HandView(
+        FanHand(
+          motion: _motion,
           hand: round.hand,
           playable:
               myTurn && round.phase == RoundPhase.playing
                   ? {for (final action in view.legal.whereType<PlayCardAction>()) action.card}
                   : null,
           pending: pending is PlayCardAction ? pending.card : null,
-          onPlay: (card) => onAct(PlayCardAction(card)),
+          onPlay: (card) => widget.onAct(PlayCardAction(card)),
         ),
         if (panel != null) panel else _MyLine(table: table, game: game),
       ],
@@ -123,12 +189,12 @@ class ScoreFelt extends StatelessWidget {
       table: table,
       seat: seatAt(side),
       flat: side == TableSide.top,
-      muted: muted.contains(seatAt(side)),
-      onLongPress: () => onSeatLongPress(seatAt(side)),
-      voice: voices[seatAt(side)] ?? SeatVoice.none,
-      bubble: short || side == TableSide.top ? null : bubbles[seatAt(side)],
+      muted: widget.muted.contains(seatAt(side)),
+      onLongPress: () => widget.onSeatLongPress(seatAt(side)),
+      voice: widget.voices[seatAt(side)] ?? SeatVoice.none,
+      bubble: short || side == TableSide.top ? null : widget.bubbles[seatAt(side)],
     );
-    Widget? bubble(int seat) => switch (bubbles[seat]) {
+    Widget? bubble(int seat) => switch (widget.bubbles[seat]) {
       null => null,
       final message => SeatBubble(
         seat: seat,
@@ -184,11 +250,12 @@ class ScoreFelt extends StatelessWidget {
           bottom: 8,
           child: VoiceButtons(
             roomId: table.roomId,
-            myId: myId,
+            myId: widget.myId,
             direction: short ? Axis.horizontal : Axis.vertical,
           ),
         ),
         const PositionedDirectional(end: 8, bottom: 8, child: TableLookButton()),
+        Positioned.fill(child: DealtBacks(motion: _motion, mySeat: me)),
         // Bubbles last, each where no score is: beside the top seat, over the middle when height is
         // short, and under the cards for the player's own.
         if (short)
@@ -247,12 +314,12 @@ class ScoreFelt extends StatelessWidget {
         ),
       ),
     ),
-    _ => TrickArea(
-      round: table.view.round,
-      mySeat: table.view.seat,
+    _ => LiveTrick(
+      table: table,
+      motion: _motion,
       after:
           table.view.showsRoundScore
-              ? _RoundOver(table: table, game: game, nextRound: nextRound)
+              ? _RoundOver(table: table, game: game, nextRound: widget.nextRound)
               : null,
     ),
   };
