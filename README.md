@@ -1,13 +1,14 @@
 # Lamma — لمّة
 
-Play **Estimation** (the Egyptian trick-taking card game) with friends on your phone. Open a room,
-invite friends, and bots fill the empty seats. Dealing is fair and provably random: the server
+Play **Estimation** and **Tarneeb**, two trick-taking card games, with friends on your phone. Open a
+room, invite friends, and bots fill the empty seats. Dealing is fair and provably random: the server
 shuffles one deck with a CSPRNG, commits to it before bidding, and every player only ever sees their
 own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and English**.
 
-> Status: the game is feature complete (rooms, bots, the full Estimation rules, voice, chat,
+> Status: the game is feature complete (rooms, bots, the full rules of both games, voice, chat,
 > stickers, house rules, match history) and waits for its first deploy. Product rules:
-> [docs/GAME_RULES.md](docs/GAME_RULES.md). Engineering standards:
+> [docs/GAME_RULES.md](docs/GAME_RULES.md) (Estimation) and
+> [docs/TARNEEB_RULES.md](docs/TARNEEB_RULES.md). Engineering standards:
 > [docs/ENGINEERING.md](docs/ENGINEERING.md). Security review: [docs/SECURITY.md](docs/SECURITY.md).
 
 **Live:** the web app, the API and the Android APK get their links here after the first deploy
@@ -17,9 +18,12 @@ own hand. Matches come with voice, text chat and stickers, in **Arabic (RTL) and
 
 - **Rooms with friends:** add friends by username, see who is online, open a room and invite them
   or share a six-character code. Empty seats take easy or normal bots.
-- **The whole game:** calls, Dash Call, With, estimations, the risk rule, trumps and scoring, 18
-  rounds, a turn clock (a bot plays for you when it runs out) and reconnects that pick up where
-  you were.
+- **Tarneeb:** two teams with partners facing each other, bids of a number and a trump suit, and the
+  first team to 31 wins.
+- **Estimation, the whole game:** calls, Dash Call, With, estimations, the risk rule, trumps and
+  scoring, 18 rounds.
+- **At every table:** a turn clock (a bot plays for you when it runs out) and reconnects that pick up
+  where you were.
 - **House rules:** before the start, the host can change the rounds, the minimum call, Dash Call,
   the turn time and the scoring; everyone sees the rules of the match they are in.
 - **Talk while you play:** voice through LiveKit with mic and call mute, text chat with quick
