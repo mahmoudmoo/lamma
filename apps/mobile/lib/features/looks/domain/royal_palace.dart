@@ -3,7 +3,7 @@ import 'package:lamma/features/looks/domain/look_drawing.dart';
 
 const _gold = Color(0xFF7D5E22);
 
-/// Royal palace (preview: look 7): purple damask inside a double gold frame, and a crown at the foot
+/// Royal palace (preview: look 7): purple damask inside a double gold frame, and a crown on the foot
 /// of a dark oval.
 void paintRoyalPalace(Canvas canvas, Size size, EdgeInsets safe) {
   final area = Offset.zero & size;
@@ -36,7 +36,7 @@ void paintRoyalPalace(Canvas canvas, Size size, EdgeInsets safe) {
       ..drawOval(oval(0), fillOf(const Color(0xE6230928)))
       ..drawOval(oval(0), strokeOf(_gold, 1.8))
       ..drawOval(oval(5), strokeOf(const Color(0xFF5A4030), 0.8))
-      ..translate(0, 84);
+      ..translate(0, 97);
     _paintCrown(canvas, gold: _gold, dark: const Color(0xFF4A3412), jewel: const Color(0xFF8E2A3E));
   });
   paintFrame(canvas, size, safe, const Color(0xFFE8C15A), inset: 4.5, width: 2);

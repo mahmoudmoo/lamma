@@ -4,11 +4,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
-/// What the painters of several looks share.
-///
-/// Text is written straight on the table, so nothing a look paints may be brighter than about 0.12
-/// in relative luminance, except in the outer 8 px. Ornaments are therefore drawn in deep, opaque
-/// tones: see-through lines would add up to a bright spot where they cross.
+// What the painters of several looks share.
+//
+// Text is written straight on the table, so nothing a look paints may be brighter than about 0.12
+// in relative luminance, except in the outer 8 px. Ornaments are therefore drawn in deep, opaque
+// tones: see-through lines would add up to a bright spot where they cross.
 
 /// Where the cards meet, and the circle around them that most looks decorate.
 class TableCentre {
