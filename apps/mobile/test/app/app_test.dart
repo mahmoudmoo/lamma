@@ -77,6 +77,23 @@ void main() {
   });
 
   group('signed-in routes', () {
+    testWidgets('the Home button of an unknown page leads home', (tester) async {
+      final backend =
+          FakeBackend()
+            ..seed(email: 'nour@lamma.example', password: 'pw-12345678', username: 'nour');
+      final store = MemorySecureStore();
+      store.values[RefreshTokenStorage.key] = backend.issueRefreshToken();
+      final container = await tester.pumpLammaApp(backend: backend, store: store);
+      await tester.pumpAndSettle();
+      container.read(routerProvider).go('/nowhere');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
     for (final locale in const [Locale('en'), Locale('ar')]) {
       testWidgets(
         'the bottom bar reaches every tab, and rooms and matches open on top (${locale.languageCode})',
