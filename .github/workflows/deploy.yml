@@ -107,6 +107,8 @@ jobs:
       - name: Flutter web build
         env:
           API_URL: ${{ secrets.LAMMA_API_URL }}
+          # Optional: without it the Google button shows disabled, with why (LAM-48).
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: pnpm mobile:build:web
       # A prebuilt static deploy: Vercel only serves the files, it builds nothing.
       - name: Deploy to Vercel
@@ -166,6 +168,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: pnpm mobile:build:apk:release
       - name: APK is signed with the release key
         if: steps.keystore.outputs.path != ''
