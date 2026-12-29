@@ -1,21 +1,11 @@
-import {
-  type Card,
-  cardOf,
-  DECK_SIZE,
-  MAX_RANK,
-  MIN_RANK,
-  type Rank,
-  rankOf,
-  suitOf,
-  SUITS,
-  type Trump,
-} from '../../core/cards';
+import { isMaster, suitIsOut, unseenCards } from '../../core/card-counting';
+import { type Card, rankOf, suitOf, SUITS, type Trump } from '../../core/cards';
+import { expectedTricks, ranksIn } from '../../core/hand-strength';
 import { seatValue } from '../../core/seats';
 import { trickWinner } from '../../core/trick';
 import { type Bid, TRUMPS } from '../bidding';
 import { type RoundAction, type SeatView } from '../round';
 import { type Bot, checkBotInput } from './bot';
-import { expectedTricks, ranksIn } from './hand-strength';
 
 import type { BotDifficulty } from '../../contract/game';
 import type { Rng } from '../../core/rng';
@@ -103,26 +93,6 @@ function decideEstimate(view: SeatView, legal: readonly RoundAction[]): RoundAct
   return best ?? firstOf(legal);
 }
 
-/** Every card no one has played yet and that is not in our hand (public information only). */
-function unseenCards(view: SeatView): Uint8Array {
-  const unseen = new Uint8Array(DECK_SIZE).fill(1);
-  for (const card of view.hand) unseen.fill(0, card, card + 1);
-  for (const trick of view.completedTricks) {
-    for (const play of trick.plays) unseen.fill(0, play.card, play.card + 1);
-  }
-  for (const play of view.currentTrick) unseen.fill(0, play.card, play.card + 1);
-  return unseen;
-}
-
-/** No unseen card of the same suit is higher (card counting from played cards). */
-function isMaster(card: Card, unseen: Uint8Array): boolean {
-  const suit = suitOf(card);
-  for (let rank = rankOf(card) + 1; rank <= MAX_RANK; rank++) {
-    if (unseen.at(cardOf(suit, rank as Rank)) === 1) return false;
-  }
-  return true;
-}
-
 /** Lowest first; between equal ranks, side suits before trumps (trumps are worth keeping). */
 function byLowest(trump: Trump | null): (a: Card, b: Card) => number {
   const weight = (card: Card): number => rankOf(card) + (suitOf(card) === trump ? 100 : 0);
@@ -173,7 +143,7 @@ function decidePlay(view: SeatView, legal: readonly RoundAction[]): RoundAction 
     const sure = winners.find(
       (card) =>
         isMaster(card, unseen) &&
-        (suitOf(card) === trump || effectiveTrump === 'sans' || !trumpsOut(unseen, trump)),
+        (suitOf(card) === trump || effectiveTrump === 'sans' || !suitIsOut(effectiveTrump, unseen)),
     );
     return play(sure ?? winners.at(-1) ?? lowest);
   }
@@ -182,15 +152,6 @@ function decidePlay(view: SeatView, legal: readonly RoundAction[]): RoundAction 
   if (highestLoser !== undefined) return play(highestLoser);
   // Every card wins: if last, get rid of the highest; otherwise hope a later seat overtakes.
   return play(lastToPlay ? highest : lowest);
-}
-
-/** Whether any trump is still unseen (a later seat might ruff). */
-function trumpsOut(unseen: Uint8Array, trump: Trump | null): boolean {
-  if (trump === null || trump === 'sans') return false;
-  for (let rank = MIN_RANK; rank <= MAX_RANK; rank++) {
-    if (unseen.at(cardOf(trump, rank as Rank)) === 1) return true;
-  }
-  return false;
 }
 
 /**

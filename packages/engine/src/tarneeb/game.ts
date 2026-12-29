@@ -1,4 +1,5 @@
 import { EngineError } from '../core/errors';
+import { decideTarneebBot } from './bots';
 import { resolveTarneebRuleConfig, type TarneebRuleConfig } from './config';
 import {
   applyTarneebMatch,
@@ -10,7 +11,6 @@ import {
   type TarneebMatchView,
   tarneebMatchViewFor,
 } from './match';
-import { decidePlaceholderBot } from './placeholder-bot';
 import { fromTarneebSnapshot, toTarneebSnapshot } from './snapshot';
 
 import type { GameDefinition, RoundLogEntry } from '../contract/game';
@@ -67,7 +67,8 @@ export const tarneebGame: GameDefinition<
   turn: (state) => state.round.turn,
   // TARNEEB_RULES §5.6 — one timer for a bid and for a card.
   turnTimeoutMs: (state) => state.config.turnTimeoutMs,
-  decideBot: (view, legal, _difficulty, rng) => decidePlaceholderBot(view.round, legal, rng),
+  // TARNEEB_RULES §8 — the bot decides from the round part of its own seat view.
+  decideBot: (view, legal, difficulty, rng) => decideTarneebBot(view.round, legal, difficulty, rng),
   toSnapshot: toTarneebSnapshot,
   fromSnapshot: fromTarneebSnapshot,
   finalStandings: ({ totals, ranking }) => {

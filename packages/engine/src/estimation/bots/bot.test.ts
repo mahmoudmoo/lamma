@@ -1,7 +1,8 @@
 import { EngineError } from '../../core/errors';
+import { c } from '../../test-utils';
 import { viewFor, type SeatView } from '../round';
 import { assertSeatViewOnly, checkBotInput } from './bot';
-import { c, roundFor } from './bot-test-helpers';
+import { roundFor } from './bot-test-helpers';
 
 const hand = [c('spades', 14), c('hearts', 2)];
 const round = roundFor(0, [

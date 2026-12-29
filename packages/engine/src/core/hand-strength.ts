@@ -1,4 +1,4 @@
-import { type Hand, rankOf, type Suit, suitOf, SUITS, type Trump } from '../../core/cards';
+import { type Hand, rankOf, type Suit, suitOf, SUITS, type Trump } from './cards';
 
 const ACE = 14;
 const KING = 13;

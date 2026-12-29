@@ -379,13 +379,13 @@ out, so nobody sees a move the server could lose. Contract: `packages/shared/src
 The runtime knows no game. It holds an opaque state and reaches it only through a `GameDefinition`
 (`packages/engine/src/contract/game.ts`), found in the registry by `GameType` (`gameFor`).
 
-| Folder in `packages/engine/src` | What it holds                                                                                |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `core/`                         | Shared by every game: cards, RNG, shuffle, commitment, `fairDeal`, trick winner, follow suit |
-| `contract/`                     | `GameDefinition` and its types                                                               |
-| `estimation/`                   | Estimation: call, estimates, scoring, match, snapshot, bot, and its `estimationGame`         |
-| `tarneeb/`                      | Tarneeb: teams, bidding, scoring, match, snapshot, and its `tarneebGame`                     |
-| `registry.ts`                   | `GameType` → game                                                                            |
+| Folder in `packages/engine/src` | What it holds                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `core/`                         | Shared by every game: cards, RNG, shuffle, commitment, `fairDeal`, trick winner, follow suit, hand and card counting |
+| `contract/`                     | `GameDefinition` and its types                                                                                       |
+| `estimation/`                   | Estimation: call, estimates, scoring, match, snapshot, bot, and its `estimationGame`                                 |
+| `tarneeb/`                      | Tarneeb: teams, bidding, scoring, match, snapshot, bots, and its `tarneebGame`                                       |
+| `registry.ts`                   | `GameType` → game                                                                                                    |
 
 - The contract covers start, apply, legal actions, a seat's view, the next deal, turn, status, turn
   timeout, bot decision, snapshot to and from, final standings and the round log. It assumes no
@@ -398,7 +398,11 @@ The runtime knows no game. It holds an opaque state and reaches it only through 
   keeps a restored deal fair (its commitment, and 52 distinct cards) is checked once, in `core`.
 - **Tarneeb is in the engine but not open to players** (LAM-72): `GameTypeSchema` and the database enum
   do not have it, so every request that names it gets a 400, and `gameConfigOf` refuses to start one.
-  Its bot is a placeholder until LAM-73; LAM-74 opens it.
+  LAM-74 opens it.
+- **Tarneeb's bots** (LAM-73, `tarneeb/bots`) bid the cheapest number that is enough, up to what their
+  own hand plus an average partner is worth, and play for the team without seeing their partner's
+  hand. `pnpm --filter @lamma/engine simulate --game tarneeb` plays seeded matches between them and
+  reports how often bids are made and how long matches are; CI runs 1,000 and fails if a match drags on.
 - To add a game: write its rules file, add a folder with its `GameDefinition`, extend `GameType` and
   the registry, and add its config to `contract/game.test.ts` and `apps/api/src/game/game-config.ts`
   (both fail to compile until you do). Then extend `GameTypeSchema` in `packages/shared` with its

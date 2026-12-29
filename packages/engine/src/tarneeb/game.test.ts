@@ -1,10 +1,10 @@
-import { type Seat } from '../core/cards';
 import { expectEngineError } from '../test-utils';
 import { SeededRng } from '../testing/seeded-rng';
 import { resolveTarneebRuleConfig, type TarneebRuleConfig } from './config';
 import { tarneebGame } from './game';
-import { bid, legalStep, PASS, seededSource } from './test-helpers';
+import { bid, legalStep, seededSource } from './test-helpers';
 
+import type { BotDifficulty } from '../contract/game';
 import type { TarneebMatchState } from './match';
 
 const start = (config = resolveTarneebRuleConfig()): TarneebMatchState =>
@@ -51,35 +51,29 @@ describe('tarneebGame', () => {
   });
 });
 
-describe('TARNEEB_RULES §8 — the placeholder bot (until LAM-73)', () => {
-  const decide = (state: TarneebMatchState, seat: Seat, seed: number) =>
-    tarneebGame.decideBot(
-      tarneebGame.viewFor(state, seat),
-      tarneebGame.legalActions(state, seat),
-      'normal',
-      new SeededRng(seed),
-    );
-
-  it('opens with a minimum bid and passes once anyone has bid', () => {
-    const state = start();
-    for (let seed = 0; seed < 20; seed++) {
-      expect(decide(state, 0, seed)).toMatchObject({ type: 'BID', tricks: 7 });
-    }
-    const after = legalStep(tarneebGame.apply(state, 0, bid(7, 'clubs'))).state;
-    expect(decide(after, 1, 1)).toEqual(PASS);
-  });
-
-  it('refuses anything but a seat view, and a seat with no legal move', () => {
+describe('TARNEEB_RULES §8 — the bot behind the contract', () => {
+  it('gets the seat’s round view, and both levels bid the same from it', () => {
     const state = start();
     const view = tarneebGame.viewFor(state, 0);
     const legal = tarneebGame.legalActions(state, 0);
+    const decide = (level: BotDifficulty) =>
+      tarneebGame.decideBot(view, legal, level, new SeededRng(1));
+    expect(legal).toContainEqual(decide('normal'));
+    expect(decide('easy')).toEqual(decide('normal'));
+  });
+
+  it('refuses a view that carries the hands', () => {
+    const state = start();
+    const view = tarneebGame.viewFor(state, 0);
     const leaky = { ...view, round: { ...view.round, hands: state.round.hands } };
     expectEngineError(
-      () => tarneebGame.decideBot(leaky, legal, 'normal', new SeededRng(1)),
-      'INVALID_BOT_INPUT',
-    );
-    expectEngineError(
-      () => tarneebGame.decideBot(view, [], 'normal', new SeededRng(1)),
+      () =>
+        tarneebGame.decideBot(
+          leaky,
+          tarneebGame.legalActions(state, 0),
+          'normal',
+          new SeededRng(1),
+        ),
       'INVALID_BOT_INPUT',
     );
   });

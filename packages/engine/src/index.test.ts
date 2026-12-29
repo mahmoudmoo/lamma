@@ -26,8 +26,13 @@ describe('Engineering Standards §10 — fair-dealing guards', () => {
 
   it('does not export the seeded RNG from the production entry', () => {
     expect(Object.keys(engine)).not.toContain('SeededRng');
-    expect(Object.keys(testing).sort()).toEqual(['SeededRng', 'simulateBots']);
+    expect(Object.keys(testing).sort()).toEqual([
+      'SeededRng',
+      'simulateBots',
+      'simulateTarneebBots',
+    ]);
     expect(Object.keys(engine)).not.toContain('simulateBots');
+    expect(Object.keys(engine)).not.toContain('simulateTarneebBots');
   });
 
   it('exports the production building blocks', () => {

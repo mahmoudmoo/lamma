@@ -1,4 +1,4 @@
-import { c } from './bot-test-helpers';
+import { c } from '../test-utils';
 import { expectedTricks, ranksIn } from './hand-strength';
 
 describe('expectedTricks (GAME_RULES §8 card counting)', () => {

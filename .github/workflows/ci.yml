@@ -188,6 +188,10 @@ jobs:
       # LAM-57 — 1 000 seeded bot-vs-bot matches: no illegal move, exact-hit rate ≥ 25 %.
       - name: Bot simulation
         run: pnpm --filter @lamma/engine simulate --games 1000 --seed 2026 --min-hit-rate 0.25
+      # LAM-73 — 1 000 seeded Tarneeb matches: no illegal move, ≥ 75 % of bids made, and every match
+      # reaches the target score (bots that overbid push both totals down and never finish).
+      - name: Bot simulation (Tarneeb)
+        run: pnpm --filter @lamma/engine simulate --game tarneeb --games 1000 --seed 2026 --min-made-rate 0.75 --max-rounds 30
       - uses: ./.github/actions/setup-flutter
       - name: Flutter web build
         run: pnpm mobile:build:web
