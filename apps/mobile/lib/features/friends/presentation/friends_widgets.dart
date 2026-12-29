@@ -51,24 +51,33 @@ void showSnack(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// A white rounded card with hairlines between its rows (prototype list style).
+/// A rounded card with hairlines between its rows (prototype list style); white unless told otherwise.
 class RowsCard extends StatelessWidget {
-  const RowsCard({required this.children, super.key});
+  const RowsCard({
+    required this.children,
+    this.color = LammaColors.surface,
+    this.border = LammaColors.line,
+    this.divider = const Color(0xFFEEE8DC),
+    super.key,
+  });
 
   final List<Widget> children;
+  final Color color;
+  final Color border;
+  final Color divider;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: LammaColors.surface,
-        border: Border.all(color: LammaColors.line),
+        color: color,
+        border: Border.all(color: border),
         borderRadius: BorderRadius.circular(LammaRadii.card),
       ),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: Color(0xFFEEE8DC)),
+            if (i > 0) Divider(height: 1, thickness: 1, color: divider),
             children[i],
           ],
         ],

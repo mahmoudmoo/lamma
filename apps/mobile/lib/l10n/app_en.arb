@@ -232,6 +232,38 @@
   "@homeHeroBody": {
     "description": "Body of the green card on Home."
   },
+  "homePickGame": "What will you play?",
+  "@homePickGame": {
+    "description": "Title above the game cards on the new Home."
+  },
+  "homePlay": "Play",
+  "@homePlay": {
+    "description": "Gold button on a game card: opens a room of that game."
+  },
+  "homePlayGame": "Play {game}. {hint}",
+  "@homePlayGame": {
+    "description": "What a screen reader says for a whole game card.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEstimationHint": "Every player for themselves",
+  "@homeEstimationHint": {
+    "description": "Short line on the Estimation card."
+  },
+  "homeTarneebHint": "You and your partner",
+  "@homeTarneebHint": {
+    "description": "Short line on the Tarneeb card."
+  },
+  "homeEstimationCoin": "5?",
+  "@homeEstimationCoin": {
+    "description": "On the gold coin of the Estimation drawing: an estimate of five tricks."
+  },
   "homeNewRoom": "New room",
   "@homeNewRoom": {
     "description": "Button that creates a room (enabled by LAM-60)."

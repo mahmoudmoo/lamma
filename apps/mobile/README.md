@@ -24,4 +24,5 @@ The new look (M8) is off unless the app is built with `--dart-define=NEW_LOOK=tr
 `pnpm mobile:run:web --dart-define=NEW_LOOK=true`. `lib/features/looks` holds the table looks: a new
 one is a painter, a card back and its colours, added to `TableLook.choices`.
 `look_drawing.dart` holds what the painters share and how bright a table may be;
-`table_look_contrast_test.dart` measures every look in that list.
+`table_look_contrast_test.dart` measures every look in that list. The new Home (LAM-80) shows a card
+per game from `GameType.values`: a new game adds its drawing in `game_drawing.dart` and its short line.

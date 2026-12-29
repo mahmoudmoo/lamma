@@ -12,6 +12,7 @@ class Avatar extends StatelessWidget {
     this.imageUrl,
     this.size = 46,
     this.dotColor,
+    this.dotRing = LammaColors.ground,
     this.semanticLabel,
     super.key,
   });
@@ -21,6 +22,9 @@ class Avatar extends StatelessWidget {
   final String? imageUrl;
   final double size;
   final Color? dotColor;
+
+  /// The colour of the page behind the dot.
+  final Color dotRing;
 
   /// What a screen reader says for the picture; decorative (excluded) when null.
   final String? semanticLabel;
@@ -101,7 +105,7 @@ class Avatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: dot,
                   shape: BoxShape.circle,
-                  border: Border.all(color: LammaColors.ground, width: 2),
+                  border: Border.all(color: dotRing, width: 2),
                 ),
               ),
             ),

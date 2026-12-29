@@ -441,6 +441,42 @@ abstract class AppLocalizations {
   /// **'Open a room and invite your friends — empty seats get a bot.'**
   String get homeHeroBody;
 
+  /// Title above the game cards on the new Home.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you play?'**
+  String get homePickGame;
+
+  /// Gold button on a game card: opens a room of that game.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get homePlay;
+
+  /// What a screen reader says for a whole game card.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {game}. {hint}'**
+  String homePlayGame(String game, String hint);
+
+  /// Short line on the Estimation card.
+  ///
+  /// In en, this message translates to:
+  /// **'Every player for themselves'**
+  String get homeEstimationHint;
+
+  /// Short line on the Tarneeb card.
+  ///
+  /// In en, this message translates to:
+  /// **'You and your partner'**
+  String get homeTarneebHint;
+
+  /// On the gold coin of the Estimation drawing: an estimate of five tricks.
+  ///
+  /// In en, this message translates to:
+  /// **'5?'**
+  String get homeEstimationCoin;
+
   /// Button that creates a room (enabled by LAM-60).
   ///
   /// In en, this message translates to:
