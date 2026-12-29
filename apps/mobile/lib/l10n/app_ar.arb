@@ -479,5 +479,14 @@
   "lookTitle": "شكل الترابيزة",
   "lookOnlyYou": "إنت بس اللي بتشوفه، وأصحابك كل واحد وترابيزته.",
   "lookClassicFelt": "جوخ كلاسيك",
+  "lookCoffeeShop": "قهوة بلدي",
+  "lookRamadanNight": "سهرة رمضان",
+  "lookKhayameya": "خيامية",
+  "lookRoyalPalace": "قصر ملكي",
+  "lookNeon": "نيون",
+  "lookNileNight": "ليل النيل",
+  "lookFootballStadium": "استاد كورة",
+  "lookSpace": "فضاء",
+  "lookBlueZellige": "زليج أزرق",
   "historyWithAgainst": "مع {partner} ضد {others}"
 }

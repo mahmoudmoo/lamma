@@ -57,7 +57,8 @@ void main() {
 
   for (final look in TableLook.choices) {
     group(look.id, () {
-      for (final size in const [Size(360, 800), Size(412, 915)]) {
+      // Two phones, and a computer's window on the web.
+      for (final size in const [Size(360, 800), Size(412, 915), Size(1280, 720)]) {
         test('is readable on the painted table at ${size.width.toInt()} px', () async {
           final table = await brightest(look, size);
           void on(String what, Color colour, double least) => expect(

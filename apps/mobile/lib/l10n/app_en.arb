@@ -2389,6 +2389,42 @@
   "@lookClassicFelt": {
     "description": "Name of the default table look: green cloth with a gold frame."
   },
+  "lookCoffeeShop": "Coffee shop",
+  "@lookCoffeeShop": {
+    "description": "Name of a table look: wood with a brass tray, like an old Egyptian coffee shop."
+  },
+  "lookRamadanNight": "Ramadan night",
+  "@lookRamadanNight": {
+    "description": "Name of a table look: lanterns in a blue night."
+  },
+  "lookKhayameya": "Khayameya",
+  "@lookKhayameya": {
+    "description": "Name of a table look: the sewn fabric of Egyptian tents; keep the Arabic word."
+  },
+  "lookRoyalPalace": "Royal palace",
+  "@lookRoyalPalace": {
+    "description": "Name of a table look: purple and gold with a crown."
+  },
+  "lookNeon": "Neon",
+  "@lookNeon": {
+    "description": "Name of a table look: glowing tubes and a grid."
+  },
+  "lookNileNight": "Nile night",
+  "@lookNileNight": {
+    "description": "Name of a table look: the Nile with a felucca and the city."
+  },
+  "lookFootballStadium": "Football stadium",
+  "@lookFootballStadium": {
+    "description": "Name of a table look: a pitch at night."
+  },
+  "lookSpace": "Space",
+  "@lookSpace": {
+    "description": "Name of a table look: stars and planets."
+  },
+  "lookBlueZellige": "Blue zellige",
+  "@lookBlueZellige": {
+    "description": "Name of a table look: Moroccan mosaic tiles; keep the word zellige."
+  },
   "historyWithAgainst": "With {partner}, against {others}",
   "@historyWithAgainst": {
     "description": "History row of a team game.",

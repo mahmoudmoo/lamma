@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -221,12 +222,22 @@ void main() {
           directionAt(tester, find.text(l10n.lookOnlyYou)),
           locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
         );
-        // One thumbnail per look, drawn in that look.
+        // One thumbnail per look, drawn in that look and named in this language.
+        final page = find.descendant(of: picker, matching: find.byType(Scrollable));
         for (final look in TableLook.choices) {
           final card = find.byKey(ValueKey('look-${look.id}'));
+          await tester.scrollUntilVisible(card, 200, scrollable: page);
+          expect(find.descendant(of: card, matching: find.text(look.name(l10n))), findsOneWidget);
           final thumbnail = find.descendant(of: card, matching: find.byType(LookBackground));
           expect(TableLookScope.of(tester.element(thumbnail)), same(look));
         }
+        expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('look-classic-felt')),
+          -200,
+          scrollable: page,
+        );
+        await tester.pumpAndSettle();
         expect(find.byKey(const Key('look-selected')), findsOneWidget);
         // A screen reader hears one choice, not the drawing inside it.
         expect(
@@ -273,6 +284,23 @@ void main() {
 
       for (final MapEntry(key: game, value: view) in tables.entries) {
         for (final size in const [Size(360, 800), Size(412, 915)]) {
+          testWidgets('$game at ${size.width.toInt()} px in every look', (tester) async {
+            final container = await openTable(
+              tester,
+              view(),
+              locale: locale,
+              size: size,
+              overrides: [flagOn],
+            );
+            for (final look in TableLook.choices) {
+              await container.read(tableLookProvider.notifier).choose(look);
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull, reason: look.id);
+              expect(lookAt(tester, const Key('table-turn')), same(look));
+              expect(tester.getSize(find.byType(LookBackground)), size);
+            }
+          });
+
           testWidgets('$game at ${size.width.toInt()} px: the look, and the button to change it', (
             tester,
           ) async {
@@ -392,14 +420,34 @@ void main() {
     );
   });
 
-  test('the card back fills a card and leaves its corners round', () async {
-    final recorder = ui.PictureRecorder();
-    TableLook.classicFelt.cardBack(Canvas(recorder), const Size(56, 82));
-    final image = await recorder.endRecording().toImage(56, 82);
-    final bytes = (await image.toByteData())!;
-    int alphaAt(int x, int y) => bytes.getUint8((y * 56 + x) * 4 + 3);
-    expect(alphaAt(0, 0), 0);
-    expect(alphaAt(28, 41), 255);
-    expect(alphaAt(28, 2), 255);
+  test('the names differ in both languages', () {
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      final l10n = lookupAppLocalizations(locale);
+      final names = {for (final look in TableLook.choices) look.name(l10n)};
+      expect(names, hasLength(TableLook.choices.length));
+    }
   });
+
+  test(
+    'every look has its own card back, which fills a card and leaves its corners round',
+    () async {
+      final seen = <String, Uint8List>{};
+      for (final look in TableLook.choices) {
+        final recorder = ui.PictureRecorder();
+        look.cardBack(Canvas(recorder), const Size(56, 82));
+        final image = await recorder.endRecording().toImage(56, 82);
+        final bytes = (await image.toByteData())!;
+        image.dispose();
+        int alphaAt(int x, int y) => bytes.getUint8((y * 56 + x) * 4 + 3);
+        expect(alphaAt(0, 0), 0, reason: look.id);
+        expect(alphaAt(28, 41), 255, reason: look.id);
+        expect(alphaAt(28, 2), 255, reason: look.id);
+        final pixels = bytes.buffer.asUint8List();
+        for (final MapEntry(key: other, value: back) in seen.entries) {
+          expect(listEquals(pixels, back), isFalse, reason: '${look.id} looks like $other');
+        }
+        seen[look.id] = pixels;
+      }
+    },
+  );
 }

@@ -2967,6 +2967,60 @@ abstract class AppLocalizations {
   /// **'Classic felt'**
   String get lookClassicFelt;
 
+  /// Name of a table look: wood with a brass tray, like an old Egyptian coffee shop.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee shop'**
+  String get lookCoffeeShop;
+
+  /// Name of a table look: lanterns in a blue night.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan night'**
+  String get lookRamadanNight;
+
+  /// Name of a table look: the sewn fabric of Egyptian tents; keep the Arabic word.
+  ///
+  /// In en, this message translates to:
+  /// **'Khayameya'**
+  String get lookKhayameya;
+
+  /// Name of a table look: purple and gold with a crown.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal palace'**
+  String get lookRoyalPalace;
+
+  /// Name of a table look: glowing tubes and a grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get lookNeon;
+
+  /// Name of a table look: the Nile with a felucca and the city.
+  ///
+  /// In en, this message translates to:
+  /// **'Nile night'**
+  String get lookNileNight;
+
+  /// Name of a table look: a pitch at night.
+  ///
+  /// In en, this message translates to:
+  /// **'Football stadium'**
+  String get lookFootballStadium;
+
+  /// Name of a table look: stars and planets.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get lookSpace;
+
+  /// Name of a table look: Moroccan mosaic tiles; keep the word zellige.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue zellige'**
+  String get lookBlueZellige;
+
   /// History row of a team game.
   ///
   /// In en, this message translates to:
