@@ -18,28 +18,27 @@ class TarneebLiveScores extends LiveScores {
   /// The totals are beside the players, so the top has what they do not: the round and the target,
   /// then, once a bid is bought, its trump and each team's tricks.
   @override
-  Widget header(BuildContext context, TableState table) {
+  Widget header(BuildContext context, TableState table, {bool inBar = false}) {
     final l10n = context.l10n;
     final view = tarneebView(table);
-    if (view.round.contract != null) return _TeamTricks(table: table);
+    if (view.round.contract != null) {
+      // In the bar the strip has a width of its own, shrunk to fit as a whole.
+      return inBar
+          ? SizedBox(width: 330, child: _TeamTricks(table: table))
+          : _TeamTricks(table: table);
+    }
+    final chips = [
+      HeaderChip(key: const Key('table-round'), text: TextSpan(text: _roundAndTarget(l10n, view))),
+      if (view.round.phase == RoundPhase.bidding)
+        HeaderChip(
+          text: TextSpan(text: l10n.tarneebBidding),
+          foreground: TableLookScope.of(context).softText,
+        ),
+    ];
+    if (inBar) return HeaderChips.inLine(chips);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          HeaderChip(
-            key: const Key('table-round'),
-            text: TextSpan(text: _roundAndTarget(l10n, view)),
-          ),
-          if (view.round.phase == RoundPhase.bidding)
-            HeaderChip(
-              text: TextSpan(text: l10n.tarneebBidding),
-              foreground: TableLookScope.of(context).softText,
-            ),
-        ],
-      ),
+      child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: chips),
     );
   }
 

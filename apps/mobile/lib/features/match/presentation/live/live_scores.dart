@@ -47,7 +47,10 @@ abstract class LiveScores {
   const LiveScores();
 
   /// Under the bar at the top: the round and its trump.
-  Widget header(BuildContext context, TableState table);
+  ///
+  /// [inBar]: up in the bar of a phone held sideways, where it is shrunk to fit: one line, at a
+  /// width of its own (Dec 30).
+  Widget header(BuildContext context, TableState table, {bool inBar = false});
 
   /// How far below the top the voice card and short messages float: under [header].
   double overlayTop(BuildContext context);

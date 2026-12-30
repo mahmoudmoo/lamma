@@ -278,6 +278,16 @@ class FeltBox extends StatelessWidget {
 }
 
 /// A small fact in the table's header.
+/// Header chips on one line, for the bar of a phone held sideways.
+abstract final class HeaderChips {
+  static Widget inLine(List<Widget> chips) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final (i, chip) in chips.indexed) ...[if (i > 0) const SizedBox(width: 6), chip],
+    ],
+  );
+}
+
 class HeaderChip extends StatelessWidget {
   const HeaderChip({
     required this.text,

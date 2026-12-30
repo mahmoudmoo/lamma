@@ -17,11 +17,19 @@ class FanHand extends StatefulWidget {
     required this.playable,
     required this.pending,
     required this.onPlay,
+    this.low = false,
     super.key,
   });
 
   /// The same for any number of cards, so the table above never moves.
   static const double height = 130;
+
+  /// Held sideways the hand keeps less room above the cards for a raised one, so the cards played
+  /// to the table keep their size (Dec 30).
+  static const double lowHeight = 116;
+
+  /// The height of a hand that is [low] or not.
+  static double heightOf({required bool low}) => low ? lowHeight : height;
 
   /// The cards in the hand are a size bigger than on the table, to read and tap easily (Dec 30).
   static const double cardWidth = 64;
@@ -37,6 +45,9 @@ class FanHand extends StatefulWidget {
   final PlayingCard? pending;
   final ValueChanged<PlayingCard> onPlay;
 
+  /// A phone held sideways: see [lowHeight].
+  final bool low;
+
   @override
   State<FanHand> createState() => _FanHandState();
 }
@@ -44,8 +55,8 @@ class FanHand extends StatefulWidget {
 class _FanHandState extends State<FanHand> {
   static const double _cardHeight = FanHand.cardWidth * PlayingCardView.aspect;
 
-  /// Of every card, before it is raised.
-  static const _top = 32.0;
+  /// Of every card, before it is raised: a raised card may reach a little over the hand's top.
+  double get _top => widget.low ? 18.0 : 32.0;
 
   /// Space left at each end of the row, and between two cards that fit side by side.
   static const _margin = 8.0;
@@ -100,7 +111,7 @@ class _FanHandState extends State<FanHand> {
     return SizedBox(
       // A size of its own, so cards on the move lay out and repaint nothing around them.
       width: double.infinity,
-      height: FanHand.height,
+      height: FanHand.heightOf(low: widget.low),
       child: RepaintBoundary(
         child: LayoutBuilder(
           builder: (context, box) {
