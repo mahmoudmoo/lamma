@@ -130,7 +130,7 @@ class _Detail extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${standing.total}',
+                          pointsText(standing.total),
                           textDirection: TextDirection.ltr,
                           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                         ),

@@ -69,19 +69,32 @@ class MotionRound {
     return card;
   }
 
+  /// Everybody is down to one card, [cards] by seat: the last trick of the round.
+  void lastCards(List<int> cards) {
+    for (final (seat, card) in cards.indexed) {
+      hands[seat]
+        ..clear()
+        ..add(card);
+    }
+  }
+
   bool _beats(int card, int best) {
     final (a, b) = (PlayingCard(card), PlayingCard(best));
     return a.suit == b.suit ? a.rank > b.rank : a.suit == trump.suit;
   }
 
   /// The last card of the match is played: the round is over and the match with it. [totals] has the
-  /// last round's points in it.
+  /// last round's points in it. With no trick played, the match ends without a last one.
   Map<String, Object?> endMatch({
     required List<int> totals,
     required List<int> lastRound,
     int seat = 0,
   }) {
     version++;
+    return _withTricks(_ended(totals, lastRound, seat));
+  }
+
+  Map<String, Object?> _ended(List<int> totals, List<int> lastRound, int seat) {
     if (game == GameType.tarneeb) {
       return tarneebView(
         seat: seat,
@@ -89,6 +102,8 @@ class MotionRound {
         status: 'ENDED',
         phase: 'ENDED',
         turn: null,
+        buyer: 0,
+        contract: bid(8, trump.wire),
         hand: const [],
         totals: totals,
         history: [tarneebRecord(scores: lastRound)],
@@ -102,6 +117,9 @@ class MotionRound {
       status: 'ENDED',
       phase: 'ENDED',
       turn: null,
+      caller: 0,
+      contract: bid(5, trump.wire),
+      seats: [for (var i = 0; i < 4; i++) seatStatus(estimate: 3)],
       hand: const [],
       totals: totals,
       history: [
@@ -157,6 +175,11 @@ class MotionRound {
               hand: hand,
               history: [if (ended) roundRecord()],
             );
+    return _withTricks(json);
+  }
+
+  /// [json] with this deal and the cards played in it.
+  Map<String, Object?> _withTricks(Map<String, Object?> json) {
     final inner = json['view']! as Map<String, Object?>;
     inner['commitment'] = deal.toRadixString(16).padLeft(64, '0');
     (inner['round']! as Map<String, Object?>).addAll({

@@ -34,6 +34,10 @@ class LiveTrick extends StatefulWidget {
   static const hold = Duration(milliseconds: 900);
   static const gather = Duration(milliseconds: 280);
 
+  /// How long the last trick of a match has the table before the results open (LAM-85): its hold,
+  /// its way to the winner, and a moment to see who that is.
+  static const last = Duration(milliseconds: 1800);
+
   @override
   State<LiveTrick> createState() => _LiveTrickState();
 }
@@ -88,8 +92,7 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
       _drop();
       return;
     }
-    final done = now.round.completedTricks;
-    final finished = done.length > before.round.completedTricks.length ? done.last : null;
+    final finished = finishesTrick(old.table, widget.table) ? now.round.completedTricks.last : null;
     if (!_still) {
       final known = {for (final play in before.round.currentTrick) play.card};
       final plays = finished?.plays ?? now.round.currentTrick;
@@ -98,7 +101,12 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
     }
     if (finished != null) {
       _leaving = finished;
-      _leave.forward(from: 0);
+      if (_still && now.status == MatchStatus.ended) {
+        // Nothing follows it on the table: it stays until the results open.
+        _leave.value = 0;
+      } else {
+        _leave.forward(from: 0);
+      }
     } else if (_leaving != null && now.round.currentTrick.isNotEmpty) {
       if (_still) {
         _drop();

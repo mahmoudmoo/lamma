@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
@@ -13,8 +14,8 @@ String? balanceText(AppLocalizations l10n, EstimationRoundView round) {
   final total = round.totalEstimate;
   if (total == null || round.balance == null) return null;
   return switch (round.balance!) {
-    Balance.over => l10n.tableOver(total - 13),
-    Balance.under => l10n.tableUnder(13 - total),
+    Balance.over => l10n.tableOver(ltrIsolate(signedPoints(total - 13))),
+    Balance.under => l10n.tableUnder(ltrIsolate(signedPoints(total - 13))),
     Balance.exact => l10n.tableExact,
   };
 }

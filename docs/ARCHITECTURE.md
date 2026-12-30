@@ -273,6 +273,10 @@ nothing. Contract: `packages/shared/src/rooms.ts`.
   table sees the match end, `MatchEnd` pops the title, counts the totals (`FinalScore`) and drops paper
   for the winners. The paper is painted behind the results and stays clear of what stands straight on
   the table (`PaperClear`). A finished match opened later shows its results at once.
+- The last trick of a match is seen before its results (LAM-85). The server ends the match with its last
+  card, and the view it sends still has that trick, so `TableScreen` keeps the table for
+  `LiveTrick.last` (1.8 s) when the end arrived live, then opens the results. Only the app waits. A
+  rejoin, a reconnect, a hidden app and a match that ended without a last trick skip it.
 - Home is a dark table with one card per game, made from `GameType.values`; a tap opens a room of that
   game without asking (LAM-80).
 - The app always starts on the splash, which hides the address it was opened on. The router keeps that

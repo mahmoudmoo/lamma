@@ -688,13 +688,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tableSans => 'صن';
 
   @override
-  String tableOver(int count) {
-    return 'أوفر +$count';
+  String tableOver(String count) {
+    return 'أوفر $count';
   }
 
   @override
-  String tableUnder(int count) {
-    return 'أندر −$count';
+  String tableUnder(String count) {
+    return 'أندر $count';
   }
 
   @override

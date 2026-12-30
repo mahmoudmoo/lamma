@@ -13,10 +13,14 @@ import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fake_backend.dart';
+import '../../helpers/fonts.dart';
+import '../../helpers/minus_sign.dart';
 import '../friends/friends_test_helpers.dart';
 import 'match_fixtures.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     group('Results (${locale.languageCode})', () {
       final l10n = lookupAppLocalizations(locale);
@@ -98,8 +102,8 @@ void main() {
         );
         expect(find.text(l10n.resultsOver(2)), findsOneWidget);
         expect(find.text(l10n.resultsYouWon), findsOneWidget);
-        expect(find.text(l10n.resultsNameTotal(l10n.tableYou, '24')), findsOneWidget);
-        expect(find.text(l10n.resultsNameTotal('Sara', '10')), findsOneWidget);
+        expect(find.text(l10n.resultsNameTotal(l10n.tableYou, ltrIsolate('24'))), findsOneWidget);
+        expect(find.text(l10n.resultsNameTotal('Sara', ltrIsolate('10'))), findsOneWidget);
         // Second at the start, first in the middle, third at the end, fourth under them.
         final first = tester.getCenter(find.byKey(const ValueKey('standing-0'))).dx;
         final second = tester.getCenter(find.byKey(const ValueKey('standing-3'))).dx;
@@ -118,6 +122,31 @@ void main() {
         await tester.tap(find.byKey(const Key('match-back-home')));
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);
+      });
+
+      testWidgets('a negative total has its minus sign before the number, everywhere', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await openResults(
+          tester,
+          ended(ranking: standings([(3, 24, 1), (0, -1, 2), (1, -12, 3), (2, -30, 4)])),
+        );
+        // After an Arabic name, a bare minus sign would be drawn after its number.
+        for (final (seat, name, total) in [
+          (0, l10n.tableYou, '1'),
+          (1, l10n.tableBotName(1), '12'),
+        ]) {
+          final sentence = l10n.resultsNameTotal(name, ltrIsolate('\u2212$total'));
+          expect(find.text(sentence), findsOneWidget);
+          expect(find.bySemanticsLabel(RegExp(RegExp.escape(sentence))), findsOneWidget);
+          expectMinusFirst(tester, find.byKey(ValueKey('standing-$seat')));
+        }
+        expect(find.text('\u221230'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('\u221230')), findsOneWidget);
+        expectMinusFirst(tester, find.byKey(const ValueKey('standing-2')));
+        expect(find.textContaining('-'), findsNothing, reason: 'a hyphen is not a minus sign');
+        handle.dispose();
       });
 
       testWidgets('someone else won', (tester) async {

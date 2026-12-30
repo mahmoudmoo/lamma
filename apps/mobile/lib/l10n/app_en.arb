@@ -922,21 +922,21 @@
   "@tableSans": {
     "description": "No trump (GAME_RULES §1)."
   },
-  "tableOver": "Over +{count}",
+  "tableOver": "Over {count}",
   "@tableOver": {
-    "description": "Header chip: estimates total more than 13 by count.",
+    "description": "Header chip: estimates total more than 13 by count, which has its sign (+1).",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
-  "tableUnder": "Under −{count}",
+  "tableUnder": "Under {count}",
   "@tableUnder": {
-    "description": "Header chip: estimates total less than 13 by count.",
+    "description": "Header chip: estimates total less than 13 by count, which has its sign (−1).",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

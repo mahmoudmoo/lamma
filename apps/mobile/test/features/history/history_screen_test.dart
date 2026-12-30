@@ -11,6 +11,7 @@ import 'package:lamma/features/rules/domain/room_rules.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fake_backend.dart';
+import '../../helpers/minus_sign.dart';
 import '../friends/friends_test_helpers.dart';
 import '../match/match_fixtures.dart';
 
@@ -161,7 +162,8 @@ void main() {
         expect(find.byKey(const ValueKey('history-m-1')), findsOneWidget);
         expect(find.byKey(const ValueKey('history-m-3')), findsNothing);
         expect(find.text(l10n.historyPlace(3)), findsOneWidget);
-        expect(find.text('-4'), findsOneWidget);
+        expect(find.text('\u22124'), findsOneWidget);
+        expectMinusFirst(tester, find.byKey(const ValueKey('history-m-2')));
         expect(find.text('Ahmed, Sara, ${l10n.tableBotName(1)}'), findsNothing);
         final comma = locale.languageCode == 'ar' ? '، ' : ', ';
         expect(find.text('${l10n.tableBotName(1)}${comma}Ahmed${comma}Sara'), findsNWidgets(2));
@@ -225,6 +227,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MatchDetailScreen), findsOneWidget);
         expect(find.byKey(const ValueKey('detail-standing-3')), findsOneWidget);
+        expect(find.text('\u22125'), findsOneWidget);
+        expectMinusFirst(tester, find.byKey(const ValueKey('detail-standing-1')));
         expect(find.text('+25'), findsWidgets);
         expect(find.text('–'), findsWidgets);
 

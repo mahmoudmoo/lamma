@@ -58,10 +58,6 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
     final l10n = context.l10n;
     final view = _table.view;
     final provider = lobbyControllerProvider(_table.roomId);
-    ref.listen(provider, (previous, next) {
-      final matchId = next.valueOrNull?.matchId;
-      if (matchId != null && matchId != view.matchId) context.go(AppRoutes.match(matchId));
-    });
     final room = ref.watch(provider).valueOrNull;
     final myId = ref.watch(sessionControllerProvider).user?.id ?? '';
     final lobby = room == null || room.exit != null ? null : room.lobby;
