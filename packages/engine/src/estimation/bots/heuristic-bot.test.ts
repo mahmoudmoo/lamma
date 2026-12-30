@@ -12,7 +12,7 @@ import {
   type RoundState,
   viewFor,
 } from '../round';
-import { playPosition, roundFor } from './bot-test-helpers';
+import { askedRoundFor, playPosition, roundFor, skipDashQuestion } from './bot-test-helpers';
 import { bestTrump, HeuristicBot, isDashCallHand, tricksStillNeeded } from './heuristic-bot';
 
 import type { Rng } from '../../core/rng';
@@ -82,29 +82,30 @@ describe('HeuristicBot — call phase (GAME_RULES §3)', () => {
   });
 
   it('passes rather than overcall its hand', () => {
-    const state = play(createRound(2, dealWith(0, STRONG)), [
+    const state = play(skipDashQuestion(createRound(2, dealWith(0, STRONG))), [
       [3, { type: 'CALL', tricks: 9, trump: 'sans' }],
     ]);
     expect(decide(state, 0)).toEqual(PASS);
   });
 
   it('outbids a lower call with its own number', () => {
-    const state = play(createRound(2, dealWith(0, STRONG)), [
+    const state = play(skipDashQuestion(createRound(2, dealWith(0, STRONG))), [
       [3, { type: 'CALL', tricks: 7, trump: 'clubs' }],
     ]);
     expect(decide(state, 0)).toEqual({ type: 'CALL', tricks: 8, trump: 'spades' });
   });
 
   it('declares a Dash Call with a hand that cannot win a trick', () => {
-    const state = roundFor(0, DASH_HAND);
+    const state = askedRoundFor(0, DASH_HAND);
     expect(isDashCallHand(viewFor(state, 0))).toBe(true);
     expect(decide(state, 0)).toEqual({ type: 'DASH_CALL' });
+    expect(decide(askedRoundFor(0, MIDDLING), 0)).toEqual({ type: 'NO_DASH_CALL' });
     expect(isDashCallHand(viewFor(roundFor(0, MIDDLING), 0))).toBe(false);
   });
 
   it('makes the cheapest call when the dealer must call (§3.6 alternative)', () => {
     const config = resolveRuleConfig({ allPass: 'dealerMustCall' });
-    const state = play(createRound(0, dealWith(0, MIDDLING), config), [
+    const state = play(skipDashQuestion(createRound(0, dealWith(0, MIDDLING), config)), [
       [1, PASS],
       [2, PASS],
       [3, PASS],
@@ -121,7 +122,7 @@ describe('HeuristicBot — call phase (GAME_RULES §3)', () => {
 describe('HeuristicBot — estimation (GAME_RULES §4)', () => {
   /** Seat 0 calls 4 clubs and everyone else passes: seats 1, 2, 3 estimate in turn. */
   const afterCall = (seat: Seat, hand: readonly Card[]): RoundState =>
-    play(createRound(3, dealWith(seat, hand)), [
+    play(skipDashQuestion(createRound(3, dealWith(seat, hand))), [
       [0, { type: 'CALL', tricks: 4, trump: 'clubs' }],
       [1, PASS],
       [2, PASS],
@@ -295,7 +296,7 @@ describe('HeuristicBot — difficulty', () => {
         bot.decide(viewFor(state, 0), legalActions(state, 0), always),
       );
     }
-    const estimating = play(createRound(2, dealWith(0, TWO_ACES)), [
+    const estimating = play(skipDashQuestion(createRound(2, dealWith(0, TWO_ACES))), [
       [3, { type: 'CALL', tricks: 5, trump: 'spades' }],
       [0, PASS],
       [1, PASS],
@@ -310,7 +311,7 @@ describe('HeuristicBot — difficulty', () => {
     const easy = new HeuristicBot('easy');
     const seeded = new SeededRng(7);
     for (let n = 0; n < 200; n++) {
-      const state = createRound(3, deal(shuffle(createDeck(), seeded), 3));
+      const state = skipDashQuestion(createRound(3, deal(shuffle(createDeck(), seeded), 3)));
       const action = easy.decide(viewFor(state, 0), legalActions(state, 0), seeded);
       if (action.type !== 'CALL') continue;
       expect(action.tricks).toBe(Math.round(bestTrump(viewFor(state, 0)).tricks));

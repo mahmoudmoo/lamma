@@ -185,7 +185,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     const topHeight = 74.0;
     // One row of round buttons, or two while in a call.
     final corner = short ? 58.0 : 120.0;
-    int seatAt(TableSide side) => (me + side.index) % 4;
+    int seatAt(TableSide side) => seatAtSide(side, me);
     ScoreSeat seat(TableSide side) => ScoreSeat(
       table: table,
       seat: seatAt(side),
@@ -302,6 +302,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
   Widget _centre(BuildContext context, TableGame game) => switch (table.view.round.phase) {
     // The panel names the call and its caller, and needs the height.
     RoundPhase.estimating when table.view.myTurn => const SizedBox.shrink(),
+    RoundPhase.dashCalling ||
     RoundPhase.calling ||
     RoundPhase.estimating ||
     RoundPhase.bidding => game.centre(context, table),

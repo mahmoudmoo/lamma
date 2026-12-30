@@ -25,7 +25,7 @@ class EstimationTable extends TableGame {
     final round = estimationView(table).round;
     final text = seatBadgeText(l10n, round, seat);
     if (text == null) return null;
-    if (round.phase != RoundPhase.calling) {
+    if (!round.phase.isCalling) {
       return (text: text, tone: SeatTone.quiet);
     }
     final status = round.seats[seat];
@@ -39,6 +39,9 @@ class EstimationTable extends TableGame {
     final round = view.round;
     final contract = round.contract;
     final caller = round.caller;
+    if (round.phase == RoundPhase.dashCalling) {
+      return DashCallPanel(legal: view.legal, pending: table.pending, onAction: onAct);
+    }
     if (round.phase == RoundPhase.calling) {
       return CallPanel(
         legal: view.legal,

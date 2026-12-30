@@ -22,13 +22,29 @@ import {
 
 const PASS: RoundAction = { type: 'PASS' };
 const DASH: RoundAction = { type: 'DASH_CALL' };
+const NO_DASH: RoundAction = { type: 'NO_DASH_CALL' };
 const call = (tricks: number, trump: Trump): RoundAction => ({ type: 'CALL', tricks, trump });
 const est = (tricks: number): RoundAction => ({ type: 'ESTIMATE', tricks });
 
 const HANDS: Hands = deal(createDeck(), 0);
 
-function newRound(dealer: Seat = 0, config: RuleConfig = DEFAULT_RULE_CONFIG): RoundState {
+/** A fresh round, still at the Dash Call question (§3.3) when the room allows Dash Calls. */
+function askedRound(dealer: Seat = 0, config: RuleConfig = DEFAULT_RULE_CONFIG): RoundState {
   return createRound(dealer, HANDS, config);
+}
+
+/** A round in the call phase: `dashers` said yes to the Dash Call question, everyone else no. */
+function newRound(
+  dealer: Seat = 0,
+  config: RuleConfig = DEFAULT_RULE_CONFIG,
+  dashers: readonly Seat[] = [],
+): RoundState {
+  let state = askedRound(dealer, config);
+  while (state.phase === 'DASH_CALLING' && state.turn !== null) {
+    const seat = state.turn;
+    state = ok(apply(state, seat, dashers.includes(seat) ? DASH : NO_DASH)).state;
+  }
+  return state;
 }
 
 function ok(result: ApplyResult | EngineError): ApplyResult {
@@ -121,60 +137,92 @@ describe('GAME_RULES §3.2 — beating the current call', () => {
   });
 });
 
-describe('GAME_RULES §3.3 — Dash Call', () => {
-  it('lets a player Dash Call on their first turn and skips them afterwards', () => {
-    const { state, events } = play(newRound(), [[1, DASH]]);
-    expect(seatValue(state.seats, 1).dashCall).toBe(true);
+describe('GAME_RULES §3.3 — Dash Call, asked first on its own', () => {
+  it('asks each seat in turn from the player after the dealer, before the call phase', () => {
+    const asked = askedRound(0);
+    expect(asked).toMatchObject({ phase: 'DASH_CALLING', turn: 1 });
+    expect(legalActions(asked, 1)).toEqual([DASH, NO_DASH]);
+    expectError(apply(asked, 1, call(5, 'clubs')), 'WRONG_PHASE');
+    expectError(apply(asked, 1, PASS), 'WRONG_PHASE');
+    expectError(apply(asked, 2, NO_DASH), 'NOT_YOUR_TURN');
+    const { state, events } = play(asked, [
+      [1, NO_DASH],
+      [2, DASH],
+      [3, NO_DASH],
+      [0, NO_DASH],
+    ]);
+    expect(seatValue(state.seats, 2).dashCall).toBe(true);
+    expect(state).toMatchObject({ phase: 'CALLING', turn: 1 });
+    expect(events).toEqual([
+      { type: 'NO_DASH_CALL', seat: 0 },
+      { type: 'PHASE_CHANGED', phase: 'CALLING' },
+      { type: 'TURN', seat: 1 },
+    ]);
+  });
+
+  it('announces a Dash Call and hands the question to the next seat', () => {
+    const { state, events } = play(askedRound(0), [[1, DASH]]);
+    expect(state.phase).toBe('DASH_CALLING');
     expect(events).toEqual([
       { type: 'DASH_CALLED', seat: 1 },
       { type: 'TURN', seat: 2 },
     ]);
-    const later = play(state, [
+  });
+
+  it('skips a Dash Caller for the rest of the call phase', () => {
+    const state = play(newRound(0, DEFAULT_RULE_CONFIG, [1]), [
       [2, call(5, 'clubs')],
       [3, call(6, 'clubs')],
       [0, PASS],
     ]).state;
-    expect(later.turn).toBe(2); // seat 1 is skipped
-    expectError(apply(later, 1, call(7, 'clubs')), 'ALREADY_PASSED');
+    expect(state.turn).toBe(2); // seat 1 is skipped
+    expectError(apply(state, 1, call(7, 'clubs')), 'ALREADY_PASSED');
   });
 
-  it('allows a Dash Call after someone else has called', () => {
-    const { state } = play(newRound(), [
-      [1, call(5, 'clubs')],
+  it('starts the call phase with the first seat after the dealer that did not Dash Call', () => {
+    expect(newRound(0, DEFAULT_RULE_CONFIG, [1]).turn).toBe(2);
+  });
+
+  it('offers no Dash Call in the call phase', () => {
+    const state = newRound();
+    expect(legalActions(state, 1)).not.toContainEqual(DASH);
+    expectError(apply(state, 1, DASH), 'WRONG_PHASE');
+    expectError(apply(state, 1, NO_DASH), 'WRONG_PHASE');
+  });
+
+  it('ends the question as soon as 2 seats Dash Called, so nobody is asked in vain', () => {
+    const { state, events } = play(askedRound(0), [
+      [1, DASH],
       [2, DASH],
     ]);
-    expect(seatValue(state.seats, 2).dashCall).toBe(true);
+    expect(state).toMatchObject({ phase: 'CALLING', turn: 3 });
+    expect(events.slice(1)).toEqual([
+      { type: 'PHASE_CHANGED', phase: 'CALLING' },
+      { type: 'TURN', seat: 3 },
+    ]);
   });
 
-  it('rejects a Dash Call after the player has already called', () => {
-    const state = play(newRound(), [
-      [1, call(4, 'clubs')],
-      [2, call(5, 'clubs')],
-      [3, PASS],
-      [0, PASS],
-    ]).state;
-    expect(state.turn).toBe(1);
-    expectError(apply(state, 1, DASH), 'DASH_CALL_NOT_ALLOWED');
-    expect(legalActions(state, 1)).not.toContainEqual(DASH);
-  });
-
-  it('allows at most 2 Dash Calls per round', () => {
-    const state = play(newRound(), [
+  it('refuses a third Dash Call under a 2-limit and lists only "no" then', () => {
+    const config = resolveRuleConfig({ maxDashCallsPerRound: 3 });
+    const two = play(askedRound(0, config), [
       [1, DASH],
       [2, DASH],
     ]).state;
-    expectError(apply(state, 3, DASH), 'DASH_CALL_LIMIT');
-    expect(legalActions(state, 3)).not.toContainEqual(DASH);
+    expect(legalActions(two, 3)).toEqual([DASH, NO_DASH]);
+    const limited = { ...two, config: { ...two.config, maxDashCallsPerRound: 2 } };
+    expectError(apply(limited, 3, DASH), 'DASH_CALL_LIMIT');
+    expect(legalActions(limited, 3)).toEqual([NO_DASH]);
   });
 
-  it('rejects a Dash Call when the room disabled it', () => {
+  it('goes straight to the call phase when the room turned Dash Calls off', () => {
     const config = resolveRuleConfig({ dashCallEnabled: false });
-    expectError(apply(newRound(0, config), 1, DASH), 'DASH_CALL_NOT_ALLOWED');
+    const state = askedRound(0, config);
+    expect(state).toMatchObject({ phase: 'CALLING', turn: 1 });
+    expectError(apply(state, 1, DASH), 'WRONG_PHASE');
   });
 
   it('fixes a Dash Caller’s estimate at 0 and leaves them out of the estimation order', () => {
-    const { state } = play(newRound(), [
-      [1, DASH],
+    const { state } = play(newRound(0, DEFAULT_RULE_CONFIG, [1]), [
       [2, call(5, 'spades')],
       [3, PASS],
       [0, PASS],
@@ -261,10 +309,8 @@ describe('GAME_RULES §3.6 — nobody calls', () => {
   });
 
   it('also redeals when the only non-passes are Dash Calls', () => {
-    const { state } = play(newRound(), [
-      [1, DASH],
+    const { state } = play(newRound(0, DEFAULT_RULE_CONFIG, [1, 3]), [
       [2, PASS],
-      [3, DASH],
       [0, PASS],
     ]);
     expect(state.phase).toBe('REDEAL');
@@ -278,9 +324,19 @@ describe('GAME_RULES §3.6 — nobody calls', () => {
       [3, PASS],
     ]).state;
     expectError(apply(state, 0, PASS), 'MUST_CALL');
-    expectError(apply(state, 0, DASH), 'MUST_CALL');
     expect(legalActions(state, 0).every((action) => action.type === 'CALL')).toBe(true);
     expect(ok(apply(state, 0, call(4, 'clubs'))).state.caller).toBe(0);
+  });
+
+  it('forces the last seat still in to call when the dealer Dash Called ("dealerMustCall")', () => {
+    const config = resolveRuleConfig({ allPass: 'dealerMustCall' });
+    const state = play(newRound(0, config, [0]), [
+      [1, PASS],
+      [2, PASS],
+    ]).state;
+    expect(state.turn).toBe(3);
+    expectError(apply(state, 3, PASS), 'MUST_CALL');
+    expect(ok(apply(state, 3, call(4, 'clubs'))).state.caller).toBe(3);
   });
 });
 
@@ -384,8 +440,7 @@ describe('GAME_RULES §4.4 — risk rule', () => {
   });
 
   it('applies to the last estimator when Dash Callers are skipped', () => {
-    const state = play(newRound(), [
-      [1, DASH],
+    const state = play(newRound(0, DEFAULT_RULE_CONFIG, [1]), [
       [2, call(6, 'hearts')],
       [3, PASS],
       [0, PASS],
@@ -448,12 +503,7 @@ describe('GAME_RULES §4.5 — Over / Under, then play', () => {
 
   it('skips estimation when everyone else Dash Called (only possible with a 3-Dash-Call house rule)', () => {
     const config = resolveRuleConfig({ maxDashCallsPerRound: 3 });
-    const { state } = play(newRound(0, config), [
-      [1, DASH],
-      [2, DASH],
-      [3, DASH],
-      [0, call(13, 'sans')],
-    ]);
+    const { state } = play(newRound(0, config, [1, 2, 3]), [[0, call(13, 'sans')]]);
     expect(state).toMatchObject({ phase: 'PLAYING', turn: 0, totalEstimate: 13, balance: 'exact' });
     expect(state.estimationOrder).toEqual([]);
   });
@@ -500,6 +550,7 @@ describe('round construction and immutability', () => {
 const ACTION_UNIVERSE: readonly RoundAction[] = [
   PASS,
   DASH,
+  NO_DASH,
   ...Array.from({ length: 16 }, (_, tricks) =>
     TRUMPS.map((trump) => call(tricks - 1, trump)),
   ).flat(),
@@ -532,7 +583,7 @@ function randomRound(
   check(state);
   for (
     let step = 0;
-    step < 400 && ['CALLING', 'ESTIMATING', 'PLAYING'].includes(state.phase);
+    step < 400 && ['DASH_CALLING', 'CALLING', 'ESTIMATING', 'PLAYING'].includes(state.phase);
     step++
   ) {
     const turn = state.turn;
@@ -562,7 +613,8 @@ describe('legalActions ⇔ apply (property)', () => {
             }
             // Only the seat whose turn it is can move, and it always has a move.
             const canMove =
-              ['CALLING', 'ESTIMATING', 'PLAYING'].includes(state.phase) && state.turn === seat;
+              ['DASH_CALLING', 'CALLING', 'ESTIMATING', 'PLAYING'].includes(state.phase) &&
+              state.turn === seat;
             expect(legal.length > 0).toBe(canMove);
           }
         });

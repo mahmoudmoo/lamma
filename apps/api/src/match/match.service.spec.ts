@@ -180,7 +180,7 @@ describe('MatchService', () => {
 
   it('passes moves to the runtime, and refuses a match that is not live', async () => {
     const { service } = setup();
-    const pass = { matchId: MATCH, action: { type: 'PASS' as const }, clientSeq: 1 };
+    const pass = { matchId: MATCH, action: { type: 'NO_DASH_CALL' as const }, clientSeq: 1 };
     await expect(service.act(ALI, pass)).resolves.toMatchObject({ code: 'MATCH_NOT_FOUND' });
     await service.start(MATCH);
 
@@ -364,7 +364,7 @@ describe('MatchService', () => {
       record({ snapshot: { state: toSnapshot(state), version: 9 } }),
     );
     repository.persist.mockRejectedValueOnce(new SnapshotVersionConflictError(MATCH, 0));
-    const pass = { matchId: MATCH, action: { type: 'PASS' as const }, clientSeq: 1 };
+    const pass = { matchId: MATCH, action: { type: 'NO_DASH_CALL' as const }, clientSeq: 1 };
 
     await service.act(ALI, pass);
     await jest.advanceTimersByTimeAsync(0);
@@ -392,7 +392,7 @@ describe('MatchService', () => {
     await service.start(MATCH);
     repository.persist.mockRejectedValueOnce(new SnapshotVersionConflictError(MATCH, 0));
     const destroyed = service.onModuleDestroy();
-    await service.act(ALI, { matchId: MATCH, action: { type: 'PASS' }, clientSeq: 1 });
+    await service.act(ALI, { matchId: MATCH, action: { type: 'NO_DASH_CALL' }, clientSeq: 1 });
     await destroyed;
     expect(repository.findLive).toHaveBeenCalledTimes(1);
   });

@@ -156,17 +156,54 @@ void main() {
         );
       });
 
-      testWidgets('Pass and Dash Call go out as they are', (tester) async {
-        await openTable(tester, callView);
-        await tester.tap(find.byKey(const Key('call-dash')));
+      // GAME_RULES §3.3: the Dash Call is asked first, on its own, before any call.
+      testWidgets('the Dash Call question comes first, with its own yes and no', (tester) async {
+        await openTable(tester, viewJson(phase: 'DASH_CALLING', legal: [dashCall(), noDashCall()]));
+        expect(find.byKey(const Key('dash-panel')), findsOneWidget);
+        expect(find.byKey(const Key('call-panel')), findsNothing);
+        expect(find.text(l10n.tableDashQuestion), findsOneWidget);
+        expect(find.text(l10n.tableDashQuestionHint), findsOneWidget);
+        await tester.tap(find.byKey(const Key('dash-yes')));
         await tester.pump();
         expect(backend.match.moves.last['action'], dashCall());
         backend.match.refuse(1);
         await tester.pumpAndSettle();
-        expect(find.text(l10n.tableMoveRefused), findsOneWidget);
+        await tester.tap(find.byKey(const Key('dash-no')));
+        await tester.pump();
+        expect(backend.match.moves.last['action'], noDashCall());
+        await letMovesTimeOut(tester);
+      });
+
+      testWidgets('with the Dash Call limit reached, only "no" is offered', (tester) async {
+        await openTable(tester, viewJson(phase: 'DASH_CALLING', legal: [noDashCall()]));
+        expect(find.byKey(const Key('dash-no')), findsOneWidget);
+        expect(find.byKey(const Key('dash-yes')), findsNothing);
+      });
+
+      // Play goes counter-clockwise: the next seat sits on my right, the one before it on my left.
+      testWidgets('the next seat sits on the right, the one before on the left', (tester) async {
+        await openTable(tester, viewJson(phase: 'DASH_CALLING', legal: [noDashCall()]));
+        final next = tester.getCenter(find.byKey(const ValueKey('seat-score-1')));
+        final before = tester.getCenter(find.byKey(const ValueKey('seat-score-3')));
+        final across = tester.getCenter(find.byKey(const ValueKey('seat-score-2')));
+        expect(next.dx, greaterThan(across.dx));
+        expect(before.dx, lessThan(across.dx));
+        for (var me = 0; me < 4; me++) {
+          for (var seat = 0; seat < 4; seat++) {
+            expect(seatAtSide(sideOf(seat, me), me), seat);
+          }
+        }
+      });
+
+      testWidgets('Pass goes out as it is, and the call panel has no Dash Call', (tester) async {
+        await openTable(tester, callView);
+        expect(find.byKey(const Key('call-dash')), findsNothing);
         await tester.tap(find.byKey(const Key('call-pass')));
         await tester.pump();
         expect(backend.match.moves.last['action'], pass());
+        backend.match.refuse(1);
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.tableMoveRefused), findsOneWidget);
         expect(find.byKey(const Key('table-notice')), findsOneWidget);
         await letMovesTimeOut(tester);
         expect(find.byKey(const Key('table-notice')), findsNothing);
@@ -187,7 +224,7 @@ void main() {
       ) async {
         await openTable(
           tester,
-          viewJson(legal: [pass(), dashCall()], highestCall: {...bid(13, 'sans'), 'seat': 3}),
+          viewJson(legal: [pass()], highestCall: {...bid(13, 'sans'), 'seat': 3}),
         );
         expect(find.byKey(const Key('call-none-left')), findsOneWidget);
         expect(
@@ -195,7 +232,6 @@ void main() {
           l10n.tableNoHigherCall('13 ${l10n.tableSans}'),
         );
         expect(find.byKey(const Key('call-pass')), findsOneWidget);
-        expect(find.byKey(const Key('call-dash')), findsOneWidget);
         expect(find.byKey(const Key('call-submit')), findsNothing);
       });
 
@@ -592,7 +628,7 @@ void main() {
         await tester.tap(find.byKey(const Key('table-retry')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('call-panel')), findsOneWidget);
-        expect(sideOf(1, 0), TableSide.left);
+        expect(sideOf(1, 0), TableSide.right);
       });
     });
   }

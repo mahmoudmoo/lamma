@@ -10,20 +10,20 @@ function assertSeat(seat: Seat): void {
   }
 }
 
-/** GAME_RULES §1 — the seat `steps` places clockwise from `seat`. */
+/** GAME_RULES §1 — the seat `steps` places on from `seat`, in play order (counter-clockwise). */
 export function seatAfter(seat: Seat, steps = 1): Seat {
   assertSeat(seat);
   return ((((seat + steps) % SEAT_COUNT) + SEAT_COUNT) % SEAT_COUNT) as Seat;
 }
 
-/** GAME_RULES §1 — the dealer rotates clockwise each round. */
+/** GAME_RULES §1 — the dealer rotates in play order (counter-clockwise) each round. */
 export function nextDealer(dealer: Seat): Seat {
   return seatAfter(dealer);
 }
 
 /**
- * GAME_RULES §2.3 — deals a shuffled deck one card at a time, clockwise, starting with the player
- * after (to the left of) the dealer: deck position `i` goes to seat `dealer + 1 + i (mod 4)`.
+ * GAME_RULES §2.3 — deals a shuffled deck one card at a time, in play order, starting with the player
+ * after (to the right of) the dealer: deck position `i` goes to seat `dealer + 1 + i (mod 4)`.
  * Each seat ends with 13 cards in the order received.
  *
  * The deck is validated first, so a bug upstream can never produce a hand with a duplicated or

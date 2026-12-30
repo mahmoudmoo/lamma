@@ -710,6 +710,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tableDashCall => 'داش كول';
 
   @override
+  String get tableDashQuestion => 'داش كول؟';
+
+  @override
+  String get tableDashQuestionHint => 'تتعهد إنك ما تاخدش ولا لمّة الجولة دي';
+
+  @override
+  String get tableNoDashCall => 'لأ';
+
+  @override
   String tableBadgeCaller(String call, int won) {
     return 'كول $call · أخد $won';
   }

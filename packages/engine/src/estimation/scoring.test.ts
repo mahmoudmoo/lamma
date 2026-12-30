@@ -2,6 +2,7 @@ import { type Seat, type Trump } from '../core/cards';
 import { EngineError } from '../core/errors';
 import { type PerSeat } from '../core/seats';
 import { expectEngineError, scriptTricks } from '../test-utils';
+import { skipDashQuestion } from './bots/bot-test-helpers';
 import { DEFAULT_RULE_CONFIG, resolveRuleConfig, type RuleConfig } from './config';
 import {
   apply,
@@ -259,13 +260,14 @@ function ok(outcome: ApplyResult | EngineError): ApplyResult {
 /** Seat 1 (after dealer 0) calls, the others pass or Dash Call, then estimates and 13 tricks. */
 function playScenario(scenario: Scenario, config: RuleConfig = DEFAULT_RULE_CONFIG): RoundState {
   const script = scriptTricks(scenario.tricks, 1, scenario.call.trump);
-  let state = createRound(0, script.hands, config);
+  // §3.3 — the Dash Callers say so first, before the call phase.
+  let state = skipDashQuestion(createRound(0, script.hands, config), scenario.dashCallers ?? []);
   const step = (seat: Seat, action: RoundAction): void => {
     state = ok(apply(state, seat, action)).state;
   };
   step(1, { type: 'CALL', ...scenario.call });
   for (const seat of [2, 3, 0] as const) {
-    step(seat, { type: scenario.dashCallers?.includes(seat) ? 'DASH_CALL' : 'PASS' });
+    if (!scenario.dashCallers?.includes(seat)) step(seat, { type: 'PASS' });
   }
   for (const tricks of scenario.estimates) {
     if (state.turn === null) throw new Error('Estimation needs a seat to move');
@@ -362,6 +364,9 @@ describe('GAME_RULES §3–§6 — full scripted rounds with known final scores'
 
   it('roundResult refuses a round that is not over', () => {
     const script = scriptTricks([4, 3, 3, 3], 1, 'spades');
-    expectEngineError(() => roundResult(createRound(0, script.hands)), 'WRONG_PHASE');
+    expectEngineError(
+      () => roundResult(skipDashQuestion(createRound(0, script.hands))),
+      'WRONG_PHASE',
+    );
   });
 });

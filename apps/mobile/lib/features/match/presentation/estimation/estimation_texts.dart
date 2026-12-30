@@ -24,7 +24,7 @@ String? balanceText(AppLocalizations l10n, EstimationRoundView round) {
 InlineSpan? seatBadgeText(AppLocalizations l10n, EstimationRoundView round, int seat) {
   final status = round.seats[seat];
   final won = round.tricksWon[seat];
-  if (round.phase == RoundPhase.calling || round.phase == RoundPhase.redeal) {
+  if (round.phase.isCalling || round.phase == RoundPhase.redeal) {
     if (status.dashCall) return TextSpan(text: l10n.tableDashCall);
     if (status.passed) return TextSpan(text: l10n.tablePassed);
     final call = status.lastCall;

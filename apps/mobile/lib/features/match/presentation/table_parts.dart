@@ -14,11 +14,22 @@ import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/stickers/presentation/sticker_image.dart';
 import 'package:lamma/features/voice/presentation/voice_controls.dart';
 
-/// Where a seat sits on screen, seen from the player (always at the bottom, GAME_RULES §1:
-/// seats go clockwise, so the next seat is on the left). Not mirrored in Arabic.
+/// Where a seat sits on screen, seen from the player (always at the bottom, GAME_RULES §1: play
+/// goes counter-clockwise, so the next seat is on the right). Not mirrored in Arabic.
 enum TableSide { bottom, left, top, right }
 
-TableSide sideOf(int seat, int mySeat) => TableSide.values[(seat - mySeat + 4) % 4];
+/// The seat after mine sits on my right, the one before it on my left, my partner opposite.
+const List<TableSide> _aroundMe = [
+  TableSide.bottom,
+  TableSide.right,
+  TableSide.top,
+  TableSide.left,
+];
+
+TableSide sideOf(int seat, int mySeat) => _aroundMe[(seat - mySeat + 4) % 4];
+
+/// The seat that sits at [side], seen from [mySeat]: the inverse of [sideOf].
+int seatAtSide(TableSide side, int mySeat) => (mySeat + _aroundMe.indexOf(side)) % 4;
 
 /// A seat's picture: the player's avatar (or the bot's), ringed in gold while it is their move.
 class SeatAvatar extends StatelessWidget {

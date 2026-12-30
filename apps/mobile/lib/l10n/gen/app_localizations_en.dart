@@ -714,6 +714,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableDashCall => 'Dash Call';
 
   @override
+  String get tableDashQuestion => 'Dash Call?';
+
+  @override
+  String get tableDashQuestionHint => 'Promise to take no tricks this round';
+
+  @override
+  String get tableNoDashCall => 'No';
+
+  @override
   String tableBadgeCaller(String call, int won) {
     return 'Call $call · took $won';
   }

@@ -2,6 +2,7 @@ import { cardOf, type Card, createDeck, type Seat } from '../core/cards';
 import { deal } from '../core/deal';
 import { EngineError, type EngineErrorCode } from '../core/errors';
 import { scriptTricks } from '../test-utils';
+import { skipDashQuestion } from './bots/bot-test-helpers';
 import { DEFAULT_RULE_CONFIG } from './config';
 import {
   apply,
@@ -27,7 +28,7 @@ function expectError(outcome: ApplyResult | EngineError, code: EngineErrorCode):
 
 /** Dealer 0, canonical deck: seat 1 calls 4♠, everyone passes, estimates 3 / 3 / 2 → seat 1 leads. */
 function playingRound(): RoundState {
-  let state = createRound(0, deal(createDeck(), 0), DEFAULT_RULE_CONFIG);
+  let state = skipDashQuestion(createRound(0, deal(createDeck(), 0), DEFAULT_RULE_CONFIG));
   const moves: [Seat, RoundAction][] = [
     [1, { type: 'CALL', tricks: 4, trump: 'spades' }],
     [2, { type: 'PASS' }],
@@ -76,13 +77,13 @@ describe('GAME_RULES §5 — PLAY_CARD', () => {
   });
 
   it('rejects playing a card before play starts', () => {
-    const calling = createRound(0, deal(createDeck(), 0));
+    const calling = skipDashQuestion(createRound(0, deal(createDeck(), 0)));
     expectError(apply(calling, 1, PLAY(0)), 'WRONG_PHASE');
   });
 
   it('gives the trick to its winner, who leads the next one; ends after 13 tricks', () => {
     const script = scriptTricks([4, 3, 3, 3], 1, 'hearts');
-    let state = createRound(0, script.hands);
+    let state = skipDashQuestion(createRound(0, script.hands));
     for (const [seat, action] of [
       [1, { type: 'CALL', tricks: 4, trump: 'hearts' }],
       [2, { type: 'PASS' }],

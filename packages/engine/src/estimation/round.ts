@@ -20,16 +20,19 @@ import { DEFAULT_RULE_CONFIG, type RuleConfig } from './config';
 export const TRICKS_PER_ROUND = HAND_SIZE;
 
 /**
- * The phases of a round (GAME_RULES §3–§5). `REDEAL` (§3.6: the next dealer deals again) and `ENDED`
- * (13 tricks played, §5.4) are terminal.
+ * The phases of a round (GAME_RULES §3–§5). `DASH_CALLING` (§3.3: each seat is asked once, on its own,
+ * whether it Dash Calls) comes before `CALLING` when the room allows Dash Calls. `REDEAL` (§3.6: the
+ * next dealer deals again) and `ENDED` (13 tricks played, §5.4) are terminal.
  */
-export type RoundPhase = 'CALLING' | 'ESTIMATING' | 'PLAYING' | 'REDEAL' | 'ENDED';
+export type RoundPhase = 'DASH_CALLING' | 'CALLING' | 'ESTIMATING' | 'PLAYING' | 'REDEAL' | 'ENDED';
 
 /** A move a seat can make. The API validates the payload shape with Zod too. */
 export type RoundAction =
   | { readonly type: 'PASS' }
   | { readonly type: 'CALL'; readonly tricks: number; readonly trump: Trump }
   | { readonly type: 'DASH_CALL' }
+  /** GAME_RULES §3.3 — the answer "no" when asked about a Dash Call before the call phase. */
+  | { readonly type: 'NO_DASH_CALL' }
   | { readonly type: 'ESTIMATE'; readonly tricks: number }
   | { readonly type: 'PLAY_CARD'; readonly card: Card };
 
@@ -101,6 +104,7 @@ export type RoundEvent =
   | { readonly type: 'PASSED'; readonly seat: Seat }
   | { readonly type: 'CALLED'; readonly seat: Seat; readonly tricks: number; readonly trump: Trump }
   | { readonly type: 'DASH_CALLED'; readonly seat: Seat }
+  | { readonly type: 'NO_DASH_CALL'; readonly seat: Seat }
   | {
       readonly type: 'CALLER_DECIDED';
       readonly seat: Seat;
@@ -180,9 +184,13 @@ function updateSeat(
 
 const isOut = (status: SeatStatus): boolean => status.passed || status.dashCall;
 
+/** GAME_RULES §3.3 — whether a round opens by asking every seat about a Dash Call. */
+const asksDashCalls = (config: RuleConfig): boolean =>
+  config.dashCallEnabled && config.maxDashCallsPerRound > 0;
+
 /**
- * Starts the call phase of a freshly dealt round (GAME_RULES §3.1): the player after the dealer acts
- * first. `hands` must be the 4 × 13 cards of one full deck. Throws on bad input (a programming error,
+ * Starts a freshly dealt round (GAME_RULES §3.1, §3.3): the player after the dealer acts first, in the
+ * Dash Call question when the room allows Dash Calls, else straight in the call phase. `hands` must be the 4 × 13 cards of one full deck. Throws on bad input (a programming error,
  * not a player move).
  */
 export function createRound(
@@ -206,7 +214,7 @@ export function createRound(
   return freezeRound({
     config,
     dealer,
-    phase: 'CALLING',
+    phase: asksDashCalls(config) ? 'DASH_CALLING' : 'CALLING',
     turn: seatAfter(dealer),
     seats: [INITIAL_STATUS, INITIAL_STATUS, INITIAL_STATUS, INITIAL_STATUS],
     highestCall: null,
@@ -233,6 +241,7 @@ function checkShape(action: RoundAction, config: RuleConfig): EngineError | null
   switch (candidate?.type) {
     case 'PASS':
     case 'DASH_CALL':
+    case 'NO_DASH_CALL':
       return null;
     case 'CALL':
       return Number.isInteger(candidate.tricks) &&
@@ -255,13 +264,13 @@ function checkShape(action: RoundAction, config: RuleConfig): EngineError | null
 
 /**
  * Config `allPass: 'dealerMustCall'` (§3.6 alternative) — with no call yet and everyone else out, the
- * dealer may not pass (nor Dash Call), so the round always gets a Caller.
+ * last seat still in (the dealer, unless the dealer Dash Called) may not pass, so the round always
+ * gets a Caller.
  */
 function dealerMustCall(state: RoundState, seat: Seat): boolean {
   return (
     state.config.allPass === 'dealerMustCall' &&
     state.highestCall === null &&
-    seat === state.dealer &&
     SEATS.every((s) => s === seat || isOut(seatValue(state.seats, s)))
   );
 }
@@ -270,13 +279,10 @@ function dashCallCount(state: PublicRoundState): number {
   return state.seats.filter((s) => s.dashCall).length;
 }
 
-/** GAME_RULES §3.3 — whether `seat` may declare a Dash Call now (ignoring whose turn it is). */
-function dashCallError(state: RoundState, seat: Seat): EngineError | null {
+/** GAME_RULES §3.3 — whether a Dash Call is still open in the Dash Call question. */
+function dashCallError(state: RoundState): EngineError | null {
   if (!state.config.dashCallEnabled)
     return fail('DASH_CALL_NOT_ALLOWED', 'Dash Call is disabled in this room');
-  // §3.3 — only on the player's first turn, before they call or pass.
-  if (seatValue(state.seats, seat).hasActed)
-    return fail('DASH_CALL_NOT_ALLOWED', 'Dash Call is only allowed on your first turn');
   if (dashCallCount(state) >= state.config.maxDashCallsPerRound) {
     return fail(
       'DASH_CALL_LIMIT',
@@ -300,6 +306,49 @@ function callError(state: RoundState, bid: Bid): EngineError | null {
   return null;
 }
 
+/**
+ * GAME_RULES §3.3 — before the call phase, each seat in turn from the player after the dealer answers
+ * on its own whether it Dash Calls. The question ends after the dealer answers, or as soon as the
+ * Dash Call limit is reached (nobody left could Dash Call), and the call phase starts.
+ */
+function applyDashCalling(
+  state: RoundState,
+  seat: Seat,
+  action: RoundAction,
+): ApplyResult | EngineError {
+  if (action.type !== 'DASH_CALL' && action.type !== 'NO_DASH_CALL') {
+    return fail('WRONG_PHASE', 'First say whether you Dash Call');
+  }
+  if (state.turn !== seat) return fail('NOT_YOUR_TURN', 'It is not your turn');
+  let seats = state.seats;
+  let event: RoundEvent;
+  if (action.type === 'DASH_CALL') {
+    const error = dashCallError(state);
+    if (error) return error;
+    seats = updateSeat(state.seats, seat, { dashCall: true });
+    event = { type: 'DASH_CALLED', seat };
+  } else {
+    event = { type: 'NO_DASH_CALL', seat };
+  }
+  const next: RoundState = { ...state, seats };
+  const events: RoundEvent[] = [event];
+  if (seat === state.dealer || dashCallCount(next) >= state.config.maxDashCallsPerRound) {
+    return startCalling(next, events);
+  }
+  const turn = seatAfter(seat);
+  events.push({ type: 'TURN', seat: turn });
+  return { state: freezeRound({ ...next, turn }), events };
+}
+
+/** GAME_RULES §3.1 — the call phase opens with the first seat after the dealer that is still in. */
+function startCalling(state: RoundState, events: RoundEvent[]): ApplyResult {
+  let turn = seatAfter(state.dealer);
+  // At most 3 Dash Calls are possible (config), so a seat is always left to call or pass.
+  while (isOut(seatValue(state.seats, turn))) turn = seatAfter(turn);
+  events.push({ type: 'PHASE_CHANGED', phase: 'CALLING' }, { type: 'TURN', seat: turn });
+  return { state: freezeRound({ ...state, phase: 'CALLING', turn }), events };
+}
+
 function applyCalling(
   state: RoundState,
   seat: Seat,
@@ -308,6 +357,10 @@ function applyCalling(
   if (action.type === 'ESTIMATE')
     return fail('WRONG_PHASE', 'Estimates start after the call phase');
   if (action.type === 'PLAY_CARD') return fail('WRONG_PHASE', 'Play starts after the estimates');
+  // §3.3 — a Dash Call is only asked about before the call phase.
+  if (action.type === 'DASH_CALL' || action.type === 'NO_DASH_CALL') {
+    return fail('WRONG_PHASE', 'Dash Calls are asked before the call phase');
+  }
   // §3.4 — passing (and Dash Calling, §3.3) takes a seat out of the call phase for good.
   if (isOut(seatValue(state.seats, seat)))
     return fail('ALREADY_PASSED', 'You are out of the call phase for this round');
@@ -321,12 +374,6 @@ function applyCalling(
     if (mustCall) return fail('MUST_CALL', 'Everyone else passed: the dealer must call');
     seats = updateSeat(state.seats, seat, { hasActed: true, passed: true });
     event = { type: 'PASSED', seat };
-  } else if (action.type === 'DASH_CALL') {
-    if (mustCall) return fail('MUST_CALL', 'Everyone else passed: the dealer must call');
-    const error = dashCallError(state, seat);
-    if (error) return error;
-    seats = updateSeat(state.seats, seat, { hasActed: true, dashCall: true });
-    event = { type: 'DASH_CALLED', seat };
   } else {
     const bid: Bid = { tricks: action.tricks, trump: action.trump };
     const error = callError(state, bid);
@@ -528,6 +575,8 @@ export function apply(
   const shapeError = checkShape(action, state.config);
   if (shapeError) return shapeError;
   switch (state.phase) {
+    case 'DASH_CALLING':
+      return applyDashCalling(state, seat, action);
     case 'CALLING':
       return applyCalling(state, seat, action);
     case 'ESTIMATING':
@@ -546,11 +595,16 @@ export function apply(
  */
 export function legalActions(state: RoundState, seat: Seat): RoundAction[] {
   if (!isSeat(seat) || state.turn !== seat) return [];
+  if (state.phase === 'DASH_CALLING') {
+    const actions: RoundAction[] = [];
+    if (dashCallError(state) === null) actions.push({ type: 'DASH_CALL' });
+    actions.push({ type: 'NO_DASH_CALL' });
+    return actions;
+  }
   if (state.phase === 'CALLING') {
     const actions: RoundAction[] = [];
     const mustCall = dealerMustCall(state, seat);
     if (!mustCall) actions.push({ type: 'PASS' });
-    if (!mustCall && dashCallError(state, seat) === null) actions.push({ type: 'DASH_CALL' });
     for (let tricks = state.config.minCall; tricks <= state.config.maxCall; tricks++) {
       for (const trump of TRUMPS) {
         if (beats({ tricks, trump }, state.highestCall))

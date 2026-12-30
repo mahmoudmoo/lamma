@@ -111,6 +111,7 @@ final List<int> sampleHand = [
 
 Map<String, Object?> pass() => {'type': 'PASS'};
 Map<String, Object?> dashCall() => {'type': 'DASH_CALL'};
+Map<String, Object?> noDashCall() => {'type': 'NO_DASH_CALL'};
 Map<String, Object?> call(int tricks, String trump) => {
   'type': 'CALL',
   'tricks': tricks,
