@@ -7,8 +7,8 @@ import 'package:lamma/features/match/presentation/live/motion/moving_card.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 
-/// The player's hand: a light fan that closes smoothly when a card leaves it, and
-/// that fills from the middle of the table when the cards are dealt. The cards
+/// The player's hand: a row across the whole bottom that closes smoothly when a card leaves it,
+/// and that fills from the middle of the table when the cards are dealt. The cards
 /// that may be played are raised, a tap picks one, and a second tap or a swipe up plays it.
 class FanHand extends StatefulWidget {
   const FanHand({
@@ -21,7 +21,10 @@ class FanHand extends StatefulWidget {
   });
 
   /// The same for any number of cards, so the table above never moves.
-  static const double height = 112;
+  static const double height = 130;
+
+  /// The cards in the hand are a size bigger than on the table, to read and tap easily (Dec 30).
+  static const double cardWidth = 64;
 
   /// Closing the gap a card left, and raising or lowering a card.
   static const close = Duration(milliseconds: 220);
@@ -39,10 +42,14 @@ class FanHand extends StatefulWidget {
 }
 
 class _FanHandState extends State<FanHand> {
-  static const double _cardHeight = tableCardWidth * PlayingCardView.aspect;
+  static const double _cardHeight = FanHand.cardWidth * PlayingCardView.aspect;
 
-  /// Of the outermost cards, before they are raised.
+  /// Of every card, before it is raised.
   static const _top = 32.0;
+
+  /// Space left at each end of the row, and between two cards that fit side by side.
+  static const _margin = 8.0;
+  static const _gap = 4.0;
 
   PlayingCard? _selected;
 
@@ -73,25 +80,17 @@ class _FanHandState extends State<FanHand> {
     return widget.playable?.contains(card) ?? false ? 14 : 0;
   }
 
-  /// Where card [index] of the hand is, in a hand [room] wide: on a wide circle, the middle card
-  /// highest, never tilted more than 9 degrees.
+  /// Where card [index] of the hand is, in a hand [room] wide: one straight row across the whole
+  /// bottom of the screen (Dec 30), side by side with a small gap when they fit, overlapping just
+  /// enough to fit when they don't. Never tilted, so every card's corner shows in full.
   HandPlace _place(int index, double room) {
     final count = widget.hand.length;
     final fromMiddle = index - (count - 1) / 2;
-    if (count < 2) {
-      return (
-        centre: Offset(room / 2, _top - _lift(widget.hand[index]) + _cardHeight / 2),
-        angle: 0,
-      );
-    }
-    final width = math.min(room - 16, 420);
-    final step = math.min(tableCardWidth * 0.72, (width - tableCardWidth) / (count - 1));
-    final turn = math.min(3, 18 / (count - 1)) * math.pi / 180;
-    final angle = fromMiddle * turn;
-    final edge = (count - 1) / 2 * turn;
-    final radius = step / math.sin(turn);
-    final top = _top - radius * (math.cos(angle) - math.cos(edge)) - _lift(widget.hand[index]);
-    return (centre: Offset(room / 2 + fromMiddle * step, top + _cardHeight / 2), angle: angle);
+    final top = _top - _lift(widget.hand[index]) + _cardHeight / 2;
+    if (count < 2) return (centre: Offset(room / 2, top), angle: 0);
+    final width = room - 2 * _margin;
+    final step = math.min(FanHand.cardWidth + _gap, (width - FanHand.cardWidth) / (count - 1));
+    return (centre: Offset(room / 2 + fromMiddle * step, top), angle: 0);
   }
 
   @override
@@ -120,7 +119,7 @@ class _FanHandState extends State<FanHand> {
                       key: ValueKey('hand-card-${card.id}'),
                       duration: time,
                       curve: Curves.easeOutCubic,
-                      left: places[i].centre.dx - tableCardWidth / 2,
+                      left: places[i].centre.dx - FanHand.cardWidth / 2,
                       top: places[i].centre.dy - _cardHeight / 2,
                       child: AnimatedRotation(
                         duration: time,
@@ -137,7 +136,7 @@ class _FanHandState extends State<FanHand> {
                               index: i,
                               child: PlayingCardView(
                                 card: card,
-                                width: tableCardWidth,
+                                width: FanHand.cardWidth,
                                 dimmed: playable != null && !playable.contains(card),
                                 selected: card == _selected || card == widget.pending,
                               ),

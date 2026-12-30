@@ -116,10 +116,10 @@ class LiveTable {
     }
 
     add('card', find.byType(PlayingCardView));
+    // Since Dec 30 a move to choose pops up in the middle of the screen (Mahmoud's ask): while it is
+    // open it may sit over the side seats, so it is not counted here; it closes as soon as the
+    // player answers.
     for (final key in const [
-      'call-panel',
-      'estimate-panel',
-      'bid-panel',
       'call-box',
       'bid-box',
       'round-over',
@@ -218,9 +218,11 @@ Map<String, Object?> estimationPlaying({int version = 1, List<int> totals = wide
       legal: [play(card(14, 'h'))],
     );
 
-Map<String, Object?> estimationCalling() => viewJson(
+/// The call phase; [turn] is whose move it is (mine by default, so the call popup is open).
+Map<String, Object?> estimationCalling({int turn = 0}) => viewJson(
   totals: wideTotals,
-  legal: [pass(), dashCall(), ...callsAbove(4, 'hearts')],
+  turn: turn,
+  legal: turn == 0 ? [pass(), ...callsAbove(12, 'hearts')] : const [],
   seats: [
     seatStatus(),
     seatStatus(dashCall: true),
