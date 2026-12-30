@@ -45,6 +45,9 @@ enum VoicePhase {
 
   /// The call couldn't be reached.
   failed,
+
+  /// The server has no voice service set up yet: nothing to retry until it has.
+  notSetUp,
 }
 
 /// The call as the table shows it. [peers] holds everyone in the call by user id, the player too.

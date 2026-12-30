@@ -1110,6 +1110,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceFailed => 'Voice isn\'t available right now. Chat still works.';
 
   @override
+  String get voiceNotSetUp => 'Voice chat isn\'t set up on the server yet. Text chat still works.';
+
+  @override
   String get voiceReconnecting => 'Reconnecting voice…';
 
   @override

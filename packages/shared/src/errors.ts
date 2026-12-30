@@ -27,6 +27,8 @@ export const ErrorCode = {
   GOOGLE_EMAIL_UNVERIFIED: 'GOOGLE_EMAIL_UNVERIFIED',
   /** 503 on `POST /auth/google`: this deployment has no Google client ids configured. */
   GOOGLE_SIGN_IN_DISABLED: 'GOOGLE_SIGN_IN_DISABLED',
+  /** 503 on `POST /rooms/:id/voice-token`: this deployment has no voice server (LiveKit) configured. */
+  VOICE_NOT_CONFIGURED: 'VOICE_NOT_CONFIGURED',
   /** 409 on `POST /auth/google`: the email's account is already linked to another Google account. */
   GOOGLE_ACCOUNT_CONFLICT: 'GOOGLE_ACCOUNT_CONFLICT',
   /** 400 on `POST /friend-requests`: a player cannot befriend themselves. */

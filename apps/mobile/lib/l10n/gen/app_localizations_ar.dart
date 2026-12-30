@@ -1109,6 +1109,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceFailed => 'الصوت مش متاح دلوقتي. الشات شغال عادي.';
 
   @override
+  String get voiceNotSetUp => 'الدردشة الصوتية لسه مش متظبطة على السيرفر. الشات المكتوب شغال.';
+
+  @override
   String get voiceReconnecting => 'بنرجّع الصوت…';
 
   @override

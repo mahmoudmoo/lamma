@@ -1983,6 +1983,12 @@ abstract class AppLocalizations {
   /// **'Voice isn\'t available right now. Chat still works.'**
   String get voiceFailed;
 
+  /// Banner over the table when the server has no voice service (LiveKit) configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice chat isn\'t set up on the server yet. Text chat still works.'**
+  String get voiceNotSetUp;
+
   /// Banner while the call reconnects.
   ///
   /// In en, this message translates to:
