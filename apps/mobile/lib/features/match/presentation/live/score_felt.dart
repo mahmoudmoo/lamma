@@ -50,6 +50,13 @@ class ScoreFelt extends StatefulWidget {
   /// The seats of a wide window stay around the cards.
   static const maxWidth = 760.0;
 
+  /// Width of the column for the move panel when the phone is held sideways.
+  static const sideWidth = 340.0;
+
+  /// A phone held sideways: wider than tall and too short for the hand and a panel under the felt.
+  /// A desktop window is taller, so it keeps the portrait layout.
+  static bool sideways(Size size) => size.width > size.height && size.height < 600;
+
   final TableState table;
   final VoidCallback onLeave;
   final ValueChanged<MatchAction> onAct;
@@ -134,18 +141,66 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     final myTurn = view.status == MatchStatus.inRound && view.myTurn;
     final panel = myTurn ? game.movePanel(context, table, widget.onAct) : null;
     final pending = table.pending;
+    final felt = Expanded(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: ScoreFelt.maxWidth),
+          child: LayoutBuilder(builder: (context, box) => _seats(context, game, box.biggest)),
+        ),
+      ),
+    );
+    final hand = FanHand(
+      motion: _motion,
+      hand: round.hand,
+      playable:
+          myTurn && round.phase == RoundPhase.playing
+              ? {for (final action in view.legal.whereType<PlayCardAction>()) action.card}
+              : null,
+      pending: pending is PlayCardAction ? pending.card : null,
+      onPlay: (card) => widget.onAct(PlayCardAction(card)),
+    );
+    if (ScoreFelt.sideways(MediaQuery.sizeOf(context))) {
+      // A phone held sideways: the felt and the hand on the left, the move on the right.
+      return Row(
+        children: [
+          Expanded(
+            child: Column(
+              children: [
+                _Bar(table: table, onLeave: widget.onLeave),
+                game.live.header(context, table),
+                felt,
+                hand,
+              ],
+            ),
+          ),
+          SizedBox(
+            key: const Key('table-side'),
+            width: ScoreFelt.sideWidth,
+            child: SafeArea(
+              left: false,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TurnLine(table: table),
+                  const SizedBox(height: 6),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      reverse: true,
+                      child: panel ?? _MyLine(table: table, game: game),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       children: [
         _Bar(table: table, onLeave: widget.onLeave),
         game.live.header(context, table),
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: ScoreFelt.maxWidth),
-              child: LayoutBuilder(builder: (context, box) => _seats(context, game, box.biggest)),
-            ),
-          ),
-        ),
+        felt,
         // The panel takes the place of the player's own line, never of their score.
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -160,16 +215,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
           ],
         ),
         const SizedBox(height: 6),
-        FanHand(
-          motion: _motion,
-          hand: round.hand,
-          playable:
-              myTurn && round.phase == RoundPhase.playing
-                  ? {for (final action in view.legal.whereType<PlayCardAction>()) action.card}
-                  : null,
-          pending: pending is PlayCardAction ? pending.card : null,
-          onPlay: (card) => widget.onAct(PlayCardAction(card)),
-        ),
+        hand,
         if (panel != null) panel else _MyLine(table: table, game: game),
       ],
     );

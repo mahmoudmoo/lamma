@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/router.dart';
 import 'package:lamma/app/routes.dart';
@@ -314,6 +315,70 @@ void main() {
         hand: [card(14, 's'), card(14, 'h'), card(3, 'h'), card(12, 'c')],
         legal: [play(card(14, 'h')), play(card(3, 'h'))],
       );
+
+      // Dec 30: the table plays sideways on the phone, and the rest of the app turns again after.
+      testWidgets('the table asks for landscape on a phone and lets go when left', (tester) async {
+        final asked = <Object?>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') asked.add(call.arguments);
+          return null;
+        });
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        await openTable(tester, callView);
+        expect(asked.first, [
+          'DeviceOrientation.landscapeLeft',
+          'DeviceOrientation.landscapeRight',
+        ]);
+        await tester.tap(find.byKey(const Key('table-leave')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('table-leave-confirm')));
+        await tester.pumpAndSettle();
+        expect(asked.last, <Object?>[]);
+      });
+
+      for (final (name, view, panel) in [
+        (
+          'the Dash Call question',
+          viewJson(phase: 'DASH_CALLING', legal: [dashCall(), noDashCall()]),
+          'dash-panel',
+        ),
+        ('a call', callView, 'call-panel'),
+        ('playing a card', playView, 'table-me'),
+      ]) {
+        testWidgets('sideways, $name fits beside the felt, with the hand under it', (tester) async {
+          await openTable(tester, view);
+          tester.view.physicalSize = const Size(915, 412) * 3;
+          tester.view.devicePixelRatio = 3;
+          await tester.pumpAndSettle();
+          final side = tester.getRect(find.byKey(const Key('table-side')));
+          expect(side.width, 340);
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('table-side')),
+              matching: find.byKey(Key(panel)),
+            ),
+            findsOneWidget,
+          );
+          // The hand stays on the felt's side, clear of the move column (which follows the reading
+          // direction: on the right in English, on the left in Arabic).
+          final hand = find.byWidgetPredicate(
+            (w) => w.key is ValueKey && '${(w.key! as ValueKey).value}'.startsWith('hand-card-'),
+          );
+          for (final card in hand.evaluate()) {
+            final rect = tester.getRect(find.byWidget(card.widget));
+            expect(rect.right <= side.left + 1 || rect.left >= side.right - 1, isTrue);
+          }
+          expect(side.left > 0, locale.languageCode == 'en');
+          await letMovesTimeOut(tester);
+        });
+      }
 
       PlayingCardView handCard(WidgetTester tester, int id) => tester.widget<PlayingCardView>(
         find.descendant(

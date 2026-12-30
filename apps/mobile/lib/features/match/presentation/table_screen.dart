@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
@@ -82,9 +84,23 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   final _bubbles = <int, ChatMessage>{};
   final _bubbleTimers = <int, Timer>{};
 
+  /// The table plays sideways on a phone (Dec 30); every other screen turns with the phone again.
+  static bool get _turnsSideways =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
   @override
   void initState() {
     super.initState();
+    if (_turnsSideways) {
+      unawaited(
+        SystemChrome.setPreferredOrientations(const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]),
+      );
+    }
     _lifecycle = AppLifecycleListener(
       onHide: () {
         if (_lastTrickOf == null) return;
@@ -107,6 +123,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
 
   @override
   void dispose() {
+    if (_turnsSideways) unawaited(SystemChrome.setPreferredOrientations(const []));
     _lifecycle.dispose();
     _lastTrickTimer?.cancel();
     _noticeTimer?.cancel();
