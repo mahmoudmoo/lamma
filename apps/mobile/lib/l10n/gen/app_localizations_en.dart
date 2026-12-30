@@ -692,13 +692,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableSans => 'Sans';
 
   @override
-  String tableOver(int count) {
-    return 'Over +$count';
+  String tableOver(String count) {
+    return 'Over $count';
   }
 
   @override
-  String tableUnder(int count) {
-    return 'Under −$count';
+  String tableUnder(String count) {
+    return 'Under $count';
   }
 
   @override

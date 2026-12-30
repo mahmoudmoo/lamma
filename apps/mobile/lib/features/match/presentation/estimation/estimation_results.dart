@@ -142,8 +142,11 @@ class _Step extends StatelessWidget {
             total: standing.total,
             builder:
                 (context, shown) => Text(
-                  context.l10n.resultsNameTotal(name, '$shown'),
-                  semanticsLabel: context.l10n.resultsNameTotal(name, '${standing.total}'),
+                  context.l10n.resultsNameTotal(name, ltrIsolate(pointsText(shown))),
+                  semanticsLabel: context.l10n.resultsNameTotal(
+                    name,
+                    ltrIsolate(pointsText(standing.total)),
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
@@ -206,8 +209,8 @@ class _LowerPlace extends StatelessWidget {
             total: standing.total,
             builder:
                 (context, shown) => Text(
-                  '$shown',
-                  semanticsLabel: '${standing.total}',
+                  pointsText(shown),
+                  semanticsLabel: pointsText(standing.total),
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),

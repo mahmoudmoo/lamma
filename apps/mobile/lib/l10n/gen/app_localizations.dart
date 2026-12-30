@@ -1299,17 +1299,17 @@ abstract class AppLocalizations {
   /// **'Sans'**
   String get tableSans;
 
-  /// Header chip: estimates total more than 13 by count.
+  /// Header chip: estimates total more than 13 by count, which has its sign (+1).
   ///
   /// In en, this message translates to:
-  /// **'Over +{count}'**
-  String tableOver(int count);
+  /// **'Over {count}'**
+  String tableOver(String count);
 
-  /// Header chip: estimates total less than 13 by count.
+  /// Header chip: estimates total less than 13 by count, which has its sign (−1).
   ///
   /// In en, this message translates to:
-  /// **'Under −{count}'**
-  String tableUnder(int count);
+  /// **'Under {count}'**
+  String tableUnder(String count);
 
   /// Header chip: estimates total exactly 13.
   ///

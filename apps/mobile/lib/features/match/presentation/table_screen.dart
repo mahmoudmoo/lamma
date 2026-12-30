@@ -18,12 +18,14 @@ import 'package:lamma/features/looks/presentation/look_paint.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/presentation/live/motion/live_trick.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
 import 'package:lamma/features/match/presentation/live/score_felt.dart';
 import 'package:lamma/features/match/presentation/live/score_strip.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
 import 'package:lamma/features/match/presentation/table_games.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
+import 'package:lamma/features/rooms/application/lobby_controller.dart';
 import 'package:lamma/features/rooms/application/rooms_connection.dart';
 import 'package:lamma/features/rooms/data/rooms_events.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
@@ -68,12 +70,45 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   /// The match this screen saw end, live: only that end is played.
   String? _sawEndOf;
 
+  /// The match whose last trick is still shown on the table, before its results open (LAM-85). Only
+  /// the app waits: the server has ended the match already.
+  String? _lastTrickOf;
+  Timer? _lastTrickTimer;
+
+  /// A hidden app draws nothing: back in it, the results are there, and at rest.
+  late final AppLifecycleListener _lifecycle;
+
   /// The last chat message (or sticker) of each seat, shown over it for [TableScreenBubbles.time].
   final _bubbles = <int, ChatMessage>{};
   final _bubbleTimers = <int, Timer>{};
 
   @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_lastTrickOf == null) return;
+        _sawEndOf = null;
+        _openResults();
+      },
+    );
+  }
+
+  void _showLastTrick() {
+    _lastTrickOf = widget.matchId;
+    _lastTrickTimer?.cancel();
+    _lastTrickTimer = Timer(LiveTrick.last, _openResults);
+  }
+
+  void _openResults() {
+    _lastTrickTimer?.cancel();
+    setState(() => _lastTrickOf = null);
+  }
+
+  @override
   void dispose() {
+    _lifecycle.dispose();
+    _lastTrickTimer?.cancel();
     _noticeTimer?.cancel();
     for (final timer in _bubbleTimers.values) {
       timer.cancel();
@@ -113,6 +148,15 @@ class _TableScreenState extends ConsumerState<TableScreen> {
 
   AutoDisposeAsyncNotifierProviderFamily<TableController, TableState, String> get _provider =>
       tableControllerProvider;
+
+  /// The way out of the table. A match that is over has no seat to give up, so nothing is asked.
+  void _leave(TableState? table) {
+    if (table == null || table.view.status == MatchStatus.ended) {
+      context.go(AppRoutes.home);
+    } else {
+      unawaited(_confirmLeave());
+    }
+  }
 
   Future<void> _confirmLeave() async {
     final l10n = context.l10n;
@@ -163,10 +207,22 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           now.view.status == MatchStatus.ended &&
           followsOn(before, now)) {
         _sawEndOf = widget.matchId;
+        if (finishesTrick(before, now)) _showLastTrick();
+      } else if (_lastTrickOf != null && !now.live) {
+        // Only caught up with: what it shows is not played.
+        _openResults();
       }
     });
     final async = ref.watch(provider);
     final table = async.valueOrNull;
+    if (table != null && table.view.status == MatchStatus.ended) {
+      // From the end of the match on, not from when its results open: the room's next match may
+      // start while the last trick is still shown.
+      ref.listen(lobbyControllerProvider(table.roomId), (previous, next) {
+        final matchId = next.valueOrNull?.matchId;
+        if (matchId != null && matchId != widget.matchId) context.go(AppRoutes.match(matchId));
+      });
+    }
     if (table != null) {
       final consent = ref.watch(voicePrefsProvider.select((p) => p.consent));
       final phase = ref.watch(voiceControllerProvider(table.roomId).select((v) => v.phase));
@@ -197,11 +253,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || (_strip.currentState?.close() ?? false)) return;
-        if (table == null || table.view.status == MatchStatus.ended) {
-          context.go(AppRoutes.home);
-        } else {
-          unawaited(_confirmLeave());
-        }
+        _leave(table);
       },
       child: Stack(
         fit: StackFit.expand,
@@ -231,7 +283,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
 
   Widget _table(TableState table) {
     final view = table.view;
-    if (view.status == MatchStatus.ended) {
+    if (view.status == MatchStatus.ended && _lastTrickOf != widget.matchId) {
       return ResultsView(table: table, sawEnd: _sawEndOf == widget.matchId);
     }
     final connection = ref.watch(matchConnectionProvider).valueOrNull;
@@ -255,7 +307,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         SafeArea(
           child: ScoreFelt(
             table: table,
-            onLeave: _confirmLeave,
+            onLeave: () => _leave(table),
             onAct: _act,
             bubbles: _bubbles,
             muted: muted,

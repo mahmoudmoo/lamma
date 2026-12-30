@@ -5,6 +5,7 @@ import 'package:lamma/features/chat/domain/chat_models.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/looks/presentation/table_look_scope.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
+import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/live/live_scores.dart';
 import 'package:lamma/features/match/presentation/live/motion/table_motion.dart';
@@ -28,7 +29,13 @@ class ScoreBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = tableGameOf(table.view.gameType).live.total(table, seat);
+    final view = table.view;
+    final live = tableGameOf(view.gameType).live;
+    // While a match's last trick is shown, the total is still the one before it: the results count
+    // the last round in.
+    final toCome =
+        view.status == MatchStatus.ended && view.roundsScored > 0 ? live.points(table, seat) : 0;
+    final total = live.total(table, seat) - toCome;
     return Semantics(
       // The final number: a screen reader should not hear it count.
       label: context.l10n.seatScore(ltrIsolate(pointsText(total))),

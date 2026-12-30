@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/core/games.dart';
+import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/looks/presentation/look_paint.dart';
 import 'package:lamma/features/match/presentation/live/motion/match_end.dart';
@@ -45,20 +46,21 @@ void main() {
     final prefix = game == GameType.tarneeb ? 'team-result' : 'standing';
     return {
       for (var i = 0; i < (game == GameType.tarneeb ? 2 : 4); i++)
-        i:
-            tester
-                .widget<Text>(
-                  find
-                      .descendant(
-                        of: find.byKey(ValueKey('$prefix-$i')),
-                        matching: find.descendant(
-                          of: find.byType(FinalScore),
-                          matching: find.byType(Text),
-                        ),
-                      )
-                      .first,
-                )
-                .data!,
+        i: tester
+            .widget<Text>(
+              find
+                  .descendant(
+                    of: find.byKey(ValueKey('$prefix-$i')),
+                    matching: find.descendant(
+                      of: find.byType(FinalScore),
+                      matching: find.byType(Text),
+                    ),
+                  )
+                  .first,
+            )
+            .data!
+            // The marks that keep a minus sign before its number.
+            .replaceAll(RegExp('[\u2066\u2069]'), ''),
     };
   }
 
@@ -88,8 +90,8 @@ void main() {
     final expected = switch ((game, won)) {
       (GameType.tarneeb, true) => ['33', '18'],
       (GameType.tarneeb, false) => ['18', '33'],
-      (_, true) => ['49', '24', '10', '-9'],
-      (_, false) => ['24', '49', '10', '-9'],
+      (_, true) => ['49', '24', '10', '\u22129'],
+      (_, false) => ['24', '49', '10', '\u22129'],
     };
     for (final (i, total) in expected.indexed) {
       expect(shown[i], endsWith(total), reason: reason);
@@ -308,7 +310,10 @@ void main() {
         final (table, round) = await open(tester, game);
         await table.send(endOf(round, won: true));
         final l10n = lookupAppLocalizations(const Locale('en'));
-        final you = game == GameType.tarneeb ? '33' : l10n.resultsNameTotal(l10n.tableYou, '49');
+        final you =
+            game == GameType.tarneeb
+                ? '33'
+                : l10n.resultsNameTotal(l10n.tableYou, ltrIsolate('49'));
         expect(find.bySemanticsLabel(RegExp('(^|\n)$you(\$|\n)')), findsOneWidget);
         expect(
           find.bySemanticsLabel(

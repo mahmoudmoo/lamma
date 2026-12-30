@@ -140,6 +140,11 @@ class TableMotionScope extends InheritedWidget {
 bool followsOn(TableState before, TableState now) =>
     now.live && now.view.version == before.view.version + 1;
 
+/// Whether the move from [before] to [now] finished a trick of the same deal.
+bool finishesTrick(TableState before, TableState now) =>
+    !isNewDeal(before, now) &&
+    now.view.round.completedTricks.length > before.view.round.completedTricks.length;
+
 /// Whether [now] shows a new deal after [before] (a round, or the same one dealt again). Every deal
 /// has its own commitment (GAME_RULES §2.2).
 bool isNewDeal(TableState before, TableState now) => before.view.commitment != now.view.commitment;

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/app/router.dart';
 import 'package:lamma/app/routes.dart';
+import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
@@ -11,6 +12,7 @@ import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
 import '../../helpers/fake_backend.dart';
+import '../../helpers/minus_sign.dart';
 import '../friends/friends_test_helpers.dart';
 import 'match_fixtures.dart';
 
@@ -284,9 +286,28 @@ void main() {
         ),
       );
 
+      testWidgets('estimates under 13 show their minus sign before the number', (tester) async {
+        await openTable(
+          tester,
+          viewJson(
+            phase: 'PLAYING',
+            caller: 0,
+            contract: bid(5, 'spades'),
+            seats: [
+              for (final n in [5, 0, 3, 4]) seatStatus(estimate: n),
+            ],
+            totalEstimate: 12,
+            balance: 'under',
+          ),
+        );
+        final chip = find.byKey(const Key('table-balance'));
+        expect(textOf(tester, const Key('table-balance')), l10n.tableUnder(ltrIsolate('\u22121')));
+        expectMinusFirst(tester, chip);
+      });
+
       testWidgets('play: legal cards raised, the rest dimmed; tap twice to play', (tester) async {
         await openTable(tester, playView);
-        expect(textOf(tester, const Key('table-balance')), l10n.tableOver(1));
+        expect(textOf(tester, const Key('table-balance')), l10n.tableOver(ltrIsolate('+1')));
         expect(textOf(tester, const Key('table-round')), l10n.tableRoundShort(3, 18));
         for (final id in [card(9, 'h'), card(13, 'h'), card(2, 'h')]) {
           expect(find.byKey(ValueKey('trick-card-$id')), findsOneWidget);
@@ -530,7 +551,7 @@ void main() {
         );
         expect(find.text(l10n.resultsYouWon), findsOneWidget);
         expect(find.byKey(const ValueKey('standing-2')), findsOneWidget);
-        expect(find.text(l10n.resultsNameTotal(l10n.tableYou, '120')), findsOneWidget);
+        expect(find.text(l10n.resultsNameTotal(l10n.tableYou, ltrIsolate('120'))), findsOneWidget);
         await tester.tap(find.byKey(const Key('match-back-home')));
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);

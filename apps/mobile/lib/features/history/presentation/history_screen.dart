@@ -158,7 +158,7 @@ class _MatchRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${match.totalOf(match.mySeat)}',
+                  pointsText(match.totalOf(match.mySeat)),
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
