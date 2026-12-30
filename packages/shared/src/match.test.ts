@@ -57,6 +57,7 @@ describe('match', () => {
       { type: 'PASS' },
       { type: 'CALL', tricks: 5, trump: 'sans' },
       { type: 'DASH_CALL' },
+      { type: 'NO_DASH_CALL' },
       { type: 'ESTIMATE', tricks: 0 },
       { type: 'PLAY_CARD', card: 12 },
     ]) {
@@ -86,6 +87,7 @@ describe('match', () => {
       { type: 'BID', tricks: 7 },
       { type: 'CALL', tricks: 7, trump: 'spades' },
       { type: 'DASH_CALL' },
+      { type: 'NO_DASH_CALL' },
       { type: 'ESTIMATE', tricks: 3 },
       { type: 'PLAY_CARD', card: 52 },
     ]) {

@@ -52,12 +52,13 @@ function randomMove(match: MatchState, rng: SeededRng): [Seat, RoundAction] {
   return [seat, action];
 }
 
-/** All four pass: §3.6 redeal. */
+/** Nobody Dash Calls (§3.3), then all four pass: §3.6 redeal. */
 function redeal(match: MatchState): MatchApplyResult {
   let outcome: MatchApplyResult = { state: match, events: [] };
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     const seat = outcome.state.round.turn ?? 0;
-    outcome = ok(applyMatch(outcome.state, seat, { type: 'PASS' }));
+    const type = outcome.state.round.phase === 'DASH_CALLING' ? 'NO_DASH_CALL' : 'PASS';
+    outcome = ok(applyMatch(outcome.state, seat, { type }));
   }
   return outcome;
 }
@@ -254,7 +255,7 @@ describe('Engineering Standards §10 — matchViewFor', () => {
 
   it('passes illegal moves through as errors without changing the match', () => {
     const match = createMatch(DEFAULT_RULE_CONFIG, source(2), 0).state;
-    const outcome = applyMatch(match, 3, { type: 'PASS' });
+    const outcome = applyMatch(match, 3, { type: 'NO_DASH_CALL' });
     expect(outcome).toBeInstanceOf(EngineError);
     expect((outcome as EngineError).code).toBe('NOT_YOUR_TURN');
   });

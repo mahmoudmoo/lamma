@@ -3,6 +3,7 @@ import { playableCards, type TrickPlay } from '../../core/trick';
 import { dealWith } from '../../test-utils';
 import { DEFAULT_RULE_CONFIG, type RuleConfig } from '../config';
 import {
+  apply,
   createRound,
   type RoundState,
   type SeatStatus,
@@ -10,13 +11,39 @@ import {
   type RoundAction,
 } from '../round';
 
-/** A fresh round (call phase) where `seat` holds `hand` and moves first (dealer is the seat before). */
-export function roundFor(
+/**
+ * Answers the Dash Call question (GAME_RULES §3.3) for every seat: `dashers` say yes, the rest no.
+ * Returns the round in the call phase (or as it was, when the room asks no such question).
+ */
+export function skipDashQuestion(state: RoundState, dashers: readonly Seat[] = []): RoundState {
+  let current = state;
+  while (current.phase === 'DASH_CALLING' && current.turn !== null) {
+    const seat = current.turn;
+    const outcome = apply(current, seat, {
+      type: dashers.includes(seat) ? 'DASH_CALL' : 'NO_DASH_CALL',
+    });
+    if (!('state' in outcome)) throw new Error(`${outcome.code} at seat ${seat}`);
+    current = outcome.state;
+  }
+  return current;
+}
+
+/** A fresh round at the Dash Call question where `seat` holds `hand` and answers first. */
+export function askedRoundFor(
   seat: Seat,
   hand: readonly Card[],
   config: RuleConfig = DEFAULT_RULE_CONFIG,
 ): RoundState {
   return createRound(((seat + 3) % 4) as Seat, dealWith(seat, hand), config);
+}
+
+/** A round in the call phase (nobody Dash Called) where `seat` holds `hand` and moves first. */
+export function roundFor(
+  seat: Seat,
+  hand: readonly Card[],
+  config: RuleConfig = DEFAULT_RULE_CONFIG,
+): RoundState {
+  return skipDashQuestion(askedRoundFor(seat, hand, config));
 }
 
 const status = (patch: Partial<SeatStatus> = {}): SeatStatus => ({

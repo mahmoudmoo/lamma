@@ -59,9 +59,14 @@ export function isDashCallHand(view: SeatView): boolean {
   return ranks.every((rank) => rank <= 11) && jacks <= 1 && longest <= 4;
 }
 
-function decideCall(view: SeatView, legal: readonly RoundAction[]): RoundAction {
+/** GAME_RULES §3.3 — the Dash Call question before the call phase: yes only with a hand that can lose every trick. */
+function decideDashCall(view: SeatView, legal: readonly RoundAction[]): RoundAction {
   if (legal.some((a) => a.type === 'DASH_CALL') && isDashCallHand(view))
     return { type: 'DASH_CALL' };
+  return { type: 'NO_DASH_CALL' };
+}
+
+function decideCall(view: SeatView, legal: readonly RoundAction[]): RoundAction {
   const calls = legal.filter(isCall);
   const { trump, tricks } = bestTrump(view);
   const target = Math.round(tricks);
@@ -173,6 +178,8 @@ export class HeuristicBot implements Bot {
       return legal.at(rng.randomInt(legal.length)) ?? firstOf(legal);
     }
     switch (view.phase) {
+      case 'DASH_CALLING':
+        return decideDashCall(view, legal);
       case 'CALLING':
         return decideCall(view, legal);
       case 'ESTIMATING':

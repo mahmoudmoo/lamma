@@ -6,12 +6,12 @@
 
 ## 1. Table and teams
 
-- 4 seats, numbered 0–3 clockwise, in **two teams of partners sitting opposite each other**: seats 0 and 2
+- 4 seats, numbered 0–3 counter-clockwise, in **two teams of partners sitting opposite each other**: seats 0 and 2
   against seats 1 and 3.
 - Players choose their partner in the lobby by choosing a seat. A bot may be anyone's partner.
 - One standard 52-card deck. Rank high→low: A K Q J 10 9 8 7 6 5 4 3 2.
 - Suit order (used to break equal bids), as in Estimation: **♠ > ♥ > ♦ > ♣**.
-- Turns go clockwise, as in Estimation. The dealer rotates clockwise each round; the player after the
+- Turns go counter-clockwise (to the right), as in Estimation. The dealer rotates counter-clockwise each round; the player after the
   dealer acts first.
 - A match has no fixed number of rounds: it ends on a target score (§7).
 

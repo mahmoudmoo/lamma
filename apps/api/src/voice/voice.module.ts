@@ -24,6 +24,23 @@ export function voiceProviderFor(config: AppConfigService): VoiceProvider {
   return new FakeVoiceProvider();
 }
 
+/**
+ * The voice service. In production without LiveKit the fake provider's tokens would open no call
+ * anywhere, so the service says voice is not set up instead (Dec 30: the call kept failing live).
+ */
+export function voiceServiceFor(
+  provider: VoiceProvider,
+  members: VoiceRepository,
+  config: AppConfigService,
+): VoiceService {
+  const placeholder = provider instanceof FakeVoiceProvider;
+  return new VoiceService(
+    provider,
+    members,
+    !(config.get('NODE_ENV') === 'production' && placeholder),
+  );
+}
+
 @Module({
   controllers: [VoiceController],
   providers: [
@@ -31,9 +48,8 @@ export function voiceProviderFor(config: AppConfigService): VoiceProvider {
     { provide: VoiceProvider, inject: [AppConfigService], useFactory: voiceProviderFor },
     {
       provide: VoiceService,
-      inject: [VoiceProvider, VoiceRepository],
-      useFactory: (provider: VoiceProvider, members: VoiceRepository) =>
-        new VoiceService(provider, members),
+      inject: [VoiceProvider, VoiceRepository, AppConfigService],
+      useFactory: voiceServiceFor,
     },
   ],
   exports: [VoiceService],

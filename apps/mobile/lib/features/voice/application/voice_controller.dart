@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/voice/data/call_keep_alive.dart';
 import 'package:lamma/features/voice/data/voice_api.dart';
 import 'package:lamma/features/voice/data/voice_transport.dart';
@@ -130,9 +131,14 @@ class VoiceController extends AutoDisposeFamilyNotifier<VoiceState, String> {
       if (notification != null) {
         await _keepAlive.start(title: notification.title, text: notification.text);
       }
-    } on Object {
+    } on Object catch (error) {
       if (!identical(_transport, transport)) return;
       await _drop();
+      // The server has no voice service: say so once, and don't retry a call that can't exist.
+      if (error is AppFailure && error.code == AppErrorCode.voiceNotConfigured) {
+        if (!_disposed) state = state.copyWith(phase: VoicePhase.notSetUp, peers: const {});
+        return;
+      }
       _tryAgainLater();
     }
   }

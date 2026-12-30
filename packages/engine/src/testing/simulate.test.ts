@@ -52,7 +52,11 @@ describe('simulateBots (Engineering Standards §7 — bots)', () => {
   });
 
   it('stops when the bots never call (endless redeals)', () => {
-    const passer: Bot = { decide: (): RoundAction => ({ type: 'PASS' }) };
+    const passer: Bot = {
+      decide: (view): RoundAction => ({
+        type: view.phase === 'DASH_CALLING' ? 'NO_DASH_CALL' : 'PASS',
+      }),
+    };
     expect(() =>
       simulateBots({ games: 1, seed: 1, config: quick, bots: [passer, passer, passer, passer] }),
     ).toThrow(/never call/);

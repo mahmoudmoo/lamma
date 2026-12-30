@@ -20,6 +20,7 @@ sealed class MatchAction {
     return switch (map['type']) {
       'PASS' => const PassAction(),
       'DASH_CALL' => const DashCallAction(),
+      'NO_DASH_CALL' => const NoDashCallAction(),
       'CALL' => CallAction(map['tricks'] as int, Trump.parse(map['trump'] as String)),
       'BID' => BidAction(map['tricks'] as int, Trump.parse(map['trump'] as String)),
       'ESTIMATE' => EstimateAction(map['tricks'] as int),
@@ -55,6 +56,20 @@ final class DashCallAction extends MatchAction {
 
   @override
   int get hashCode => 2;
+}
+
+/// GAME_RULES §3.3 — "no" to the Dash Call question that opens an Estimation round.
+final class NoDashCallAction extends MatchAction {
+  const NoDashCallAction();
+
+  @override
+  Map<String, Object?> toJson() => {'type': 'NO_DASH_CALL'};
+
+  @override
+  bool operator ==(Object other) => other is NoDashCallAction;
+
+  @override
+  int get hashCode => 8;
 }
 
 final class CallAction extends MatchAction {
@@ -137,8 +152,10 @@ enum MatchStatus {
   );
 }
 
-/// Where a round is. Estimation calls, then estimates; Tarneeb bids; the rest is the same.
+/// Where a round is. Estimation asks about Dash Calls, calls, then estimates; Tarneeb bids; the
+/// rest is the same.
 enum RoundPhase {
+  dashCalling('DASH_CALLING'),
   calling('CALLING'),
   estimating('ESTIMATING'),
   bidding('BIDDING'),
@@ -149,6 +166,9 @@ enum RoundPhase {
   const RoundPhase(this.wire);
 
   final String wire;
+
+  /// Estimation's call phase, the Dash Call question that opens it included.
+  bool get isCalling => this == dashCalling || this == calling;
 
   static RoundPhase parse(Object? value) => values.firstWhere(
     (phase) => phase.wire == value,

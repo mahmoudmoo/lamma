@@ -1,4 +1,4 @@
-import { Logger, NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import { FakeVoiceProvider } from './fake-voice.provider';
 import { VoiceProvider } from './voice.provider';
@@ -41,6 +41,21 @@ describe('VoiceService', () => {
       identity: ME,
       ttlSeconds: 3600,
     });
+  });
+
+  it('says voice is not set up, without a token, when the server has no voice service', async () => {
+    const provider = new StubProvider();
+    const members = { isMember: jest.fn().mockResolvedValue(true) };
+    const service = new VoiceService(provider, members as unknown as VoiceRepository, false);
+    const refusal = service.token(ME, ROOM);
+    await expect(refusal).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(refusal).rejects.toMatchObject({
+      response: { code: 'VOICE_NOT_CONFIGURED' },
+    });
+    expect(provider.issueToken).not.toHaveBeenCalled();
+    // A stranger still learns nothing about the room.
+    members.isMember.mockResolvedValue(false);
+    await expect(service.token(ME, ROOM)).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it("answers a stranger as if the room didn't exist", async () => {

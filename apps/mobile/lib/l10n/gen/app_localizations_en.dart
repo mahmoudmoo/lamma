@@ -714,6 +714,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableDashCall => 'Dash Call';
 
   @override
+  String get tableDashQuestion => 'Dash Call?';
+
+  @override
+  String get tableDashQuestionHint => 'Promise to take no tricks this round';
+
+  @override
+  String get tableNoDashCall => 'No';
+
+  @override
   String tableBadgeCaller(String call, int won) {
     return 'Call $call · took $won';
   }
@@ -1099,6 +1108,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceFailed => 'Voice isn\'t available right now. Chat still works.';
+
+  @override
+  String get voiceNotSetUp => 'Voice chat isn\'t set up on the server yet. Text chat still works.';
 
   @override
   String get voiceReconnecting => 'Reconnecting voice…';

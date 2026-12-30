@@ -234,7 +234,7 @@ describe('Match gateway (integration)', () => {
     // Out of turn: refused, to that socket only, with its clientSeq.
     waiting.socket.emit(MatchClientEvent.ACTION, {
       matchId,
-      action: { type: 'PASS' },
+      action: { type: 'NO_DASH_CALL' },
       clientSeq: 7,
     });
     await waitFor(() => waiting.errors.length > 0);
@@ -276,7 +276,7 @@ describe('Match gateway (integration)', () => {
     for (let clientSeq = 0; clientSeq < 6; clientSeq += 1) {
       waiting.socket.emit(MatchClientEvent.ACTION, {
         matchId,
-        action: { type: 'PASS' },
+        action: { type: 'NO_DASH_CALL' },
         clientSeq,
       });
     }

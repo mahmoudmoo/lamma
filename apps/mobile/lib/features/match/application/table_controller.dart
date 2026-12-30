@@ -191,7 +191,15 @@ class TableController extends AutoDisposeFamilyAsyncNotifier<TableState, String>
       _autoNext = (seat: seat, away: event.data['reason'] == 'AWAY');
       return;
     }
-    const moves = {'PASSED', 'CALLED', 'DASH_CALLED', 'ESTIMATED', 'BID_MADE', 'CARD_PLAYED'};
+    const moves = {
+      'PASSED',
+      'CALLED',
+      'DASH_CALLED',
+      'NO_DASH_CALL',
+      'ESTIMATED',
+      'BID_MADE',
+      'CARD_PLAYED',
+    };
     if (!moves.contains(event.type)) return;
     final auto = _autoNext;
     _autoNext = null;

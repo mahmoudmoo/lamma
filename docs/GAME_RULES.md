@@ -7,10 +7,10 @@
 
 ## 1. Table
 
-- 4 seats, every player plays **for themself** (no partners). Seats are numbered 0–3 clockwise.
+- 4 seats, every player plays **for themself** (no partners). Seats are numbered 0–3 **counter-clockwise**: play goes to the right, so seat 1 sits on seat 0's right (changed from clockwise on 2026-12-30 by the product owner).
 - One standard 52-card deck. Rank high→low: A K Q J 10 9 8 7 6 5 4 3 2.
 - Suit order (used to break equal calls): **Sans (no trump) > ♠ > ♥ > ♦ > ♣**.
-- A match is ⚙️ **18 rounds**. The dealer rotates clockwise each round; the player after the dealer acts first.
+- A match is ⚙️ **18 rounds**. The dealer rotates counter-clockwise each round; the player after the dealer acts first.
 
 ## 2. Deal (fairness)
 
@@ -25,7 +25,7 @@
 - A card is an id **0–51** = `suitIndex × 13 + (rank − 2)`, with suits ♣ 0, ♦ 1, ♥ 2, ♠ 3 and ranks
   2 … 14 (J 11, Q 12, K 13, A 14).
 - `deckOrder` is the 52 ids in deck order; position 0 is dealt first, to the player after the dealer,
-  then one card each clockwise (§2.3).
+  then one card each counter-clockwise (§2.3).
 - The hashed message is **84 bytes**: the 52 ids as one byte each, followed by the **32 raw salt bytes**
   (fresh from `crypto.randomBytes` every round).
 - `commitment = sha256(message)`. Commitment and salt travel as **64 lowercase hex characters** each.
@@ -39,12 +39,17 @@
 1. Starting after the dealer, each player in turn either **passes** or **calls** a number of tricks + a trump
    (a suit or Sans). Minimum call ⚙️ **4**, maximum 13.
 2. A call must beat the current highest: a higher number, or the same number with a higher suit (§1 order).
-3. **Dash Call** ⚙️ (enabled): on their first turn, before calling, a player may declare a *Dash Call* — they
-   promise to take **0 tricks** for the whole round. They then take no further part in the call phase.
-   At most ⚙️ 2 Dash Calls per round.
+3. **Dash Call** ⚙️ (enabled): before anyone calls, each player in turn from the player after the dealer is
+   asked **on their own** whether they declare a *Dash Call* — a promise to take **0 tricks** for the whole
+   round — and answers yes or no. A Dash Caller takes no part in the call phase. At most ⚙️ 2 Dash Calls
+   per round; once the limit is reached nobody else is asked, and the call phase starts with the first
+   player after the dealer who did not Dash Call. (Changed on 2026-12-30 by the product owner: the Dash
+   Call used to be a button beside the first call.)
 4. Bidding goes round until three players have passed after the last call (passing is final for the round).
 5. The highest caller is the **Caller**; their trump is the round's trump. The Caller leads the first trick.
 6. If all four pass (no call), the cards are **redealt** by the next dealer; the round number does not advance.
+   Under the ⚙️ `dealerMustCall` house rule, the last player still in (the dealer, unless they Dash Called)
+   may not pass, so the round always gets a Caller.
 
 ## 4. Estimation phase
 

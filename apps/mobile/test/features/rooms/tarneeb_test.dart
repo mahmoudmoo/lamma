@@ -118,11 +118,12 @@ void main() {
         expect(inSeat(1, l10n.lobbyOtherTeam), findsOneWidget);
         expect(inSeat(3, l10n.lobbyOtherTeam), findsOneWidget);
 
-        // Me at the bottom, my partner across, the others at the sides; never mirrored.
+        // Me at the bottom, my partner across, the others at the sides; never mirrored. Play goes
+        // counter-clockwise, so the next seat (1) sits on my right.
         expect(at(tester, 2).dy, lessThan(at(tester, 1).dy));
         expect(at(tester, 0).dy, greaterThan(at(tester, 1).dy));
         expect(at(tester, 0).dx, at(tester, 2).dx);
-        expect(at(tester, 1).dx, lessThan(at(tester, 3).dx));
+        expect(at(tester, 1).dx, greaterThan(at(tester, 3).dx));
       });
 
       testWidgets('changing seat changes partner; bots sit at either side', (tester) async {

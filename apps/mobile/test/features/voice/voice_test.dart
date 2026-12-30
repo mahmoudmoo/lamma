@@ -196,6 +196,21 @@ void main() {
         expect(find.byKey(const Key('voice-mic')), findsOneWidget);
       });
 
+      // Dec 30: the live server had no LiveKit, and the call kept trying a server that isn't there.
+      testWidgets('a server with no voice set up says so once, with nothing to retry', (
+        tester,
+      ) async {
+        voice.failNext = const AppFailure(code: AppErrorCode.voiceNotConfigured, statusCode: 503);
+        await openTable(tester);
+        await join(tester);
+        expect(find.text(l10n.voiceNotSetUp), findsOneWidget);
+        expect(find.byKey(const Key('voice-retry')), findsNothing);
+        await tester.pump(VoiceController.retryDelays.first);
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.voiceNotSetUp), findsOneWidget);
+        expect(voice.transports, hasLength(1));
+      });
+
       testWidgets('a pass that is refused counts as unreachable', (tester) async {
         voice.failNext = const AppFailure(code: AppErrorCode.notFound);
         await openTable(tester);

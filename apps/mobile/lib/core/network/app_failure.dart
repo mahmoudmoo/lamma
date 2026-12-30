@@ -41,6 +41,9 @@ enum AppErrorCode {
   /// 503 on Google sign-in: the API has no Google client ids configured.
   googleSignInDisabled('GOOGLE_SIGN_IN_DISABLED'),
 
+  /// 503 on a voice token: the server has no voice service (LiveKit) set up yet.
+  voiceNotConfigured('VOICE_NOT_CONFIGURED'),
+
   /// 409 on Google sign-in: the email's account is linked to a different Google account.
   googleAccountConflict('GOOGLE_ACCOUNT_CONFLICT'),
   stickerQuotaExceeded('STICKER_QUOTA_EXCEEDED'),

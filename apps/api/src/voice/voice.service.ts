@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import { ErrorCode, VOICE_TOKEN_TTL_SECONDS, voiceRoomName, type VoiceToken } from '@lamma/shared';
 
@@ -17,12 +17,21 @@ export class VoiceService {
   constructor(
     private readonly provider: VoiceProvider,
     private readonly members: VoiceRepository,
+    /** False in production without LiveKit: the fake provider's tokens open no call anywhere. */
+    private readonly available = true,
   ) {}
 
   /** @throws NotFoundException for a stranger, the same as for a missing room. */
   async token(userId: string, roomId: string): Promise<VoiceToken> {
     if (!(await this.members.isMember(roomId, userId))) {
       throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: 'Room not found' });
+    }
+    if (!this.available) {
+      // Say so plainly, so the app shows "not set up" instead of retrying a call that can't exist.
+      throw new ServiceUnavailableException({
+        code: ErrorCode.VOICE_NOT_CONFIGURED,
+        message: 'Voice chat is not set up on this server',
+      });
     }
     const roomName = voiceRoomName(roomId);
     const { url, token, expiresAt } = await this.provider.issueToken({

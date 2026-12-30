@@ -6,8 +6,74 @@ import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/presentation/panel_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 
-/// The call phase (GAME_RULES §3): a number of tricks, a trump, then Call — or Pass, or Dash
-/// Call. Every choice is enabled strictly from the seat's legal moves.
+/// GAME_RULES §3.3 — the question that opens a round, before any call: Dash Call (promise to
+/// take no trick at all) or not. Each player answers on their own turn.
+class DashCallPanel extends StatelessWidget {
+  const DashCallPanel({
+    required this.legal,
+    required this.pending,
+    required this.onAction,
+    super.key,
+  });
+
+  final List<MatchAction> legal;
+
+  /// The move sent and waiting for its answer, if any: both buttons wait with it.
+  final MatchAction? pending;
+  final ValueChanged<MatchAction> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final busy = pending != null;
+    return PanelSheet(
+      key: const Key('dash-panel'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelTitle(title: l10n.tableDashQuestion, hint: const TextSpan()),
+          const SizedBox(height: 6),
+          Text(
+            l10n.tableDashQuestionHint,
+            key: const Key('dash-hint'),
+            style: const TextStyle(fontSize: 14, color: LammaColors.muted),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  key: const Key('dash-no'),
+                  style: panelOutlined(),
+                  onPressed: busy ? null : () => onAction(const NoDashCallAction()),
+                  child: Text(l10n.tableNoDashCall, style: panelButtonText),
+                ),
+              ),
+              if (legal.contains(const DashCallAction())) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('dash-yes'),
+                    style: panelPrimary(),
+                    onPressed: busy ? null : () => onAction(const DashCallAction()),
+                    child: Text(
+                      busy ? l10n.tablePending : l10n.tableDashCall,
+                      style: panelButtonText,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The call phase (GAME_RULES §3): a number of tricks, a trump, then Call — or Pass. Every choice
+/// is enabled strictly from the seat's legal moves.
 class CallPanel extends StatefulWidget {
   const CallPanel({
     required this.legal,
@@ -150,15 +216,6 @@ class _CallPanelState extends State<CallPanel> {
                   style: panelOutlined(),
                   onPressed: busy ? null : () => widget.onAction(const PassAction()),
                   child: Text(l10n.tablePassed, style: panelButtonText),
-                ),
-                const SizedBox(width: 8),
-              ],
-              if (widget.legal.contains(const DashCallAction())) ...[
-                OutlinedButton(
-                  key: const Key('call-dash'),
-                  style: panelOutlined(),
-                  onPressed: busy ? null : () => widget.onAction(const DashCallAction()),
-                  child: Text(l10n.tableDashCall, style: panelButtonText),
                 ),
                 const SizedBox(width: 8),
               ],

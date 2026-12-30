@@ -25,7 +25,14 @@ export interface MatchSnapshot {
 }
 
 const MATCH_STATUSES: readonly MatchStatus[] = ['IN_ROUND', 'BETWEEN_ROUNDS', 'ENDED'];
-const ROUND_PHASES: readonly RoundPhase[] = ['CALLING', 'ESTIMATING', 'PLAYING', 'REDEAL', 'ENDED'];
+const ROUND_PHASES: readonly RoundPhase[] = [
+  'DASH_CALLING',
+  'CALLING',
+  'ESTIMATING',
+  'PLAYING',
+  'REDEAL',
+  'ENDED',
+];
 
 /** Serializes a match to plain JSON data (no class instances, no frozen objects). */
 export function toSnapshot(match: MatchState): MatchSnapshot {

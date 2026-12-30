@@ -112,11 +112,12 @@ class VoiceBanner extends ConsumerWidget {
     final text = switch (phase) {
       VoicePhase.micDenied => l10n.voiceDenied,
       VoicePhase.failed => l10n.voiceFailed,
+      VoicePhase.notSetUp => l10n.voiceNotSetUp,
       VoicePhase.reconnecting => l10n.voiceReconnecting,
       _ => null,
     };
     if (text == null) return const SizedBox.shrink();
-    final canRetry = phase != VoicePhase.reconnecting;
+    final canRetry = phase != VoicePhase.reconnecting && phase != VoicePhase.notSetUp;
     return Container(
       key: const Key('voice-banner'),
       margin: const EdgeInsets.symmetric(horizontal: 16),

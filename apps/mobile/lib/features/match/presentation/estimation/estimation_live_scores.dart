@@ -19,7 +19,7 @@ class EstimationLiveScores extends LiveScores {
     final view = estimationView(table);
     final round = view.round;
     final contract = round.contract;
-    final calling = round.phase == RoundPhase.calling || round.phase == RoundPhase.redeal;
+    final calling = round.phase.isCalling || round.phase == RoundPhase.redeal;
     final balance = balanceText(l10n, round);
     final look = TableLookScope.of(context);
     return Padding(
@@ -79,7 +79,7 @@ class EstimationLiveScores extends LiveScores {
     final estimate = status.estimate;
     final caller = round.caller == seat && contract != null;
     final played =
-        round.phase != RoundPhase.calling &&
+        !round.phase.isCalling &&
         round.phase != RoundPhase.redeal &&
         (status.dashCall || caller || estimate != null);
     // One fact so far: the call, a pass, or nothing yet.

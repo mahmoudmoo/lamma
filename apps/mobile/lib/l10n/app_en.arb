@@ -956,6 +956,18 @@
   "@tableDashCall": {
     "description": "Seat badge and button: promised 0 tricks for the round."
   },
+  "tableDashQuestion": "Dash Call?",
+  "@tableDashQuestion": {
+    "description": "Dash Call panel title: the question asked before any call (GAME_RULES §3.3)."
+  },
+  "tableDashQuestionHint": "Promise to take no tricks this round",
+  "@tableDashQuestionHint": {
+    "description": "Dash Call panel hint: what a Dash Call promises."
+  },
+  "tableNoDashCall": "No",
+  "@tableNoDashCall": {
+    "description": "Dash Call panel: the answer that declines a Dash Call."
+  },
   "tableBadgeCaller": "Call {call} · took {won}",
   "@tableBadgeCaller": {
     "description": "Seat badge of the Caller once playing.",
@@ -1550,6 +1562,10 @@
   "voiceFailed": "Voice isn't available right now. Chat still works.",
   "@voiceFailed": {
     "description": "Banner when the call can't be reached."
+  },
+  "voiceNotSetUp": "Voice chat isn't set up on the server yet. Text chat still works.",
+  "@voiceNotSetUp": {
+    "description": "Banner over the table when the server has no voice service (LiveKit) configured."
   },
   "voiceReconnecting": "Reconnecting voice…",
   "@voiceReconnecting": {

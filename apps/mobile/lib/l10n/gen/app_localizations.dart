@@ -1335,6 +1335,24 @@ abstract class AppLocalizations {
   /// **'Dash Call'**
   String get tableDashCall;
 
+  /// Dash Call panel title: the question asked before any call (GAME_RULES §3.3).
+  ///
+  /// In en, this message translates to:
+  /// **'Dash Call?'**
+  String get tableDashQuestion;
+
+  /// Dash Call panel hint: what a Dash Call promises.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise to take no tricks this round'**
+  String get tableDashQuestionHint;
+
+  /// Dash Call panel: the answer that declines a Dash Call.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get tableNoDashCall;
+
   /// Seat badge of the Caller once playing.
   ///
   /// In en, this message translates to:
@@ -1964,6 +1982,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice isn\'t available right now. Chat still works.'**
   String get voiceFailed;
+
+  /// Banner over the table when the server has no voice service (LiveKit) configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice chat isn\'t set up on the server yet. Text chat still works.'**
+  String get voiceNotSetUp;
 
   /// Banner while the call reconnects.
   ///

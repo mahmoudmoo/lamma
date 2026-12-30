@@ -29,6 +29,8 @@ export const EstimationActionSchema = z.discriminatedUnion('type', [
     trump: TrumpSchema,
   }),
   z.object({ type: z.literal('DASH_CALL') }),
+  /** GAME_RULES §3.3 — "no" to the Dash Call question that opens a round. */
+  z.object({ type: z.literal('NO_DASH_CALL') }),
   z.object({ type: z.literal('ESTIMATE'), tricks: z.number().int().min(0).max(13) }),
   z.object({ type: z.literal('PLAY_CARD'), card: CardIdSchema }),
 ]);

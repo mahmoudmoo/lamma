@@ -142,7 +142,7 @@ describe('MatchRuntime', () => {
     expect(turnOf(lastView(ALI))).toBe(0);
     expect(lastView(ALI).deadline).not.toBeNull();
 
-    await expect(runtime.act(ALI, { type: 'PASS' }, 1)).resolves.toBeNull();
+    await expect(runtime.act(ALI, { type: 'NO_DASH_CALL' }, 1)).resolves.toBeNull();
 
     expect(repository.persist).toHaveBeenCalledTimes(1);
     expect(saved[0]?.version).toBe(1);
@@ -155,14 +155,14 @@ describe('MatchRuntime', () => {
     const { runtime, first, repository, logger } = setup();
     runtime.start(first.events);
 
-    await expect(runtime.act(NOUR, { type: 'PASS' }, 4)).resolves.toMatchObject({
+    await expect(runtime.act(NOUR, { type: 'NO_DASH_CALL' }, 4)).resolves.toMatchObject({
       clientSeq: 4,
       code: 'ILLEGAL_ACTION',
       reason: 'NOT_YOUR_TURN',
     });
     expect(repository.persist).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalledWith(
-      expect.objectContaining({ seat: 3, move: 'PASS', reason: 'NOT_YOUR_TURN' }),
+      expect.objectContaining({ seat: 3, move: 'NO_DASH_CALL', reason: 'NOT_YOUR_TURN' }),
     );
     expect(JSON.stringify(logger.warn.mock.calls)).not.toMatch(/hand|deck|salt/);
   });
@@ -170,7 +170,7 @@ describe('MatchRuntime', () => {
   it('refuses a player with no seat', async () => {
     const { runtime, first } = setup();
     runtime.start(first.events);
-    await expect(runtime.act('stranger', { type: 'PASS' }, 0)).resolves.toMatchObject({
+    await expect(runtime.act('stranger', { type: 'NO_DASH_CALL' }, 0)).resolves.toMatchObject({
       code: 'NOT_IN_MATCH',
     });
   });
@@ -178,7 +178,7 @@ describe('MatchRuntime', () => {
   it('moves a bot seat after 0.6 to 1.2 seconds', async () => {
     const { runtime, first, repository } = setup();
     runtime.start(first.events);
-    await runtime.act(ALI, { type: 'PASS' }, 1);
+    await runtime.act(ALI, { type: 'NO_DASH_CALL' }, 1);
     expect(repository.persist).toHaveBeenCalledTimes(1);
 
     await jest.advanceTimersByTimeAsync(599);
@@ -206,7 +206,7 @@ describe('MatchRuntime', () => {
     const { runtime, first, types } = setup({ players: [ALI, NOUR, null, null] });
     runtime.start(first.events);
     await jest.advanceTimersByTimeAsync(TURN_MS - 10);
-    await runtime.act(ALI, { type: 'PASS' }, 1);
+    await runtime.act(ALI, { type: 'NO_DASH_CALL' }, 1);
 
     await jest.advanceTimersByTimeAsync(20);
     expect(types()).not.toContain('AUTO_PLAYED');
@@ -318,17 +318,17 @@ describe('MatchRuntime', () => {
     runtime.start(first.events);
     repository.persist.mockRejectedValueOnce(new Error('db down'));
 
-    await expect(runtime.act(ALI, { type: 'PASS' }, 2)).resolves.toMatchObject({
+    await expect(runtime.act(ALI, { type: 'NO_DASH_CALL' }, 2)).resolves.toMatchObject({
       code: 'INTERNAL_ERROR',
     });
     expect(lastView(ALI).version).toBe(0);
     expect(logger.error).toHaveBeenCalledWith(expect.anything(), 'Could not save a move');
 
     repository.persist.mockRejectedValueOnce('not an error');
-    await expect(runtime.act(ALI, { type: 'PASS' }, 3)).resolves.toMatchObject({
+    await expect(runtime.act(ALI, { type: 'NO_DASH_CALL' }, 3)).resolves.toMatchObject({
       code: 'INTERNAL_ERROR',
     });
-    await expect(runtime.act(ALI, { type: 'PASS' }, 4)).resolves.toBeNull();
+    await expect(runtime.act(ALI, { type: 'NO_DASH_CALL' }, 4)).resolves.toBeNull();
   });
 
   it('stops and hands itself back when the stored match moved on', async () => {
@@ -336,7 +336,7 @@ describe('MatchRuntime', () => {
     runtime.start(first.events);
     repository.persist.mockRejectedValueOnce(new SnapshotVersionConflictError(MATCH, 0));
 
-    await expect(runtime.act(ALI, { type: 'PASS' }, 1)).resolves.toMatchObject({
+    await expect(runtime.act(ALI, { type: 'NO_DASH_CALL' }, 1)).resolves.toMatchObject({
       code: 'INTERNAL_ERROR',
     });
     expect(onConflict).toHaveBeenCalledWith(runtime);
@@ -348,7 +348,7 @@ describe('MatchRuntime', () => {
   it('does nothing once stopped, and waits for queued moves', async () => {
     const { runtime, first, repository } = setup();
     runtime.start(first.events);
-    const move = runtime.act(ALI, { type: 'PASS' }, 1);
+    const move = runtime.act(ALI, { type: 'NO_DASH_CALL' }, 1);
     runtime.stop();
     await runtime.idle();
     await expect(move).resolves.toBeNull();
@@ -372,7 +372,7 @@ describe('MatchRuntime', () => {
     runtime.start(first.events);
     runtime.connected(ALI);
     runtime.disconnected(ALI);
-    await runtime.act(ALI, { type: 'PASS' }, 1);
+    await runtime.act(ALI, { type: 'NO_DASH_CALL' }, 1);
     await jest.advanceTimersByTimeAsync(1200);
 
     // Nour's clock is 30 s: nothing else moved.
