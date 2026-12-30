@@ -5,7 +5,6 @@ import { voiceProviderFor, voiceServiceFor } from './voice.module';
 import type { AppConfigService } from '../config/app-config.service';
 import type { VoiceRepository } from './voice.repository';
 
-
 function config(values: Record<string, string | undefined>) {
   const map = new Map(Object.entries(values));
   return { get: (key: string) => map.get(key) } as unknown as AppConfigService;
