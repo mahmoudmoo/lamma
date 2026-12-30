@@ -300,11 +300,12 @@ void main() {
         final others = tester.getCenter(find.byKey(const ValueKey('team-1'))).dx;
         expect(locale.languageCode == 'ar' ? mine > others : mine < others, isTrue);
 
-        // Tap to raise, tap again to play, as in every game.
+        // Tap to raise, tap again to play, as in every game. The row overlaps on a narrow phone, so
+        // the tap goes where the card shows: its left edge.
         final ace = find.byKey(ValueKey('hand-card-${card(14, 's')}'));
-        await tester.tap(ace);
+        await tester.tapAt(tester.getTopLeft(ace) + const Offset(8, 40));
         await tester.pump();
-        await tester.tap(ace);
+        await tester.tapAt(tester.getTopLeft(ace) + const Offset(8, 40));
         await tester.pump();
         expect(backend.match.moves.single['action'], play(card(14, 's')));
         await letMovesTimeOut(tester);
@@ -516,46 +517,47 @@ void main() {
 
       // Long names and large text on the smallest phone: an overflow fails the test by itself.
       for (final size in const [Size(360, 800), Size(412, 915)]) {
-        testWidgets(
-          'fits ${size.width.toInt()}×${size.height.toInt()} with long names, 1.3× text',
-          (tester) async {
-            const long = 'Abdelrahman Mohamed Abdelaziz';
-            final players = [
-              for (var seat = 0; seat < 4; seat++)
-                MatchPlayer(seat: seat, userId: 'u$seat', username: 'u$seat', displayName: long),
-            ];
-            await openTable(tester, afterSevenHearts, size: size, textScale: 1.3, players: players);
-            final screen = Offset.zero & size;
-            Rect rect(Key key) => tester.getRect(find.byKey(key));
-            for (final key in const [Key('bid-pass'), Key('bid-submit'), Key('bid-highest')]) {
-              expect(screen.contains(rect(key).center), isTrue, reason: '$key');
-            }
-            expect(
-              rect(const Key('bid-panel')).overlaps(rect(const ValueKey('seat-badge-3'))),
-              isFalse,
-            );
+        testWidgets('fits ${size.width.toInt()}×${size.height.toInt()} with long names, 1.3× text', (
+          tester,
+        ) async {
+          const long = 'Abdelrahman Mohamed Abdelaziz';
+          final players = [
+            for (var seat = 0; seat < 4; seat++)
+              MatchPlayer(seat: seat, userId: 'u$seat', username: 'u$seat', displayName: long),
+          ];
+          await openTable(tester, afterSevenHearts, size: size, textScale: 1.3, players: players);
+          final screen = Offset.zero & size;
+          Rect rect(Key key) => tester.getRect(find.byKey(key));
+          for (final key in const [Key('bid-pass'), Key('bid-submit'), Key('bid-highest')]) {
+            expect(screen.contains(rect(key).center), isTrue, reason: '$key');
+          }
+          // The bid pops up in the middle (Dec 30); it may cover a side seat while open, never the
+          // hand the player chooses by.
+          final hand = find.byWidgetPredicate(
+            (w) => w.key is ValueKey && '${(w.key! as ValueKey).value}'.startsWith('hand-card-'),
+          );
+          expect(rect(const Key('bid-panel')).bottom, lessThan(tester.getRect(hand.first).top));
 
-            await send(tester, playing(version: 2, turn: 1));
-            expect(
-              rect(const ValueKey('seat-tag-2')).overlaps(rect(const Key('team-strip'))),
-              isFalse,
-            );
-            await send(tester, {
-              ...scored(
-                tarneebRecord(buyer: 3, teamTricks: const [7, 6], scores: const [7, -8]),
-                const [7, -8],
-              ),
-              'version': 3,
-            });
-            expect(find.byKey(const Key('round-over')), findsOneWidget);
-            await send(tester, {
-              ...ended(const [33, 12]),
-              'version': 4,
-            });
-            expect(find.byType(ResultsView), findsOneWidget);
-            expect(find.byType(TableScreen), findsOneWidget);
-          },
-        );
+          await send(tester, playing(version: 2, turn: 1));
+          expect(
+            rect(const ValueKey('seat-tag-2')).overlaps(rect(const Key('team-strip'))),
+            isFalse,
+          );
+          await send(tester, {
+            ...scored(
+              tarneebRecord(buyer: 3, teamTricks: const [7, 6], scores: const [7, -8]),
+              const [7, -8],
+            ),
+            'version': 3,
+          });
+          expect(find.byKey(const Key('round-over')), findsOneWidget);
+          await send(tester, {
+            ...ended(const [33, 12]),
+            'version': 4,
+          });
+          expect(find.byType(ResultsView), findsOneWidget);
+          expect(find.byType(TableScreen), findsOneWidget);
+        });
       }
     });
   }

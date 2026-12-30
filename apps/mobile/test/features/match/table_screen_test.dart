@@ -7,6 +7,7 @@ import 'package:lamma/app/routes.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
+import 'package:lamma/features/match/presentation/live/motion/fan_hand.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_screen.dart';
@@ -343,40 +344,69 @@ void main() {
         expect(asked.last, <Object?>[]);
       });
 
-      for (final (name, view, panel) in [
-        (
-          'the Dash Call question',
-          viewJson(phase: 'DASH_CALLING', legal: [dashCall(), noDashCall()]),
-          'dash-panel',
-        ),
-        ('a call', callView, 'call-panel'),
-        ('playing a card', playView, 'table-me'),
+      // Dec 30: the hand runs along the whole bottom with every card in full, and a move to choose
+      // pops up in the middle of the screen, above the hand.
+      for (final (orientation, size) in const [
+        ('upright', Size(412, 915)),
+        ('sideways', Size(915, 412)),
       ]) {
-        testWidgets('sideways, $name fits beside the felt, with the hand under it', (tester) async {
-          await openTable(tester, view);
-          tester.view.physicalSize = const Size(915, 412) * 3;
+        for (final (name, view, panel) in [
+          (
+            'the Dash Call question',
+            viewJson(phase: 'DASH_CALLING', legal: [dashCall(), noDashCall()]),
+            'dash-panel',
+          ),
+          ('a call', callView, 'call-panel'),
+        ]) {
+          testWidgets('$orientation, $name pops up in the middle, above the hand', (tester) async {
+            await openTable(tester, view);
+            tester.view.physicalSize = size * 3;
+            tester.view.devicePixelRatio = 3;
+            await tester.pumpAndSettle();
+            final popup = find.byKey(const Key('table-popup'));
+            expect(find.descendant(of: popup, matching: find.byKey(Key(panel))), findsOneWidget);
+            final box = tester.getRect(popup);
+            expect((box.center.dx - size.width / 2).abs(), lessThan(1));
+            final cards = find.byWidgetPredicate(
+              (w) => w.key is ValueKey && '${(w.key! as ValueKey).value}'.startsWith('hand-card-'),
+            );
+            for (final card in cards.evaluate()) {
+              expect(tester.getRect(find.byWidget(card.widget)).top, greaterThan(box.bottom));
+            }
+            await letMovesTimeOut(tester);
+          });
+        }
+
+        testWidgets('$orientation, the 13 cards span the bottom, straight and in order', (
+          tester,
+        ) async {
+          await openTable(tester, viewJson(phase: 'DASH_CALLING', legal: [noDashCall()]));
+          tester.view.physicalSize = size * 3;
           tester.view.devicePixelRatio = 3;
           await tester.pumpAndSettle();
-          final side = tester.getRect(find.byKey(const Key('table-side')));
-          expect(side.width, 340);
-          expect(
-            find.descendant(
-              of: find.byKey(const Key('table-side')),
-              matching: find.byKey(Key(panel)),
-            ),
-            findsOneWidget,
-          );
-          // The hand stays on the felt's side, clear of the move column (which follows the reading
-          // direction: on the right in English, on the left in Arabic).
-          final hand = find.byWidgetPredicate(
-            (w) => w.key is ValueKey && '${(w.key! as ValueKey).value}'.startsWith('hand-card-'),
-          );
-          for (final card in hand.evaluate()) {
-            final rect = tester.getRect(find.byWidget(card.widget));
-            expect(rect.right <= side.left + 1 || rect.left >= side.right - 1, isTrue);
+          final cards = [
+            for (final element
+                in find
+                    .byWidgetPredicate(
+                      (w) =>
+                          w.key is ValueKey &&
+                          '${(w.key! as ValueKey).value}'.startsWith('hand-card-'),
+                    )
+                    .evaluate())
+              tester.getRect(find.byWidget(element.widget)),
+          ]..sort((a, b) => a.left.compareTo(b.left));
+          expect(cards, hasLength(13));
+          expect(cards.first.width, FanHand.cardWidth);
+          // From one edge of the screen to the other, all at one height (nothing tilted).
+          expect(cards.first.left, lessThan(size.width * 0.12));
+          expect(cards.last.right, greaterThan(size.width * 0.88));
+          expect(cards.map((card) => card.top).toSet(), hasLength(1));
+          // Sideways there is room for every card whole, side by side.
+          if (orientation == 'sideways') {
+            for (var i = 1; i < cards.length; i++) {
+              expect(cards[i].left, greaterThanOrEqualTo(cards[i - 1].right - 1));
+            }
           }
-          expect(side.left > 0, locale.languageCode == 'en');
-          await letMovesTimeOut(tester);
         });
       }
 

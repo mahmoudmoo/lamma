@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/chat/domain/chat_models.dart';
 import 'package:lamma/features/chat/presentation/chat_sheet.dart';
@@ -50,11 +51,11 @@ class ScoreFelt extends StatefulWidget {
   /// The seats of a wide window stay around the cards.
   static const maxWidth = 760.0;
 
-  /// Width of the column for the move panel when the phone is held sideways.
-  static const sideWidth = 340.0;
+  /// Width of the move popup in the middle of the screen.
+  static const popupWidth = 420.0;
 
-  /// A phone held sideways: wider than tall and too short for the hand and a panel under the felt.
-  /// A desktop window is taller, so it keeps the portrait layout.
+  /// A phone held sideways: wider than tall and too short for the player's own line under the hand.
+  /// A desktop window is taller, so it keeps it.
   static bool sideways(Size size) => size.width > size.height && size.height < 600;
 
   final TableState table;
@@ -159,64 +160,62 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
       pending: pending is PlayCardAction ? pending.card : null,
       onPlay: (card) => widget.onAct(PlayCardAction(card)),
     );
-    if (ScoreFelt.sideways(MediaQuery.sizeOf(context))) {
-      // A phone held sideways: the felt and the hand on the left, the move on the right.
-      return Row(
-        children: [
-          Expanded(
-            child: Column(
+    final sideways = ScoreFelt.sideways(MediaQuery.sizeOf(context));
+    return Stack(
+      children: [
+        Column(
+          children: [
+            _Bar(table: table, onLeave: widget.onLeave),
+            game.live.header(context, table),
+            felt,
+            // Sideways there is no room for the player's own line: their score sits by the turn.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _Bar(table: table, onLeave: widget.onLeave),
-                game.live.header(context, table),
-                felt,
-                hand,
+                if (sideways) ...[
+                  SeatAvatar(table: table, seat: view.seat, size: 22),
+                  const SizedBox(width: 4),
+                  ScoreBadge(table: table, seat: view.seat),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(child: TurnLine(table: table)),
               ],
             ),
-          ),
-          SizedBox(
-            key: const Key('table-side'),
-            width: ScoreFelt.sideWidth,
-            child: SafeArea(
-              left: false,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TurnLine(table: table),
-                  const SizedBox(height: 6),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      reverse: true,
-                      child: panel ?? _MyLine(table: table, game: game),
+            const SizedBox(height: 6),
+            hand,
+            if (!sideways) _MyLine(table: table, game: game),
+          ],
+        ),
+        // Dec 30: a move to choose (Dash Call, call, estimate) pops up in the middle of the screen,
+        // over the felt, and leaves the hand in view to choose by.
+        if (panel != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: FanHand.height,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: ScoreFelt.popupWidth),
+                  child: DecoratedBox(
+                    key: const Key('table-popup'),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(LammaRadii.sheet),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8)),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(LammaRadii.sheet),
+                      child: SingleChildScrollView(child: panel),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ],
-      );
-    }
-    return Column(
-      children: [
-        _Bar(table: table, onLeave: widget.onLeave),
-        game.live.header(context, table),
-        felt,
-        // The panel takes the place of the player's own line, never of their score.
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (panel != null) ...[
-              SeatAvatar(table: table, seat: view.seat, size: 22),
-              const SizedBox(width: 4),
-              ScoreBadge(table: table, seat: view.seat),
-              const SizedBox(width: 8),
-            ],
-            Flexible(child: TurnLine(table: table)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        hand,
-        if (panel != null) panel else _MyLine(table: table, game: game),
       ],
     );
   }

@@ -333,7 +333,8 @@ void main() {
   });
 
   testWidgets('auto, muted chat and a hidden panel keep the seats clear', (tester) async {
-    final table = await LiveTable.open(tester, estimationCalling());
+    // Another player's turn: no call popup over the seats, so a seat can be long-pressed.
+    final table = await LiveTable.open(tester, estimationCalling(turn: 3));
     table.backend.match
       ..sendEvent(matchId, 2, {'type': 'AUTO_PLAYED', 'seat': 1, 'reason': 'AWAY'})
       ..sendEvent(matchId, 2, {'type': 'PASSED', 'seat': 1});
