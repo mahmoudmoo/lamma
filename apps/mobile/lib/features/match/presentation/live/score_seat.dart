@@ -191,11 +191,15 @@ class ScoreSeat extends StatelessWidget {
     this.onLongPress,
     this.voice = SeatVoice.none,
     this.bubble,
+    this.pictureSize = 56,
     super.key,
   });
 
   final TableState table;
   final int seat;
+
+  /// How big the player's picture is: bigger where the table has the room (Dec 31).
+  final double pictureSize;
 
   /// The picture beside the words, not over them.
   final bool flat;
@@ -216,7 +220,13 @@ class ScoreSeat extends StatelessWidget {
     final game = tableGameOf(table.view.gameType);
     final tag = game.seatTag(l10n, table, seat);
     final message = bubble;
-    final picture = ScoredPicture(table: table, seat: seat, voice: voice, muted: muted);
+    final picture = ScoredPicture(
+      table: table,
+      seat: seat,
+      size: pictureSize,
+      voice: voice,
+      muted: muted,
+    );
     final words = [
       if (tag != null)
         SeatPill(
@@ -229,10 +239,11 @@ class ScoreSeat extends StatelessWidget {
         seatName(l10n, table, seat),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        // Big enough to read across the table (Dec 31).
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 15,
           height: 1.3,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
       ),
@@ -254,6 +265,8 @@ class ScoreSeat extends StatelessWidget {
       ],
     );
     return GestureDetector(
+      // The whole seat answers a long press, the gaps between its parts too.
+      behavior: HitTestBehavior.opaque,
       onLongPress: onLongPress,
       child: Stack(
         clipBehavior: Clip.none,

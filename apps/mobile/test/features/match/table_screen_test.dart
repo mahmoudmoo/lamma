@@ -396,16 +396,19 @@ void main() {
               tester.getRect(find.byWidget(element.widget)),
           ]..sort((a, b) => a.left.compareTo(b.left));
           expect(cards, hasLength(13));
-          expect(cards.first.width, FanHand.cardWidth);
+          final sideways = orientation == 'sideways';
+          expect(cards.first.width, FanHand.cardWidthOf(low: sideways));
           // From one edge of the screen to the other, all at one height (nothing tilted).
           expect(cards.first.left, lessThan(size.width * 0.12));
           expect(cards.last.right, greaterThan(size.width * 0.88));
           expect(cards.map((card) => card.top).toSet(), hasLength(1));
-          // Sideways there is room for every card whole, side by side.
-          if (orientation == 'sideways') {
+          if (sideways) {
+            // Dec 31: bigger cards, overlapping a little: every card's corner shows in full, and
+            // the cards may run off the bottom of the screen but their corners never do.
             for (var i = 1; i < cards.length; i++) {
-              expect(cards[i].left, greaterThanOrEqualTo(cards[i - 1].right - 1));
+              expect(cards[i].left - cards[i - 1].left, greaterThan(40));
             }
+            expect(cards.first.top + 50, lessThan(size.height));
           }
         });
       }
