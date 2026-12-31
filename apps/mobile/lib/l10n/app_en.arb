@@ -861,6 +861,31 @@
   "@roomLeaveOther": {
     "description": "Action: leave the other room and retry."
   },
+  "roomErrorInGame": "You're still in a game that's going on.",
+  "@roomErrorInGame": {
+    "description": "Create or join failed: the player sits in a match still being played (Dec 31)."
+  },
+  "roomBackToGame": "Back to my game",
+  "@roomBackToGame": {
+    "description": "Button: go back to the match or lobby the player is still in."
+  },
+  "homeBackGame": "Your game is still going",
+  "@homeBackGame": {
+    "description": "Home card: the player sits in a match still being played."
+  },
+  "homeBackRoom": "You're still in room {code}",
+  "@homeBackRoom": {
+    "description": "Home card: the player sits in a lobby.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBackAction": "Back to it",
+  "@homeBackAction": {
+    "description": "Home card button: go back to the game or room."
+  },
   "roomErrorSeatTaken": "Someone just took that seat.",
   "@roomErrorSeatTaken": {
     "description": "Sit or add bot failed."

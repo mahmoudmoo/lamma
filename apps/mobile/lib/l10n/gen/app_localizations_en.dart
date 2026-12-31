@@ -656,6 +656,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomLeaveOther => 'Leave it and continue';
 
   @override
+  String get roomErrorInGame => 'You\'re still in a game that\'s going on.';
+
+  @override
+  String get roomBackToGame => 'Back to my game';
+
+  @override
+  String get homeBackGame => 'Your game is still going';
+
+  @override
+  String homeBackRoom(String code) {
+    return 'You\'re still in room $code';
+  }
+
+  @override
+  String get homeBackAction => 'Back to it';
+
+  @override
   String get roomErrorSeatTaken => 'Someone just took that seat.';
 
   @override

@@ -218,6 +218,31 @@ class CreatedRoom {
   final String code;
 }
 
+/// The open room the player sits in (`GET /rooms/mine`, Dec 31), to take them back to it.
+@immutable
+class MyRoom {
+  const MyRoom({required this.id, required this.code, required this.matchId});
+
+  /// Null when they sit in no open room.
+  static MyRoom? fromJson(Object? json) {
+    final room = (json! as Map<String, dynamic>)['room'] as Map<String, dynamic>?;
+    if (room == null) return null;
+    return MyRoom(
+      id: room['id'] as String,
+      code: room['code'] as String,
+      matchId: room['status'] == 'PLAYING' ? room['matchId'] as String? : null,
+    );
+  }
+
+  final String id;
+  final String code;
+
+  /// The match being played; null while the room is a lobby.
+  final String? matchId;
+
+  bool get playing => matchId != null;
+}
+
 /// A pending invitation (`GET /invites`, `invite:received`).
 @immutable
 class RoomInvite {

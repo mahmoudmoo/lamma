@@ -652,6 +652,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roomLeaveOther => 'اخرج منها وكمّل';
 
   @override
+  String get roomErrorInGame => 'إنت لسه في جيم شغال.';
+
+  @override
+  String get roomBackToGame => 'ارجع للجيم بتاعي';
+
+  @override
+  String get homeBackGame => 'الجيم بتاعك لسه شغال';
+
+  @override
+  String homeBackRoom(String code) {
+    return 'إنت لسه في أوضة $code';
+  }
+
+  @override
+  String get homeBackAction => 'ارجعله';
+
+  @override
   String get roomErrorSeatTaken => 'حد لسه قاعد على الكرسي ده.';
 
   @override

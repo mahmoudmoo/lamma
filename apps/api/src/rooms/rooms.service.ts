@@ -18,6 +18,7 @@ import {
   type GameRules,
   type GameType,
   type LobbyState,
+  type MyRoom as MyOpenRoom,
   type RoomInvite,
 } from '@lamma/shared';
 
@@ -175,6 +176,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
   ): Promise<CreateRoomResult> {
     requireGame(games, gameType);
     await this.requirePlayer(userId);
+    await this.leaveIdleLobby(userId, () => false);
     const { ruleConfig } = await this.rules.defaultFor(userId, gameType);
     const created = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
@@ -187,6 +189,54 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
     });
     this.presenceChanged([userId]);
     return created;
+  }
+
+  /**
+   * The open room the caller sits in (Dec 31), with the match it plays, so the app can take them
+   * back to it; null when they sit in none.
+   */
+  async mine(userId: string): Promise<MyOpenRoom> {
+    const found = await this.rooms.transaction(async (tx) => {
+      const roomId = await tx.openRoomIdOf(userId);
+      const room = roomId === null ? null : await tx.findRoom(roomId);
+      if (room === null || room.status === RoomStatus.CLOSED) return null;
+      return { room, matchId: await tx.currentMatchId(room.id) };
+    });
+    if (found === null) return { room: null };
+    const { room, matchId } = found;
+    const playing = room.status === RoomStatus.PLAYING;
+    return {
+      room: {
+        id: room.id,
+        code: room.code,
+        status: playing ? 'PLAYING' : 'LOBBY',
+        gameType: room.gameType,
+        matchId: playing ? matchId : null,
+      },
+    };
+  }
+
+  /**
+   * Before the caller opens or joins another room (Dec 31): the lobby a finished match left them
+   * in, with no rematch waiting, is one they walked away from, so they leave it rather than hear
+   * that they are still in a room. Any other lobby or a match still being played is not left
+   * without asking: they get `ALREADY_IN_ROOM`, and the app offers to go back or to leave. [keep]
+   * says which room is the one they are going to, kept as it is.
+   */
+  private async leaveIdleLobby(userId: string, keep: (room: RoomRecord) => boolean): Promise<void> {
+    const room = await this.rooms.transaction(async (tx) => {
+      const roomId = await tx.openRoomIdOf(userId);
+      const found = roomId === null ? null : await tx.findRoom(roomId);
+      if (found?.status !== RoomStatus.LOBBY || found.rematchUntil !== null) return null;
+      return (await tx.hasFinishedMatch(found.id)) ? found : null;
+    });
+    if (room === null || keep(room)) return;
+    try {
+      await this.leave(userId);
+    } catch (error) {
+      // They left meanwhile: nothing to do.
+      if (!(error instanceof NotFoundException)) throw error;
+    }
   }
 
   /**
@@ -213,6 +263,7 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
    */
   async joinByCode(userId: string, code: string, games: SupportedGames): Promise<LobbyState> {
     await this.requirePlayer(userId);
+    await this.leaveIdleLobby(userId, (room) => room.code === code);
     const state = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
       const roomId = await tx.findRoomIdByCode(code);
@@ -248,6 +299,9 @@ export class RoomsService implements OnModuleInit, OnModuleDestroy {
       return null;
     }
     await this.requirePlayer(userId);
+    if (await this.rooms.transaction((tx) => tx.hasInvite(roomId, userId))) {
+      await this.leaveIdleLobby(userId, (room) => room.id === roomId);
+    }
     const state = await this.rooms.transaction(async (tx) => {
       await tx.lockPlayer(userId);
       if (!(await tx.hasInvite(roomId, userId))) {

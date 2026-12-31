@@ -26,6 +26,9 @@ class RoomsApi {
   Future<LobbyState> get(String roomId) =>
       _client.get('/rooms/${Uri.encodeComponent(roomId)}', decode: LobbyState.fromJson);
 
+  /// The open room the caller sits in, with the match it plays; null when none (Dec 31).
+  Future<MyRoom?> mine() => _client.get('/rooms/mine', decode: MyRoom.fromJson);
+
   /// Pending invitations to lobbies that still take players, newest first.
   Future<List<RoomInvite>> invites() => _client.get(
     '/invites',
