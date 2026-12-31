@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
+import { placeReward } from '@lamma/shared';
+
 import { PrismaService } from '../database/prisma.service';
 import { SnapshotVersionConflictError } from '../game/game-snapshot.repository';
-import { Prisma, RoomStatus, type BotLevel, type GameType } from '../generated/prisma/client';
+import { GameType, Prisma, RoomStatus, type BotLevel } from '../generated/prisma/client';
 
 /** A seat of the match's table, as the room holds it now. */
 export interface MatchSeatRecord {
@@ -148,8 +150,11 @@ export class MatchRepository {
       const match = await tx.match.update({
         where: { id: matchId },
         data: { endedAt: new Date(), finalScores },
-        select: { roomId: true, room: { select: { hostId: true } } },
+        select: { roomId: true, gameType: true, room: { select: { hostId: true } } },
       });
+      if (match.gameType === GameType.ESTIMATION) {
+        await awardPlaces(tx, matchId, finalScores);
+      }
       await tx.room.update({ where: { id: match.roomId }, data: { status: RoomStatus.LOBBY } });
       await tx.roomSeat.updateMany({
         where: { roomId: match.roomId, userId: { not: null } },
@@ -167,6 +172,44 @@ export class MatchRepository {
     await this.prisma.match.updateMany({
       where: { id: matchId, endedAt: null },
       data: { endedAt: new Date() },
+    });
+  }
+}
+
+/**
+ * Dec 31 (Mahmoud): every player who was dealt a seat gains or loses rating, and may earn coins, by
+ * the place their seat finished (`placeReward`); a seat a bot took over still counts for whoever was
+ * dealt it, so leaving early never dodges the Koz. Bots score nothing. Runs once, inside the
+ * transaction that ends the match.
+ */
+async function awardPlaces(
+  tx: Prisma.TransactionClient,
+  matchId: string,
+  finalScores: Prisma.InputJsonValue,
+): Promise<void> {
+  const ranking = (finalScores as { ranking?: unknown }).ranking;
+  if (!Array.isArray(ranking)) return;
+  const placeOf = new Map<number, number>();
+  for (const row of ranking as { seat?: unknown; place?: unknown }[]) {
+    if (typeof row.seat === 'number' && typeof row.place === 'number') {
+      placeOf.set(row.seat, row.place);
+    }
+  }
+  const players = await tx.matchPlayer.findMany({
+    where: { matchId, userId: { not: null }, ratingChange: null },
+    select: { id: true, seat: true, userId: true },
+  });
+  for (const player of players) {
+    const place = placeOf.get(player.seat);
+    if (place === undefined || player.userId === null) continue;
+    const { rating, coins } = placeReward(place);
+    await tx.matchPlayer.update({
+      where: { id: player.id },
+      data: { ratingChange: rating, coinsEarned: coins },
+    });
+    await tx.user.update({
+      where: { id: player.userId },
+      data: { rating: { increment: rating }, coins: { increment: coins } },
     });
   }
 }

@@ -90,6 +90,32 @@ void main() {
         ),
       ];
 
+      testWidgets('Dec 31: the player sees their place and the rating and coins it earned', (
+        tester,
+      ) async {
+        await openResults(
+          tester,
+          ended(ranking: standings([(0, 24, 1), (3, 10, 2), (2, 9, 3), (1, 49, 4)])),
+        );
+        expect(
+          find.text(l10n.resultsReward(l10n.placeKing, ltrIsolate('+3'), ltrIsolate('+10'))),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('Dec 31: the Koz loses rating and earns no coins', (tester) async {
+        await openResults(
+          tester,
+          ended(ranking: standings([(1, 24, 1), (3, 10, 2), (2, 9, 3), (0, -5, 4)])),
+        );
+        expect(
+          find.text(
+            l10n.resultsReward(l10n.placeKoz, ltrIsolate(signedPoints(-3)), ltrIsolate('0')),
+          ),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('the player won: the podium, their best round and how often they made it', (
         tester,
       ) async {

@@ -20,6 +20,7 @@ import { RoomsModule } from './rooms/rooms.module';
 import { StickersModule } from './stickers/stickers.module';
 import { UsersModule } from './users/users.module';
 import { VoiceModule } from './voice/voice.module';
+import { WalletModule } from './wallet/wallet.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { VoiceModule } from './voice/voice.module';
     ChatModule,
     StickersModule,
     VoiceModule,
+    WalletModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },

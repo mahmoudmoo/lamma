@@ -2298,6 +2298,111 @@
   "@lookOnlyYou": {
     "description": "Under the title of the table look page."
   },
+  "walletRating": "Rating: {rating}",
+  "@walletRating": {
+    "description": "Screen reader label of the rating chip on Home (Dec 31).",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCoins": "Coins: {coins}",
+  "@walletCoins": {
+    "description": "Screen reader label of the coins chip on Home (Dec 31).",
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "lookYourCoins": "Your coins: {coins}. Win games to earn more.",
+  "@lookYourCoins": {
+    "description": "Top of the table look shop (Dec 31).",
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "lookPrice": "{price} coins",
+  "@lookPrice": {
+    "description": "Price of a table look in the shop.",
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "lookBuyTitle": "Buy {name}?",
+  "@lookBuyTitle": {
+    "description": "Dialog title: buy a table look with coins.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lookBuyBody": "It costs {price} coins, and you have {coins}.",
+  "@lookBuyBody": {
+    "description": "Dialog text: what the look costs and the coins the player has.",
+    "placeholders": {
+      "price": {
+        "type": "int"
+      },
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "lookBuy": "Buy",
+  "@lookBuy": {
+    "description": "Button: buy the table look."
+  },
+  "lookNeedCoins": "You need {missing} more coins. Finishing a game as King earns 10, as Sub-King 2.",
+  "@lookNeedCoins": {
+    "description": "Dialog text: not enough coins for a look.",
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNotEnoughCoins": "You don't have enough coins for that.",
+  "@errorNotEnoughCoins": {
+    "description": "The server said the coins don't cover the price."
+  },
+  "placeKing": "King",
+  "@placeKing": {
+    "description": "First place in a finished Estimation match."
+  },
+  "placeSubKing": "Sub King",
+  "@placeSubKing": {
+    "description": "Second place."
+  },
+  "placeSubKoz": "Sub Koz",
+  "@placeSubKoz": {
+    "description": "Third place."
+  },
+  "placeKoz": "Koz",
+  "@placeKoz": {
+    "description": "Fourth place."
+  },
+  "resultsReward": "You finished {place}: {rating} rating, {coins} coins",
+  "@resultsReward": {
+    "description": "Results: the player's place and what it earned (Dec 31).",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "String"
+      }
+    }
+  },
   "lookClassicFelt": "Classic felt",
   "@lookClassicFelt": {
     "description": "Name of the default table look: green cloth with a gold frame."

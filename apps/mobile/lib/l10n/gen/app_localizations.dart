@@ -2895,6 +2895,90 @@ abstract class AppLocalizations {
   /// **'Only you see it. Your friends keep their own table.'**
   String get lookOnlyYou;
 
+  /// Screen reader label of the rating chip on Home (Dec 31).
+  ///
+  /// In en, this message translates to:
+  /// **'Rating: {rating}'**
+  String walletRating(String rating);
+
+  /// Screen reader label of the coins chip on Home (Dec 31).
+  ///
+  /// In en, this message translates to:
+  /// **'Coins: {coins}'**
+  String walletCoins(int coins);
+
+  /// Top of the table look shop (Dec 31).
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins: {coins}. Win games to earn more.'**
+  String lookYourCoins(int coins);
+
+  /// Price of a table look in the shop.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} coins'**
+  String lookPrice(int price);
+
+  /// Dialog title: buy a table look with coins.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {name}?'**
+  String lookBuyTitle(String name);
+
+  /// Dialog text: what the look costs and the coins the player has.
+  ///
+  /// In en, this message translates to:
+  /// **'It costs {price} coins, and you have {coins}.'**
+  String lookBuyBody(int price, int coins);
+
+  /// Button: buy the table look.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get lookBuy;
+
+  /// Dialog text: not enough coins for a look.
+  ///
+  /// In en, this message translates to:
+  /// **'You need {missing} more coins. Finishing a game as King earns 10, as Sub-King 2.'**
+  String lookNeedCoins(int missing);
+
+  /// The server said the coins don't cover the price.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough coins for that.'**
+  String get errorNotEnoughCoins;
+
+  /// First place in a finished Estimation match.
+  ///
+  /// In en, this message translates to:
+  /// **'King'**
+  String get placeKing;
+
+  /// Second place.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub King'**
+  String get placeSubKing;
+
+  /// Third place.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub Koz'**
+  String get placeSubKoz;
+
+  /// Fourth place.
+  ///
+  /// In en, this message translates to:
+  /// **'Koz'**
+  String get placeKoz;
+
+  /// Results: the player's place and what it earned (Dec 31).
+  ///
+  /// In en, this message translates to:
+  /// **'You finished {place}: {rating} rating, {coins} coins'**
+  String resultsReward(String place, String rating, String coins);
+
   /// Name of the default table look: green cloth with a gold frame.
   ///
   /// In en, this message translates to:

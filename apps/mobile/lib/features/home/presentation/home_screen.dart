@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,12 +17,14 @@ import 'package:lamma/features/friends/presentation/friends_widgets.dart';
 import 'package:lamma/features/home/presentation/game_cards.dart';
 import 'package:lamma/features/home/presentation/home_background.dart';
 import 'package:lamma/features/looks/presentation/look_paint.dart';
+import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/invites_controller.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/join_code_dialog.dart';
 import 'package:lamma/features/rooms/presentation/room_entry.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
+import 'package:lamma/features/wallet/application/wallet_controller.dart';
 
 /// Home (LAM-52, LAM-80): a dark card table with who you are, one card per game (a tap opens a room)
 /// or a code to join one, the live invites inbox and the friends who are online now.
@@ -112,6 +115,7 @@ class _HomeContent extends ConsumerWidget {
                       color: HomeColors.text,
                     ),
                   ),
+                  const _WalletLine(),
                 ],
               ),
             ),
@@ -245,6 +249,79 @@ class _GameTableState extends ConsumerState<_GameTable> {
           child: Text(l10n.homeJoinWithCode),
         ),
       ],
+    );
+  }
+}
+
+/// The player's rating and coins (Dec 31); the coins open the table look shop.
+class _WalletLine extends ConsumerStatefulWidget {
+  const _WalletLine();
+
+  @override
+  ConsumerState<_WalletLine> createState() => _WalletLineState();
+}
+
+class _WalletLineState extends ConsumerState<_WalletLine> {
+  @override
+  void initState() {
+    super.initState();
+    // A match may have ended, or a look been bought, since Home last showed.
+    Future.microtask(() {
+      if (mounted) unawaited(ref.read(walletProvider.notifier).refresh());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final wallet = ref.watch(walletProvider).valueOrNull;
+    if (wallet == null) return const SizedBox.shrink();
+    final rating = signedPoints(wallet.rating);
+    Widget chip(Key key, IconData icon, String text, String label, {VoidCallback? onTap}) =>
+        Semantics(
+          label: label,
+          button: onTap != null,
+          excludeSemantics: true,
+          child: InkWell(
+            key: key,
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 16, color: HomeColors.brand),
+                  const SizedBox(width: 3),
+                  Text(
+                    text,
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: HomeColors.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Wrap(
+        spacing: 10,
+        children: [
+          chip(const Key('home-rating'), Icons.star_rounded, rating, l10n.walletRating(rating)),
+          chip(
+            const Key('home-coins'),
+            Icons.monetization_on_rounded,
+            '${wallet.coins}',
+            l10n.walletCoins(wallet.coins),
+            onTap: () => context.push(AppRoutes.tableLook),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -27,6 +27,7 @@ import 'package:lamma/features/stickers/data/stickers_api.dart';
 import 'package:lamma/features/voice/data/call_keep_alive.dart';
 import 'package:lamma/features/voice/data/voice_api.dart';
 import 'package:lamma/features/voice/data/voice_transport.dart';
+import 'package:lamma/features/wallet/data/wallet_api.dart';
 
 import '../core/realtime/fake_realtime_socket.dart';
 import 'fake_google.dart';
@@ -35,6 +36,7 @@ import 'fake_rooms.dart';
 import 'fake_rules.dart';
 import 'fake_stickers.dart';
 import 'fake_voice.dart';
+import 'fake_wallet.dart';
 
 /// [SecureStore] in memory.
 class MemorySecureStore implements SecureStore {
@@ -111,6 +113,9 @@ class FakeBackend {
         },
   );
 
+  /// Rating, coins and table looks (Dec 31).
+  late final wallet = FakeWalletServer(me: () => currentUser.id);
+
   /// Every socket the app opens; tests play the server's events through them. `/rooms` sockets
   /// are answered by [rooms].
   late final sockets = FakeSocketFactory(
@@ -135,6 +140,7 @@ class FakeBackend {
     voiceTransportFactoryProvider.overrideWithValue(voice.create),
     callKeepAliveProvider.overrideWithValue(voice.keepAlive),
     stickersApiProvider.overrideWithValue(stickers.api),
+    walletApiProvider.overrideWithValue(wallet.api),
     rulesApiProvider.overrideWithValue(rules.api),
     stickerPickerProvider.overrideWithValue(stickers.picker),
     stickerCropperProvider.overrideWithValue(stickers.cropper),
