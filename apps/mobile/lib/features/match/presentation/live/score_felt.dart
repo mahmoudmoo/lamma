@@ -231,13 +231,13 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
 
   Widget _seats(BuildContext context, TableGame game, Size size) {
     final me = table.view.seat;
-    // The cards and their tilt take 196 px in the middle.
-    final side = math.min(120, math.max((size.width - 196) / 2, 56)).toDouble();
-    final topWidth = math.min(size.width - 2 * side - 46, 260).toDouble();
     // Little height, as on a phone held sideways: the top seat lies lower and the cards played to
-    // the table lie wide between the side seats.
+    // the table lie wide between the side seats, which have the width for bigger pictures.
     final short = size.height < 360;
-    final topHeight = short ? 46.0 : 74.0;
+    // The cards and their tilt take 196 px in the middle.
+    final side = math.min(short ? 150 : 120, math.max((size.width - 196) / 2, 56)).toDouble();
+    final topWidth = math.min(size.width - 2 * side - 46, 260).toDouble();
+    final topHeight = short ? 58.0 : 74.0;
     // One row of round buttons, or two while in a call.
     final corner = short ? 58.0 : 120.0;
     int seatAt(TableSide side) => seatAtSide(side, me);
@@ -249,6 +249,11 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
       onLongPress: () => widget.onSeatLongPress(seatAt(side)),
       voice: widget.voices[seatAt(side)] ?? SeatVoice.none,
       bubble: short || side == TableSide.top ? null : widget.bubbles[seatAt(side)],
+      // Dec 31: pictures a size bigger, most of all at the sides of a phone held sideways.
+      pictureSize: switch (side) {
+        TableSide.top => short ? 46 : 56,
+        _ => short ? 66 : 56,
+      },
     );
     Widget? bubble(int seat) => switch (widget.bubbles[seat]) {
       null => null,

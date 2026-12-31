@@ -24,9 +24,16 @@ class FanHand extends StatefulWidget {
   /// The same for any number of cards, so the table above never moves.
   static const double height = 130;
 
-  /// Held sideways the hand keeps less room above the cards for a raised one, so the cards played
-  /// to the table keep their size (Dec 30).
-  static const double lowHeight = 116;
+  /// Held sideways the cards are bigger still and run off the bottom of the screen, their corners
+  /// in full view, and the hand keeps less room above them for a raised one, so the cards played to
+  /// the table keep their size (Dec 30, Dec 31).
+  static const double lowHeight = 104;
+
+  /// The width of a card in a hand held sideways.
+  static const double lowCardWidth = 74;
+
+  /// The width of a card in a hand that is [low] or not.
+  static double cardWidthOf({required bool low}) => low ? lowCardWidth : cardWidth;
 
   /// The height of a hand that is [low] or not.
   static double heightOf({required bool low}) => low ? lowHeight : height;
@@ -53,10 +60,11 @@ class FanHand extends StatefulWidget {
 }
 
 class _FanHandState extends State<FanHand> {
-  static const double _cardHeight = FanHand.cardWidth * PlayingCardView.aspect;
+  double get _cardWidth => FanHand.cardWidthOf(low: widget.low);
+  double get _cardHeight => _cardWidth * PlayingCardView.aspect;
 
   /// Of every card, before it is raised: a raised card may reach a little over the hand's top.
-  double get _top => widget.low ? 18.0 : 32.0;
+  double get _top => widget.low ? 16.0 : 32.0;
 
   /// Space left at each end of the row, and between two cards that fit side by side.
   static const _margin = 8.0;
@@ -100,7 +108,7 @@ class _FanHandState extends State<FanHand> {
     final top = _top - _lift(widget.hand[index]) + _cardHeight / 2;
     if (count < 2) return (centre: Offset(room / 2, top), angle: 0);
     final width = room - 2 * _margin;
-    final step = math.min(FanHand.cardWidth + _gap, (width - FanHand.cardWidth) / (count - 1));
+    final step = math.min(_cardWidth + _gap, (width - _cardWidth) / (count - 1));
     return (centre: Offset(room / 2 + fromMiddle * step, top), angle: 0);
   }
 
@@ -130,7 +138,7 @@ class _FanHandState extends State<FanHand> {
                       key: ValueKey('hand-card-${card.id}'),
                       duration: time,
                       curve: Curves.easeOutCubic,
-                      left: places[i].centre.dx - FanHand.cardWidth / 2,
+                      left: places[i].centre.dx - _cardWidth / 2,
                       top: places[i].centre.dy - _cardHeight / 2,
                       child: AnimatedRotation(
                         duration: time,
@@ -147,7 +155,7 @@ class _FanHandState extends State<FanHand> {
                               index: i,
                               child: PlayingCardView(
                                 card: card,
-                                width: FanHand.cardWidth,
+                                width: _cardWidth,
                                 dimmed: playable != null && !playable.contains(card),
                                 selected: card == _selected || card == widget.pending,
                               ),
