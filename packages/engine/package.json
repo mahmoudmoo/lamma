@@ -46,7 +46,7 @@
     "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@types/jest": "^30",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "fast-check": "^4",
     "eslint": "^10",
     "jest": "^30",
