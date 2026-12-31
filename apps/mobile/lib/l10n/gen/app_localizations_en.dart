@@ -656,6 +656,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomLeaveOther => 'Leave it and continue';
 
   @override
+  String get roomErrorInGame => 'You\'re still in a game that\'s going on.';
+
+  @override
+  String get roomBackToGame => 'Back to my game';
+
+  @override
+  String get homeBackGame => 'Your game is still going';
+
+  @override
+  String homeBackRoom(String code) {
+    return 'You\'re still in room $code';
+  }
+
+  @override
+  String get homeBackAction => 'Back to it';
+
+  @override
   String get roomErrorSeatTaken => 'Someone just took that seat.';
 
   @override
@@ -1619,6 +1636,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lookOnlyYou => 'Only you see it. Your friends keep their own table.';
+
+  @override
+  String walletRating(String rating) {
+    return 'Rating: $rating';
+  }
+
+  @override
+  String walletCoins(int coins) {
+    return 'Coins: $coins';
+  }
+
+  @override
+  String lookYourCoins(int coins) {
+    return 'Your coins: $coins. Win games to earn more.';
+  }
+
+  @override
+  String lookPrice(int price) {
+    return '$price coins';
+  }
+
+  @override
+  String lookBuyTitle(String name) {
+    return 'Buy $name?';
+  }
+
+  @override
+  String lookBuyBody(int price, int coins) {
+    return 'It costs $price coins, and you have $coins.';
+  }
+
+  @override
+  String get lookBuy => 'Buy';
+
+  @override
+  String lookNeedCoins(int missing) {
+    return 'You need $missing more coins. Finishing a game as King earns 10, as Sub-King 2.';
+  }
+
+  @override
+  String get errorNotEnoughCoins => 'You don\'t have enough coins for that.';
+
+  @override
+  String get placeKing => 'King';
+
+  @override
+  String get placeSubKing => 'Sub King';
+
+  @override
+  String get placeSubKoz => 'Sub Koz';
+
+  @override
+  String get placeKoz => 'Koz';
+
+  @override
+  String resultsReward(String place, String rating, String coins) {
+    return 'You finished $place: $rating rating, $coins coins';
+  }
 
   @override
   String get lookClassicFelt => 'Classic felt';

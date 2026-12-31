@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lamma/core/network/app_failure.dart';
 import 'package:lamma/features/auth/domain/me.dart';
 import 'package:lamma/features/home/presentation/home_screen.dart';
+import 'package:lamma/features/match/presentation/table_screen.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/lobby_screen.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
@@ -184,6 +185,54 @@ void main() {
         await newRoom(tester);
         await tester.tap(find.byKey(const Key('room-leave-other')));
         await tester.pumpAndSettle();
+        expect(find.byType(LobbyScreen), findsOneWidget);
+        expect(find.text(l10n.lobbyTitle('Nour')), findsOneWidget);
+        expect(backend.rooms.lobby(saraRoom).seatOf(nour.id), isNull);
+      });
+
+      testWidgets('Dec 31: a game still going shows on Home, and one tap goes back to it', (
+        tester,
+      ) async {
+        final saraRoom = backend.rooms.openRoomAs(sara);
+        backend.rooms.joinAs(nour, saraRoom);
+        backend.rooms.startMatch(saraRoom);
+        await signIn(tester);
+
+        expect(find.text(l10n.homeBackGame), findsOneWidget);
+        await tester.tap(find.byKey(const Key('home-back-to-game-go')));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(TableScreen), findsOneWidget);
+      });
+
+      testWidgets('Dec 31: a new room while a game is going offers to go back to it', (
+        tester,
+      ) async {
+        final saraRoom = backend.rooms.openRoomAs(sara);
+        backend.rooms.joinAs(nour, saraRoom);
+        backend.rooms.startMatch(saraRoom);
+        await signIn(tester);
+
+        await newRoom(tester);
+        expect(find.text(l10n.roomErrorInGame), findsOneWidget);
+        await tester.tap(find.byKey(const Key('room-back-to-game')));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(TableScreen), findsOneWidget);
+      });
+
+      testWidgets('Dec 31: the lobby a finished game left behind does not stop a new room', (
+        tester,
+      ) async {
+        final saraRoom = backend.rooms.openRoomAs(sara);
+        backend.rooms.joinAs(nour, saraRoom);
+        backend.rooms.startMatch(saraRoom);
+        backend.rooms.finishMatch(saraRoom);
+        await signIn(tester);
+        expect(find.text(l10n.homeBackRoom(backend.rooms.lobby(saraRoom).code)), findsOneWidget);
+
+        await newRoom(tester);
+        expect(find.text(l10n.roomErrorAlreadyIn), findsNothing);
         expect(find.byType(LobbyScreen), findsOneWidget);
         expect(find.text(l10n.lobbyTitle('Nour')), findsOneWidget);
         expect(backend.rooms.lobby(saraRoom).seatOf(nour.id), isNull);

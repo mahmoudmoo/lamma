@@ -44,6 +44,10 @@ model User {
   defaultRuleConfig   Json?
   /// The same for new Tarneeb rooms (LAM-74), validated by `TarneebRulesSchema`.
   defaultTarneebRules Json?
+  /// Dec 31: gained or lost by the place each finished Estimation match ended in (`RATING_BY_PLACE`).
+  rating              Int       @default(0)
+  /// Dec 31: earned by finishing King or Sub-King (`COINS_BY_PLACE`), spent in the shop. Never bought.
+  coins               Int       @default(0)
   createdAt           DateTime  @default(now()) @db.Timestamptz(3)
 
   identities       AuthIdentity[]
@@ -55,6 +59,7 @@ model User {
   hostedRooms      Room[]
   seats            RoomSeat[]
   matchSeats       MatchPlayer[]
+  ownedLooks       OwnedLook[]
   sentRoomInvites  RoomInvite[]    @relation("RoomInviteFrom")
   roomInvites      RoomInvite[]    @relation("RoomInviteTo")
   chatMessages     ChatMessage[]
@@ -243,11 +248,14 @@ model Match {
 /// it was dealt, so a player who later left still sees the match in their history. The room's own
 /// seats change with the lobby; these rows never change.
 model MatchPlayer {
-  id       String    @id @default(uuid()) @db.Uuid
-  matchId  String    @db.Uuid
-  seat     Int       @db.SmallInt
-  userId   String?   @db.Uuid
-  botLevel BotLevel?
+  id           String    @id @default(uuid()) @db.Uuid
+  matchId      String    @db.Uuid
+  seat         Int       @db.SmallInt
+  userId       String?   @db.Uuid
+  botLevel     BotLevel?
+  /// Dec 31: what this seat's player gained or lost when the match ended; null before, and for bots.
+  ratingChange Int?      @db.SmallInt
+  coinsEarned  Int?      @db.SmallInt
 
   match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
   user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -344,4 +352,16 @@ model Sticker {
   @@index([packId])
   @@index([ownerId, createdAt])
   @@index([groupRoomId])
+}
+
+/// A table look a player bought in the shop with coins (Dec 31). The free look has no row.
+model OwnedLook {
+  userId   String   @db.Uuid
+  /// The app's look id, as in `LOOK_PRICES`.
+  lookId   String
+  boughtAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lookId])
 }

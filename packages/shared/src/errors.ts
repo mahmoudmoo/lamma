@@ -64,6 +64,8 @@ export const ErrorCode = {
   UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
   /** 409 on `POST /stickers`: the player already owns 50 custom stickers; delete some first. */
   STICKER_QUOTA_EXCEEDED: 'STICKER_QUOTA_EXCEEDED',
+  /** 409 on `POST /shop/looks/:lookId`: the player has fewer coins than the look costs. */
+  NOT_ENOUGH_COINS: 'NOT_ENOUGH_COINS',
   /** 429: the caller exceeded a rate limit; retry later. */
   RATE_LIMITED: 'RATE_LIMITED',
   /** 5xx: masked server error; the details are only in the server logs (see `requestId`). */

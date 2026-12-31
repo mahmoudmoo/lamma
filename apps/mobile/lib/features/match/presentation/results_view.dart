@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lamma/app/routes.dart';
 import 'package:lamma/app/theme.dart';
+import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/auth/application/session_controller.dart';
 import 'package:lamma/features/friends/presentation/friends_widgets.dart';
@@ -19,6 +20,8 @@ import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/lobby_controller.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
+import 'package:lamma/features/wallet/application/wallet_controller.dart';
+import 'package:lamma/features/wallet/domain/wallet.dart';
 
 /// The match's results (`m-results`): who won and by what, as the game shows it, and the way
 /// on. The host can ask the same table for a rematch; everyone else goes back to the room's lobby,
@@ -38,6 +41,15 @@ class ResultsView extends ConsumerStatefulWidget {
 class _ResultsViewState extends ConsumerState<ResultsView> {
   bool _asking = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // The match just scored the player's rating and coins (Dec 31).
+    Future.microtask(() {
+      if (mounted) unawaited(ref.read(walletProvider.notifier).refresh());
+    });
+  }
+
   TableState get _table => widget.table;
 
   Future<void> _rematch() async {
@@ -51,6 +63,26 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
         showSnack(context, roomFailureText(context.l10n, error));
       }
     }
+  }
+
+  /// Dec 31: in Estimation, the player's place and the rating and coins it earned.
+  String? _reward(AppLocalizations l10n) {
+    final view = _table.view;
+    if (view.gameType != GameType.estimation) return null;
+    final place = view.ranking?.where((standing) => standing.seat == view.seat).firstOrNull?.place;
+    if (place == null) return null;
+    final reward = placeReward(place);
+    final name = switch (place) {
+      1 => l10n.placeKing,
+      2 => l10n.placeSubKing,
+      3 => l10n.placeSubKoz,
+      _ => l10n.placeKoz,
+    };
+    return l10n.resultsReward(
+      name,
+      ltrIsolate(signedPoints(reward.rating)),
+      ltrIsolate(signedPoints(reward.coins)),
+    );
   }
 
   @override
@@ -109,6 +141,20 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
                                 ),
                               ),
                             ),
+                            if (_reward(l10n) case final reward?)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  reward,
+                                  key: const Key('results-reward'),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
                             const SizedBox(height: 24),
                             ...results.body,
                             const Spacer(),

@@ -652,6 +652,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roomLeaveOther => 'اخرج منها وكمّل';
 
   @override
+  String get roomErrorInGame => 'إنت لسه في جيم شغال.';
+
+  @override
+  String get roomBackToGame => 'ارجع للجيم بتاعي';
+
+  @override
+  String get homeBackGame => 'الجيم بتاعك لسه شغال';
+
+  @override
+  String homeBackRoom(String code) {
+    return 'إنت لسه في أوضة $code';
+  }
+
+  @override
+  String get homeBackAction => 'ارجعله';
+
+  @override
   String get roomErrorSeatTaken => 'حد لسه قاعد على الكرسي ده.';
 
   @override
@@ -1612,6 +1629,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lookOnlyYou => 'إنت بس اللي بتشوفه، وأصحابك كل واحد وترابيزته.';
+
+  @override
+  String walletRating(String rating) {
+    return 'الريت: $rating';
+  }
+
+  @override
+  String walletCoins(int coins) {
+    return 'الكوينز: $coins';
+  }
+
+  @override
+  String lookYourCoins(int coins) {
+    return 'الكوينز بتاعتك: $coins. العب واكسب أكتر.';
+  }
+
+  @override
+  String lookPrice(int price) {
+    return '$price كوين';
+  }
+
+  @override
+  String lookBuyTitle(String name) {
+    return 'تشتري $name؟';
+  }
+
+  @override
+  String lookBuyBody(int price, int coins) {
+    return 'تمنها $price كوين، ومعاك $coins.';
+  }
+
+  @override
+  String get lookBuy => 'اشتري';
+
+  @override
+  String lookNeedCoins(int missing) {
+    return 'محتاج $missing كوين كمان. لما تطلع كينج تاخد 10، وسب كينج تاخد 2.';
+  }
+
+  @override
+  String get errorNotEnoughCoins => 'الكوينز اللي معاك مش كفاية.';
+
+  @override
+  String get placeKing => 'كينج';
+
+  @override
+  String get placeSubKing => 'سب كينج';
+
+  @override
+  String get placeSubKoz => 'سب كوز';
+
+  @override
+  String get placeKoz => 'كوز';
+
+  @override
+  String resultsReward(String place, String rating, String coins) {
+    return 'طلعت $place: $rating ريت، و$coins كوين';
+  }
 
   @override
   String get lookClassicFelt => 'جوخ كلاسيك';

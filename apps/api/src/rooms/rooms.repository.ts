@@ -208,6 +208,16 @@ export class RoomsTx {
     return match.id;
   }
 
+  /** The room's match still being played, if any. */
+  async currentMatchId(roomId: string): Promise<string | null> {
+    const match = await this.tx.match.findFirst({
+      where: { roomId, endedAt: null },
+      orderBy: { startedAt: 'desc' },
+      select: { id: true },
+    });
+    return match?.id ?? null;
+  }
+
   /** Whether the room has played a match to its end, so the same table may play again. */
   async hasFinishedMatch(roomId: string): Promise<boolean> {
     const count = await this.tx.match.count({

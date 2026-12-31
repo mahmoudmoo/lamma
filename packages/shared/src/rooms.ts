@@ -97,6 +97,23 @@ export type CreateRoomBody = z.infer<typeof CreateRoomBodySchema>;
 export const CreateRoomResultSchema = z.object({ id: z.uuid(), code: z.string() });
 export type CreateRoomResult = z.infer<typeof CreateRoomResultSchema>;
 
+/**
+ * `GET /rooms/mine` (Dec 31): the open room the caller sits in, so the app can take them back to
+ * it; `room` is null when they sit in none. `matchId` is the match being played, null in a lobby.
+ */
+export const MyRoomSchema = z.object({
+  room: z
+    .object({
+      id: z.uuid(),
+      code: z.string(),
+      status: z.enum(['LOBBY', 'PLAYING']),
+      gameType: GameTypeSchema,
+      matchId: z.uuid().nullable(),
+    })
+    .nullable(),
+});
+export type MyRoom = z.infer<typeof MyRoomSchema>;
+
 /** `POST /rooms/join` body. */
 export const JoinRoomBodySchema = z.object({ code: RoomCodeSchema });
 export type JoinRoomBody = z.infer<typeof JoinRoomBodySchema>;

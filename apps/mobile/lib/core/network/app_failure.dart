@@ -47,6 +47,7 @@ enum AppErrorCode {
   /// 409 on Google sign-in: the email's account is linked to a different Google account.
   googleAccountConflict('GOOGLE_ACCOUNT_CONFLICT'),
   stickerQuotaExceeded('STICKER_QUOTA_EXCEEDED'),
+  notEnoughCoins('NOT_ENOUGH_COINS'),
   internalError('INTERNAL_ERROR'),
 
   /// No response at all: offline, DNS, refused connection, timeout, CORS rejection, or a

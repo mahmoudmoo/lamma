@@ -233,6 +233,55 @@ describe('Rooms and lobby (integration)', () => {
       expect(errorCode(join.body)).toBe('ALREADY_IN_ROOM');
     });
 
+    it('Dec 31: GET /rooms/mine names the open room, with the match it plays', async () => {
+      const host = await player();
+      const none = await http().get('/rooms/mine').set('Authorization', host.auth).expect(200);
+      expect(none.body).toEqual({ room: null });
+
+      const { id, code } = await createRoom(host);
+      const lobby = await http().get('/rooms/mine').set('Authorization', host.auth).expect(200);
+      expect(lobby.body).toEqual({
+        room: { id, code, status: 'LOBBY', gameType: 'ESTIMATION', matchId: null },
+      });
+
+      const { id: matchId } = await createMatch(db.prisma, id);
+      await db.prisma.room.update({ where: { id }, data: { status: 'PLAYING' } });
+      const playing = await http().get('/rooms/mine').set('Authorization', host.auth).expect(200);
+      expect(playing.body).toEqual({
+        room: { id, code, status: 'PLAYING', gameType: 'ESTIMATION', matchId },
+      });
+      // Still in a match: opening another room asks first, so the app can offer to go back.
+      const again = await http().post('/rooms').set('Authorization', host.auth).expect(409);
+      expect(errorCode(again.body)).toBe('ALREADY_IN_ROOM');
+    });
+
+    it('Dec 31: the lobby a finished match left a player in does not stop them opening or joining another', async () => {
+      const host = await player();
+      const { id: oldRoom } = await createRoom(host);
+      const other = await player();
+      const { code: otherCode } = await createRoom(other);
+      await createMatch(db.prisma, oldRoom, {
+        endedAt: new Date(),
+        finalScores: { totals: [0, 0, 0, 0], ranking: [] },
+      });
+
+      // Back in the old room's lobby after the match: joining another room leaves it.
+      const joined = await http()
+        .post('/rooms/join')
+        .set('Authorization', host.auth)
+        .send({ code: otherCode })
+        .expect(200);
+      const seats = (joined.body as LobbyState).seats;
+      expect(seats.some((seat) => seat.kind === 'HUMAN' && seat.user.id === host.id)).toBe(true);
+      const old = await db.prisma.room.findUniqueOrThrow({
+        where: { id: oldRoom },
+        include: { seats: true },
+      });
+      expect(old.seats.some((seat) => seat.userId === host.id)).toBe(false);
+      const mine = await http().get('/rooms/mine').set('Authorization', host.auth).expect(200);
+      expect((mine.body as { room: { code: string } }).room.code).toBe(otherCode);
+    });
+
     it('two rooms opened at the same moment by one player: only one exists', async () => {
       const host = await player();
       const results = await Promise.all([
