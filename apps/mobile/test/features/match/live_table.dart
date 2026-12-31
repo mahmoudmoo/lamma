@@ -201,22 +201,28 @@ List<Map<String, Object?>> _estimates(int caller, int tricks) => [
 ];
 
 /// Three cards on the table and the player's turn.
-Map<String, Object?> estimationPlaying({int version = 1, List<int> totals = wideTotals}) =>
-    viewJson(
-      version: version,
-      phase: 'PLAYING',
-      caller: 3,
-      contract: bid(12, 'hearts'),
-      seats: _estimates(3, 12),
-      totalEstimate: 18,
-      balance: 'over',
-      tricksWon: const [2, 1, 3, 4],
-      totals: totals,
-      currentTrick: [
-        for (final (i, rank) in [5, 9, 14].indexed) {'seat': i + 1, 'card': card(rank, 'h')},
-      ],
-      legal: [play(card(14, 'h'))],
-    );
+/// Seats 1 to 3 have played to the trick; with [mine], the player too (seat 0, first).
+Map<String, Object?> estimationPlaying({
+  int version = 1,
+  List<int> totals = wideTotals,
+  bool mine = false,
+}) => viewJson(
+  version: version,
+  phase: 'PLAYING',
+  caller: 3,
+  contract: bid(12, 'hearts'),
+  seats: _estimates(3, 12),
+  totalEstimate: 18,
+  balance: 'over',
+  tricksWon: const [2, 1, 3, 4],
+  totals: totals,
+  currentTrick: [
+    if (mine) {'seat': 0, 'card': card(2, 'h')},
+    for (final (i, rank) in [5, 9, 14].indexed) {'seat': i + 1, 'card': card(rank, 'h')},
+  ],
+  turn: mine ? 1 : 0,
+  legal: mine ? const [] : [play(card(14, 'h'))],
+);
 
 /// The call phase; [turn] is whose move it is (mine by default, so the call popup is open).
 Map<String, Object?> estimationCalling({int turn = 0}) => viewJson(
@@ -267,19 +273,25 @@ Map<String, Object?> estimationScored({
   hand: const [],
 );
 
-Map<String, Object?> tarneebPlaying({int version = 1, List<int> totals = const [-26, 128]}) =>
-    tarneebView(
-      version: version,
-      phase: 'PLAYING',
-      buyer: 1,
-      contract: bid(12, 'spades'),
-      totals: totals,
-      teamTricks: const [4, 6],
-      currentTrick: [
-        for (final (i, rank) in [5, 9, 14].indexed) {'seat': i + 1, 'card': card(rank, 'h')},
-      ],
-      legal: [play(card(14, 'h'))],
-    );
+/// Seats 1 to 3 have played to the trick; with [mine], the player too (seat 0, first).
+Map<String, Object?> tarneebPlaying({
+  int version = 1,
+  List<int> totals = const [-26, 128],
+  bool mine = false,
+}) => tarneebView(
+  version: version,
+  phase: 'PLAYING',
+  buyer: 1,
+  contract: bid(12, 'spades'),
+  totals: totals,
+  teamTricks: const [4, 6],
+  currentTrick: [
+    if (mine) {'seat': 0, 'card': card(2, 'h')},
+    for (final (i, rank) in [5, 9, 14].indexed) {'seat': i + 1, 'card': card(rank, 'h')},
+  ],
+  turn: mine ? 1 : 0,
+  legal: mine ? const [] : [play(card(14, 'h'))],
+);
 
 Map<String, Object?> tarneebBidding() => tarneebView(
   totals: const [-26, 128],

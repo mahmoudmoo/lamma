@@ -19,10 +19,20 @@ import 'package:lamma/features/match/presentation/table_parts.dart';
 /// shown that the server's state has moved past, there is never more than one, and the next lead
 /// sends it on its way at once, so fast bots cannot pile movements up.
 class LiveTrick extends StatefulWidget {
-  const LiveTrick({required this.table, required this.motion, this.after, super.key});
+  const LiveTrick({
+    required this.table,
+    required this.motion,
+    this.after,
+    this.wide = false,
+    super.key,
+  });
 
   final TableState table;
   final TableMotion motion;
+
+  /// Wider than tall, for a table with little height (a phone held sideways): the top and bottom
+  /// cards overlap, and the top one's corner still shows (Dec 30).
+  final bool wide;
 
   /// Shown once the round is over and its last trick has gone to its winner.
   final Widget? after;
@@ -161,7 +171,18 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
 
   static const double _height = tableCardWidth * PlayingCardView.aspect;
 
-  static Offset _spot(TableSide side) => switch (side) {
+  Size get _size => widget.wide ? const Size(192, 120) : const Size(180, 190);
+
+  Offset _spot(TableSide side) => widget.wide ? _wideSpot(side) : _tallSpot(side);
+
+  static Offset _wideSpot(TableSide side) => switch (side) {
+    TableSide.top => const Offset(70, 0),
+    TableSide.right => const Offset(140, 22),
+    TableSide.bottom => const Offset(70, 44),
+    TableSide.left => const Offset(0, 22),
+  };
+
+  static Offset _tallSpot(TableSide side) => switch (side) {
     TableSide.top => const Offset(64, 0),
     TableSide.right => const Offset(128, 56),
     TableSide.bottom => const Offset(64, 114),
@@ -183,12 +204,21 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
     final after = widget.after;
     if (after != null && leaving == null && round.phase == RoundPhase.ended) return after;
     final plays = [...?leaving?.plays, ...round.currentTrick];
+    // Wide, the top card lies under the bottom one, so the bottom card's corner shows whenever the
+    // top card was played.
+    final drawn = [
+      for (final (i, play) in plays.indexed)
+        if (!widget.wide || sideOf(play.seat, mySeat) == TableSide.top) (i, play),
+      if (widget.wide)
+        for (final (i, play) in plays.indexed)
+          if (sideOf(play.seat, mySeat) != TableSide.top) (i, play),
+    ];
     final bottom = _spot(TableSide.bottom);
     return RepaintBoundary(
       child: SizedBox(
         key: const Key('trick-area'),
-        width: 180,
-        height: 190,
+        width: _size.width,
+        height: _size.height,
         child: Stack(
           key: widget.motion.trick,
           clipBehavior: Clip.none,
@@ -206,7 +236,7 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
                   ),
                 ),
               ),
-            for (final (i, play) in plays.indexed)
+            for (final (i, play) in drawn)
               Positioned(
                 key: ValueKey('trick-card-${play.card.id}'),
                 left: _spot(sideOf(play.seat, mySeat)).dx,

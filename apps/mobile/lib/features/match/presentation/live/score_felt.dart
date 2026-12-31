@@ -150,8 +150,10 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
         ),
       ),
     );
+    final sideways = ScoreFelt.sideways(MediaQuery.sizeOf(context));
     final hand = FanHand(
       motion: _motion,
+      low: sideways,
       hand: round.hand,
       playable:
           myTurn && round.phase == RoundPhase.playing
@@ -160,28 +162,35 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
       pending: pending is PlayCardAction ? pending.card : null,
       onPlay: (card) => widget.onAct(PlayCardAction(card)),
     );
-    final sideways = ScoreFelt.sideways(MediaQuery.sizeOf(context));
+    // Sideways there is no room for the player's own line, or for lines of their own for the
+    // header and whose turn it is: they go up in the bar, either side of the score tab, and the
+    // felt keeps the height for the cards played to the table (Dec 30).
+    final turn = Row(
+      mainAxisSize: sideways ? MainAxisSize.min : MainAxisSize.max,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (sideways) ...[
+          SeatAvatar(table: table, seat: view.seat, size: 22),
+          const SizedBox(width: 4),
+          ScoreBadge(table: table, seat: view.seat),
+          const SizedBox(width: 8),
+        ],
+        Flexible(child: TurnLine(table: table)),
+      ],
+    );
     return Stack(
       children: [
         Column(
           children: [
-            _Bar(table: table, onLeave: widget.onLeave),
-            game.live.header(context, table),
-            felt,
-            // Sideways there is no room for the player's own line: their score sits by the turn.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (sideways) ...[
-                  SeatAvatar(table: table, seat: view.seat, size: 22),
-                  const SizedBox(width: 4),
-                  ScoreBadge(table: table, seat: view.seat),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(child: TurnLine(table: table)),
-              ],
+            _Bar(
+              table: table,
+              onLeave: widget.onLeave,
+              turn: sideways ? turn : null,
+              header: sideways ? game.live.header(context, table, inBar: true) : null,
             ),
-            const SizedBox(height: 6),
+            if (!sideways) game.live.header(context, table),
+            felt,
+            if (!sideways) ...[turn, const SizedBox(height: 6)],
             hand,
             if (!sideways) _MyLine(table: table, game: game),
           ],
@@ -193,7 +202,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
             left: 0,
             right: 0,
             top: 0,
-            bottom: FanHand.height,
+            bottom: FanHand.heightOf(low: sideways),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -225,9 +234,10 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     // The cards and their tilt take 196 px in the middle.
     final side = math.min(120, math.max((size.width - 196) / 2, 56)).toDouble();
     final topWidth = math.min(size.width - 2 * side - 46, 260).toDouble();
-    // A move panel is open: no cards are on the table, and height is short.
+    // Little height, as on a phone held sideways: the top seat lies lower and the cards played to
+    // the table lie wide between the side seats.
     final short = size.height < 360;
-    const topHeight = 74.0;
+    final topHeight = short ? 46.0 : 74.0;
     // One row of round buttons, or two while in a call.
     final corner = short ? 58.0 : 120.0;
     int seatAt(TableSide side) => seatAtSide(side, me);
@@ -284,12 +294,16 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
             ),
           ),
         if (short)
+          // The round buttons stay in the corners under the side seats, so the cards reach the
+          // bottom.
           Positioned(
             top: topHeight,
-            bottom: corner,
+            bottom: 8,
             left: side + 4,
             right: side + 4,
-            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _centre(context, game))),
+            child: Center(
+              child: FittedBox(fit: BoxFit.scaleDown, child: _centre(context, game, wide: true)),
+            ),
           )
         else
           Align(alignment: const Alignment(0, 0.1), child: _centre(context, game)),
@@ -344,7 +358,10 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     );
   }
 
-  Widget _centre(BuildContext context, TableGame game) => switch (table.view.round.phase) {
+  Widget _centre(BuildContext context, TableGame game, {bool wide = false}) => switch (table
+      .view
+      .round
+      .phase) {
     // The panel names the call and its caller, and needs the height.
     RoundPhase.estimating when table.view.myTurn => const SizedBox.shrink(),
     RoundPhase.dashCalling ||
@@ -366,6 +383,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     _ => LiveTrick(
       table: table,
       motion: _motion,
+      wide: wide,
       after:
           table.view.showsRoundScore
               ? _RoundOver(table: table, game: game, nextRound: widget.nextRound)
@@ -375,15 +393,23 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.table, required this.onLeave});
+  const _Bar({required this.table, required this.onLeave, this.turn, this.header});
 
   final TableState table;
   final VoidCallback onLeave;
 
+  /// Sideways: whose turn it is and the player's own score, before the chat.
+  final Widget? turn;
+
+  /// Sideways: the round, the trump and the rest of the header, after the way out.
+  final Widget? header;
+
+  /// Half the score tab that hangs over the middle of the bar, and a little room beside it.
+  static const _halfTab = 68.0;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: ScoreFelt.barHeight,
-    child: Padding(
+  Widget build(BuildContext context) {
+    final buttons = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 12, 0),
       child: Row(
         children: [
@@ -400,8 +426,48 @@ class _Bar extends StatelessWidget {
           ChatButton(roomId: table.roomId, members: chatMembersOf(context.l10n, table)),
         ],
       ),
-    ),
-  );
+    );
+    final turn = this.turn;
+    final header = this.header;
+    if (turn == null && header == null) {
+      return SizedBox(height: ScoreFelt.barHeight, child: buttons);
+    }
+    // Each side of the tab, between it and the buttons.
+    Widget fit(Widget child, AlignmentDirectional alignment) => Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Align(alignment: alignment, child: FittedBox(fit: BoxFit.scaleDown, child: child)),
+    );
+    return SizedBox(
+      height: ScoreFelt.barHeight,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final half = box.maxWidth / 2 - _halfTab;
+          return Stack(
+            children: [
+              buttons,
+              // The header takes the wider side, after the way out.
+              if (header != null)
+                PositionedDirectional(
+                  start: 60,
+                  end: box.maxWidth - half,
+                  top: 0,
+                  bottom: 0,
+                  child: fit(header, AlignmentDirectional.centerStart),
+                ),
+              if (turn != null)
+                PositionedDirectional(
+                  start: box.maxWidth - half,
+                  end: 116,
+                  top: 0,
+                  bottom: 0,
+                  child: fit(turn, AlignmentDirectional.centerEnd),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// The middle of the table between two rounds: how the bid went and when the next one starts.

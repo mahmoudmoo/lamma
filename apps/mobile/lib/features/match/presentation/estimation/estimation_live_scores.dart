@@ -14,7 +14,7 @@ class EstimationLiveScores extends LiveScores {
   const EstimationLiveScores();
 
   @override
-  Widget header(BuildContext context, TableState table) {
+  Widget header(BuildContext context, TableState table, {bool inBar = false}) {
     final l10n = context.l10n;
     final view = estimationView(table);
     final round = view.round;
@@ -22,40 +22,37 @@ class EstimationLiveScores extends LiveScores {
     final calling = round.phase.isCalling || round.phase == RoundPhase.redeal;
     final balance = balanceText(l10n, round);
     final look = TableLookScope.of(context);
+    final chips = [
+      HeaderChip(
+        key: const Key('table-round'),
+        text: TextSpan(
+          text:
+              calling
+                  ? l10n.tableRound(view.roundNumber, view.rules.rounds)
+                  : l10n.tableRoundShort(view.roundNumber, view.rules.rounds),
+        ),
+      ),
+      if (calling)
+        HeaderChip(text: TextSpan(text: l10n.tableCalling), foreground: look.softText)
+      else if (contract != null)
+        HeaderChip(
+          key: const Key('table-trump'),
+          text: sentenceWith(l10n.tableTrump, trumpSpan(l10n, contract.trump, iconSize: 16)),
+          background: LammaColors.ground,
+          foreground: LammaColors.ink,
+        ),
+      if (!calling && balance != null)
+        HeaderChip(
+          key: const Key('table-balance'),
+          text: TextSpan(text: balance),
+          background: look.accent,
+          foreground: LammaColors.ink,
+        ),
+    ];
+    if (inBar) return HeaderChips.inLine(chips);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          HeaderChip(
-            key: const Key('table-round'),
-            text: TextSpan(
-              text:
-                  calling
-                      ? l10n.tableRound(view.roundNumber, view.rules.rounds)
-                      : l10n.tableRoundShort(view.roundNumber, view.rules.rounds),
-            ),
-          ),
-          if (calling)
-            HeaderChip(text: TextSpan(text: l10n.tableCalling), foreground: look.softText)
-          else if (contract != null)
-            HeaderChip(
-              key: const Key('table-trump'),
-              text: sentenceWith(l10n.tableTrump, trumpSpan(l10n, contract.trump, iconSize: 16)),
-              background: LammaColors.ground,
-              foreground: LammaColors.ink,
-            ),
-          if (!calling && balance != null)
-            HeaderChip(
-              key: const Key('table-balance'),
-              text: TextSpan(text: balance),
-              background: look.accent,
-              foreground: LammaColors.ink,
-            ),
-        ],
-      ),
+      child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: chips),
     );
   }
 
