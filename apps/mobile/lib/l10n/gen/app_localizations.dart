@@ -1239,6 +1239,36 @@ abstract class AppLocalizations {
   /// **'Leave it and continue'**
   String get roomLeaveOther;
 
+  /// Create or join failed: the player sits in a match still being played (Dec 31).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still in a game that\'s going on.'**
+  String get roomErrorInGame;
+
+  /// Button: go back to the match or lobby the player is still in.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my game'**
+  String get roomBackToGame;
+
+  /// Home card: the player sits in a match still being played.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game is still going'**
+  String get homeBackGame;
+
+  /// Home card: the player sits in a lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still in room {code}'**
+  String homeBackRoom(String code);
+
+  /// Home card button: go back to the game or room.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to it'**
+  String get homeBackAction;
+
   /// Sit or add bot failed.
   ///
   /// In en, this message translates to:

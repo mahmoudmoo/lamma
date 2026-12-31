@@ -19,6 +19,7 @@ import 'package:lamma/features/home/presentation/home_background.dart';
 import 'package:lamma/features/looks/presentation/look_paint.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/rooms/application/invites_controller.dart';
+import 'package:lamma/features/rooms/application/my_room.dart';
 import 'package:lamma/features/rooms/data/rooms_api.dart';
 import 'package:lamma/features/rooms/domain/rooms_models.dart';
 import 'package:lamma/features/rooms/presentation/join_code_dialog.dart';
@@ -126,6 +127,7 @@ class _HomeContent extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 18),
+        const _BackToGame(),
         const _GameTable(),
         _Heading(l10n.homeInvites),
         const _Invites(),
@@ -321,6 +323,67 @@ class _WalletLineState extends ConsumerState<_WalletLine> {
             onTap: () => context.push(AppRoutes.tableLook),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A game still being played, or a lobby, that the player sits in (Dec 31): one tap goes back to
+/// it. Nothing when they sit in none.
+class _BackToGame extends ConsumerStatefulWidget {
+  const _BackToGame();
+
+  @override
+  ConsumerState<_BackToGame> createState() => _BackToGameState();
+}
+
+class _BackToGameState extends ConsumerState<_BackToGame> {
+  @override
+  void initState() {
+    super.initState();
+    // Where the player sits may have changed since Home last showed.
+    Future.microtask(() {
+      if (mounted) ref.invalidate(myRoomProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final room = ref.watch(myRoomProvider).valueOrNull;
+    if (room == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Container(
+        key: const Key('home-back-to-game'),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
+        decoration: BoxDecoration(
+          color: HomeColors.panel,
+          border: Border.all(color: HomeColors.brand, width: 1.5),
+          borderRadius: BorderRadius.circular(LammaRadii.card),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.style, color: HomeColors.brand),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                room.playing ? l10n.homeBackGame : l10n.homeBackRoom(room.code),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: HomeColors.text,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              key: const Key('home-back-to-game-go'),
+              onPressed: () => goBackTo(context, room),
+              child: Text(l10n.homeBackAction),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -363,6 +363,12 @@ class FakeRoomsServer {
     return room.toLobby(_public);
   }
 
+  /// [roomId]'s match starts (empty seats get bots); returns its id.
+  String startMatch(String roomId) {
+    _begin(_room(roomId));
+    return _room(roomId).matchId!;
+  }
+
   bool _allReady(FakeRoom room) =>
       room.seats.whereType<_Human>().every((h) => h.ready || h.userId == room.hostId);
 
@@ -370,11 +376,12 @@ class FakeRoomsServer {
     for (var i = 0; i < seatCount; i++) {
       room.seats[i] ??= BotLevel.normal;
     }
+    final matchId = 'match-${++_counter}';
     room
       ..status = RoomStatus.playing
-      ..rematchUntil = null;
+      ..rematchUntil = null
+      ..matchId = matchId;
     _broadcast(room.id);
-    final matchId = 'match-${++_counter}';
     if (room.hasHuman(_me)) {
       scheduleMicrotask(
         () => socket?.serverSends('match:starting', {'roomId': room.id, 'matchId': matchId}),
@@ -389,7 +396,8 @@ class FakeRoomsServer {
     final room =
         _room(roomId)
           ..status = RoomStatus.lobby
-          ..playedMatch = true;
+          ..playedMatch = true
+          ..matchId = null;
     for (final human in room.seats.whereType<_Human>()) {
       human.ready = false;
     }
@@ -398,6 +406,7 @@ class FakeRoomsServer {
 
   FakeRoom _create(String userId, [GameType game = GameType.estimation]) {
     _maybeFail();
+    _leaveIdleLobby(userId, null);
     if (_roomOf(userId) != null) throw _failure(AppErrorCode.alreadyInRoom);
     final n = ++_counter;
     final room =
@@ -421,7 +430,30 @@ class FakeRoomsServer {
     return room.toLobby(_public);
   }
 
+  /// As the server (Dec 31): the lobby a finished match left [userId] in, with no rematch waiting,
+  /// is left before they open or join another room.
+  void _leaveIdleLobby(String userId, FakeRoom? keep) {
+    final other = _roomOf(userId);
+    if (other == null || identical(other, keep)) return;
+    final idle =
+        other.status == RoomStatus.lobby && other.playedMatch && other.rematchUntil == null;
+    if (!idle) return;
+    other.seats[other.seatIndexOf(userId)] = null;
+  }
+
+  /// `GET /rooms/mine` (Dec 31).
+  MyRoom? mine(String userId) {
+    final room = _roomOf(userId);
+    if (room == null) return null;
+    return MyRoom(
+      id: room.id,
+      code: room.code,
+      matchId: room.status == RoomStatus.playing ? room.matchId : null,
+    );
+  }
+
   void _seatIn(String userId, FakeRoom room) {
+    _leaveIdleLobby(userId, room);
     if (room.status == RoomStatus.playing) throw _failure(AppErrorCode.roomStarted);
     final other = _roomOf(userId);
     if (other != null) {
@@ -500,6 +532,9 @@ class FakeRoom {
   /// The room has finished a match, so its host may ask for a rematch.
   bool playedMatch = false;
 
+  /// The match being played, while one is.
+  String? matchId;
+
   /// The house rules for the next match (LAM-68).
   GameRules rules = RoomRules.standard;
 
@@ -568,6 +603,12 @@ class _FakeRoomsApi extends RoomsApi {
     final room = _server._room(roomId);
     if (!room.hasHuman(_server._me)) throw FakeRoomsServer._failure(AppErrorCode.notFound);
     return room.toLobby(_server._public);
+  }
+
+  @override
+  Future<MyRoom?> mine() async {
+    _server._maybeFail();
+    return _server.mine(_server._me);
   }
 
   @override

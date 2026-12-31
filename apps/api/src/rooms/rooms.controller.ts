@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 
-import type { CreateRoomResult, LobbyState, RoomInvite } from '@lamma/shared';
+import type { CreateRoomResult, LobbyState, MyRoom, RoomInvite } from '@lamma/shared';
 
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { ClientGames, type SupportedGames } from '../game/supported-games';
@@ -43,6 +43,12 @@ export class RoomsController {
     @ClientGames() games: SupportedGames,
   ): Promise<LobbyState> {
     return this.rooms.joinByCode(principal.userId, body.code, games);
+  }
+
+  /** 200 `{ room }`: the open room the caller sits in, to go back to it; `room` null when none. */
+  @Get('rooms/mine')
+  mine(@CurrentUser() principal: AuthPrincipal): Promise<MyRoom> {
+    return this.rooms.mine(principal.userId);
   }
 
   /** 200 lobby state · 404 for anyone who doesn't sit in the room. */
