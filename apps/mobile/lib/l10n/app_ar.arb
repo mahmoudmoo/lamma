@@ -509,5 +509,11 @@
   "estimationYouMade": "إنت قلت كول {call} وجبتها",
   "estimationYouMissed": "إنت قلت كول {call} ووقعت",
   "estimationMade": "{name} قال كول {call} وجابها",
-  "estimationMissed": "{name} قال كول {call} ووقع"
+  "estimationMissed": "{name} قال كول {call} ووقع",
+  "seatCountBid": "طلب",
+  "seatCountWon": "خد",
+  "seatCountCall": "كول",
+  "seatCountBuyer": "اشترى",
+  "seatCountLabel": "{name}: طلب {bid}، خد {won}",
+  "seatCountWonLabel": "{name}: خد {won}"
 }

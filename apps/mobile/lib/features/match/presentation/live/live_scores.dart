@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/match/application/table_controller.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
+import 'package:lamma/features/match/domain/playing_card.dart';
+import 'package:lamma/features/match/presentation/table_texts.dart';
 
 /// Every scored round of the match in columns, for the strip at the top of the table.
 @immutable
@@ -41,6 +43,30 @@ class ScoreGridRow {
   final String? bidLabel;
 }
 
+/// What a seat bid and what it has won so far, in big numbers while the cards are played (LAM-93).
+@immutable
+class SeatCount {
+  const SeatCount({required this.won, this.label, this.bid, this.target});
+
+  /// Over the bid: "Bid", or "Call" with the trump for the caller. Null with no [bid].
+  final InlineSpan? label;
+
+  /// The number bid, or a word for it ("Dash"); null for a seat that bid nothing (Tarneeb's other
+  /// team).
+  final String? bid;
+
+  /// Tricks won so far.
+  final int won;
+
+  /// How many tricks the bid needs, one dot each; null or 0 for none.
+  final int? target;
+}
+
+/// "Call ♥": a word over a count, with the trump drawn after it.
+InlineSpan countLabel(String word, AppLocalizations l10n, Trump trump) => TextSpan(
+  children: [TextSpan(text: '$word '), trumpSpan(l10n, trump, iconSize: 12, onDark: true)],
+);
+
 /// What a game says about its scores while the cards are on the table: a number beside every
 /// player instead of a result screen after each round.
 abstract class LiveScores {
@@ -66,6 +92,10 @@ abstract class LiveScores {
 
   /// What [seat] said and what it took, one line each so a narrow seat shows both whole.
   List<InlineSpan> said(AppLocalizations l10n, TableState table, int seat);
+
+  /// What [seat] bid and has won, once the cards are being played; null before, and for a game
+  /// without bids.
+  SeatCount? count(AppLocalizations l10n, TableState table, int seat) => null;
 
   /// How the last scored round went, in one sentence.
   InlineSpan outcome(AppLocalizations l10n, TableState table);

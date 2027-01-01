@@ -100,6 +100,38 @@ class EstimationLiveScores extends LiveScores {
   }
 
   @override
+  SeatCount? count(AppLocalizations l10n, TableState table, int seat) {
+    final round = estimationView(table).round;
+    final contract = round.contract;
+    if (contract == null) return null;
+    if (round.phase != RoundPhase.playing && round.phase != RoundPhase.ended) return null;
+    final status = round.seats[seat];
+    final won = round.tricksWon[seat];
+    if (status.dashCall) {
+      return SeatCount(label: TextSpan(text: l10n.seatCountBid), bid: l10n.tableDashCall, won: won);
+    }
+    if (round.caller == seat) {
+      return SeatCount(
+        label: countLabel(l10n.seatCountCall, l10n, contract.trump),
+        bid: '${contract.tricks}',
+        won: won,
+        target: contract.tricks,
+      );
+    }
+    final estimate = status.estimate;
+    if (estimate == null) return null;
+    if (estimate == 0) {
+      return SeatCount(label: TextSpan(text: l10n.seatCountBid), bid: l10n.tableDash, won: won);
+    }
+    return SeatCount(
+      label: TextSpan(text: l10n.seatCountBid),
+      bid: '$estimate',
+      won: won,
+      target: estimate,
+    );
+  }
+
+  @override
   InlineSpan outcome(AppLocalizations l10n, TableState table) {
     final view = estimationView(table);
     final record = view.history.last;

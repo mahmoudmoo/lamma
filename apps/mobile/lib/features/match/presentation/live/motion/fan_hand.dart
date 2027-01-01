@@ -29,8 +29,8 @@ class FanHand extends StatefulWidget {
   /// the table keep their size (Dec 30, Dec 31).
   static const double lowHeight = 104;
 
-  /// The width of a card in a hand held sideways.
-  static const double lowCardWidth = 74;
+  /// The width of a card in a hand held sideways: a size bigger again on Jan 1 (LAM-93).
+  static const double lowCardWidth = 86;
 
   /// The width of a card in a hand that is [low] or not.
   static double cardWidthOf({required bool low}) => low ? lowCardWidth : cardWidth;

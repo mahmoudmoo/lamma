@@ -3152,6 +3152,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} called {call} and missed'**
   String estimationMissed(String name, String call);
+
+  /// Over a seat's number of tricks bid, in play (LAM-93).
+  ///
+  /// In en, this message translates to:
+  /// **'Bid'**
+  String get seatCountBid;
+
+  /// Over a seat's number of tricks won so far, in play.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get seatCountWon;
+
+  /// Over the caller's number of tricks, in play.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get seatCountCall;
+
+  /// Tarneeb: over the buyer's number of tricks, in play.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get seatCountBuyer;
+
+  /// A seat's bid and tricks won, for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: bid {bid}, won {won}'**
+  String seatCountLabel(String name, String bid, int won);
+
+  /// A seat's tricks won when it bid nothing, for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: won {won}'**
+  String seatCountWonLabel(String name, int won);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
