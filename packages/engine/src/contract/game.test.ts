@@ -10,8 +10,10 @@ import {
   expectEngineError,
   numberListsIn,
   TARNEEB_PUBLIC_LISTS,
+  TRIX_PUBLIC_LISTS,
 } from '../test-utils';
 import { SeededRng } from '../testing/seeded-rng';
+import { resolveTrixRuleConfig } from '../trix/config';
 
 import type { GameDefinition, GameEvent, GameType, GameView, RoundLogEntry } from './game';
 
@@ -19,6 +21,7 @@ import type { GameDefinition, GameEvent, GameType, GameView, RoundLogEntry } fro
 const CONFIGS: Readonly<Record<GameType, unknown>> = {
   ESTIMATION: resolveRuleConfig({ rounds: 2 }),
   TARNEEB: resolveTarneebRuleConfig(),
+  TRIX: resolveTrixRuleConfig({ complex: true }),
 };
 
 /**
@@ -28,6 +31,7 @@ const CONFIGS: Readonly<Record<GameType, unknown>> = {
 const PUBLIC_LISTS: Readonly<Record<GameType, readonly string[]>> = {
   ESTIMATION: ESTIMATION_PUBLIC_LISTS,
   TARNEEB: TARNEEB_PUBLIC_LISTS,
+  TRIX: TRIX_PUBLIC_LISTS,
 };
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];

@@ -21,3 +21,4 @@ export * from './core/trick';
 export * from './estimation';
 export * from './registry';
 export * from './tarneeb';
+export * from './trix';

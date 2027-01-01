@@ -1,6 +1,7 @@
 import { EngineError } from './core/errors';
 import { estimationGame } from './estimation/game';
 import { tarneebGame } from './tarneeb/game';
+import { trixGame } from './trix/game';
 
 import type { GameDefinition, GameType } from './contract/game';
 
@@ -11,6 +12,7 @@ import type { GameDefinition, GameType } from './contract/game';
 const GAMES: Readonly<Record<GameType, GameDefinition>> = Object.freeze({
   ESTIMATION: estimationGame,
   TARNEEB: tarneebGame,
+  TRIX: trixGame,
 });
 
 /** Looked up through a map, so a stored string can never reach an inherited property. */

@@ -32,6 +32,8 @@ export default [
                 '**/estimation/**',
                 '**/tarneeb',
                 '**/tarneeb/**',
+                '**/trix',
+                '**/trix/**',
                 '**/registry',
               ],
               message:
@@ -50,7 +52,26 @@ export default [
         'error',
         {
           patterns: [
-            { group: ['**/estimation', '**/estimation/**'], message: 'Move shared code to core.' },
+            {
+              group: ['**/estimation', '**/estimation/**', '**/trix', '**/trix/**'],
+              message: 'Move shared code to core.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/trix/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/estimation', '**/estimation/**', '**/tarneeb', '**/tarneeb/**'],
+              message: 'Move shared code to core.',
+            },
           ],
         },
       ],

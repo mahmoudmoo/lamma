@@ -47,6 +47,9 @@ export const ESTIMATION_PUBLIC_LISTS = ['estimationOrder', 'handSizes', 'tricksW
 /** The number lists of Tarneeb's round view that are counts, never cards. */
 export const TARNEEB_PUBLIC_LISTS = ['handSizes', 'teamTricks'] as const;
 
+/** The number lists of Trix's round view that are seats or counts, never cards. */
+export const TRIX_PUBLIC_LISTS = ['answered', 'finished', 'handSizes', 'tricksWon'] as const;
+
 /**
  * The numbers of every list reachable from a round view, to search it for hidden cards (Engineering
  * Standards §10). `publicLists` names the view's own fields that are known to hold seats or counts:
