@@ -1810,4 +1810,139 @@ class AppLocalizationsEn extends AppLocalizations {
   String seatCountWonLabel(String name, int won) {
     return '$name: won $won';
   }
+
+  @override
+  String get gameTrix => 'Trix';
+
+  @override
+  String get gameTrixHint => 'Four kingdoms: every player is king once.';
+
+  @override
+  String get homeTrixHint => 'The king, the queens and the layout';
+
+  @override
+  String get trixKing => 'King of Hearts';
+
+  @override
+  String get trixQueens => 'Queens';
+
+  @override
+  String get trixDiamonds => 'Diamonds';
+
+  @override
+  String get trixTricks => 'Tricks';
+
+  @override
+  String get trixTrix => 'Trix';
+
+  @override
+  String get trixComplex => 'Complex';
+
+  @override
+  String get trixKingHint => '−75 for the K♥';
+
+  @override
+  String get trixQueensHint => '−25 a queen';
+
+  @override
+  String get trixDiamondsHint => '−10 a diamond';
+
+  @override
+  String get trixTricksHint => '−15 a trick';
+
+  @override
+  String get trixTrixHint => '+200 to +50, first out first';
+
+  @override
+  String get trixComplexHint => 'All four at once';
+
+  @override
+  String get trixChooseTitle => 'Choose the game';
+
+  @override
+  String trixChooseHint(int kingdom) {
+    return 'Kingdom $kingdom of 4';
+  }
+
+  @override
+  String get trixPlayedGame => 'Played';
+
+  @override
+  String get trixDoubleTitle => 'Double?';
+
+  @override
+  String get trixDoubleHint => 'Whoever takes it loses double';
+
+  @override
+  String get trixDoubleButton => 'Double';
+
+  @override
+  String get trixNoDouble => 'No double';
+
+  @override
+  String get trixPassTitle => 'No card fits';
+
+  @override
+  String get trixPass => 'Pass';
+
+  @override
+  String get trixKingTag => 'King';
+
+  @override
+  String trixChoosing(String name) {
+    return '$name is choosing';
+  }
+
+  @override
+  String trixKingdomOf(String name) {
+    return '$name\'s kingdom';
+  }
+
+  @override
+  String get trixYourKingdom => 'Your kingdom';
+
+  @override
+  String get trixDoubled => 'Doubled';
+
+  @override
+  String get trixDoubling => 'Doubling';
+
+  @override
+  String trixOut(int place) {
+    return 'Out $place';
+  }
+
+  @override
+  String trixRoundOf(int round, int total) {
+    return 'Round $round of $total';
+  }
+
+  @override
+  String get trixGameColumn => 'Game';
+
+  @override
+  String trixOutcome(String game, String points) {
+    return '$game: you $points';
+  }
+
+  @override
+  String get rulesTrixComplex => 'Trix Complex';
+
+  @override
+  String get rulesTrixComplexOn => 'Each kingdom is Complex, then Trix: 8 rounds';
+
+  @override
+  String get rulesTrixComplexOff => 'Five games in each kingdom: 20 rounds';
+
+  @override
+  String get rulesTrixDoubling => 'Doubling the K♥ and the queens';
+
+  @override
+  String get rulesSummaryComplex => 'Complex · 8 rounds';
+
+  @override
+  String get rulesSummarySolo => 'Solo · 20 rounds';
+
+  @override
+  String get rulesSummaryDoubling => 'doubling';
 }

@@ -206,7 +206,7 @@ describe('Rooms and lobby (integration)', () => {
 
     it('400 for a game that does not exist, and no room opens', async () => {
       const host = await player();
-      for (const gameType of ['tarneeb', 'TRIX', 'estimation', null]) {
+      for (const gameType of ['tarneeb', 'HAND', 'estimation', null]) {
         const res = await http()
           .post('/rooms')
           .set('Authorization', host.auth)

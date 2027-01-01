@@ -1803,4 +1803,139 @@ class AppLocalizationsAr extends AppLocalizations {
   String seatCountWonLabel(String name, int won) {
     return '$name: خد $won';
   }
+
+  @override
+  String get gameTrix => 'تركس';
+
+  @override
+  String get gameTrixHint => 'أربع ممالك: كل لاعب بيبقى ملك مرة.';
+
+  @override
+  String get homeTrixHint => 'الكينج والبنات والتركس';
+
+  @override
+  String get trixKing => 'الكينج';
+
+  @override
+  String get trixQueens => 'البنات';
+
+  @override
+  String get trixDiamonds => 'الديناري';
+
+  @override
+  String get trixTricks => 'اللطوش';
+
+  @override
+  String get trixTrix => 'التركس';
+
+  @override
+  String get trixComplex => 'الكومبلكس';
+
+  @override
+  String get trixKingHint => '−75 للي ياخد الكينج';
+
+  @override
+  String get trixQueensHint => '−25 لكل بنت';
+
+  @override
+  String get trixDiamondsHint => '−10 لكل ديناري';
+
+  @override
+  String get trixTricksHint => '−15 لكل لطش';
+
+  @override
+  String get trixTrixHint => '+200 لحد +50، اللي يخلص الأول';
+
+  @override
+  String get trixComplexHint => 'الأربعة مع بعض';
+
+  @override
+  String get trixChooseTitle => 'اختار الجيم';
+
+  @override
+  String trixChooseHint(int kingdom) {
+    return 'المملكة $kingdom من 4';
+  }
+
+  @override
+  String get trixPlayedGame => 'اتلعبت';
+
+  @override
+  String get trixDoubleTitle => 'تدبل؟';
+
+  @override
+  String get trixDoubleHint => 'اللي ياخدها يخسر الضعف';
+
+  @override
+  String get trixDoubleButton => 'دبّل';
+
+  @override
+  String get trixNoDouble => 'من غير دبل';
+
+  @override
+  String get trixPassTitle => 'مفيش ورقة تنفع';
+
+  @override
+  String get trixPass => 'باص';
+
+  @override
+  String get trixKingTag => 'الملك';
+
+  @override
+  String trixChoosing(String name) {
+    return '$name بيختار';
+  }
+
+  @override
+  String trixKingdomOf(String name) {
+    return 'مملكة $name';
+  }
+
+  @override
+  String get trixYourKingdom => 'مملكتك';
+
+  @override
+  String get trixDoubled => 'مدبّل';
+
+  @override
+  String get trixDoubling => 'الدبل';
+
+  @override
+  String trixOut(int place) {
+    return 'خلص $place';
+  }
+
+  @override
+  String trixRoundOf(int round, int total) {
+    return 'الجيم $round من $total';
+  }
+
+  @override
+  String get trixGameColumn => 'الجيم';
+
+  @override
+  String trixOutcome(String game, String points) {
+    return '$game: إنت $points';
+  }
+
+  @override
+  String get rulesTrixComplex => 'تركس كومبلكس';
+
+  @override
+  String get rulesTrixComplexOn => 'كل مملكة كومبلكس وبعدين تركس: 8 جيمات';
+
+  @override
+  String get rulesTrixComplexOff => 'خمس جيمات في كل مملكة: 20 جيم';
+
+  @override
+  String get rulesTrixDoubling => 'دبل الكينج والبنات';
+
+  @override
+  String get rulesSummaryComplex => 'كومبلكس · 8 جيمات';
+
+  @override
+  String get rulesSummarySolo => 'فردي · 20 جيم';
+
+  @override
+  String get rulesSummaryDoubling => 'بالدبل';
 }

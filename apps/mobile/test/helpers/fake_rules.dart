@@ -16,6 +16,14 @@ class FakeRulesServer {
 
   /// The same for Tarneeb: each game keeps its own.
   final tarneebDefaults = <String, TarneebRules>{};
+  final trixDefaults = <String, TrixRules>{};
+
+  /// The saved defaults of [game].
+  Map<String, GameRules> defaultsOf(GameType game) => switch (game) {
+    GameType.estimation => defaults,
+    GameType.tarneeb => tarneebDefaults,
+    GameType.trix => trixDefaults,
+  };
 
   /// The next request fails with this, then it is cleared.
   AppFailure? failNext;
@@ -39,10 +47,11 @@ class _FakeRulesApi extends RulesApi {
   @override
   Future<DefaultRules> myDefault([GameType game = GameType.estimation]) async {
     _server._maybeFail();
-    final rules =
-        game == GameType.estimation
-            ? _server.defaults[_server.me()]
-            : _server.tarneebDefaults[_server.me()];
+    final rules = switch (game) {
+      GameType.estimation => _server.defaults[_server.me()],
+      GameType.tarneeb => _server.tarneebDefaults[_server.me()],
+      GameType.trix => _server.trixDefaults[_server.me()],
+    };
     return (rules: rules ?? GameRules.standardFor(game), custom: rules != null);
   }
 
@@ -54,6 +63,8 @@ class _FakeRulesApi extends RulesApi {
         _server.defaults[_server.me()] = rules;
       case TarneebRules():
         _server.tarneebDefaults[_server.me()] = rules;
+      case TrixRules():
+        _server.trixDefaults[_server.me()] = rules;
     }
     return (rules: rules, custom: true);
   }
@@ -61,7 +72,7 @@ class _FakeRulesApi extends RulesApi {
   @override
   Future<DefaultRules> resetDefault([GameType game = GameType.estimation]) async {
     _server._maybeFail();
-    (game == GameType.estimation ? _server.defaults : _server.tarneebDefaults).remove(_server.me());
+    _server.defaultsOf(game).remove(_server.me());
     return (rules: GameRules.standardFor(game), custom: false);
   }
 }

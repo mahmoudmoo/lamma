@@ -34,10 +34,10 @@ GameResults estimationResults(AppLocalizations l10n, TableState table) {
             ? l10n.resultsWon(nameOf(winners.single))
             : l10n.resultsTie(joinNames(l10n, [for (final seat in winners) nameOf(seat)])),
     body: [
-      _Podium(table: table, ranking: ranking, nameOf: nameOf, lastRound: lastRound),
+      Podium(table: table, ranking: ranking, nameOf: nameOf, lastRound: lastRound),
       if (ranking.length > 3)
         for (final standing in ranking.skip(3))
-          _LowerPlace(
+          LowerPlace(
             table: table,
             standing: standing,
             name: nameOf(standing.seat),
@@ -64,12 +64,13 @@ List<Standing> _fallbackRanking(EstimationMatchView view) {
 }
 
 /// The first three places on steps: first in the middle, second at the start, third at the end.
-class _Podium extends StatelessWidget {
-  const _Podium({
+class Podium extends StatelessWidget {
+  const Podium({
     required this.table,
     required this.ranking,
     required this.nameOf,
     required this.lastRound,
+    super.key,
   });
 
   final TableState table;
@@ -177,12 +178,13 @@ class _Step extends StatelessWidget {
 }
 
 /// Fourth place, under the podium.
-class _LowerPlace extends StatelessWidget {
-  const _LowerPlace({
+class LowerPlace extends StatelessWidget {
+  const LowerPlace({
     required this.table,
     required this.standing,
     required this.name,
     required this.lastRound,
+    super.key,
   });
 
   final TableState table;

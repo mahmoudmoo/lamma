@@ -8,6 +8,8 @@ import {
   StandingSchema,
   TarneebRoundResultSchema,
   TarneebRulesSchema,
+  TrixRoundResultSchema,
+  TrixRulesSchema,
   type GameType,
   type MatchDetail,
   type MatchHistoryPage,
@@ -19,6 +21,8 @@ import {
   type Standing,
   type TarneebRoundResult,
   type TarneebRules,
+  type TrixRoundResult,
+  type TrixRules,
 } from '@lamma/shared';
 
 import { requireGame, type SupportedGames } from '../game/supported-games';
@@ -122,6 +126,11 @@ function tarneebRoundOf(round: RoundRow): TarneebRoundResult {
   return TarneebRoundResultSchema.parse({ ...dealOf(round), scores: round.scores });
 }
 
+/** TRIX_RULES §4–§8 — stored as the API shows it: the king's game, doubles, per seat tricks and scores. */
+function trixRoundOf(round: RoundRow): TrixRoundResult {
+  return TrixRoundResultSchema.parse({ ...dealOf(round), scores: round.scores });
+}
+
 /** Estimation's engine rules as stored in a match's snapshot (`MatchSnapshot` of the engine). */
 const StoredSnapshotSchema = z.object({
   match: z.object({
@@ -175,6 +184,17 @@ export function tarneebRulesOf(state: unknown): TarneebRules | null {
   return rules.success ? rules.data : null;
 }
 
+/** The Trix rules in a match's snapshot; all but the timer are named as in a room's rules. */
+export function trixRulesOf(state: unknown): TrixRules | null {
+  const stored = StoredTarneebSnapshotSchema.safeParse(state);
+  if (!stored.success) {
+    return null;
+  }
+  const { turnTimeoutMs, ...config } = stored.data.match.config;
+  const rules = TrixRulesSchema.safeParse({ ...config, turnSeconds: turnTimeoutMs / 1000 });
+  return rules.success ? rules.data : null;
+}
+
 /** The part of a match's details that depends on its game. */
 type DetailOf<G extends GameType> = Pick<
   Extract<MatchDetail, { gameType: G }>,
@@ -198,6 +218,11 @@ const DETAIL_OF: {
     gameType: 'TARNEEB',
     rounds: rounds.map(tarneebRoundOf),
     rules: tarneebRulesOf(state),
+  }),
+  TRIX: (rounds, state) => ({
+    gameType: 'TRIX',
+    rounds: rounds.map(trixRoundOf),
+    rules: trixRulesOf(state),
   }),
 };
 

@@ -45,6 +45,12 @@ class GameDrawing extends StatelessWidget {
                         child: _Coin(context.l10n.homeEstimationCoin, Directionality.of(context)),
                       ),
                     ],
+                    // Trix: the K♥ between two queens.
+                    GameType.trix => [
+                      _card(52, 84, -14, 12, Suit.spades),
+                      _card(128, 84, 14, 12, Suit.diamonds),
+                      _card(90, 74, 0, 13, Suit.hearts),
+                    ],
                     GameType.tarneeb => [
                       _card(65, 84, -9, 14, Suit.spades),
                       _card(115, 84, 9, 13, Suit.spades),

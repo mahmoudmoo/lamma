@@ -111,6 +111,11 @@ class _MatchRow extends StatelessWidget {
     // Partners share a place (1, 1, 3, 3), so a team game says who won instead (TARNEEB_RULES §7).
     final (String line, String who, String place) = switch (match.gameType) {
       GameType.estimation => (date, others.join(comma), l10n.historyPlace(match.myPlace)),
+      GameType.trix => (
+        '${l10n.gameTrix} · $date',
+        others.join(comma),
+        l10n.historyPlace(match.myPlace),
+      ),
       GameType.tarneeb => (
         '${l10n.gameTarneeb} · $date',
         l10n.historyWithAgainst(

@@ -493,7 +493,7 @@ void main() {
       await container.read(realtimeClientProvider).connect();
       expect(sockets.last.auth, {
         'token': 'from-session',
-        'games': ['ESTIMATION', 'TARNEEB'],
+        'games': ['ESTIMATION', 'TARNEEB', 'TRIX'],
       });
     });
 

@@ -187,4 +187,5 @@ const Curve settleCurve = Cubic(0.2, 0.9, 0.3, 1.18);
 bool isDealt(TableState table) =>
     table.view.status == MatchStatus.inRound &&
     table.view.round.phase != RoundPhase.playing &&
+    table.view.round.phase != RoundPhase.layout &&
     table.view.round.hand.isNotEmpty;

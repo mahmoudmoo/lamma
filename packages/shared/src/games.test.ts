@@ -3,6 +3,7 @@ import {
   DEFAULT_GAME_TYPE,
   DEFAULT_ROOM_RULES,
   DEFAULT_TARNEEB_RULES,
+  DEFAULT_TRIX_RULES,
   DefaultRulesSchema,
   GameTypeQuerySchema,
   GameTypeSchema,
@@ -15,7 +16,7 @@ import {
 
 describe('games (LAM-71)', () => {
   it('Estimation is what a request without a game means', () => {
-    expect(GameTypeSchema.options).toEqual(['ESTIMATION', 'TARNEEB']);
+    expect(GameTypeSchema.options).toEqual(['ESTIMATION', 'TARNEEB', 'TRIX']);
     expect(DEFAULT_GAME_TYPE).toBe('ESTIMATION');
     expect(GameTypeQuerySchema.parse({})).toEqual({ gameType: 'ESTIMATION' });
   });
@@ -28,6 +29,7 @@ describe('games (LAM-71)', () => {
     }
     expect(standardRulesFor('ESTIMATION')).toBe(DEFAULT_ROOM_RULES);
     expect(standardRulesFor('TARNEEB')).toBe(DEFAULT_TARNEEB_RULES);
+    expect(standardRulesFor('TRIX')).toBe(DEFAULT_TRIX_RULES);
   });
 
   it('opens a Tarneeb room for an app that asks for one', () => {
@@ -40,7 +42,7 @@ describe('games (LAM-71)', () => {
     }
   });
 
-  it.each(['tarneeb', 'TRIX', 'estimation', '', null, 1, ['ESTIMATION']])(
+  it.each(['tarneeb', 'trix', 'HAND', 'estimation', '', null, 1, ['ESTIMATION']])(
     'refuses the game %j',
     (gameType) => {
       expect(CreateRoomBodySchema.safeParse({ gameType }).success).toBe(false);
@@ -62,7 +64,9 @@ describe('games (LAM-71)', () => {
   it('never reads the rules of one game as those of another', () => {
     expect(rulesSchemaFor('ESTIMATION').safeParse(DEFAULT_TARNEEB_RULES).success).toBe(false);
     expect(rulesSchemaFor('TARNEEB').safeParse(DEFAULT_ROOM_RULES).success).toBe(false);
-    for (const ruleConfig of [DEFAULT_ROOM_RULES, DEFAULT_TARNEEB_RULES]) {
+    expect(rulesSchemaFor('TRIX').safeParse(DEFAULT_TARNEEB_RULES).success).toBe(false);
+    expect(rulesSchemaFor('ESTIMATION').safeParse(DEFAULT_TRIX_RULES).success).toBe(false);
+    for (const ruleConfig of [DEFAULT_ROOM_RULES, DEFAULT_TARNEEB_RULES, DEFAULT_TRIX_RULES]) {
       expect(DefaultRulesSchema.parse({ ruleConfig, custom: false }).ruleConfig).toEqual(
         ruleConfig,
       );
@@ -70,12 +74,13 @@ describe('games (LAM-71)', () => {
   });
 
   it('knows which games an app can show: Estimation for one that does not say (LAM-74)', () => {
-    for (const silent of [undefined, null, '', 7, {}, [], ['TRIX'], 'TRIX']) {
+    for (const silent of [undefined, null, '', 7, {}, [], ['HAND'], 'HAND']) {
       expect(parseSupportedGames(silent)).toEqual(['ESTIMATION']);
     }
-    for (const declared of ['ESTIMATION,TARNEEB', ' TARNEEB ,TRIX', ['TARNEEB', 7, 'TRIX']]) {
+    for (const declared of ['ESTIMATION,TARNEEB', ' TARNEEB ,HAND', ['TARNEEB', 7, 'HAND']]) {
       expect(parseSupportedGames(declared)).toEqual(['ESTIMATION', 'TARNEEB']);
     }
+    expect(parseSupportedGames('TRIX, TARNEEB')).toEqual(['ESTIMATION', 'TARNEEB', 'TRIX']);
   });
 
   it('refuses rules of another game, and says where they are wrong', () => {

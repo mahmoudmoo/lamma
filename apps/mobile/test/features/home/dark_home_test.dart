@@ -219,12 +219,15 @@ void main() {
             final first = tester.getRect(_card(GameType.estimation));
             final second = tester.getRect(_card(GameType.tarneeb));
             expect(first.top, second.top);
-            expect(first.size, second.size);
+            expect(first.width, moreOrLessEquals(second.width));
+            expect(first.height, moreOrLessEquals(second.height));
             expect(first.left > second.left, rtl, reason: 'the first game is where reading starts');
-            final cards = first.expandToInclude(second);
+            final third = tester.getRect(_card(GameType.trix));
+            expect(third.top, first.top, reason: 'three games fit one row');
+            final cards = first.expandToInclude(second).expandToInclude(third);
             expect(cards.center.dx, moreOrLessEquals(size.width / 2, epsilon: 0.5));
-            expect(cards.width, lessThanOrEqualTo(640));
-            if (scale == 1) expect(first.height / first.width, inInclusiveRange(1, 2.2));
+            expect(cards.width, lessThanOrEqualTo(960));
+            if (scale == 1) expect(first.height / first.width, inInclusiveRange(1, 2.4));
           });
         }
       }
@@ -241,7 +244,7 @@ void main() {
     });
   }
 
-  testWidgets('one more game takes its own place, without a new layout', (tester) async {
+  testWidgets('a fourth game takes its own row, without a new layout', (tester) async {
     Future<List<Rect>> cards(double width) async {
       final played = <GameType>[];
       await tester.pumpWidget(
@@ -253,8 +256,13 @@ void main() {
                 child: SizedBox(
                   width: width,
                   child: GameCards(
-                    // Stands for a list of three.
-                    games: const [GameType.estimation, GameType.tarneeb, GameType.estimation],
+                    // Stands for a list of four.
+                    games: const [
+                      GameType.trix,
+                      GameType.tarneeb,
+                      GameType.trix,
+                      GameType.estimation,
+                    ],
                     onPlay: played.add,
                   ),
                 ),
@@ -266,23 +274,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final all = [
-        tester.getRect(_card(GameType.estimation).first),
+        tester.getRect(_card(GameType.trix).first),
         tester.getRect(_card(GameType.tarneeb)),
-        tester.getRect(_card(GameType.estimation).last),
+        tester.getRect(_card(GameType.trix).last),
+        tester.getRect(_card(GameType.estimation)),
       ];
-      await tester.ensureVisible(_card(GameType.estimation).last);
-      await tester.tap(_card(GameType.estimation).last);
+      await tester.ensureVisible(_card(GameType.estimation));
+      await tester.tap(_card(GameType.estimation));
       expect(played, [GameType.estimation]);
       return all;
     }
 
     final phone = await cards(320);
-    expect(phone[2].top, greaterThan(phone[0].bottom));
-    expect(phone[2].width, phone[0].width);
-    expect(phone[2].center.dx, moreOrLessEquals((phone[0].left + phone[1].right) / 2));
-
-    final wide = await cards(640);
-    expect({for (final card in wide) card.top}, hasLength(1));
+    expect({for (final card in phone.take(3)) card.top}, hasLength(1));
+    expect(phone[3].top, greaterThan(phone[0].bottom));
+    expect(phone[3].width, phone[0].width);
+    expect(phone[3].center.dx, moreOrLessEquals((phone[0].left + phone[2].right) / 2));
   });
 
   group('contrast (WCAG AA)', () {

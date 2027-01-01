@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lamma/core/games.dart';
 import 'package:lamma/features/match/domain/match_models.dart';
 import 'package:lamma/features/match/domain/tarneeb_models.dart';
+import 'package:lamma/features/match/domain/trix_models.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 
 Map<String, dynamic> _map(Object? json) => json! as Map<String, dynamic>;
@@ -179,6 +180,50 @@ final class TarneebHistoryRound extends PastRound {
   final TarneebOutcome? outcome;
 }
 
+/// A round of Trix; [king], [contract] and [scores] are null until it is scored.
+final class TrixHistoryRound extends PastRound {
+  const TrixHistoryRound({
+    required super.number,
+    required super.dealer,
+    required super.commitment,
+    super.deckOrder,
+    super.salt,
+    this.king,
+    this.contract,
+    this.doubles = const [],
+    this.tricks,
+    this.scores,
+  });
+
+  factory TrixHistoryRound.fromJson(Object? json) {
+    final map = _map(json);
+    final call = map['call'] == null ? null : _map(map['call']);
+    return TrixHistoryRound(
+      number: map['number'] as int,
+      dealer: map['dealer'] as int,
+      commitment: map['commitment'] as String,
+      deckOrder: _intsOrNull(map['deckOrder']),
+      salt: map['salt'] as String?,
+      king: call?['king'] as int?,
+      contract: call == null ? null : TrixContract.parse(call['contract']),
+      doubles: [
+        if (call != null)
+          for (final double in _list(call['doubles'])) TrixDouble.fromJson(double),
+      ],
+      tricks: _intsOrNull(map['tricks']),
+      scores: _intsOrNull(map['scores']),
+    );
+  }
+
+  final int? king;
+  final TrixContract? contract;
+  final List<TrixDouble> doubles;
+
+  /// Per seat.
+  final List<int>? tricks;
+  final List<int>? scores;
+}
+
 /// A match round by round (`GET /matches/:id`, for its players only, live or finished).
 @immutable
 class MatchDetail {
@@ -213,6 +258,7 @@ class MatchDetail {
           switch (gameType) {
             GameType.estimation => HistoryRound.fromJson(round),
             GameType.tarneeb => TarneebHistoryRound.fromJson(round),
+            GameType.trix => TrixHistoryRound.fromJson(round),
           },
       ]..sort((a, b) => a.number.compareTo(b.number)),
       rules: map['rules'] == null ? null : GameRules.fromJson(gameType, map['rules']),

@@ -3,7 +3,8 @@ import 'package:lamma/l10n/gen/app_localizations.dart';
 /// The card games a room can play (`GameTypeSchema` in `packages/shared`).
 enum GameType {
   estimation('ESTIMATION'),
-  tarneeb('TARNEEB');
+  tarneeb('TARNEEB'),
+  trix('TRIX');
 
   const GameType(this.wire);
 
@@ -27,4 +28,5 @@ const List<GameType> declaredGames = GameType.values;
 String gameName(AppLocalizations l10n, GameType game) => switch (game) {
   GameType.estimation => l10n.gameEstimation,
   GameType.tarneeb => l10n.gameTarneeb,
+  GameType.trix => l10n.gameTrix,
 };

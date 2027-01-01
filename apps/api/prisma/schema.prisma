@@ -44,6 +44,8 @@ model User {
   defaultRuleConfig   Json?
   /// The same for new Tarneeb rooms (LAM-74), validated by `TarneebRulesSchema`.
   defaultTarneebRules Json?
+  /// The same for new Trix rooms (LAM-95), validated by `TrixRulesSchema`.
+  defaultTrixRules    Json?
   /// Dec 31: gained or lost by the place each finished Estimation match ended in (`RATING_BY_PLACE`).
   rating              Int       @default(0)
   /// Dec 31: earned by finishing King or Sub-King (`COINS_BY_PLACE`), spent in the shop. Never bought.
@@ -154,6 +156,7 @@ enum RoomStatus {
 enum GameType {
   ESTIMATION
   TARNEEB
+  TRIX
 }
 
 enum BotLevel {

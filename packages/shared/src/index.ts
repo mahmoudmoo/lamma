@@ -9,6 +9,7 @@ export * from './health';
 export * from './rooms';
 export * from './rules';
 export * from './tarneeb';
+export * from './trix';
 export * from './username';
 export * from './stickers';
 export * from './voice';

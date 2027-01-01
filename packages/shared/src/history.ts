@@ -5,8 +5,9 @@ import { PublicUserSchema } from './friends';
 import { GameTypeSchema } from './games';
 import { TrumpSchema } from './match';
 import { SeatedBotLevelSchema, SeatSchema } from './rooms';
-import { RoomRulesSchema, TarneebRulesSchema } from './rules';
+import { RoomRulesSchema, TarneebRulesSchema, TrixRulesSchema } from './rules';
 import { perTeam, TarneebBidSchema } from './tarneeb';
+import { TrixContractSchema, TrixDoubleSchema } from './trix';
 
 /** Matches per `GET /matches` page unless `limit` says otherwise, and the most it may ask for. */
 export const MATCH_HISTORY_PAGE_SIZE = 20;
@@ -114,6 +115,25 @@ export const TarneebRoundResultSchema = RoundDealSchema.extend({
 });
 export type TarneebRoundResult = z.infer<typeof TarneebRoundResultSchema>;
 
+/**
+ * One round of a Trix match (LAM-95); what the players did in it is null until it is scored. Tricks
+ * and scores are per seat.
+ */
+export const TrixRoundResultSchema = RoundDealSchema.extend({
+  /** §3, §6, §8 — whose kingdom, which game, what was doubled, and Trix's finishing order. */
+  call: z
+    .object({
+      king: SeatSchema,
+      contract: TrixContractSchema,
+      doubles: z.array(TrixDoubleSchema),
+      finished: z.array(SeatSchema),
+    })
+    .nullable(),
+  tricks: z.array(z.number().int()).length(4).nullable(),
+  scores: z.array(z.number().int()).length(4).nullable(),
+});
+export type TrixRoundResult = z.infer<typeof TrixRoundResultSchema>;
+
 /** What the details of a match show whatever its game is. */
 const MatchDetailBaseSchema = z.object({
   id: z.uuid(),
@@ -142,6 +162,11 @@ export const MatchDetailSchema = z.discriminatedUnion('gameType', [
     gameType: z.literal('TARNEEB'),
     rounds: z.array(TarneebRoundResultSchema),
     rules: TarneebRulesSchema.nullable(),
+  }),
+  MatchDetailBaseSchema.extend({
+    gameType: z.literal('TRIX'),
+    rounds: z.array(TrixRoundResultSchema),
+    rules: TrixRulesSchema.nullable(),
   }),
 ]);
 export type MatchDetail = z.infer<typeof MatchDetailSchema>;

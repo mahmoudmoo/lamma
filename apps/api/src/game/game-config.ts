@@ -1,11 +1,13 @@
 import {
   resolveRuleConfig,
   resolveTarneebRuleConfig,
+  resolveTrixRuleConfig,
   type GameType,
   type RuleConfig,
   type TarneebRuleConfig,
+  type TrixRuleConfig,
 } from '@lamma/engine';
-import { RoomRulesSchema, TarneebRulesSchema } from '@lamma/shared';
+import { RoomRulesSchema, TarneebRulesSchema, TrixRulesSchema } from '@lamma/shared';
 
 /** GAME_RULES ⚙️ — an Estimation room's stored rules as the engine's {@link RuleConfig}. */
 export function ruleConfigOf(stored: unknown): RuleConfig {
@@ -28,10 +30,17 @@ export function tarneebRuleConfigOf(stored: unknown): TarneebRuleConfig {
   return resolveTarneebRuleConfig({ ...rules, turnTimeoutMs: turnSeconds * 1000 });
 }
 
+/** TRIX_RULES ⚙️ — a Trix room's stored rules as the engine's {@link TrixRuleConfig}. */
+export function trixRuleConfigOf(stored: unknown): TrixRuleConfig {
+  const { turnSeconds, ...rules } = TrixRulesSchema.parse(stored);
+  return resolveTrixRuleConfig({ ...rules, turnTimeoutMs: turnSeconds * 1000 });
+}
+
 /** One translation per game: a {@link GameType} without one does not compile. */
 const CONFIG_OF: Readonly<Record<GameType, (stored: unknown) => unknown>> = {
   ESTIMATION: ruleConfigOf,
   TARNEEB: tarneebRuleConfigOf,
+  TRIX: trixRuleConfigOf,
 };
 
 /**

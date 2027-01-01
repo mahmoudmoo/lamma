@@ -73,10 +73,10 @@ void main() {
     Offset at(WidgetTester tester, int n) => tester.getCenter(seat(n));
 
     group('Tarneeb rooms ($lang)', () {
-      testWidgets('the app declares both games on its sockets', (tester) async {
+      testWidgets('the app declares every game on its sockets', (tester) async {
         await signIn(tester);
         expect(find.text(l10n.homePickGame), findsOneWidget);
-        expect(backend.rooms.socket!.auth['games'], ['ESTIMATION', 'TARNEEB']);
+        expect(backend.rooms.socket!.auth['games'], ['ESTIMATION', 'TARNEEB', 'TRIX']);
       });
 
       testWidgets('Profile asks which game its rules are for; closing the question opens nothing', (
