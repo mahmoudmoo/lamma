@@ -8,6 +8,7 @@ import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/domain/trix_models.dart';
 import 'package:lamma/features/match/presentation/playing_card_view.dart';
 import 'package:lamma/features/match/presentation/results_view.dart';
+import 'package:lamma/features/match/presentation/suit_icon.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 import 'package:lamma/l10n/gen/app_localizations.dart';
 
@@ -244,6 +245,33 @@ void main() {
         );
         expect(find.text(l10n.trixOut(1)), findsWidgets);
         expect(find.text(l10n.trixKingTag), findsWidgets);
+      });
+
+      testWidgets('everyone sees which queen was doubled, and by whom, its suit drawn', (
+        tester,
+      ) async {
+        await openTable(
+          tester,
+          trixView(
+            phase: 'PLAYING',
+            contract: 'QUEENS',
+            turn: 1,
+            doubles: [
+              {'seat': 2, 'card': 49},
+              {'seat': 0, 'card': 36},
+            ],
+          ),
+        );
+        final suits = tester
+            .widgetList<SuitIcon>(
+              find.descendant(
+                of: find.byKey(const Key('trix-doubles')),
+                matching: find.byType(SuitIcon),
+              ),
+            )
+            .map((icon) => icon.suit);
+        expect(suits, [Suit.spades, Suit.hearts]);
+        expect(find.textContaining(l10n.trixDoubled, findRichText: true), findsWidgets);
       });
 
       testWidgets('the results put the best total first', (tester) async {

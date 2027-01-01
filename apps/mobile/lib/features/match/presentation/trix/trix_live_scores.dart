@@ -10,6 +10,9 @@ import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/match/presentation/trix/trix_table.dart';
 import 'package:lamma/features/match/presentation/trix/trix_texts.dart';
 
+/// The text of a header chip that stands out, for the ranks drawn inside it.
+const _chipText = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: LammaColors.ink);
+
 /// Trix: every seat has its own score, as in Estimation (TRIX_RULES §4).
 class TrixLiveScores extends LiveScores {
   const TrixLiveScores();
@@ -42,6 +45,35 @@ class TrixLiveScores extends LiveScores {
           key: const Key('trix-game'),
           text: TextSpan(text: trixContractName(l10n, game)),
           background: LammaColors.ground,
+          foreground: LammaColors.ink,
+        ),
+      // §6 — what was doubled and by whom, for everyone, all through the game (Jan 1: the seats
+      // show tricks while cards are played, so a doubled queen had nowhere to show).
+      if (round.doubles.isNotEmpty)
+        HeaderChip(
+          key: const Key('trix-doubles'),
+          // One piece laid out as a row: several drawn suits in one line of mixed Arabic and
+          // Latin text would be drawn out of order.
+          text: WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: DefaultTextStyle.merge(
+              style: _chipText,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${l10n.trixDoubled}: '),
+                  for (final (i, double) in round.doubles.indexed) ...[
+                    if (i > 0) const Text(' · '),
+                    Text(
+                      '${double.seat == view.seat ? l10n.tableYou : seatName(l10n, table, double.seat)} ',
+                    ),
+                    Text.rich(cardsSpan([double.card], iconSize: 14, style: _chipText)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          background: look.accent,
           foreground: LammaColors.ink,
         ),
     ];

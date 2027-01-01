@@ -287,9 +287,9 @@ function applyDoubling(
 }
 
 /**
- * §5.2–§5.3, §7.2 — the cards `hand` may play on `trick`: follow suit when possible; in the King of
- * Hearts (and Complex) hearts are not led while another suit is in hand, and a player who can't
- * follow suit and holds the K♥ must play it.
+ * §5.2–§5.3, §7.2 — the cards `hand` may play on `trick`: follow suit when possible, and in the King
+ * of Hearts (and Complex) a player who can't follow suit and holds the K♥ must play it. Hearts may be
+ * led at any time (the product owner, Jan 1).
  */
 export function legalTrickCards(
   hand: Hand,
@@ -299,10 +299,7 @@ export function legalTrickCards(
   const cards = playableCards(hand, trick);
   if (contract !== 'KING' && contract !== 'COMPLEX') return cards;
   const [lead] = trick;
-  if (lead === undefined) {
-    const others = cards.filter((card) => suitOf(card) !== 'hearts');
-    return others.length > 0 ? others : cards;
-  }
+  if (lead === undefined) return cards;
   const canFollow = hand.some((card) => suitOf(card) === suitOf(lead.card));
   return !canFollow && hand.includes(KING_OF_HEARTS) ? [KING_OF_HEARTS] : cards;
 }

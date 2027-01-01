@@ -179,12 +179,11 @@ describe('TRIX_RULES §5 — trick games', () => {
     expectRefused(applyTrixRound(step.state, 1, double()), 'WRONG_PHASE');
   });
 
-  it('§5.3 keeps hearts from being led in the King while another suit is in hand', () => {
-    const hand = [c('hearts', 2), c('hearts', 3), c('clubs', 9)];
-    expect(legalTrickCards(hand, [], 'KING')).toEqual([c('clubs', 9)]);
-    expect(legalTrickCards(hand, [], 'COMPLEX')).toEqual([c('clubs', 9)]);
-    expect(legalTrickCards(hand, [], 'QUEENS')).toEqual(hand);
-    expect(legalTrickCards([c('hearts', 2)], [], 'KING')).toEqual([c('hearts', 2)]);
+  it('§5.3 lets hearts, the K♥ too, be led in the King and in Complex', () => {
+    const hand = [c('hearts', 2), KING_OF_HEARTS, c('clubs', 9)];
+    for (const game of ['KING', 'COMPLEX', 'QUEENS'] as const) {
+      expect(legalTrickCards(hand, [], game)).toEqual(hand);
+    }
   });
 
   it('§5.3 makes a player with no card of the led suit give up the K♥', () => {
