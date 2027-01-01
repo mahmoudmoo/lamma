@@ -105,11 +105,13 @@ sealed class GameRules {
   factory GameRules.fromJson(GameType game, Object? json) => switch (game) {
     GameType.estimation => RoomRules.fromJson(json),
     GameType.tarneeb => TarneebRules.fromJson(json),
+    GameType.trix => TrixRules.fromJson(json),
   };
 
   static GameRules standardFor(GameType game) => switch (game) {
     GameType.estimation => RoomRules.standard,
     GameType.tarneeb => TarneebRules.standard,
+    GameType.trix => TrixRules.standard,
   };
 
   GameType get gameType;
@@ -346,6 +348,74 @@ final class TarneebRules extends GameRules {
 
   @override
   int get hashCode => Object.hash(targetScore, minBid, turnSeconds, kabootMade, kabootMissed);
+}
+
+/// Trix's house rules (LAM-95; `TrixRulesSchema` in `packages/shared`).
+final class TrixRules extends GameRules {
+  const TrixRules({this.complex = false, this.doubling = true, this.turnSeconds = 30});
+
+  factory TrixRules.fromJson(Object? json) {
+    if (json is! Map) return standard;
+    return TrixRules(
+      complex: json['complex'] as bool? ?? standard.complex,
+      doubling: json['doubling'] as bool? ?? standard.doubling,
+      turnSeconds: (json['turnSeconds'] as num?)?.toInt() ?? standard.turnSeconds,
+    );
+  }
+
+  /// The rules as the match engine keeps them (a table's `config`).
+  factory TrixRules.fromEngineConfig(Object? json) {
+    if (json is! Map) return standard;
+    final timeout = json['turnTimeoutMs'] as num?;
+    return TrixRules.fromJson({
+      ...json,
+      'turnSeconds': timeout == null ? null : (timeout / 1000).round(),
+    });
+  }
+
+  /// Solo Trix with doubling, confirmed on 2027-01-01.
+  static const standard = TrixRules();
+
+  /// TRIX_RULES §7: Trix Complex, two games a kingdom (8 rounds) instead of five (20).
+  final bool complex;
+
+  /// TRIX_RULES §6: the K♥ and the queens may be doubled.
+  final bool doubling;
+
+  @override
+  final int turnSeconds;
+
+  /// Rounds in a match: four kingdoms of five games, or of two in Complex.
+  int get rounds => complex ? 8 : 20;
+
+  @override
+  GameType get gameType => GameType.trix;
+
+  @override
+  bool get isStandard => this == standard;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'complex': complex,
+    'doubling': doubling,
+    'turnSeconds': turnSeconds,
+  };
+
+  TrixRules copyWith({bool? complex, bool? doubling, int? turnSeconds}) => TrixRules(
+    complex: complex ?? this.complex,
+    doubling: doubling ?? this.doubling,
+    turnSeconds: turnSeconds ?? this.turnSeconds,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrixRules &&
+      other.complex == complex &&
+      other.doubling == doubling &&
+      other.turnSeconds == turnSeconds;
+
+  @override
+  int get hashCode => Object.hash(complex, doubling, turnSeconds);
 }
 
 /// `GET` / `PUT` / `DELETE /me/default-rules`: the rules the player's new rooms start with, and

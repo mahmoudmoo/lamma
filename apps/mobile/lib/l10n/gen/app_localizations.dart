@@ -3188,6 +3188,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: won {won}'**
   String seatCountWonLabel(String name, int won);
+
+  /// Name of the Trix game.
+  ///
+  /// In en, this message translates to:
+  /// **'Trix'**
+  String get gameTrix;
+
+  /// One line about Trix.
+  ///
+  /// In en, this message translates to:
+  /// **'Four kingdoms: every player is king once.'**
+  String get gameTrixHint;
+
+  /// Short line on the Trix card.
+  ///
+  /// In en, this message translates to:
+  /// **'The king, the queens and the layout'**
+  String get homeTrixHint;
+
+  /// Trix game: the K♥ costs its taker 75.
+  ///
+  /// In en, this message translates to:
+  /// **'King of Hearts'**
+  String get trixKing;
+
+  /// Trix game: each queen costs its taker 25.
+  ///
+  /// In en, this message translates to:
+  /// **'Queens'**
+  String get trixQueens;
+
+  /// Trix game: each diamond costs its taker 10.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds'**
+  String get trixDiamonds;
+
+  /// Trix game: each trick costs its taker 15.
+  ///
+  /// In en, this message translates to:
+  /// **'Tricks'**
+  String get trixTricks;
+
+  /// Trix game: cards go into rows from the Jacks; first out scores most.
+  ///
+  /// In en, this message translates to:
+  /// **'Trix'**
+  String get trixTrix;
+
+  /// Trix Complex's game: the K♥, queens, diamonds and tricks together.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex'**
+  String get trixComplex;
+
+  /// What the King of Hearts costs.
+  ///
+  /// In en, this message translates to:
+  /// **'−75 for the K♥'**
+  String get trixKingHint;
+
+  /// What each queen costs.
+  ///
+  /// In en, this message translates to:
+  /// **'−25 a queen'**
+  String get trixQueensHint;
+
+  /// What each diamond costs.
+  ///
+  /// In en, this message translates to:
+  /// **'−10 a diamond'**
+  String get trixDiamondsHint;
+
+  /// What each trick costs.
+  ///
+  /// In en, this message translates to:
+  /// **'−15 a trick'**
+  String get trixTricksHint;
+
+  /// What Trix pays.
+  ///
+  /// In en, this message translates to:
+  /// **'+200 to +50, first out first'**
+  String get trixTrixHint;
+
+  /// What Complex is.
+  ///
+  /// In en, this message translates to:
+  /// **'All four at once'**
+  String get trixComplexHint;
+
+  /// Title of the king's panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the game'**
+  String get trixChooseTitle;
+
+  /// Hint of the king's panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kingdom {kingdom} of 4'**
+  String trixChooseHint(int kingdom);
+
+  /// On a game of the kingdom already played.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get trixPlayedGame;
+
+  /// Title of the doubling panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Double?'**
+  String get trixDoubleTitle;
+
+  /// Hint of the doubling panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever takes it loses double'**
+  String get trixDoubleHint;
+
+  /// Button that doubles the chosen cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Double'**
+  String get trixDoubleButton;
+
+  /// Button that doubles nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No double'**
+  String get trixNoDouble;
+
+  /// Trix layout: the player has nothing to play.
+  ///
+  /// In en, this message translates to:
+  /// **'No card fits'**
+  String get trixPassTitle;
+
+  /// Button to pass in the layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get trixPass;
+
+  /// On the picture of the king of the kingdom.
+  ///
+  /// In en, this message translates to:
+  /// **'King'**
+  String get trixKingTag;
+
+  /// Middle of the felt while the king chooses.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is choosing'**
+  String trixChoosing(String name);
+
+  /// Whose kingdom it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s kingdom'**
+  String trixKingdomOf(String name);
+
+  /// The player's own kingdom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your kingdom'**
+  String get trixYourKingdom;
+
+  /// Badge and label of a doubled card.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubled'**
+  String get trixDoubled;
+
+  /// Middle of the felt while players double.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubling'**
+  String get trixDoubling;
+
+  /// A player who finished in Trix, and their place.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {place}'**
+  String trixOut(int place);
+
+  /// Header: the round of the match.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {total}'**
+  String trixRoundOf(int round, int total);
+
+  /// Score strip column: the game of the round.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get trixGameColumn;
+
+  /// How the last round went for the player.
+  ///
+  /// In en, this message translates to:
+  /// **'{game}: you {points}'**
+  String trixOutcome(String game, String points);
+
+  /// Rules: play Trix Complex.
+  ///
+  /// In en, this message translates to:
+  /// **'Trix Complex'**
+  String get rulesTrixComplex;
+
+  /// Rules: what Trix Complex is.
+  ///
+  /// In en, this message translates to:
+  /// **'Each kingdom is Complex, then Trix: 8 rounds'**
+  String get rulesTrixComplexOn;
+
+  /// Rules: solo Trix.
+  ///
+  /// In en, this message translates to:
+  /// **'Five games in each kingdom: 20 rounds'**
+  String get rulesTrixComplexOff;
+
+  /// Rules: whether doubling is played.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubling the K♥ and the queens'**
+  String get rulesTrixDoubling;
+
+  /// Rules summary of Trix Complex.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex · 8 rounds'**
+  String get rulesSummaryComplex;
+
+  /// Rules summary of solo Trix.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo · 20 rounds'**
+  String get rulesSummarySolo;
+
+  /// Rules summary: doubling is played.
+  ///
+  /// In en, this message translates to:
+  /// **'doubling'**
+  String get rulesSummaryDoubling;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

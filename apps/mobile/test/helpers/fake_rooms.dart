@@ -412,11 +412,7 @@ class FakeRoomsServer {
     final room =
         FakeRoom('room-$n', 'CODE${n.toString().padLeft(2, '0')}', userId)
           ..seats[0] = _Human(userId)
-          ..rules =
-              (game == GameType.estimation
-                  ? _backend.rules.defaults[userId]
-                  : _backend.rules.tarneebDefaults[userId]) ??
-              GameRules.standardFor(game);
+          ..rules = _backend.rules.defaultsOf(game)[userId] ?? GameRules.standardFor(game);
     rooms[room.id] = room;
     return room;
   }

@@ -2630,5 +2630,205 @@
         "type": "int"
       }
     }
+  },
+  "gameTrix": "Trix",
+  "@gameTrix": {
+    "description": "Name of the Trix game."
+  },
+  "gameTrixHint": "Four kingdoms: every player is king once.",
+  "@gameTrixHint": {
+    "description": "One line about Trix."
+  },
+  "homeTrixHint": "The king, the queens and the layout",
+  "@homeTrixHint": {
+    "description": "Short line on the Trix card."
+  },
+  "trixKing": "King of Hearts",
+  "@trixKing": {
+    "description": "Trix game: the K♥ costs its taker 75."
+  },
+  "trixQueens": "Queens",
+  "@trixQueens": {
+    "description": "Trix game: each queen costs its taker 25."
+  },
+  "trixDiamonds": "Diamonds",
+  "@trixDiamonds": {
+    "description": "Trix game: each diamond costs its taker 10."
+  },
+  "trixTricks": "Tricks",
+  "@trixTricks": {
+    "description": "Trix game: each trick costs its taker 15."
+  },
+  "trixTrix": "Trix",
+  "@trixTrix": {
+    "description": "Trix game: cards go into rows from the Jacks; first out scores most."
+  },
+  "trixComplex": "Complex",
+  "@trixComplex": {
+    "description": "Trix Complex's game: the K♥, queens, diamonds and tricks together."
+  },
+  "trixKingHint": "−75 for the K♥",
+  "@trixKingHint": {
+    "description": "What the King of Hearts costs."
+  },
+  "trixQueensHint": "−25 a queen",
+  "@trixQueensHint": {
+    "description": "What each queen costs."
+  },
+  "trixDiamondsHint": "−10 a diamond",
+  "@trixDiamondsHint": {
+    "description": "What each diamond costs."
+  },
+  "trixTricksHint": "−15 a trick",
+  "@trixTricksHint": {
+    "description": "What each trick costs."
+  },
+  "trixTrixHint": "+200 to +50, first out first",
+  "@trixTrixHint": {
+    "description": "What Trix pays."
+  },
+  "trixComplexHint": "All four at once",
+  "@trixComplexHint": {
+    "description": "What Complex is."
+  },
+  "trixChooseTitle": "Choose the game",
+  "@trixChooseTitle": {
+    "description": "Title of the king's panel."
+  },
+  "trixChooseHint": "Kingdom {kingdom} of 4",
+  "@trixChooseHint": {
+    "description": "Hint of the king's panel.",
+    "placeholders": {
+      "kingdom": {
+        "type": "int"
+      }
+    }
+  },
+  "trixPlayedGame": "Played",
+  "@trixPlayedGame": {
+    "description": "On a game of the kingdom already played."
+  },
+  "trixDoubleTitle": "Double?",
+  "@trixDoubleTitle": {
+    "description": "Title of the doubling panel."
+  },
+  "trixDoubleHint": "Whoever takes it loses double",
+  "@trixDoubleHint": {
+    "description": "Hint of the doubling panel."
+  },
+  "trixDoubleButton": "Double",
+  "@trixDoubleButton": {
+    "description": "Button that doubles the chosen cards."
+  },
+  "trixNoDouble": "No double",
+  "@trixNoDouble": {
+    "description": "Button that doubles nothing."
+  },
+  "trixPassTitle": "No card fits",
+  "@trixPassTitle": {
+    "description": "Trix layout: the player has nothing to play."
+  },
+  "trixPass": "Pass",
+  "@trixPass": {
+    "description": "Button to pass in the layout."
+  },
+  "trixKingTag": "King",
+  "@trixKingTag": {
+    "description": "On the picture of the king of the kingdom."
+  },
+  "trixChoosing": "{name} is choosing",
+  "@trixChoosing": {
+    "description": "Middle of the felt while the king chooses.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trixKingdomOf": "{name}'s kingdom",
+  "@trixKingdomOf": {
+    "description": "Whose kingdom it is.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trixYourKingdom": "Your kingdom",
+  "@trixYourKingdom": {
+    "description": "The player's own kingdom."
+  },
+  "trixDoubled": "Doubled",
+  "@trixDoubled": {
+    "description": "Badge and label of a doubled card."
+  },
+  "trixDoubling": "Doubling",
+  "@trixDoubling": {
+    "description": "Middle of the felt while players double."
+  },
+  "trixOut": "Out {place}",
+  "@trixOut": {
+    "description": "A player who finished in Trix, and their place.",
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "trixRoundOf": "Round {round} of {total}",
+  "@trixRoundOf": {
+    "description": "Header: the round of the match.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trixGameColumn": "Game",
+  "@trixGameColumn": {
+    "description": "Score strip column: the game of the round."
+  },
+  "trixOutcome": "{game}: you {points}",
+  "@trixOutcome": {
+    "description": "How the last round went for the player.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesTrixComplex": "Trix Complex",
+  "@rulesTrixComplex": {
+    "description": "Rules: play Trix Complex."
+  },
+  "rulesTrixComplexOn": "Each kingdom is Complex, then Trix: 8 rounds",
+  "@rulesTrixComplexOn": {
+    "description": "Rules: what Trix Complex is."
+  },
+  "rulesTrixComplexOff": "Five games in each kingdom: 20 rounds",
+  "@rulesTrixComplexOff": {
+    "description": "Rules: solo Trix."
+  },
+  "rulesTrixDoubling": "Doubling the K♥ and the queens",
+  "@rulesTrixDoubling": {
+    "description": "Rules: whether doubling is played."
+  },
+  "rulesSummaryComplex": "Complex · 8 rounds",
+  "@rulesSummaryComplex": {
+    "description": "Rules summary of Trix Complex."
+  },
+  "rulesSummarySolo": "Solo · 20 rounds",
+  "@rulesSummarySolo": {
+    "description": "Rules summary of solo Trix."
+  },
+  "rulesSummaryDoubling": "doubling",
+  "@rulesSummaryDoubling": {
+    "description": "Rules summary: doubling is played."
   }
 }

@@ -13,6 +13,7 @@ import 'package:lamma/features/match/domain/tarneeb_models.dart';
 import 'package:lamma/features/match/presentation/table_parts.dart';
 import 'package:lamma/features/match/presentation/table_texts.dart';
 import 'package:lamma/features/match/presentation/tarneeb/tarneeb_texts.dart';
+import 'package:lamma/features/match/presentation/trix/trix_texts.dart';
 import 'package:lamma/features/rooms/presentation/room_messages.dart';
 import 'package:lamma/features/rules/presentation/rules_sheet.dart';
 
@@ -196,6 +197,7 @@ class _RoundCardState extends State<_RoundCard> {
           ...switch (round) {
             HistoryRound() => _estimation(l10n, round),
             TarneebHistoryRound() => _tarneeb(l10n, round),
+            TrixHistoryRound() => _trix(l10n, round),
           },
           const SizedBox(height: 10),
           if (reveal == null)
@@ -350,6 +352,55 @@ class _RoundCardState extends State<_RoundCard> {
                 ),
                 _cell('${outcome.tricks[team]}'),
                 _cell(signedPoints(outcome.scores[team]), bold: true),
+              ],
+            ),
+        ],
+      ),
+    ];
+  }
+
+  /// Whose kingdom and which game, then what each seat took and scored.
+  List<Widget> _trix(AppLocalizations l10n, TrixHistoryRound round) {
+    final match = widget.match;
+    final king = round.king;
+    final game = round.contract;
+    final scores = round.scores;
+    if (king == null || game == null || scores == null) return const [];
+    final byTricks = game.byTricks;
+    return [
+      Text(
+        '${l10n.trixKingdomOf(_name(l10n, match, king))} · ${trixContractName(l10n, game)}',
+        style: const TextStyle(fontSize: 13, color: LammaColors.muted),
+      ),
+      const SizedBox(height: 10),
+      Table(
+        columnWidths: const {0: FlexColumnWidth(3), 1: FlexColumnWidth(), 2: FlexColumnWidth(1.3)},
+        children: [
+          TableRow(
+            children: [
+              const SizedBox(),
+              Text(byTricks ? l10n.historyTook : '', style: _small, textAlign: TextAlign.center),
+              Text(l10n.historyPoints, style: _small, textAlign: TextAlign.center),
+            ],
+          ),
+          for (var seat = 0; seat < scores.length; seat++)
+            TableRow(
+              key: ValueKey('round-${round.number}-seat-$seat'),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    _name(l10n, match, seat),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: seat == match.mySeat ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+                _cell(byTricks ? '${round.tricks?[seat] ?? '–'}' : ''),
+                _cell(signedPoints(scores[seat]), bold: true),
               ],
             ),
         ],

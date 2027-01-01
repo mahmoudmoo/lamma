@@ -6,8 +6,8 @@ import 'package:lamma/core/games.dart';
 import 'package:lamma/core/l10n/l10n.dart';
 import 'package:lamma/features/home/presentation/game_drawing.dart';
 
-/// Every game of the app as a card to tap: two in a row on a phone, three where there is room. A row
-/// that is not full is centred, so one more game needs no new layout.
+/// Every game of the app as a card to tap: three in a row (Jan 1, with Trix), so Home stays as short
+/// as it was with two. A fourth game wraps to a second row, centred.
 class GameCards extends StatelessWidget {
   const GameCards({
     required this.onPlay,
@@ -33,7 +33,7 @@ class GameCards extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = math.min(games.length, constraints.maxWidth >= 600 ? 3 : 2);
+        final columns = math.min(games.length, 3);
         final width = (constraints.maxWidth - _gap * (columns - 1)) / columns;
         return Column(
           children: [
@@ -51,6 +51,8 @@ class GameCards extends StatelessWidget {
                         width: width,
                         child: _GameCard(
                           game: game,
+                          // Three in a row on a phone: smaller text, so a card stays a card.
+                          compact: width < 150,
                           opening: opening == game,
                           onPlay: enabled ? () => onPlay(game) : null,
                         ),
@@ -70,9 +72,15 @@ class GameCards extends StatelessWidget {
 /// One game. The whole card is a single button, also to screen readers; the gold shape at the bottom
 /// is what shows it.
 class _GameCard extends StatefulWidget {
-  const _GameCard({required this.game, required this.opening, required this.onPlay});
+  const _GameCard({
+    required this.game,
+    required this.opening,
+    required this.onPlay,
+    this.compact = false,
+  });
 
   final GameType game;
+  final bool compact;
   final bool opening;
   final VoidCallback? onPlay;
 
@@ -92,6 +100,7 @@ class _GameCardState extends State<_GameCard> {
     final hint = switch (game) {
       GameType.estimation => l10n.homeEstimationHint,
       GameType.tarneeb => l10n.homeTarneebHint,
+      GameType.trix => l10n.homeTrixHint,
     };
     final enabled = widget.onPlay != null;
     final lit = enabled && (_hovered || _focused);
@@ -122,16 +131,21 @@ class _GameCardState extends State<_GameCard> {
           onFocusChange: (focused) => setState(() => _focused = focused),
           child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
+              padding:
+                  widget.compact
+                      ? const EdgeInsets.fromLTRB(6, 12, 6, 8)
+                      : const EdgeInsets.fromLTRB(12, 18, 12, 12),
               child: Column(
                 children: [
                   GameDrawing(game),
-                  const SizedBox(height: 14),
+                  SizedBox(height: widget.compact ? 8 : 14),
                   Text(
                     name,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 19,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: widget.compact ? 16 : 19,
                       fontWeight: FontWeight.w700,
                       color: LammaColors.ink,
                     ),
@@ -140,9 +154,15 @@ class _GameCardState extends State<_GameCard> {
                   Text(
                     hint,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 14, height: 1.4, color: LammaColors.muted),
+                    maxLines: widget.compact ? 2 : null,
+                    overflow: widget.compact ? TextOverflow.ellipsis : null,
+                    style: TextStyle(
+                      fontSize: widget.compact ? 12 : 14,
+                      height: 1.3,
+                      color: LammaColors.muted,
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: widget.compact ? 8 : 12),
                   const Spacer(),
                   _PlayButton(enabled: enabled || widget.opening, opening: widget.opening),
                 ],

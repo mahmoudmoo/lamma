@@ -165,7 +165,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
       low: sideways,
       hand: round.hand,
       playable:
-          myTurn && round.phase == RoundPhase.playing
+          myTurn && (round.phase == RoundPhase.playing || round.phase == RoundPhase.layout)
               ? {for (final action in view.legal.whereType<PlayCardAction>()) action.card}
               : null,
       pending: pending is PlayCardAction ? pending.card : null,
@@ -417,7 +417,10 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     RoundPhase.dashCalling ||
     RoundPhase.calling ||
     RoundPhase.estimating ||
-    RoundPhase.bidding => game.centre(context, table),
+    RoundPhase.bidding ||
+    RoundPhase.choosing ||
+    RoundPhase.doubling ||
+    RoundPhase.layout => game.centre(context, table),
     RoundPhase.redeal => ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 180),
       child: Semantics(

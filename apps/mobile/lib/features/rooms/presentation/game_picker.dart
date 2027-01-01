@@ -52,6 +52,7 @@ class _GamePicker extends StatelessWidget {
                   subtitle: Text(switch (game) {
                     GameType.estimation => l10n.gameEstimationHint,
                     GameType.tarneeb => l10n.gameTarneebHint,
+                    GameType.trix => l10n.gameTrixHint,
                   }),
                   onTap: () => Navigator.of(context).pop(game),
                 ),

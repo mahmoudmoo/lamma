@@ -23,6 +23,10 @@ String rulesSummary(AppLocalizations l10n, GameRules rules) => switch (rules) {
     l10n.rulesSummaryTarget(rules.targetScore),
     l10n.rulesSummaryMinBid(rules.minBid),
   ],
+  TrixRules() => [
+    if (rules.complex) l10n.rulesSummaryComplex else l10n.rulesSummarySolo,
+    if (rules.doubling) l10n.rulesSummaryDoubling,
+  ],
 }.join(' · ');
 
 /// The message for a failed save. Branches on the code, never on the message.
@@ -202,6 +206,10 @@ class _RulesSheetState extends State<RulesSheet> {
                 onChanged: _editable ? (next) => setState(() => _rules = next) : null,
               ),
               final TarneebRules rules => TarneebRulesEditor(
+                rules: rules,
+                onChanged: _editable ? (next) => setState(() => _rules = next) : null,
+              ),
+              final TrixRules rules => TrixRulesEditor(
                 rules: rules,
                 onChanged: _editable ? (next) => setState(() => _rules = next) : null,
               ),
@@ -550,6 +558,56 @@ class TarneebRulesEditor extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Text(fixed, style: const TextStyle(fontSize: 14)),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every Trix rule (TRIX_RULES): solo or Complex, doubling, and the timer. Read-only when
+/// [onChanged] is null.
+class TrixRulesEditor extends StatelessWidget {
+  const TrixRulesEditor({required this.rules, this.onChanged, super.key});
+
+  final TrixRules rules;
+  final ValueChanged<TrixRules>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final change = onChanged;
+    return SingleChildScrollView(
+      key: const Key('rules-list'),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Section(l10n.rulesSectionMatch),
+          _Toggle(
+            field: 'complex',
+            label: l10n.rulesTrixComplex,
+            value: rules.complex,
+            onChanged: change == null ? null : (v) => change(rules.copyWith(complex: v)),
+          ),
+          Text(
+            rules.complex ? l10n.rulesTrixComplexOn : l10n.rulesTrixComplexOff,
+            key: const Key('rules-complex-hint'),
+            style: const TextStyle(fontSize: 13, color: LammaColors.muted),
+          ),
+          _Choice<int>(
+            field: 'turn',
+            label: l10n.rulesTurnTimer,
+            value: rules.turnSeconds,
+            options: {for (final s in RoomRules.turnSecondsOptions) s: l10n.rulesSeconds(s)},
+            onChanged: change == null ? null : (v) => change(rules.copyWith(turnSeconds: v)),
+          ),
+          _Section(l10n.rulesSectionScoring),
+          _Toggle(
+            field: 'doubling',
+            label: l10n.rulesTrixDoubling,
+            value: rules.doubling,
+            onChanged: change == null ? null : (v) => change(rules.copyWith(doubling: v)),
+          ),
         ],
       ),
     );

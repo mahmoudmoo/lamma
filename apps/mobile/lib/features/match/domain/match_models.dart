@@ -3,6 +3,7 @@ import 'package:lamma/core/games.dart';
 import 'package:lamma/features/match/domain/estimation_models.dart';
 import 'package:lamma/features/match/domain/playing_card.dart';
 import 'package:lamma/features/match/domain/tarneeb_models.dart';
+import 'package:lamma/features/match/domain/trix_models.dart';
 import 'package:lamma/features/rules/domain/room_rules.dart';
 
 Map<String, dynamic> _map(Object? json) => json! as Map<String, dynamic>;
@@ -25,6 +26,10 @@ sealed class MatchAction {
       'BID' => BidAction(map['tricks'] as int, Trump.parse(map['trump'] as String)),
       'ESTIMATE' => EstimateAction(map['tricks'] as int),
       'PLAY_CARD' => PlayCardAction(PlayingCard.fromJson(map['card'])),
+      'CHOOSE_CONTRACT' => ChooseContractAction(TrixContract.parse(map['contract'])),
+      'DOUBLE' => DoubleAction([
+        for (final card in _list(map['cards'])) PlayingCard.fromJson(card),
+      ]),
       final type => throw FormatException('Unknown action: $type'),
     };
   }
@@ -137,6 +142,41 @@ final class PlayCardAction extends MatchAction {
   int get hashCode => Object.hash('PLAY_CARD', card);
 }
 
+/// TRIX_RULES §3.3 — the king picks the game of the round.
+final class ChooseContractAction extends MatchAction {
+  const ChooseContractAction(this.contract);
+
+  final TrixContract contract;
+
+  @override
+  Map<String, Object?> toJson() => {'type': 'CHOOSE_CONTRACT', 'contract': contract.wire};
+
+  @override
+  bool operator ==(Object other) => other is ChooseContractAction && other.contract == contract;
+
+  @override
+  int get hashCode => Object.hash('CHOOSE_CONTRACT', contract);
+}
+
+/// TRIX_RULES §6 — the cards a seat doubles; none is an answer too.
+final class DoubleAction extends MatchAction {
+  const DoubleAction(this.cards);
+
+  final List<PlayingCard> cards;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'type': 'DOUBLE',
+    'cards': [for (final card in cards) card.id],
+  };
+
+  @override
+  bool operator ==(Object other) => other is DoubleAction && listEquals(other.cards, cards);
+
+  @override
+  int get hashCode => Object.hash('DOUBLE', Object.hashAll(cards));
+}
+
 enum MatchStatus {
   inRound('IN_ROUND'),
   betweenRounds('BETWEEN_ROUNDS'),
@@ -159,7 +199,10 @@ enum RoundPhase {
   calling('CALLING'),
   estimating('ESTIMATING'),
   bidding('BIDDING'),
+  choosing('CHOOSING'),
+  doubling('DOUBLING'),
   playing('PLAYING'),
+  layout('LAYOUT'),
   redeal('REDEAL'),
   ended('ENDED');
 
@@ -320,6 +363,7 @@ abstract class MatchView {
     return switch (GameType.parse(map['gameType'])) {
       GameType.estimation => EstimationMatchView(map),
       GameType.tarneeb => TarneebMatchView(map),
+      GameType.trix => TrixMatchView(map),
     };
   }
 

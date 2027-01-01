@@ -44,8 +44,8 @@ class _Adapter implements HttpClientAdapter {
 }
 
 void main() {
-  test('every build tells the API it has both games', () async {
-    expect(declaredGames, [GameType.estimation, GameType.tarneeb]);
+  test('every build tells the API it has every game', () async {
+    expect(declaredGames, GameType.values);
     Object? sent;
     final container = ProviderContainer(
       overrides: [
@@ -63,13 +63,13 @@ void main() {
     );
     addTearDown(container.dispose);
     await RoomsApi(container.read(apiClientProvider)).create();
-    expect(sent, 'ESTIMATION,TARNEEB');
+    expect(sent, 'ESTIMATION,TARNEEB,TRIX');
   });
 
   test('a game is read from the wire; none means Estimation, an unknown one is refused', () {
     expect(GameType.parse(null), GameType.estimation);
     expect(GameType.parse('TARNEEB'), GameType.tarneeb);
-    expect(() => GameType.parse('TRIX'), throwsFormatException);
+    expect(() => GameType.parse('HAND'), throwsFormatException);
   });
 
   test('the client names its games only when it has more than Estimation', () async {
@@ -85,7 +85,7 @@ void main() {
       games: GameType.values,
     );
     await RoomsApi(client).create(GameType.tarneeb);
-    expect(declaring.requests.single.headers[supportedGamesHeader], 'ESTIMATION,TARNEEB');
+    expect(declaring.requests.single.headers[supportedGamesHeader], 'ESTIMATION,TARNEEB,TRIX');
     expect(declaring.requests.single.data, {'gameType': 'TARNEEB'});
   });
 
