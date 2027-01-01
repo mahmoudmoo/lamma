@@ -1781,4 +1781,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String estimationMissed(String name, String call) {
     return '$name قال كول $call ووقع';
   }
+
+  @override
+  String get seatCountBid => 'طلب';
+
+  @override
+  String get seatCountWon => 'خد';
+
+  @override
+  String get seatCountCall => 'كول';
+
+  @override
+  String get seatCountBuyer => 'اشترى';
+
+  @override
+  String seatCountLabel(String name, String bid, int won) {
+    return '$name: طلب $bid، خد $won';
+  }
+
+  @override
+  String seatCountWonLabel(String name, int won) {
+    return '$name: خد $won';
+  }
 }

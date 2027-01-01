@@ -38,6 +38,9 @@ class LiveTrick extends StatefulWidget {
   final Widget? after;
 
   /// A card's flight to the table.
+  /// The box of the wide layout, which the table may draw bigger (LAM-93).
+  static const wideSize = Size(192, 120);
+
   static const flight = Duration(milliseconds: 300);
 
   /// How long a finished trick stays before it goes to its winner.
@@ -171,7 +174,7 @@ class _LiveTrickState extends State<LiveTrick> with SingleTickerProviderStateMix
 
   static const double _height = tableCardWidth * PlayingCardView.aspect;
 
-  Size get _size => widget.wide ? const Size(192, 120) : const Size(180, 190);
+  Size get _size => widget.wide ? LiveTrick.wideSize : const Size(180, 190);
 
   Offset _spot(TableSide side) => widget.wide ? _wideSpot(side) : _tallSpot(side);
 

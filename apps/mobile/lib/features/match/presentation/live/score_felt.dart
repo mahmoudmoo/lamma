@@ -54,6 +54,13 @@ class ScoreFelt extends StatefulWidget {
   /// Width of the move popup in the middle of the screen.
   static const popupWidth = 420.0;
 
+  /// A phone held sideways shows the popup the same, a size smaller (Jan 1, LAM-93).
+  static const sidewaysPopupScale = 0.76;
+
+  /// A phone held sideways draws the cards played to the table up to this much bigger, where the
+  /// felt has the height (LAM-93).
+  static const sidewaysTrickScale = 1.35;
+
   /// A phone held sideways: wider than tall and too short for the player's own line under the hand.
   /// A desktop window is taller, so it keeps it.
   static bool sideways(Size size) => size.width > size.height && size.height < 600;
@@ -142,15 +149,17 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     final myTurn = view.status == MatchStatus.inRound && view.myTurn;
     final panel = myTurn ? game.movePanel(context, table, widget.onAct) : null;
     final pending = table.pending;
+    final sideways = ScoreFelt.sideways(MediaQuery.sizeOf(context));
     final felt = Expanded(
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: ScoreFelt.maxWidth),
-          child: LayoutBuilder(builder: (context, box) => _seats(context, game, box.biggest)),
+          child: LayoutBuilder(
+            builder: (context, box) => _seats(context, game, box.biggest, sideways: sideways),
+          ),
         ),
       ),
     );
-    final sideways = ScoreFelt.sideways(MediaQuery.sizeOf(context));
     final hand = FanHand(
       motion: _motion,
       low: sideways,
@@ -162,21 +171,12 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
       pending: pending is PlayCardAction ? pending.card : null,
       onPlay: (card) => widget.onAct(PlayCardAction(card)),
     );
-    // Sideways there is no room for the player's own line, or for lines of their own for the
-    // header and whose turn it is: they go up in the bar, either side of the score tab, and the
-    // felt keeps the height for the cards played to the table (Dec 30).
+    // Sideways there is no room for the player's own line under the hand: the header goes up in
+    // the bar (Dec 30), and the player's own picture, score, turn and count sit in a panel beside
+    // the hand, on the felt (Jan 1, LAM-93).
     final turn = Row(
-      mainAxisSize: sideways ? MainAxisSize.min : MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (sideways) ...[
-          SeatAvatar(table: table, seat: view.seat, size: 22),
-          const SizedBox(width: 4),
-          ScoreBadge(table: table, seat: view.seat),
-          const SizedBox(width: 8),
-        ],
-        Flexible(child: TurnLine(table: table)),
-      ],
+      children: [Flexible(child: TurnLine(table: table))],
     );
     return Stack(
       children: [
@@ -185,7 +185,6 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
             _Bar(
               table: table,
               onLeave: widget.onLeave,
-              turn: sideways ? turn : null,
               header: sideways ? game.live.header(context, table, inBar: true) : null,
             ),
             if (!sideways) game.live.header(context, table),
@@ -201,13 +200,16 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
           Positioned(
             left: 0,
             right: 0,
-            top: 0,
+            // Sideways the smaller popup stays clear of the score tab over the bar.
+            top: sideways ? 26 : 0,
             bottom: FanHand.heightOf(low: sideways),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: ScoreFelt.popupWidth),
+                  constraints: BoxConstraints(
+                    maxWidth: ScoreFelt.popupWidth * (sideways ? ScoreFelt.sidewaysPopupScale : 1),
+                  ),
                   child: DecoratedBox(
                     key: const Key('table-popup'),
                     decoration: BoxDecoration(
@@ -218,7 +220,17 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(LammaRadii.sheet),
-                      child: SingleChildScrollView(child: panel),
+                      child: SingleChildScrollView(
+                        child:
+                            sideways
+                                // Drawn at its usual width, then shrunk whole: the same look.
+                                ? FittedBox(
+                                  fit: BoxFit.fitWidth,
+                                  alignment: Alignment.topCenter,
+                                  child: SizedBox(width: ScoreFelt.popupWidth, child: panel),
+                                )
+                                : panel,
+                      ),
                     ),
                   ),
                 ),
@@ -229,7 +241,7 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     );
   }
 
-  Widget _seats(BuildContext context, TableGame game, Size size) {
+  Widget _seats(BuildContext context, TableGame game, Size size, {required bool sideways}) {
     final me = table.view.seat;
     // Little height, as on a phone held sideways: the top seat lies lower and the cards played to
     // the table lie wide between the side seats, which have the width for bigger pictures.
@@ -237,14 +249,16 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
     // The cards and their tilt take 196 px in the middle.
     final side = math.min(short ? 150 : 120, math.max((size.width - 196) / 2, 56)).toDouble();
     final topWidth = math.min(size.width - 2 * side - 46, 260).toDouble();
-    final topHeight = short ? 58.0 : 74.0;
-    // One row of round buttons, or two while in a call.
-    final corner = short ? 58.0 : 120.0;
+    // Sideways the top seat's count needs a little more height (LAM-93).
+    final topHeight = short ? (sideways ? 66.0 : 58.0) : 74.0;
+    // One row of round buttons, or two while in a call; sideways, the player's own panel.
+    final corner = sideways ? 68.0 : (short ? 58.0 : 120.0);
     int seatAt(TableSide side) => seatAtSide(side, me);
     ScoreSeat seat(TableSide side) => ScoreSeat(
       table: table,
       seat: seatAt(side),
       flat: side == TableSide.top,
+      counted: sideways,
       muted: widget.muted.contains(seatAt(side)),
       onLongPress: () => widget.onSeatLongPress(seatAt(side)),
       voice: widget.voices[seatAt(side)] ?? SeatVoice.none,
@@ -312,16 +326,47 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
           )
         else
           Align(alignment: const Alignment(0, 0.1), child: _centre(context, game)),
-        PositionedDirectional(
-          start: 8,
-          bottom: 8,
-          child: VoiceButtons(
-            roomId: table.roomId,
-            myId: widget.myId,
-            direction: short ? Axis.horizontal : Axis.vertical,
+        if (sideways) ...[
+          // The player's own panel beside the start of the hand; the round buttons together at the
+          // other end.
+          PositionedDirectional(
+            start: 8,
+            bottom: 6,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: math.max(size.width / 2 - 104, side),
+                maxHeight: corner - 4,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.bottomStart,
+                child: MyPanel(table: table),
+              ),
+            ),
           ),
-        ),
-        const PositionedDirectional(end: 8, bottom: 8, child: TableLookButton()),
+          PositionedDirectional(
+            end: 8,
+            bottom: 8,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                VoiceButtons(roomId: table.roomId, myId: widget.myId, direction: Axis.horizontal),
+                const TableLookButton(),
+              ],
+            ),
+          ),
+        ] else ...[
+          PositionedDirectional(
+            start: 8,
+            bottom: 8,
+            child: VoiceButtons(
+              roomId: table.roomId,
+              myId: widget.myId,
+              direction: short ? Axis.horizontal : Axis.vertical,
+            ),
+          ),
+          const PositionedDirectional(end: 8, bottom: 8, child: TableLookButton()),
+        ],
         Positioned.fill(child: DealtBacks(motion: _motion, mySeat: me)),
         // Bubbles last, each where no score is: beside the top seat, over the middle when height is
         // short, and under the cards for the player's own.
@@ -385,26 +430,37 @@ class _ScoreFeltState extends State<ScoreFelt> with TickerProviderStateMixin {
         ),
       ),
     ),
-    _ => LiveTrick(
-      table: table,
-      motion: _motion,
-      wide: wide,
-      after:
-          table.view.showsRoundScore
-              ? _RoundOver(table: table, game: game, nextRound: widget.nextRound)
-              : null,
+    _ => _bigger(
+      wide,
+      LiveTrick(
+        table: table,
+        motion: _motion,
+        wide: wide,
+        after:
+            table.view.showsRoundScore
+                ? _RoundOver(table: table, game: game, nextRound: widget.nextRound)
+                : null,
+      ),
     ),
   };
+
+  /// Wide (sideways), the cards played to the table are drawn bigger, up to
+  /// [ScoreFelt.sidewaysTrickScale]; the felt's box shrinks them again where it is short.
+  static Widget _bigger(bool wide, Widget trick) =>
+      wide
+          ? SizedBox(
+            width: LiveTrick.wideSize.width * ScoreFelt.sidewaysTrickScale,
+            height: LiveTrick.wideSize.height * ScoreFelt.sidewaysTrickScale,
+            child: FittedBox(child: trick),
+          )
+          : trick;
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.table, required this.onLeave, this.turn, this.header});
+  const _Bar({required this.table, required this.onLeave, this.header});
 
   final TableState table;
   final VoidCallback onLeave;
-
-  /// Sideways: whose turn it is and the player's own score, before the chat.
-  final Widget? turn;
 
   /// Sideways: the round, the trump and the rest of the header, after the way out.
   final Widget? header;
@@ -432,9 +488,8 @@ class _Bar extends StatelessWidget {
         ],
       ),
     );
-    final turn = this.turn;
     final header = this.header;
-    if (turn == null && header == null) {
+    if (header == null) {
       return SizedBox(height: ScoreFelt.barHeight, child: buttons);
     }
     // Each side of the tab, between it and the buttons.
@@ -450,23 +505,14 @@ class _Bar extends StatelessWidget {
           return Stack(
             children: [
               buttons,
-              // The header takes the wider side, after the way out.
-              if (header != null)
-                PositionedDirectional(
-                  start: 60,
-                  end: box.maxWidth - half,
-                  top: 0,
-                  bottom: 0,
-                  child: fit(header, AlignmentDirectional.centerStart),
-                ),
-              if (turn != null)
-                PositionedDirectional(
-                  start: box.maxWidth - half,
-                  end: 116,
-                  top: 0,
-                  bottom: 0,
-                  child: fit(turn, AlignmentDirectional.centerEnd),
-                ),
+              // The header takes the side after the way out, up to the tab.
+              PositionedDirectional(
+                start: 60,
+                end: box.maxWidth - half,
+                top: 0,
+                bottom: 0,
+                child: fit(header, AlignmentDirectional.centerStart),
+              ),
             ],
           );
         },
@@ -553,6 +599,80 @@ class _MyLine extends StatelessWidget {
           if (made != null) ...[
             const SizedBox(width: 4),
             MadeMark(made: made, color: Colors.white),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The player's own seat beside the hand of a phone held sideways (Jan 1, LAM-93): their picture
+/// with its score, whose turn it is with the time left, and what they bid and won.
+class MyPanel extends StatelessWidget {
+  const MyPanel({required this.table, super.key});
+
+  final TableState table;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = TableLookScope.of(context);
+    final view = table.view;
+    final seat = view.seat;
+    final game = tableGameOf(view.gameType);
+    final count = game.live.count(l10n, table, seat);
+    final status = count == null ? game.myStatus(l10n, table) : null;
+    final mine = view.status == MatchStatus.inRound && view.round.turn == seat;
+    return Container(
+      key: const Key('table-my-panel'),
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 0, 10, 4),
+      decoration: BoxDecoration(
+        color: look.box,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: mine ? look.accent : Colors.transparent, width: 2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ScoredPicture(table: table, seat: seat, size: 36),
+          const SizedBox(width: 4),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.tableYou,
+                key: const Key('table-me'),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.2),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 180),
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(fontSize: 12),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TurnLine(table: table),
+                  ),
+                ),
+              ),
+              if (status != null)
+                Text.rich(
+                  status,
+                  key: const Key('table-my-status'),
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: look.softText),
+                ),
+            ],
+          ),
+          if (count != null) ...[
+            const SizedBox(width: 8),
+            SeatCountPill(
+              key: ValueKey('seat-count-$seat'),
+              count: count,
+              name: l10n.tableYou,
+              made: view.showsRoundScore ? game.live.made(table, seat) : null,
+            ),
           ],
         ],
       ),

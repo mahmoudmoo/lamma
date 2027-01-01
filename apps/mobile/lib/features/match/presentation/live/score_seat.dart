@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:lamma/app/theme.dart';
 import 'package:lamma/core/l10n/l10n.dart';
@@ -192,11 +194,15 @@ class ScoreSeat extends StatelessWidget {
     this.voice = SeatVoice.none,
     this.bubble,
     this.pictureSize = 56,
+    this.counted = false,
     super.key,
   });
 
   final TableState table;
   final int seat;
+
+  /// In play, what the seat bid and won in big numbers instead of a line of text (LAM-93).
+  final bool counted;
 
   /// How big the player's picture is: bigger where the table has the room (Dec 31).
   final double pictureSize;
@@ -247,7 +253,16 @@ class ScoreSeat extends StatelessWidget {
           color: Colors.white,
         ),
       ),
-      if (game.seatBadge(l10n, table, seat) case final badge?)
+      if (counted ? game.live.count(l10n, table, seat) : null case final count?)
+        SeatCountPill(
+          key: ValueKey('seat-count-$seat'),
+          count: count,
+          name: seatName(l10n, table, seat),
+          made: table.view.showsRoundScore ? game.live.made(table, seat) : null,
+          // Lying flat at the top there is no height for them.
+          dots: !flat,
+        )
+      else if (game.seatBadge(l10n, table, seat) case final badge?)
         _Said(table: table, seat: seat, tone: badge.tone, live: game.live),
       if (table.autoSeats.contains(seat))
         SeatPill(
@@ -342,6 +357,136 @@ class _Said extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What a seat bid and has won, in numbers big enough to read across the table, with a dot for
+/// each trick the bid needs (LAM-93).
+class SeatCountPill extends StatelessWidget {
+  const SeatCountPill({
+    required this.count,
+    required this.name,
+    this.made,
+    this.dots = true,
+    super.key,
+  });
+
+  final SeatCount count;
+
+  /// Who it is, for a screen reader.
+  final String name;
+
+  /// After the round: whether the bid came true.
+  final bool? made;
+
+  /// The dots under the numbers.
+  final bool dots;
+
+  static const _dot = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = TableLookScope.of(context);
+    final soft = look.softText;
+    final bid = count.bid;
+    final target = count.target ?? 0;
+    Widget column(InlineSpan label, String value, Color color, Key key) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text.rich(
+          label,
+          maxLines: 1,
+          style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: soft),
+        ),
+        Text(
+          value,
+          key: key,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 20,
+            height: 1.1,
+            fontWeight: FontWeight.w800,
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+    final numbers = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (bid != null && count.label != null) ...[
+          column(count.label!, bid, look.accent, const Key('count-bid')),
+          Container(
+            width: 1,
+            height: 30,
+            margin: const EdgeInsets.symmetric(horizontal: 9),
+            color: Colors.white24,
+          ),
+        ],
+        column(
+          TextSpan(text: l10n.seatCountWon),
+          '${count.won}',
+          Colors.white,
+          const Key('count-won'),
+        ),
+        if (made != null) ...[
+          const SizedBox(width: 4),
+          MadeMark(made: made!, color: made! ? look.accent : _lost()),
+        ],
+      ],
+    );
+    // One dot per trick the bid needs, filled as they come; tricks over the bid in red.
+    final shown = target == 0 ? 0 : math.max(target, count.won);
+    return Semantics(
+      label:
+          bid == null
+              ? l10n.seatCountWonLabel(name, count.won)
+              : l10n.seatCountLabel(name, bid, count.won),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 3, 10, 4),
+        decoration: BoxDecoration(color: look.box, borderRadius: BorderRadius.circular(12)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(fit: BoxFit.scaleDown, child: numbers),
+            if (dots && shown > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 7 * (_dot + 3)),
+                  child: Wrap(
+                    key: const Key('count-dots'),
+                    textDirection: TextDirection.ltr,
+                    alignment: WrapAlignment.center,
+                    spacing: 3,
+                    runSpacing: 3,
+                    children: [
+                      for (var i = 0; i < shown; i++)
+                        Container(
+                          width: _dot,
+                          height: _dot,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color:
+                                i >= target
+                                    ? _lost()
+                                    : i < count.won
+                                    ? look.accent
+                                    : null,
+                            border: i < count.won ? null : Border.all(color: soft, width: 1.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

@@ -64,6 +64,28 @@ class TarneebLiveScores extends LiveScores {
   ];
 
   @override
+  SeatCount? count(AppLocalizations l10n, TableState table, int seat) {
+    final round = tarneebView(table).round;
+    final contract = round.contract;
+    final buyer = round.buyer;
+    if (contract == null || buyer == null) return null;
+    if (round.phase != RoundPhase.playing && round.phase != RoundPhase.ended) return null;
+    final team = teamOfSeat(seat);
+    final won = round.teamTricks[team];
+    // The other team bid nothing: only its tricks.
+    if (team != teamOfSeat(buyer)) return SeatCount(won: won);
+    return SeatCount(
+      label:
+          seat == buyer
+              ? countLabel(l10n.seatCountBuyer, l10n, contract.trump)
+              : TextSpan(text: l10n.seatCountBid),
+      bid: '${contract.tricks}',
+      won: won,
+      target: contract.tricks,
+    );
+  }
+
+  @override
   InlineSpan outcome(AppLocalizations l10n, TableState table) {
     final view = tarneebView(table);
     return outcomeSpan(

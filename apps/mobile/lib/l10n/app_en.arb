@@ -2587,5 +2587,48 @@
         "type": "String"
       }
     }
+  },
+  "seatCountBid": "Bid",
+  "@seatCountBid": {
+    "description": "Over a seat's number of tricks bid, in play (LAM-93)."
+  },
+  "seatCountWon": "Won",
+  "@seatCountWon": {
+    "description": "Over a seat's number of tricks won so far, in play."
+  },
+  "seatCountCall": "Call",
+  "@seatCountCall": {
+    "description": "Over the caller's number of tricks, in play."
+  },
+  "seatCountBuyer": "Bought",
+  "@seatCountBuyer": {
+    "description": "Tarneeb: over the buyer's number of tricks, in play."
+  },
+  "seatCountLabel": "{name}: bid {bid}, won {won}",
+  "@seatCountLabel": {
+    "description": "A seat's bid and tricks won, for a screen reader.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "bid": {
+        "type": "String"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
+  },
+  "seatCountWonLabel": "{name}: won {won}",
+  "@seatCountWonLabel": {
+    "description": "A seat's tricks won when it bid nothing, for a screen reader.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "won": {
+        "type": "int"
+      }
+    }
   }
 }
