@@ -64,7 +64,24 @@ const TASKS = {
   'build:apk': [['flutter', 'build', 'apk', '--debug', ...defines]],
   // Signed with the release key when ANDROID_KEYSTORE_PATH and its passwords are set (CI deploy),
   // else with the debug key (android/app/build.gradle.kts).
-  'build:apk:release': [['flutter', 'build', 'apk', '--release', ...buildNumber, ...defines]],
+  // Jan 1 (LAM-96): one APK per phone processor instead of one with all four, and no emulator
+  // processors (x86): 110 MB became about 18 MB for a 64-bit phone. The Dart code is obfuscated,
+  // its debug symbols kept out of the APK in build/debug-info.
+  'build:apk:release': [
+    [
+      'flutter',
+      'build',
+      'apk',
+      '--release',
+      '--split-per-abi',
+      '--target-platform',
+      'android-arm,android-arm64',
+      '--obfuscate',
+      '--split-debug-info=build/debug-info',
+      ...buildNumber,
+      ...defines,
+    ],
+  ],
 };
 
 const [task, ...extra] = process.argv.slice(2);

@@ -47,6 +47,14 @@ android {
         }
     }
 
+    // LAM-96: native libraries (WebRTC for voice, Flutter) are stored compressed in the APK, which
+    // halves the download; Android unpacks them once when the app is installed.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             signingConfig =

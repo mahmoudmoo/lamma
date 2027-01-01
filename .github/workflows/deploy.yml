@@ -170,11 +170,20 @@ jobs:
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: pnpm mobile:build:apk:release
-      - name: APK is signed with the release key
+      # LAM-96 — one APK per phone processor: 64-bit (nearly every phone) and 32-bit (old ones).
+      - name: APKs are signed with the release key
         if: steps.keystore.outputs.path != ''
-        run: node scripts/check-apk.mjs signer apps/mobile/build/app/outputs/flutter-apk/app-release.apk "${{ steps.keystore.outputs.sha256 }}"
+        run: |
+          for abi in arm64-v8a armeabi-v7a; do
+            node scripts/check-apk.mjs signer "apps/mobile/build/app/outputs/flutter-apk/app-$abi-release.apk" "${{ steps.keystore.outputs.sha256 }}"
+          done
       - name: APK permissions audit
-        run: node scripts/check-apk.mjs permissions apps/mobile/build/app/outputs/flutter-apk/app-release.apk apps/mobile/android/permissions.txt
+        run: |
+          for abi in arm64-v8a armeabi-v7a; do
+            node scripts/check-apk.mjs permissions "apps/mobile/build/app/outputs/flutter-apk/app-$abi-release.apk" apps/mobile/android/permissions.txt
+          done
+      - name: APK size
+        run: ls -l apps/mobile/build/app/outputs/flutter-apk/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish to the rolling `latest` release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -182,13 +191,17 @@ jobs:
           SIGNED: ${{ steps.keystore.outputs.path != '' }}
           RUN: ${{ github.run_number }}
         run: |
-          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk lamma.apk
+          cp apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk lamma.apk
+          cp apps/mobile/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk lamma-32bit.apk
           if [ "$SIGNED" = "true" ]; then key="the release key"; else key="the debug key (no release keystore yet)"; fi
           cat > notes.md <<NOTES
           The newest build of \`main\` (${SHA:0:7}, build ${RUN}), signed with ${key}.
 
           Download **lamma.apk** below on your Android phone and open it. The install page in the web
           app explains how to allow installs from your browser, in Arabic and English.
+
+          A phone that is too old for it (32-bit) says the app can't be installed: take
+          **lamma-32bit.apk** instead.
           NOTES
           git tag -f latest "$SHA"
           git push -f origin refs/tags/latest
@@ -197,4 +210,4 @@ jobs:
           else
             gh release create latest --prerelease --title "Lamma (latest)" --notes-file notes.md
           fi
-          gh release upload latest lamma.apk --clobber
+          gh release upload latest lamma.apk lamma-32bit.apk --clobber

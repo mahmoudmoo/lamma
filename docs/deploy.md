@@ -13,7 +13,9 @@ Every commit on `main` whose CI run passed goes live through `.github/workflows/
 5. A release APK, signed with the release key once the `ANDROID_*` secrets exist (checked with
    `apksigner`) and with the debug key before that, replaces the one on the rolling GitHub Release
    `latest`. Its versionCode is the workflow's run number. The install page (`/install` on the web
-   app) links to it.
+   app) links to it. Since LAM-96 there is one APK per phone processor: `lamma.apk` for 64-bit
+   phones (about 18 MB) and `lamma-32bit.apk` for old ones. Flutter adds 1000 (32-bit) or 2000
+   (64-bit) to the versionCode of each, so both install over the single APK of before.
 
 Until every GitHub secret below is set, the workflow's `preflight` job lists the missing ones in its
 summary and skips the rest, so nothing turns red.
