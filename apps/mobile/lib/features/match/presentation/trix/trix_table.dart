@@ -31,10 +31,28 @@ class TrixTable extends TableGame {
         if (double.seat == seat) double.card,
     ];
     if (doubled.isEmpty) return null;
-    return (
-      text: TextSpan(text: '${l10n.trixDoubled} ${doubled.map((card) => '$card').join(' ')}'),
-      tone: SeatTone.said,
-    );
+    return (text: doubledSpan(l10n, doubled), tone: SeatTone.said);
+  }
+
+  /// On the felt under the hand: light suits, so a black suit shows on the dark felt.
+  @override
+  InlineSpan? myStatus(AppLocalizations l10n, TableState table) {
+    final view = trixView(table);
+    final round = view.round;
+    final place = round.finished.indexOf(view.seat);
+    if (place >= 0) return TextSpan(text: l10n.trixOut(place + 1));
+    final doubled = [
+      for (final double in round.doubles)
+        if (double.seat == view.seat) double.card,
+    ];
+    return doubled.isEmpty
+        ? null
+        : doubledSpan(
+          l10n,
+          doubled,
+          onDark: true,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+        );
   }
 
   /// TRIX_RULES §3 — the king of the kingdom.
@@ -103,8 +121,22 @@ class TrixTable extends TableGame {
       children: [
         Text(trixContractName(l10n, game), textAlign: TextAlign.center, style: strong),
         for (final double in round.doubles)
-          Text(
-            '${double.card} · ${double.seat == view.seat ? l10n.tableYou : seatName(l10n, table, double.seat)}',
+          Text.rich(
+            TextSpan(
+              children: [
+                cardsSpan(
+                  [double.card],
+                  iconSize: 14,
+                  onDark: true,
+                  style: strong.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+                TextSpan(
+                  text:
+                      ' · ${double.seat == view.seat ? l10n.tableYou : seatName(l10n, table, double.seat)}',
+                ),
+              ],
+            ),
+            key: ValueKey('trix-doubled-${double.card.id}'),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

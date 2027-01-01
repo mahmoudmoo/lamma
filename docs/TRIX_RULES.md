@@ -51,8 +51,8 @@ A kingdom's five games add up to 0 without doubling (−75 −100 −130 −195 
 1. The king leads the first trick; the winner of each trick leads the next.
 2. Players must follow the led suit if they can; otherwise any card may be played. The highest card
    of the led suit wins the trick.
-3. King of Hearts only: hearts may not be led while the player has another suit; a player who can't
-   follow suit and holds the K♥ must play it.
+3. King of Hearts only: a player who can't follow suit and holds the K♥ must play it. Hearts may be
+   led at any time, the K♥ too (the product owner, 2027-01-01).
 4. A game ends as soon as nothing is left to score: King of Hearts once the K♥ is taken, Queens once
    the four queens are taken, Diamonds once the 13 diamonds are taken. Tricks plays all 13 tricks.
 
