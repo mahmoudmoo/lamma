@@ -344,6 +344,33 @@ void main() {
         expect(asked.last, <Object?>[]);
       });
 
+      // Jan 1 (LAM-94): full screen at the table, the status and navigation bars back after.
+      testWidgets('the table goes full screen on a phone and shows the bars again when left', (
+        tester,
+      ) async {
+        final modes = <Object?>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'SystemChrome.setEnabledSystemUIMode') modes.add(call.arguments);
+          if (call.method == 'SystemChrome.setEnabledSystemUIOverlays') modes.add(call.arguments);
+          return null;
+        });
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        await openTable(tester, callView);
+        expect(modes.first, 'SystemUiMode.immersiveSticky');
+        await tester.tap(find.byKey(const Key('table-leave')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('table-leave-confirm')));
+        await tester.pumpAndSettle();
+        expect(modes.last, isNot('SystemUiMode.immersiveSticky'));
+      });
+
       // Dec 30: the hand runs along the whole bottom with every card in full, and a move to choose
       // pops up in the middle of the screen, above the hand.
       for (final (orientation, size) in const [
