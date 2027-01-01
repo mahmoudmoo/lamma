@@ -12,6 +12,7 @@ import { SeededRng } from '@lamma/engine/testing';
 import {
   DEFAULT_ROOM_RULES,
   DEFAULT_TARNEEB_RULES,
+  DEFAULT_TRIX_RULES,
   MatchServerEvent,
   MatchViewPayloadSchema,
 } from '@lamma/shared';
@@ -296,7 +297,7 @@ describe('MatchService', () => {
   it('does not start a match of a game this release does not have', async () => {
     const { repository, service } = setup();
 
-    repository.findLive.mockResolvedValue(record({ gameType: 'TRIX' as MatchRecord['gameType'] }));
+    repository.findLive.mockResolvedValue(record({ gameType: 'HAND' as MatchRecord['gameType'] }));
 
     await service.start(MATCH);
 
@@ -332,6 +333,38 @@ describe('MatchService', () => {
       { type: 'CALL', tricks: 7, trump: 'spades' },
       { type: 'BID', tricks: 7, trump: 'sans' },
       { type: 'ESTIMATE', tricks: 3 },
+    ]) {
+      await expect(
+        service.act(ALI, { matchId: MATCH, action, clientSeq: 4 }),
+      ).resolves.toMatchObject({ clientSeq: 4, code: 'VALIDATION_ERROR' });
+    }
+    expect(repository.persist).not.toHaveBeenCalled();
+    await service.onModuleDestroy();
+  });
+
+  it('runs a Trix match: its own moves only, and only for an app that knows it (LAM-95)', async () => {
+    const { repository, service } = setup();
+    repository.findLive.mockResolvedValue(
+      record({ gameType: 'TRIX', ruleConfig: { ...DEFAULT_TRIX_RULES, complex: true } }),
+    );
+    await service.start(MATCH);
+    const client = socket();
+
+    await expect(
+      service.join(client as unknown as Socket, ALI, MATCH, ['ESTIMATION', 'TARNEEB']),
+    ).resolves.toMatchObject({ ok: false, error: { code: 'APP_UPDATE_REQUIRED' } });
+    await expect(
+      service.join(client as unknown as Socket, ALI, MATCH, ['ESTIMATION', 'TARNEEB', 'TRIX']),
+    ).resolves.toEqual({ ok: true, seat: 0 });
+    const [[, sent]] = client.emit.mock.calls as [[string, unknown]];
+    expect(MatchViewPayloadSchema.parse(sent)).toMatchObject({
+      gameType: 'TRIX',
+      view: { config: { complex: true } },
+    });
+
+    for (const action of [
+      { type: 'BID', tricks: 7, trump: 'spades' },
+      { type: 'CHOOSE_CONTRACT', contract: 'SANS' },
     ]) {
       await expect(
         service.act(ALI, { matchId: MATCH, action, clientSeq: 4 }),

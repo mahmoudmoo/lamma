@@ -120,14 +120,14 @@ describe('House rules (integration)', () => {
     expect(DefaultRulesSchema.parse(saved.body)).toEqual({ ruleConfig: NINE, custom: true });
 
     const refused = [
-      await http().get('/rules/standard?gameType=TRIX').set('Authorization', auth),
+      await http().get('/rules/standard?gameType=HAND').set('Authorization', auth),
 
-      await http().get('/me/default-rules?gameType=TRIX').set('Authorization', auth),
-      await http().delete('/me/default-rules?gameType=TRIX').set('Authorization', auth),
+      await http().get('/me/default-rules?gameType=HAND').set('Authorization', auth),
+      await http().delete('/me/default-rules?gameType=HAND').set('Authorization', auth),
       await http()
         .put('/me/default-rules')
         .set('Authorization', auth)
-        .send({ gameType: 'TRIX', ruleConfig: NINE }),
+        .send({ gameType: 'HAND', ruleConfig: NINE }),
       // Rules of another game under Estimation's name.
       await http()
         .put('/me/default-rules')

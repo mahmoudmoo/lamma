@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CardIdSchema } from './deck';
 import { SeatSchema } from './rooms';
 import { TarneebActionSchema, TarneebMatchViewSchema } from './tarneeb';
+import { TrixActionSchema, TrixMatchViewSchema } from './trix';
 
 import type { GameType } from './games';
 
@@ -40,6 +41,7 @@ export type EstimationAction = z.infer<typeof EstimationActionSchema>;
 const ACTION_SCHEMAS = {
   ESTIMATION: EstimationActionSchema,
   TARNEEB: TarneebActionSchema,
+  TRIX: TrixActionSchema,
 } as const satisfies Record<GameType, z.ZodType<{ type: string }>>;
 
 /** A move of any game. */
@@ -149,6 +151,12 @@ const TarneebViewPayloadSchema = MatchViewBaseSchema.extend({
   view: TarneebMatchViewSchema,
 });
 
+const TrixViewPayloadSchema = MatchViewBaseSchema.extend({
+  gameType: z.literal('TRIX'),
+  legal: z.array(TrixActionSchema),
+  view: TrixMatchViewSchema,
+});
+
 /**
  * `match:view` — the match as one seat may see it (the engine's `viewFor`): its own hand under
  * `view.round.hand`, everything else public. `gameType` tells what `legal` and `view` hold.
@@ -158,13 +166,14 @@ const TarneebViewPayloadSchema = MatchViewBaseSchema.extend({
 export const MatchViewPayloadSchema = z.discriminatedUnion('gameType', [
   EstimationViewPayloadSchema,
   TarneebViewPayloadSchema,
+  TrixViewPayloadSchema,
 ]);
 export type MatchViewPayload = z.infer<typeof MatchViewPayloadSchema>;
 
 /**
  * `match:event` — one public event of the engine (`ROUND_STARTED`, `CARD_PLAYED`, `TRICK_WON`,
  * `DECK_REVEALED` with `deckOrder` and `salt`, `MATCH_ENDED`, …), plus who played it by timeout.
- * Tarneeb's are described by `TarneebEventSchema`.
+ * Tarneeb's are described by `TarneebEventSchema`, Trix's by `TrixEventSchema`.
  */
 export const MatchEventPayloadSchema = z.object({
   matchId: z.uuid(),

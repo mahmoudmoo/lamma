@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { PublicUserSchema } from './friends';
 import { GameTypeSchema, RequestedGameTypeSchema } from './games';
-import { RoomRulesSchema, TarneebRulesSchema } from './rules';
+import { RoomRulesSchema, TarneebRulesSchema, TrixRulesSchema } from './rules';
 
 /** Seats at a Lamma table (GAME_RULES §1). */
 export const SEAT_COUNT = 4;
@@ -80,6 +80,7 @@ const LobbyBaseSchema = z.object({
 export const LobbyStateSchema = z.discriminatedUnion('gameType', [
   LobbyBaseSchema.extend({ gameType: z.literal('ESTIMATION'), rules: RoomRulesSchema }),
   LobbyBaseSchema.extend({ gameType: z.literal('TARNEEB'), rules: TarneebRulesSchema }),
+  LobbyBaseSchema.extend({ gameType: z.literal('TRIX'), rules: TrixRulesSchema }),
 ]);
 export type LobbyState = z.infer<typeof LobbyStateSchema>;
 

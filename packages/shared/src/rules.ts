@@ -133,10 +133,32 @@ export const DEFAULT_TARNEEB_RULES: TarneebRules = Object.freeze({
   scoring: Object.freeze({ kabootMade: 26, kabootMissed: 26 }),
 });
 
+/**
+ * The ⚙️ house rules a Trix room plays with (LAM-95, TRIX_RULES.md). Nothing here has a fallback,
+ * for the same reason as Tarneeb's.
+ */
+export const TrixRulesSchema = z.object({
+  /** §7 — Trix Complex: each kingdom is the combined game and Trix (8 rounds, not 20). */
+  complex: z.boolean(),
+  /** §6 — whether the K♥ and the queens may be doubled. */
+  doubling: z.boolean(),
+  /** §9 — seconds per turn before the seat's bot moves. */
+  turnSeconds: z.literal(TURN_SECONDS_OPTIONS),
+});
+export type TrixRules = z.infer<typeof TrixRulesSchema>;
+
+/** The standard Trix rules, confirmed on 2027-01-01: solo Trix, with doubling. */
+export const DEFAULT_TRIX_RULES: TrixRules = Object.freeze({
+  complex: false,
+  doubling: true,
+  turnSeconds: 30,
+});
+
 /** The house rules each game is played by. */
 interface RulesOfGame {
   ESTIMATION: RoomRules;
   TARNEEB: TarneebRules;
+  TRIX: TrixRules;
 }
 
 /** The house rules of any one game. */
@@ -146,10 +168,12 @@ export type GameRules = RulesOfGame[GameType];
 const RULES_SCHEMAS: { readonly [G in GameType]: z.ZodType<RulesOfGame[G]> } = {
   ESTIMATION: RoomRulesSchema,
   TARNEEB: TarneebRulesSchema,
+  TRIX: TrixRulesSchema,
 };
 const STANDARD_RULES: { readonly [G in GameType]: RulesOfGame[G] } = {
   ESTIMATION: DEFAULT_ROOM_RULES,
   TARNEEB: DEFAULT_TARNEEB_RULES,
+  TRIX: DEFAULT_TRIX_RULES,
 };
 
 /** What validates the house rules of a room (or a saved default) that plays `gameType`. */
@@ -191,7 +215,7 @@ export const RoomSetRulesPayloadSchema = z.object({
  */
 export const DefaultRulesSchema = z.object({
   /** Rules of the game that was asked for; no rules fit both schemas. */
-  ruleConfig: z.union([RoomRulesSchema, TarneebRulesSchema]),
+  ruleConfig: z.union([RoomRulesSchema, TarneebRulesSchema, TrixRulesSchema]),
   custom: z.boolean(),
 });
 export type DefaultRules = z.infer<typeof DefaultRulesSchema>;

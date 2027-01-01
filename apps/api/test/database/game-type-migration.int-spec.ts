@@ -150,7 +150,7 @@ describe('game type migration on a database in use (integration)', () => {
 
   it('refuses a game the database does not know', async () => {
     await expect(
-      sql.query(`UPDATE "Room" SET "gameType" = 'TRIX' WHERE "id" = $1`, [live.room]),
+      sql.query(`UPDATE "Room" SET "gameType" = 'HAND' WHERE "id" = $1`, [live.room]),
     ).rejects.toThrow('invalid input value for enum');
   });
 });
