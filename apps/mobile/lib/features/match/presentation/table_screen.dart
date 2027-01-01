@@ -84,7 +84,8 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   final _bubbles = <int, ChatMessage>{};
   final _bubbleTimers = <int, Timer>{};
 
-  /// The table plays sideways on a phone (Dec 30); every other screen turns with the phone again.
+  /// The table plays sideways and full screen on a phone (Dec 30, Jan 1): every other screen turns
+  /// with the phone again and shows the status and navigation bars.
   static bool get _turnsSideways =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -100,6 +101,9 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           DeviceOrientation.landscapeRight,
         ]),
       );
+      // LAM-94: full screen, with no status or navigation bar; a swipe from the edge shows them for
+      // a moment.
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
     }
     _lifecycle = AppLifecycleListener(
       onHide: () {
@@ -123,7 +127,13 @@ class _TableScreenState extends ConsumerState<TableScreen> {
 
   @override
   void dispose() {
-    if (_turnsSideways) unawaited(SystemChrome.setPreferredOrientations(const []));
+    if (_turnsSideways) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+      // Back to the bars every other screen shows.
+      unawaited(
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values),
+      );
+    }
     _lifecycle.dispose();
     _lastTrickTimer?.cancel();
     _noticeTimer?.cancel();
@@ -322,6 +332,11 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     return Stack(
       children: [
         SafeArea(
+          // Full screen on a phone (LAM-94): the table runs to the edges, over where the status bar
+          // and the camera cutout were, and keeps clear only of the bottom.
+          left: !_turnsSideways,
+          top: !_turnsSideways,
+          right: !_turnsSideways,
           child: ScoreFelt(
             table: table,
             onLeave: () => _leave(table),
