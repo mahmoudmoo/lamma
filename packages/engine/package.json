@@ -47,7 +47,7 @@
     "@swc/jest": "^0.2.39",
     "@types/jest": "^30",
     "@types/node": "^22",
-    "fast-check": "^4",
+    "fast-check": "^5",
     "eslint": "^10",
     "jest": "^30",
     "tsup": "^9.0.0",
